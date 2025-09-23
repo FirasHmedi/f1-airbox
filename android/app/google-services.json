@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "924390121565",
+    "project_id": "widgis",
+    "storage_bucket": "widgis.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924390121565:android:173522519dd732e36eadb4",
+        "android_client_info": {
+          "package_name": "com.widgis.carswidgis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqxmDiLQeh9UJSX2c7E9OmpLz_9uOGFS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
