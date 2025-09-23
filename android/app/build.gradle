@@ -78,9 +78,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.f1widgi"
+    namespace "com.widgis.carswidgis"
     defaultConfig {
-        applicationId "com.f1widgi"
+        applicationId "com.widgis.carswidgis"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

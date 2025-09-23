@@ -1,4 +1,4 @@
-package com.f1widgi
+package com.widgis.carswidgis
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

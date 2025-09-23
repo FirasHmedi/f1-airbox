@@ -1,4 +1,4 @@
-package com.f1widgi
+package com.widgis.carswidgis
 
 import android.app.Application
 import com.facebook.react.PackageList
