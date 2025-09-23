@@ -101,8 +101,8 @@ jobs:
 
       - name: Copy APK with timestamp
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk \
-             android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk
+          cp "android/app/build/outputs/apk/release/app-release.apk" \
+             "android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk"
 
       - name: Distribute to Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1
