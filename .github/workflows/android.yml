@@ -97,7 +97,7 @@ jobs:
 
       - name: Set timestamp
         id: vars
-        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
 
       - name: Copy APK with timestamp
         run: |
