@@ -1,9 +1,4 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+
 
 import { NewAppScreen } from '@react-native/new-app-screen';
 import { StatusBar, StyleSheet, useColorScheme, View,ScrollView,Text } from 'react-native';
@@ -13,7 +8,6 @@ import {
 } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon from 'react-native-vector-icons/FontAwesome';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 const Tab = createBottomTabNavigator();
@@ -40,12 +34,6 @@ function AppContent() {
           backgroundColor: '#000',   
           borderTopWidth: 0,          
           height: 70,                 
-        },
-        tabBarIcon: ({ color, size }) => {
-          let iconName = '';
-          if (route.name === 'Home') iconName = 'home';
-          else if (route.name === 'Profile') iconName = 'person';
-          return <Icon name="rocket" size={30} color="#900" />;
         },
         tabBarActiveTintColor: '#fff',
         tabBarInactiveTintColor: 'gray',
