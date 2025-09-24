@@ -1,0 +1,166 @@
+// DriverWidgetCard.tsx
+import React from 'react';
+import { View, Text, StyleSheet,Image } from 'react-native';
+
+
+interface DriverCardProps {
+  DriverName: string;
+  DriverNumber: string;
+  TeamName:string; 
+  position: string;
+  points: string;
+  wins: string;
+  podiums: string;
+  poles: string;
+  DriverColor: string;
+  driverImageUrl:string;
+}
+
+const DriverCard: React.FC<DriverCardProps> = ({
+  DriverName,
+  DriverNumber,
+  TeamName,
+  position,
+  points,
+  wins,
+  podiums,
+  poles,
+  DriverColor,
+  driverImageUrl,
+}) => {
+  return (
+    <View style={styles.card}>
+      <View style={styles.left}>
+      <Image
+          source={require('../assets/img/alex-albon.jpg')}
+          style={styles.DriverImage}
+        />
+      </View>
+      <View style={styles.right}>
+        <View>
+          <Text style={styles.DriverName}>{DriverName}</Text>
+          <View  style={styles.drivers}>
+            <Text style={[styles.CarName, { color: DriverColor }]} >{DriverNumber}</Text> 
+            <Text  style={styles.CarName} >{TeamName} </Text> 
+          </View>
+        </View>
+        <View style={styles.statsRow}>
+          <View style={styles.statContainer}>
+            <Text style={styles.statValue}>{position}</Text>
+            <Text style={styles.statLabel}>POS</Text>
+          </View>
+          <View style={styles.statContainer}>
+            <Text style={[styles.statValue, { color: DriverColor }]} >{points}</Text>
+            <Text style={styles.statLabel}>PTS</Text>
+          </View>
+        </View>
+        <View style={styles.achievementsRow}>
+          <View style={styles.achievementContainer}>
+            <Text style={styles.achievementValue}>{wins}</Text>
+            <Text style={styles.achievementLabel}>Wins</Text>
+          </View>
+          <View style={styles.achievementContainer}>
+            <Text style={styles.achievementValue}>{podiums}</Text>
+            <Text style={styles.achievementLabel}>Podiums</Text>
+          </View>
+          <View style={styles.achievementContainer}>
+            <Text style={styles.achievementValue}>{poles}</Text>
+            <Text style={styles.achievementLabel}>Poles</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#1C1C1E',
+    borderRadius: 15,
+    padding: 15,
+    margin: 10,
+    marginTop: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 250,
+  },
+  left: {
+    width: '55%',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    height: '100%',
+  },
+  right: {
+    width: '40%',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    height: '100%',
+  },
+  DriverImage:{
+    width: '100%',
+    height: "100%",
+    borderRadius:10
+  },
+  DriverName: {
+    color: '#FFFFFF',
+    fontSize: 25,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  drivers: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  CarName: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginRight:5
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: "60%",
+    marginBottom: 15,
+  },
+  statContainer: {
+    alignItems: 'flex-start',
+    marginEnd:10
+  },
+  statValue: {
+    color: '#FFFFFF',
+    fontSize: 30,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
+  statLabel: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  achievementsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  achievementContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  achievementValue: {
+    color: '#FFFFFF',
+    fontSize: 25,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
+  achievementLabel: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+});
+
+export default DriverCard;

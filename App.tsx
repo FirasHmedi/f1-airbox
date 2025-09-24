@@ -13,7 +13,7 @@ import {
 } from 'react-native-safe-area-context';
 import RaceScheduleCard from './src/components/RaceScheduleCard';
 import TeamCard from './src/components/TeamCard';
-
+import DriverCard from './src/components/DriverCard';
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
@@ -69,6 +69,7 @@ function AppContent() {
       />
       <TeamCard
         teamName="Ferrari"
+        teamCar='SF-25'
         drivers={[
           { name: 'Charles Leclerc', code: 'LEC' },
           { name: 'Lewis Hamilton', code: 'HAM' },
@@ -79,6 +80,19 @@ function AppContent() {
         podiums="5"
         poles="1"
         teamColor="#FF2800"
+        teamImageUrl="'../assets/img/sf250.jpg'"
+      />
+      <DriverCard
+        DriverName="ALB"
+        DriverNumber="23"
+        TeamName='Williams'
+        position="03"
+        points="286"
+        wins="0"
+        podiums="5"
+        poles="1"
+        DriverColor="#0066CA"
+        driverImageUrl="'../assets/img/sf250.jpg'"
       />
     </View>
   );
