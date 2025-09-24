@@ -6,14 +6,17 @@
  */
 
 import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { StatusBar, StyleSheet, useColorScheme, View,ScrollView,Text } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import RaceScheduleCard from './src/components/RaceScheduleCard';
-import TeamCard from './src/components/TeamCard';
-import DriverCard from './src/components/DriverCard';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import HomeScreen from './src/screens/HomeScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+const Tab = createBottomTabNavigator();
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
@@ -29,79 +32,32 @@ function AppContent() {
   const safeAreaInsets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container} testID="app-root">
-      {/*<NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}</NewAppScreen>*/}
-      <RaceScheduleCard
-        race="BAHRAIN"
-        location="SAKHIR"
-        dateRange="03 - 05 MAR"
-        sessions={[
-          {
-            date: '20',
-            day: 'FRI',
-            title: 'Practice 1',
-            time: '03:30 AM - 04:30 AM',
-          },
-          {
-            date: '20',
-            day: 'FRI',
-            title: 'Qualifying 1',
-            time: '03:30 AM - 04:30 AM',
-          },
-          {
-            date: '21',
-            day: 'SAT',
-            title: 'Practice 2',
-            time: '03:30 AM - 04:30 AM',
-          },
-          {
-            date: '21',
-            day: 'SAT',
-            title: 'Sprint',
-            time: '03:30 AM - 04:30 AM',
-          },
-        ]}
-        raceNumber="06"
-        raceDay="30 APR 03:30 AM"
-        circuitImageUrl="'../assets/img/bahrain.png'"
-      />
-      <TeamCard
-        teamName="Ferrari"
-        teamCar='SF-25'
-        drivers={[
-          { name: 'Charles Leclerc', code: 'LEC' },
-          { name: 'Lewis Hamilton', code: 'HAM' },
-        ]}
-        position="03"
-        points="286"
-        wins="0"
-        podiums="5"
-        poles="1"
-        teamColor="#FF2800"
-        teamImageUrl="'../assets/img/sf250.jpg'"
-      />
-      <DriverCard
-        DriverName="ALB"
-        DriverNumber="23"
-        TeamName='Williams'
-        position="03"
-        points="286"
-        wins="0"
-        podiums="5"
-        poles="1"
-        DriverColor="#0066CA"
-        driverImageUrl="'../assets/img/sf250.jpg'"
-      />
-    </View>
+    <NavigationContainer >
+    <Tab.Navigator 
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: '#000',   
+          borderTopWidth: 0,          
+          height: 70,                 
+        },
+        tabBarIcon: ({ color, size }) => {
+          let iconName = '';
+          if (route.name === 'Home') iconName = 'home';
+          else if (route.name === 'Profile') iconName = 'person';
+          return <Icon name="rocket" size={30} color="#900" />;
+        },
+        tabBarActiveTintColor: '#fff',
+        tabBarInactiveTintColor: 'gray',
+      })}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+
 
 export default App;

@@ -1,29 +1,21 @@
-// RaceScheduleCard.tsx
+// RaceCountdownCard.tsx
 import React from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 
-interface Session {
-  date: string;
-  day: string;
-  title: string;
-  time: string;
-}
 
-interface RaceScheduleCardProps {
+interface RaceCountdownCardProps {
   race: string;
   location: string;
   dateRange: string;
-  sessions: Session[];
   raceDay: string;
   raceNumber: string;
   circuitImageUrl: string;
 }
 
-const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
+const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
   race,
   location,
   dateRange,
-  sessions,
   raceNumber,
   raceDay,
   circuitImageUrl,
@@ -52,20 +44,19 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
 
       {/* Right Part (Sessions) */}
       <View style={styles.right}>
-        {sessions.map((session, index) => (
-          <View key={index} style={styles.sessionRow}>
-            {/* Date + Day on left */}
-            <View style={styles.dateBox}>
-              <Text style={styles.date}>{session.date}</Text>
-              <Text style={styles.day}>{session.day}</Text>
-            </View>
-            {/* Session title + time on right */}
-            <View style={styles.sessionInfo}>
-              <Text style={styles.sessionTitle}>{session.title}</Text>
-              <Text style={styles.time}>{session.time}</Text>
-            </View>
+        
+          <View  style={styles.timeContainer}>
+              <Text style={styles.timeValue}>07</Text>
+              <Text style={styles.timeLabel}>Days</Text>
           </View>
-        ))}
+          <View  style={styles.timeContainer}>
+              <Text style={styles.timeValue}>15</Text>
+              <Text style={styles.timeLabel}>hrs</Text>
+          </View>
+          <View  style={styles.timeContainer}>
+              <Text style={styles.timeValue}>50</Text>
+              <Text style={styles.timeLabel}>mins</Text>
+          </View>
       </View>
     </View>
   );
@@ -76,8 +67,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1C1C1E',
     borderRadius: 15,
     padding: 15,
-    margin: 10,
-    marginTop: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -94,7 +83,7 @@ const styles = StyleSheet.create({
   right: {
     width: '45%',
     flexDirection: 'column',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
   },
@@ -143,37 +132,25 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
-  sessionRow: {
+  
+  timeContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    marginBottom: 15,
   },
-  dateBox: {
-    width: '30%',
-    alignItems: 'flex-start',
-  },
-  date: {
+ 
+  timeValue: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 40,
+    fontWeight: 900,
+    marginEnd:10
   },
-  day: {
-    color: '#CCCCCC',
-    fontSize: 10,
-  },
-  sessionInfo: {
-    width: '70%',
-    alignItems: 'flex-start',
-  },
-  sessionTitle: {
+  timeLabel: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  time: {
-    color: '#CCCCCC',
-    fontSize: 10,
+    fontSize: 25,
+    fontWeight:'bold'
   },
 });
 
-export default RaceScheduleCard;
+export default RaceCountdownCard;

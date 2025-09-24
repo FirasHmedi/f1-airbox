@@ -9,17 +9,20 @@ interface Driver {
 
 interface TeamCardProps {
   teamName: string;
+  teamCar: string;
   drivers: Driver[];
   position: string;
   points: string;
   wins: string;
   podiums: string;
   poles: string;
-  teamColor: string; // For the accent color (e.g., "#FF2800" for Ferrari red)
+  teamColor: string;
+  teamImageUrl: string;
 }
 
 const TeamCard: React.FC<TeamCardProps> = ({
   teamName,
+  teamCar,
   drivers,
   position,
   points,
@@ -27,6 +30,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
   podiums,
   poles,
   teamColor,
+  teamImageUrl,
 }) => {
   return (
     <View style={styles.card}>
@@ -40,7 +44,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
         <View>
           <Text style={styles.teamName}>{teamName}</Text>
           <View  style={styles.drivers}>
-            <Text style={[styles.CarName, { color: teamColor }]} >SF-25</Text> 
+            <Text style={[styles.CarName, { color: teamColor }]} >{teamCar}</Text> 
             <Text  style={styles.CarName} >{drivers.map(driver => driver.code).join(' | ')} </Text> 
           </View>
         </View>
@@ -78,8 +82,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1C1C1E',
     borderRadius: 15,
     padding: 15,
-    margin: 10,
-    marginTop: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd:10
+    marginEnd:15
   },
   statValue: {
     color: '#FFFFFF',

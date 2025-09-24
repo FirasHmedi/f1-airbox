@@ -78,8 +78,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1C1C1E',
     borderRadius: 15,
     padding: 15,
-    margin: 10,
-    marginTop: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -128,7 +126,7 @@ const styles = StyleSheet.create({
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd:10
+    marginEnd:15
   },
   statValue: {
     color: '#FFFFFF',
