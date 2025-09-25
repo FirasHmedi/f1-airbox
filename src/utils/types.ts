@@ -38,10 +38,11 @@ export type RaceResult = {
   country: string;
   flag: string;
   winningDriver: string;
-  laps: number;
-  time: string;
+  laps?: number; // Optional - not displayed
+  time?: string; // Optional - not displayed
   team: string;
   date: string;
+  driverFlag: string; // Added driver flag
 };
 
 // UI State Types

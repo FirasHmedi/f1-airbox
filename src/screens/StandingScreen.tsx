@@ -26,17 +26,20 @@ const StandingScreen = () => {
   const [loading, setLoading] = useState(false);
   const [isApiData, setIsApiData] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
+  const [racesLoading, setRacesLoading] = useState(false);
 
   useEffect(() => {
     if (hasFetched) return; // Only fetch once
 
+    console.log('🚀 StandingScreen: Starting API fetch...');
     setLoading(true);
-    Promise.all([
-      fetchConstructorStandings(),
-      fetchDriverStandings(),
-      fetchRaceResults(),
-    ])
-      .then(([teamsData, driversData, racesData]) => {
+    Promise.all([fetchConstructorStandings(), fetchDriverStandings()])
+      .then(([teamsData, driversData]) => {
+        console.log('📊 StandingScreen: API data received:', {
+          teams: teamsData?.length || 0,
+          drivers: driversData?.length || 0,
+        });
+
         if (teamsData?.length) {
           setTeams(
             teamsData.map(t => ({
@@ -58,18 +61,49 @@ const StandingScreen = () => {
           );
           setIsApiData(true);
         }
-        if (racesData?.length) {
-          setRaces(racesData);
-          setIsApiData(true);
-        }
         setHasFetched(true);
       })
-      .catch(() => {
+      .catch(error => {
+        console.error('❌ StandingScreen: API fetch failed:', error);
         // Keep fallback data, isApiData stays false
         setHasFetched(true);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        console.log('✅ StandingScreen: API fetch completed');
+        setLoading(false);
+      });
   }, [hasFetched]);
+
+  // Fetch races when Races tab is selected
+  const fetchRaces = async () => {
+    if (races.length > 0 || racesLoading) return; // Already fetched or currently loading
+
+    console.log('🏁 StandingScreen: Fetching race results...');
+    setRacesLoading(true);
+    try {
+      const racesData = await fetchRaceResults();
+      if (racesData?.length) {
+        setRaces(racesData);
+        setIsApiData(true);
+        console.log(
+          '🏁 StandingScreen: Races set:',
+          racesData.slice(0, 3).map(r => `${r.id}. ${r.country}`)
+        );
+      }
+    } catch (error) {
+      console.error('❌ StandingScreen: Race fetch failed:', error);
+      // Keep empty races array on error
+    } finally {
+      setRacesLoading(false);
+    }
+  };
+
+  // Fetch races when Races tab is selected
+  useEffect(() => {
+    if (activeTab === 'Races') {
+      fetchRaces();
+    }
+  }, [activeTab]);
 
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
     <TouchableOpacity style={styles.card}>
@@ -117,19 +151,14 @@ const StandingScreen = () => {
       <View style={styles.raceDetails}>
         <View style={styles.raceDetailItem}>
           <Text style={styles.raceDetailLabel}>Winner</Text>
-          <Text style={styles.raceDetailValue}>{item.winningDriver}</Text>
+          <View style={styles.raceDetailValueContainer}>
+            <Text style={styles.raceDetailValue}>{item.winningDriver}</Text>
+            <Text style={styles.driverFlag}>{item.driverFlag}</Text>
+          </View>
         </View>
         <View style={styles.raceDetailItem}>
           <Text style={styles.raceDetailLabel}>Team</Text>
           <Text style={styles.raceDetailValue}>{item.team}</Text>
-        </View>
-        <View style={styles.raceDetailItem}>
-          <Text style={styles.raceDetailLabel}>Laps</Text>
-          <Text style={styles.raceDetailValue}>{item.laps}</Text>
-        </View>
-        <View style={styles.raceDetailItem}>
-          <Text style={styles.raceDetailLabel}>Time</Text>
-          <Text style={styles.raceDetailValue}>{item.time}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -192,6 +221,10 @@ const StandingScreen = () => {
         <View style={{ padding: 24 }}>
           <Text style={{ color: '#fff' }}>Loading standings…</Text>
         </View>
+      ) : activeTab === 'Races' && racesLoading ? (
+        <View style={{ padding: 24 }}>
+          <Text style={{ color: '#fff' }}>Loading race results…</Text>
+        </View>
       ) : activeTab === 'Teams' ? (
         <FlatList
           data={teams}
@@ -208,7 +241,7 @@ const StandingScreen = () => {
         />
       ) : (
         <FlatList
-          data={races.slice().reverse()}
+          data={races}
           keyExtractor={item => item.id}
           renderItem={renderRaceItem}
           contentContainerStyle={{ paddingVertical: 20 }}
@@ -362,6 +395,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#fff',
     fontWeight: '600',
+  },
+  raceDetailValueContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  driverFlag: {
+    fontSize: 16,
+    marginLeft: 8,
+  },
+  upcomingText: {
+    color: '#888',
+    fontStyle: 'italic',
   },
 });
 

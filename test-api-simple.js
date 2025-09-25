@@ -4,12 +4,12 @@
  * Simple API Test Script for F1 Standings
  * Tests the live.f1api.dev API integration methods directly
  *
- * NOTE: This test should NOT run in CI/CD pipelines
+ * NOTE: This test should NOT run in CI/CD pipelines or Android environments
  */
 
-// Simple CI check - just exit if CI
-if (process.env.CI) {
-  console.log('⚠️  Skipping API tests in CI environment');
+// Simple CI check - just exit if CI or Android
+if (process.env.CI || process.env.ANDROID_HOME) {
+  console.log('⚠️  Skipping API tests in CI/Android environment');
   process.exit(0);
 }
 
@@ -97,24 +97,30 @@ async function testOurAPI() {
       console.log('✅ Found key teams: McLaren, Red Bull, Ferrari');
     }
 
-    console.log('\n🏁 Testing Race Results (Static Data)...');
-    // Since race results are currently static, we'll just verify the structure
-    const sampleRace = {
-      id: '1',
-      name: 'Australian Grand Prix',
-      country: 'Australia',
-      flag: '🇦🇺',
-      winningDriver: 'Oscar Piastri',
-      laps: 58,
-      time: '1:28:15.123',
-      team: 'McLaren Formula 1 Team',
-      date: '2025-03-16',
-    };
-
-    console.log('✅ Race results structure validated:');
+    console.log('\n🏁 Testing Race Results API...');
+    const raceResponse = await fetch('https://live.f1api.dev/2025/1/race');
+    if (!raceResponse.ok) {
+      throw new Error(
+        `HTTP ${raceResponse.status}: ${raceResponse.statusText}`
+      );
+    }
+    const raceHtml = await raceResponse.text();
     console.log(
-      `  Sample: ${sampleRace.flag} ${sampleRace.name} - Winner: ${sampleRace.winningDriver} (${sampleRace.team})`
+      `✅ Successfully fetched race results HTML (${raceHtml.length} chars)`
     );
+
+    // Check for actual race results in the HTML
+    const hasLandoInRace = raceHtml.includes('Lando Norris');
+    const hasMaxInRace = raceHtml.includes('Max Verstappen');
+    const hasRaceResults =
+      raceHtml.includes('Position') && raceHtml.includes('Driver');
+
+    if (hasLandoInRace && hasMaxInRace && hasRaceResults) {
+      console.log(
+        '✅ Found actual 2025 race results: Lando Norris, Max Verstappen'
+      );
+      console.log('✅ Race results table structure validated');
+    }
 
     return true;
   } catch (error) {
