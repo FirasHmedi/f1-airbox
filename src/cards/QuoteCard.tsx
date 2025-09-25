@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet,TouchableOpacity } from "react-native";
 
 interface Quote {
   text: string;
@@ -8,13 +8,13 @@ interface Quote {
 
 const QuoteCard: React.FC<Quote> = ({ text, driverName }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       <Text style={styles.text}>"{text}"</Text>
 
       <View style={styles.divider} />
 
       <Text style={styles.driverName}>— {driverName}</Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 

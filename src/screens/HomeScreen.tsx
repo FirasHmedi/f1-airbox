@@ -10,9 +10,7 @@ import QuoteCard from '../cards/QuoteCard';
 const HomeScreen = () => {
   return (
     <ScrollView style={styles.container} >
-    {/*<NewAppScreen
-      templateFileName="App.tsx"
-      safeAreaInsets={safeAreaInsets}</NewAppScreen>*/}
+     <Text  style={styles.Title}>Our Widgets</Text> 
     <Text  style={styles.widgetsTitle}>Race Schedule</Text> 
     <RaceScheduleCard
       race="BAHRAIN"
@@ -118,6 +116,13 @@ const HomeScreen = () => {
   );
 };
 const styles = StyleSheet.create({
+    Title:{
+      color: '#fff',
+      fontWeight: 'bold',
+      fontSize: 30,
+      textAlign:"center",
+      marginTop:30
+    },
     container: {
       flex: 1,
       padding:10,

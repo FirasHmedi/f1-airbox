@@ -1,6 +1,6 @@
 // TeamWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image } from 'react-native';
+import { View, Text, StyleSheet,Image,TouchableOpacity} from 'react-native';
 
 interface Driver {
   name: string;
@@ -33,7 +33,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
   teamImageUrl,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
       <Image
           source={require('../assets/img/sf250.jpg')}
@@ -73,7 +73,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

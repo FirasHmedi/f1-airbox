@@ -10,6 +10,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import RankingScreen from './src/screens/RankingScreen';
 const Tab = createBottomTabNavigator();
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -35,11 +36,19 @@ function AppContent() {
           borderTopWidth: 0,          
           height: 70,                 
         },
+        tabBarIcon: ({ color, size }) => {
+          let iconName = '';
+          if (route.name === 'Home') iconName = 'home';
+          else if (route.name === 'Ranking') iconName = 'ranking';
+          else if (route.name === 'Profile') iconName = 'person';
+          return ;
+        },
         tabBarActiveTintColor: '#fff',
         tabBarInactiveTintColor: 'gray',
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Ranking" component={RankingScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   </NavigationContainer>

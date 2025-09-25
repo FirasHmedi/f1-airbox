@@ -1,6 +1,6 @@
 // LegendTeamWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image } from 'react-native';
+import { View, Text, StyleSheet,Image,TouchableOpacity } from 'react-native';
 
 
 interface LegendTeamCardProps {
@@ -25,7 +25,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
   legendTeamImageUrl,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
       <Image
           source={require('../assets/img/ferrari.jpg')}
@@ -64,7 +64,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
       <View style={styles.proTag}>
         <Text style={styles.proText}>ULTRA</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

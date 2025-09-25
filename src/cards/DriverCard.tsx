@@ -1,6 +1,6 @@
 // DriverWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image } from 'react-native';
+import { View, Text, StyleSheet,Image,TouchableOpacity } from 'react-native';
 
 
 interface DriverCardProps {
@@ -29,7 +29,7 @@ const DriverCard: React.FC<DriverCardProps> = ({
   driverImageUrl,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
       <Image
           source={require('../assets/img/alex-albon.jpg')}
@@ -69,7 +69,7 @@ const DriverCard: React.FC<DriverCardProps> = ({
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

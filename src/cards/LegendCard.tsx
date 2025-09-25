@@ -1,6 +1,6 @@
 // LegendWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image } from 'react-native';
+import { View, Text, StyleSheet,Image,TouchableOpacity } from 'react-native';
 
 
 interface LegendCardProps {
@@ -27,7 +27,7 @@ const LegendCard: React.FC<LegendCardProps> = ({
   legendImageUrl,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
       <Image
           source={require('../assets/img/senna.jpg')}
@@ -67,7 +67,7 @@ const LegendCard: React.FC<LegendCardProps> = ({
       <View style={styles.proTag}>
         <Text style={styles.proText}>ULTRA</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

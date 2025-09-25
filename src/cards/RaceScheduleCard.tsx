@@ -1,6 +1,6 @@
 // RaceScheduleCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image,TouchableOpacity } from 'react-native';
 
 interface Session {
   date: string;
@@ -29,7 +29,7 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
   circuitImageUrl,
 }) => {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card}>
       {/* Left Part (Race info) */}
       <View style={styles.left}>
         <Text style={styles.race}>{race}</Text>
@@ -67,7 +67,7 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
           </View>
         ))}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
