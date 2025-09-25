@@ -10,7 +10,7 @@ import TeamCard from '../cards/TeamCard';
 const HomeScreen = () => {
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.Title}>Our Widgets</Text>
+      <Text style={styles.Title}>Widgets</Text>
       <Text style={styles.widgetsTitle}>Race Schedule</Text>
       <RaceScheduleCard
         race="BAHRAIN"

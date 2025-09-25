@@ -9,7 +9,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
-import RankingScreen from './src/screens/RankingScreen';
+import StandingScreen from './src/screens/StandingScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -39,7 +39,7 @@ function AppContent() {
             tabBarIcon: ({ color, size }) => {
               let iconName = '';
               if (route.name === 'Home') iconName = 'home';
-              else if (route.name === 'Ranking') iconName = 'trophy';
+              else if (route.name === 'Standing') iconName = 'trophy';
               else if (route.name === 'Profile') iconName = 'person';
               return <Icon name={iconName} color={color} size={size} />;
             },
@@ -48,7 +48,7 @@ function AppContent() {
           })}
         >
           <Tab.Screen name="Home" component={HomeScreen} />
-          <Tab.Screen name="Ranking" component={RankingScreen} />
+          <Tab.Screen name="Standing" component={StandingScreen} />
           <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
       </NavigationContainer>

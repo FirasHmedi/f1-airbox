@@ -1,0 +1,61 @@
+/**
+ * F1 App Types
+ * Centralized type definitions used across the application
+ */
+
+// Base F1 Data Types
+export type TeamItem = {
+  id: string;
+  name: string;
+  car?: string;
+  points: number;
+};
+
+export type DriverItem = {
+  id: string;
+  name: string;
+  team: string;
+  points: number;
+};
+
+// API Response Types
+export type DriverStanding = {
+  position: number;
+  driver: string;
+  team: string;
+  points: number;
+};
+
+export type ConstructorStanding = {
+  position: number;
+  name: string;
+  points: number;
+};
+
+export type RaceResult = {
+  id: string;
+  name: string;
+  country: string;
+  flag: string;
+  winningDriver: string;
+  laps: number;
+  time: string;
+  team: string;
+  date: string;
+};
+
+// UI State Types
+export type TabType = 'Teams' | 'Drivers' | 'Races';
+
+export type LoadingState = {
+  isLoading: boolean;
+  hasError: boolean;
+  errorMessage?: string;
+};
+
+// API Response Wrapper
+export type ApiResponse<T> = {
+  data: T;
+  success: boolean;
+  error?: string;
+};
