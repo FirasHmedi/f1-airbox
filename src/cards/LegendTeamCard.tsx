@@ -3,26 +3,29 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface LegendTeamCardProps {
-  legendTeamName: string;
-  nbWdc: string;
-  nbWcc: string;
-  wins: string;
-  podiums: string;
-  poles: string;
-  legendTeamColor: string;
-  legendTeamImageUrl: string;
+  legendTeam: {
+    readonly legendTeamName: string;
+    readonly nbWdc: string;
+    readonly nbWcc: string;
+    readonly wins: string;
+    readonly podiums: string;
+    readonly poles: string;
+    readonly legendTeamColor: string;
+    readonly legendTeamImageUrl: string;
+  };
 }
 
-const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
-  legendTeamName,
-  nbWdc,
-  nbWcc,
-  wins,
-  podiums,
-  poles,
-  legendTeamColor,
-  legendTeamImageUrl,
-}) => {
+const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
+  const {
+    legendTeamName,
+    nbWdc,
+    nbWcc,
+    wins,
+    podiums,
+    poles,
+    legendTeamColor,
+    legendTeamImageUrl,
+  } = legendTeam;
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>

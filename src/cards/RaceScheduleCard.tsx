@@ -3,31 +3,36 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Session {
-  date: string;
-  day: string;
-  title: string;
-  time: string;
+  readonly date: string;
+  readonly day: string;
+  readonly title: string;
+  readonly time: string;
 }
 
 interface RaceScheduleCardProps {
-  race: string;
-  location: string;
-  dateRange: string;
-  sessions: Session[];
-  raceDay: string;
-  raceNumber: string;
-  circuitImageUrl: string;
+  raceSchedule: {
+    readonly race: string;
+    readonly location: string;
+    readonly dateRange: string;
+    readonly sessions: readonly Session[];
+    readonly raceDay: string;
+    readonly raceNumber: string;
+    readonly circuitImageUrl: string;
+  };
 }
 
 const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
-  race,
-  location,
-  dateRange,
-  sessions,
-  raceNumber,
-  raceDay,
-  circuitImageUrl,
+  raceSchedule,
 }) => {
+  const {
+    race,
+    location,
+    dateRange,
+    sessions,
+    raceNumber,
+    raceDay,
+    circuitImageUrl,
+  } = raceSchedule;
   return (
     <TouchableOpacity style={styles.card}>
       {/* Left Part (Race info) */}

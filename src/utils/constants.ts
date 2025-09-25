@@ -200,3 +200,98 @@ export const CONSTRUCTOR_COLORS: { [key: string]: string } = {
   'Haas F1 Team': '#FFFFFF', // White
   'Alpine F1 Team': '#FF87BC', // Pink
 } as const;
+
+// HomeScreen Mock Data
+export const MOCK_RACE_SCHEDULE = {
+  race: 'BAHRAIN',
+  location: 'SAKHIR',
+  dateRange: '03 - 05 MAR',
+  raceNumber: '06',
+  raceDay: '30 APR 03:30 AM',
+  circuitImageUrl: '../assets/img/bahrain.png',
+  sessions: [
+    {
+      date: '20',
+      day: 'FRI',
+      title: 'Practice 1',
+      time: '03:30 AM - 04:30 AM',
+    },
+    {
+      date: '20',
+      day: 'FRI',
+      title: 'Qualifying 1',
+      time: '03:30 AM - 04:30 AM',
+    },
+    {
+      date: '21',
+      day: 'SAT',
+      title: 'Practice 2',
+      time: '03:30 AM - 04:30 AM',
+    },
+    {
+      date: '21',
+      day: 'SAT',
+      title: 'Sprint',
+      time: '03:30 AM - 04:30 AM',
+    },
+  ],
+} as const;
+
+export const MOCK_TEAM_DATA = {
+  teamName: 'Ferrari',
+  teamCar: 'SF-25',
+  drivers: [
+    { name: 'Charles Leclerc', code: 'LEC' },
+    { name: 'Lewis Hamilton', code: 'HAM' },
+  ],
+  position: '03',
+  points: '286',
+  wins: '0',
+  podiums: '5',
+  poles: '1',
+  teamColor: 'red',
+  teamImageUrl: '../assets/img/sf250.jpg',
+} as const;
+
+export const MOCK_DRIVER_DATA = {
+  DriverName: 'ALB',
+  DriverNumber: '23',
+  TeamName: 'Williams',
+  position: '03',
+  points: '286',
+  wins: '0',
+  podiums: '5',
+  poles: '1',
+  DriverColor: '#0066CA',
+  driverImageUrl: '../assets/img/alex-albon.jpg',
+} as const;
+
+export const MOCK_LEGEND_DRIVER_DATA = {
+  legendFirstName: 'Aryton',
+  legendLastName: 'SENNA',
+  nbWdc: '3',
+  careerPoints: '3094',
+  wins: '53',
+  podiums: '126',
+  poles: '69',
+  legendColor: 'gold',
+  legendImageUrl: '../assets/img/senna.jpg',
+} as const;
+
+export const MOCK_LEGEND_TEAM_DATA = {
+  legendTeamName: 'FERRARI',
+  nbWdc: '15',
+  nbWcc: '16',
+  wins: '250',
+  podiums: '621',
+  poles: '590',
+  legendTeamColor: 'red',
+  legendTeamImageUrl: '../assets/img/ferrari.jpg',
+} as const;
+
+export const MOCK_QUOTE_DATA = {
+  text:
+    F1_QUOTES.find(quote => quote.driver === 'Ayrton Senna')?.quote ||
+    "If you no longer go for a gap that exists, you're no longer a racing driver",
+  driverName: 'Ayrton Senna',
+} as const;

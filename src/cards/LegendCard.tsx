@@ -3,28 +3,31 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface LegendCardProps {
-  legendFirstName: string;
-  legendLastName: string;
-  nbWdc: string;
-  careerPoints: string;
-  wins: string;
-  podiums: string;
-  poles: string;
-  legendColor: string;
-  legendImageUrl: string;
+  legendDriver: {
+    readonly legendFirstName: string;
+    readonly legendLastName: string;
+    readonly nbWdc: string;
+    readonly careerPoints: string;
+    readonly wins: string;
+    readonly podiums: string;
+    readonly poles: string;
+    readonly legendColor: string;
+    readonly legendImageUrl: string;
+  };
 }
 
-const LegendCard: React.FC<LegendCardProps> = ({
-  legendFirstName,
-  legendLastName,
-  nbWdc,
-  careerPoints,
-  wins,
-  podiums,
-  poles,
-  legendColor,
-  legendImageUrl,
-}) => {
+const LegendCard: React.FC<LegendCardProps> = ({ legendDriver }) => {
+  const {
+    legendFirstName,
+    legendLastName,
+    nbWdc,
+    careerPoints,
+    wins,
+    podiums,
+    poles,
+    legendColor,
+    legendImageUrl,
+  } = legendDriver;
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>

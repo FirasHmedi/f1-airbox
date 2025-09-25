@@ -3,22 +3,21 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface RaceCountdownCardProps {
-  race: string;
-  location: string;
-  dateRange: string;
-  raceDay: string;
-  raceNumber: string;
-  circuitImageUrl: string;
+  raceCountdown: {
+    readonly race: string;
+    readonly location: string;
+    readonly dateRange: string;
+    readonly raceDay: string;
+    readonly raceNumber: string;
+    readonly circuitImageUrl: string;
+  };
 }
 
 const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
-  race,
-  location,
-  dateRange,
-  raceNumber,
-  raceDay,
-  circuitImageUrl,
+  raceCountdown,
 }) => {
+  const { race, location, dateRange, raceNumber, raceDay, circuitImageUrl } =
+    raceCountdown;
   return (
     <TouchableOpacity style={styles.card}>
       {/* Left Part (Race info) */}

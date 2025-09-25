@@ -1,12 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-interface Quote {
-  text: string;
-  driverName: string;
+interface QuoteCardProps {
+  quoteData: {
+    readonly text: string;
+    readonly driverName: string;
+  };
 }
 
-const QuoteCard: React.FC<Quote> = ({ text, driverName }) => {
+const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
+  const { text, driverName } = quoteData;
   return (
     <TouchableOpacity style={styles.card}>
       <Text style={styles.text}>"{text}"</Text>

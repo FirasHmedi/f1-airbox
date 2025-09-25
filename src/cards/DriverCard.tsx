@@ -3,30 +3,33 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface DriverCardProps {
-  DriverName: string;
-  DriverNumber: string;
-  TeamName: string;
-  position: string;
-  points: string;
-  wins: string;
-  podiums: string;
-  poles: string;
-  DriverColor: string;
-  driverImageUrl: string;
+  driverData: {
+    readonly DriverName: string;
+    readonly DriverNumber: string;
+    readonly TeamName: string;
+    readonly position: string;
+    readonly points: string;
+    readonly wins: string;
+    readonly podiums: string;
+    readonly poles: string;
+    readonly DriverColor: string;
+    readonly driverImageUrl: string;
+  };
 }
 
-const DriverCard: React.FC<DriverCardProps> = ({
-  DriverName,
-  DriverNumber,
-  TeamName,
-  position,
-  points,
-  wins,
-  podiums,
-  poles,
-  DriverColor,
-  driverImageUrl,
-}) => {
+const DriverCard: React.FC<DriverCardProps> = ({ driverData }) => {
+  const {
+    DriverName,
+    DriverNumber,
+    TeamName,
+    position,
+    points,
+    wins,
+    podiums,
+    poles,
+    DriverColor,
+    driverImageUrl,
+  } = driverData;
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
