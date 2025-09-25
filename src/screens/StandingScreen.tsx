@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   FlatList,
-  ImageBackground,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import {
   fetchDriverStandings,
   fetchRaceResults,
 } from '../api/standings';
+import { CONSTRUCTOR_COLORS, DRIVER_FLAGS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { formatPoints } from '../utils/helpers';
 import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
@@ -25,8 +25,11 @@ const StandingScreen = () => {
   const [races, setRaces] = useState<RaceResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [isApiData, setIsApiData] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
+    if (hasFetched) return; // Only fetch once
+
     setLoading(true);
     Promise.all([
       fetchConstructorStandings(),
@@ -59,16 +62,24 @@ const StandingScreen = () => {
           setRaces(racesData);
           setIsApiData(true);
         }
+        setHasFetched(true);
       })
       .catch(() => {
         // Keep fallback data, isApiData stays false
+        setHasFetched(true);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [hasFetched]);
 
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
     <TouchableOpacity style={styles.card}>
       <Text style={styles.rank}>{item.id}</Text>
+      <View
+        style={[
+          styles.teamColorCircle,
+          { backgroundColor: CONSTRUCTOR_COLORS[item.name] || '#666' },
+        ]}
+      />
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{item.name}</Text>
         {!!item.car && <Text style={styles.subtitle}>{item.car}</Text>}
@@ -82,6 +93,7 @@ const StandingScreen = () => {
   const renderDriverItem = ({ item }: { item: DriverItem }) => (
     <TouchableOpacity style={styles.card}>
       <Text style={styles.rank}>#{item.id}</Text>
+      <Text style={styles.flag}>{DRIVER_FLAGS[item.name] || '🏁'}</Text>
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{item.name}</Text>
         <Text style={styles.subtitle}>{item.team}</Text>
@@ -126,12 +138,10 @@ const StandingScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header with Background */}
-      <ImageBackground
-        source={require('../assets/img/alex-albon.jpg')}
-        style={styles.headerBackground}
-        imageStyle={styles.headerImage}
-      >
-        <Text style={styles.headerText}>Standings</Text>
+      <View style={styles.headerBackground}>
+        <View style={styles.headerContent}>
+          <Text style={styles.headerText}>Standings</Text>
+        </View>
         <View style={styles.tabContainer}>
           <TouchableOpacity
             style={[styles.tab, activeTab === 'Drivers' && styles.activeTab]}
@@ -173,7 +183,7 @@ const StandingScreen = () => {
             </Text>
           </TouchableOpacity>
         </View>
-      </ImageBackground>
+      </View>
 
       {/* Tabs */}
 
@@ -198,7 +208,7 @@ const StandingScreen = () => {
         />
       ) : (
         <FlatList
-          data={races}
+          data={races.slice().reverse()}
           keyExtractor={item => item.id}
           renderItem={renderRaceItem}
           contentContainerStyle={{ paddingVertical: 20 }}
@@ -214,14 +224,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   headerBackground: {
-    height: 320,
     justifyContent: 'flex-start',
     paddingHorizontal: 40,
-    paddingVertical: 25,
+    paddingTop: 50,
+    paddingBottom: 8,
+    backgroundColor: '#1a1a1a',
   },
-  headerImage: {
-    resizeMode: 'cover',
-    opacity: 0.9,
+  headerContent: {
+    paddingTop: 10,
   },
   headerText: {
     fontSize: 22,
@@ -232,14 +242,14 @@ const styles = StyleSheet.create({
   tabContainer: {
     flexDirection: 'row',
     backgroundColor: '#222',
-    borderRadius: 30,
-    margin: 16,
-    padding: 4,
+    borderRadius: 25,
+    margin: 12,
+    padding: 2,
   },
   tab: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 25,
+    paddingVertical: 4,
+    borderRadius: 20,
     alignItems: 'center',
   },
   activeTab: {
@@ -272,6 +282,16 @@ const styles = StyleSheet.create({
     color: '#AAAAAA',
     marginRight: 12,
     fontWeight: 'bold',
+  },
+  teamColorCircle: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    marginRight: 12,
+  },
+  flag: {
+    fontSize: 24,
+    marginRight: 12,
   },
   title: {
     fontSize: 16,
