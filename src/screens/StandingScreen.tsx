@@ -40,7 +40,7 @@ const StandingScreen = () => {
               id: String(t.position),
               name: t.name,
               points: t.points,
-            })),
+            }))
           );
           setIsApiData(true);
         }
@@ -51,7 +51,7 @@ const StandingScreen = () => {
               name: d.driver,
               team: d.team,
               points: d.points,
-            })),
+            }))
           );
           setIsApiData(true);
         }

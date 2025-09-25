@@ -10,17 +10,17 @@ import { ConstructorStanding, DriverStanding } from './types';
  * Parses HTML table rows to extract driver standings
  */
 export const parseDriverStandingsFromHTML = (
-  html: string,
+  html: string
 ): DriverStanding[] => {
   const standings: DriverStanding[] = [];
   const driverRows =
     html.match(
-      /<tr class="hover:bg-secondary\/10 transition">[\s\S]*?<\/tr>/g,
+      /<tr class="hover:bg-secondary\/10 transition">[\s\S]*?<\/tr>/g
     ) || [];
 
   driverRows.forEach(row => {
     const positionMatch = row.match(
-      /<td class="py-5 px-3 font-medium">(\d+)<\/td>/,
+      /<td class="py-5 px-3 font-medium">(\d+)<\/td>/
     );
     const driverMatch = row.match(/<td class="px-3">([^<]+)<\/td>/);
     const teamMatch = row.match(/<td class="px-3">([^<]+)<\/td>/g);
@@ -44,17 +44,17 @@ export const parseDriverStandingsFromHTML = (
  * Parses HTML table rows to extract constructor standings
  */
 export const parseConstructorStandingsFromHTML = (
-  html: string,
+  html: string
 ): ConstructorStanding[] => {
   const standings: ConstructorStanding[] = [];
   const teamRows =
     html.match(
-      /<tr class="hover:bg-secondary\/10 transition">[\s\S]*?<\/tr>/g,
+      /<tr class="hover:bg-secondary\/10 transition">[\s\S]*?<\/tr>/g
     ) || [];
 
   teamRows.forEach(row => {
     const positionMatch = row.match(
-      /<td class="py-5 px-3 font-medium">(\d+)<\/td>/,
+      /<td class="py-5 px-3 font-medium">(\d+)<\/td>/
     );
     const teamMatch = row.match(/<td class="px-3">([^<]+)<\/td>/);
     const pointsMatch = row.match(/<td class="px-3 font-semibold">(\d+)<\/td>/);
@@ -110,7 +110,7 @@ export const transformDriverStandings = (standings: DriverStanding[]) => {
  * Transforms API data to UI format
  */
 export const transformConstructorStandings = (
-  standings: ConstructorStanding[],
+  standings: ConstructorStanding[]
 ) => {
   return standings.map(standing => ({
     id: String(standing.position),

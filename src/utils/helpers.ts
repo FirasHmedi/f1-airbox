@@ -10,7 +10,7 @@ import { ApiResponse } from './types';
  * Simulates API delay for better UX
  */
 export const simulateApiDelay = (
-  delay: number = API_CONFIG.SIMULATED_DELAY,
+  delay: number = API_CONFIG.SIMULATED_DELAY
 ): Promise<void> => {
   return new Promise(resolve => setTimeout(resolve, delay));
 };
@@ -50,7 +50,7 @@ export const formatDate = (dateString: string): string => {
 export const createApiResponse = <T>(
   data: T,
   success: boolean = true,
-  error?: string,
+  error?: string
 ): ApiResponse<T> => ({
   data,
   success,
@@ -93,7 +93,7 @@ export const generateId = (prefix: string = 'item'): string => {
  */
 export const debounce = <T extends (...args: any[]) => any>(
   func: T,
-  delay: number,
+  delay: number
 ): ((...args: Parameters<T>) => void) => {
   let timeoutId: ReturnType<typeof setTimeout>;
   return (...args: Parameters<T>) => {

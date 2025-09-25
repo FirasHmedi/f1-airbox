@@ -18,7 +18,7 @@ async function testLiveF1APIDirect() {
   console.log('🌐 Testing live.f1api.dev API directly...');
   try {
     const response = await fetch(
-      'https://live.f1api.dev/2025/standings/drivers',
+      'https://live.f1api.dev/2025/standings/drivers'
     );
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -26,7 +26,7 @@ async function testLiveF1APIDirect() {
 
     const html = await response.text();
     console.log(
-      `✅ live.f1api.dev API is accessible - received ${html.length} characters`,
+      `✅ live.f1api.dev API is accessible - received ${html.length} characters`
     );
 
     // Check if we can find driver standings in the HTML
@@ -51,16 +51,16 @@ async function testOurAPI() {
   try {
     console.log('📊 Testing Driver Standings API...');
     const driversResponse = await fetch(
-      'https://live.f1api.dev/2025/standings/drivers',
+      'https://live.f1api.dev/2025/standings/drivers'
     );
     if (!driversResponse.ok) {
       throw new Error(
-        `HTTP ${driversResponse.status}: ${driversResponse.statusText}`,
+        `HTTP ${driversResponse.status}: ${driversResponse.statusText}`
       );
     }
     const driversHtml = await driversResponse.text();
     console.log(
-      `✅ Successfully fetched driver standings HTML (${driversHtml.length} chars)`,
+      `✅ Successfully fetched driver standings HTML (${driversHtml.length} chars)`
     );
 
     // Check for key drivers in the HTML
@@ -70,22 +70,22 @@ async function testOurAPI() {
 
     if (hasOscarPiastri && hasLandoNorris && hasMaxVerstappen) {
       console.log(
-        '✅ Found key drivers: Oscar Piastri, Lando Norris, Max Verstappen',
+        '✅ Found key drivers: Oscar Piastri, Lando Norris, Max Verstappen'
       );
     }
 
     console.log('\n📊 Testing Constructor Standings API...');
     const constructorsResponse = await fetch(
-      'https://live.f1api.dev/2025/standings/teams',
+      'https://live.f1api.dev/2025/standings/teams'
     );
     if (!constructorsResponse.ok) {
       throw new Error(
-        `HTTP ${constructorsResponse.status}: ${constructorsResponse.statusText}`,
+        `HTTP ${constructorsResponse.status}: ${constructorsResponse.statusText}`
       );
     }
     const constructorsHtml = await constructorsResponse.text();
     console.log(
-      `✅ Successfully fetched constructor standings HTML (${constructorsHtml.length} chars)`,
+      `✅ Successfully fetched constructor standings HTML (${constructorsHtml.length} chars)`
     );
 
     // Check for key teams in the HTML
@@ -113,7 +113,7 @@ async function testOurAPI() {
 
     console.log('✅ Race results structure validated:');
     console.log(
-      `  Sample: ${sampleRace.flag} ${sampleRace.name} - Winner: ${sampleRace.winningDriver} (${sampleRace.team})`,
+      `  Sample: ${sampleRace.flag} ${sampleRace.name} - Winner: ${sampleRace.winningDriver} (${sampleRace.team})`
     );
 
     return true;
@@ -132,7 +132,7 @@ async function runAllTests() {
   ]);
 
   const passed = results.filter(
-    result => result.status === 'fulfilled' && result.value === true,
+    result => result.status === 'fulfilled' && result.value === true
   ).length;
   const total = results.length;
 
