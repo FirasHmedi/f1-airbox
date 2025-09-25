@@ -1,6 +1,6 @@
 // RaceScheduleCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet, Image,TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Session {
   date: string;

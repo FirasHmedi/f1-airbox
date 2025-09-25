@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text, StyleSheet,TouchableOpacity } from "react-native";
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Quote {
   text: string;
@@ -20,12 +20,12 @@ const QuoteCard: React.FC<Quote> = ({ text, driverName }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#1C1C1E",
+    backgroundColor: '#1C1C1E',
     borderRadius: 15,
     padding: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 6,
@@ -33,24 +33,24 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   text: {
-    color: "#fff",
+    color: '#fff',
     fontSize: 20,
-    fontStyle: "italic",
-    textAlign: "center",
+    fontStyle: 'italic',
+    textAlign: 'center',
     lineHeight: 28,
     marginBottom: 15,
   },
   divider: {
-    width: "40%",
+    width: '40%',
     height: 2,
-    backgroundColor: "#FFD700",
+    backgroundColor: '#FFD700',
     marginVertical: 10,
     borderRadius: 2,
   },
   driverName: {
-    color: "#FFD700",
+    color: '#FFD700',
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 });
 

@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet,ScrollView } from 'react-native';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 const ProfileScreen = () => {
   return (
@@ -13,9 +20,9 @@ const ProfileScreen = () => {
           />
         </TouchableOpacity>
         <View style={styles.userInfo}>
-        <Text style={styles.name}>Hani</Text>
-        <Text style={styles.username}>@Hani.deghais</Text>
-      </View>
+          <Text style={styles.name}>Hani</Text>
+          <Text style={styles.username}>@Hani.deghais</Text>
+        </View>
         <View style={styles.headerIcons}>
           <TouchableOpacity>
             <Text style={styles.icon}>🌐</Text>
@@ -76,7 +83,8 @@ const ProfileScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Help and Support</Text>
         <Text style={styles.sectionDescription}>
-          If you're loving our app or have any issues? Reach out to us using the channels below.
+          If you're loving our app or have any issues? Reach out to us using the
+          channels below.
         </Text>
         <TouchableOpacity style={styles.supportItem}>
           <Text style={styles.supportText}>Mail</Text>
@@ -245,7 +253,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF4500',
     padding: 15,
     margin: 20,
-    marginBottom:50,
+    marginBottom: 50,
     borderRadius: 10,
     alignItems: 'center',
   },

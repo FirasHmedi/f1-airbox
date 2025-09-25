@@ -11,3 +11,27 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   };
 });
+
+// Mock React Navigation to avoid ESM parsing in tests
+jest.mock('@react-navigation/native', () => {
+  const React = require('react');
+  return {
+    NavigationContainer: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children),
+  };
+});
+
+jest.mock('@react-navigation/bottom-tabs', () => {
+  const React = require('react');
+  return {
+    createBottomTabNavigator: () => ({
+      Navigator: ({ children }: { children?: React.ReactNode }) =>
+        React.createElement(React.Fragment, null, children),
+      Screen: ({ children }: { children?: React.ReactNode }) =>
+        React.createElement(React.Fragment, null, children),
+    }),
+  };
+});
+
+// Mock vector icons (native module)
+jest.mock('react-native-vector-icons/Ionicons', () => 'Icon');

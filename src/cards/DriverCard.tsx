@@ -1,19 +1,18 @@
 // DriverWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image,TouchableOpacity } from 'react-native';
-
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface DriverCardProps {
   DriverName: string;
   DriverNumber: string;
-  TeamName:string; 
+  TeamName: string;
   position: string;
   points: string;
   wins: string;
   podiums: string;
   poles: string;
   DriverColor: string;
-  driverImageUrl:string;
+  driverImageUrl: string;
 }
 
 const DriverCard: React.FC<DriverCardProps> = ({
@@ -31,7 +30,7 @@ const DriverCard: React.FC<DriverCardProps> = ({
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
-      <Image
+        <Image
           source={require('../assets/img/alex-albon.jpg')}
           style={styles.DriverImage}
         />
@@ -39,9 +38,11 @@ const DriverCard: React.FC<DriverCardProps> = ({
       <View style={styles.right}>
         <View>
           <Text style={styles.DriverName}>{DriverName}</Text>
-          <View  style={styles.drivers}>
-            <Text style={[styles.CarName, { color: DriverColor }]} >{DriverNumber}</Text> 
-            <Text  style={styles.CarName} >{TeamName} </Text> 
+          <View style={styles.drivers}>
+            <Text style={[styles.CarName, { color: DriverColor }]}>
+              {DriverNumber}
+            </Text>
+            <Text style={styles.CarName}>{TeamName} </Text>
           </View>
         </View>
         <View style={styles.statsRow}>
@@ -50,7 +51,9 @@ const DriverCard: React.FC<DriverCardProps> = ({
             <Text style={styles.statLabel}>POS</Text>
           </View>
           <View style={styles.statContainer}>
-            <Text style={[styles.statValue, { color: DriverColor }]} >{points}</Text>
+            <Text style={[styles.statValue, { color: DriverColor }]}>
+              {points}
+            </Text>
             <Text style={styles.statLabel}>PTS</Text>
           </View>
         </View>
@@ -97,10 +100,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
   },
-  DriverImage:{
+  DriverImage: {
     width: '100%',
-    height: "100%",
-    borderRadius:10
+    height: '100%',
+    borderRadius: 10,
   },
   DriverName: {
     color: '#FFFFFF',
@@ -110,23 +113,23 @@ const styles = StyleSheet.create({
   },
   drivers: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   CarName: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
-    marginRight:5
+    marginRight: 5,
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: "60%",
+    width: '60%',
     marginBottom: 15,
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd:15
+    marginEnd: 15,
   },
   statValue: {
     color: '#FFFFFF',

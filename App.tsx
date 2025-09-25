@@ -1,23 +1,22 @@
-
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View,ScrollView,Text } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { NavigationContainer } from '@react-navigation/native';
+import React from 'react';
+import { StatusBar, View } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Icon from 'react-native-vector-icons/Ionicons';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import RankingScreen from './src/screens/RankingScreen';
-const Tab = createBottomTabNavigator();
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
 
+const Tab = createBottomTabNavigator();
+
+function App() {
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+    <SafeAreaProvider testID="app-root">
+      <StatusBar barStyle={'dark-content'} />
       <AppContent />
     </SafeAreaProvider>
   );
@@ -27,34 +26,34 @@ function AppContent() {
   const safeAreaInsets = useSafeAreaInsets();
 
   return (
-    <NavigationContainer >
-    <Tab.Navigator 
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#000',   
-          borderTopWidth: 0,          
-          height: 70,                 
-        },
-        tabBarIcon: ({ color, size }) => {
-          let iconName = '';
-          if (route.name === 'Home') iconName = 'home';
-          else if (route.name === 'Ranking') iconName = 'ranking';
-          else if (route.name === 'Profile') iconName = 'person';
-          return ;
-        },
-        tabBarActiveTintColor: '#fff',
-        tabBarInactiveTintColor: 'gray',
-      })}
-    >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Ranking" component={RankingScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
-    </Tab.Navigator>
-  </NavigationContainer>
+    <View testID="app-root" style={{ flex: 1 }}>
+      <NavigationContainer>
+        <Tab.Navigator
+          screenOptions={({ route }) => ({
+            headerShown: false,
+            tabBarStyle: {
+              backgroundColor: '#000',
+              borderTopWidth: 0,
+              height: 70,
+            },
+            tabBarIcon: ({ color, size }) => {
+              let iconName = '';
+              if (route.name === 'Home') iconName = 'home';
+              else if (route.name === 'Ranking') iconName = 'trophy';
+              else if (route.name === 'Profile') iconName = 'person';
+              return <Icon name={iconName} color={color} size={size} />;
+            },
+            tabBarActiveTintColor: '#fff',
+            tabBarInactiveTintColor: 'gray',
+          })}
+        >
+          <Tab.Screen name="Home" component={HomeScreen} />
+          <Tab.Screen name="Ranking" component={RankingScreen} />
+          <Tab.Screen name="Profile" component={ProfileScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </View>
   );
 }
-
-
 
 export default App;

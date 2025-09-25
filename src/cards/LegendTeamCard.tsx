@@ -1,7 +1,6 @@
 // LegendTeamWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image,TouchableOpacity } from 'react-native';
-
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface LegendTeamCardProps {
   legendTeamName: string;
@@ -11,7 +10,7 @@ interface LegendTeamCardProps {
   podiums: string;
   poles: string;
   legendTeamColor: string;
-  legendTeamImageUrl:string;
+  legendTeamImageUrl: string;
 }
 
 const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
@@ -27,7 +26,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
-      <Image
+        <Image
           source={require('../assets/img/ferrari.jpg')}
           style={styles.LegendTeamImage}
         />
@@ -42,7 +41,9 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
             <Text style={styles.statLabel}>WDC</Text>
           </View>
           <View style={styles.statContainer}>
-            <Text style={[styles.statValue, { color: legendTeamColor }]} >{nbWcc}</Text>
+            <Text style={[styles.statValue, { color: legendTeamColor }]}>
+              {nbWcc}
+            </Text>
             <Text style={styles.statLabel}>WCC</Text>
           </View>
         </View>
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 250,
-    overflow: 'hidden', 
+    overflow: 'hidden',
   },
   left: {
     width: '55%',
@@ -93,10 +94,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
   },
-  LegendTeamImage:{
+  LegendTeamImage: {
     width: '100%',
-    height: "100%",
-    borderRadius:10
+    height: '100%',
+    borderRadius: 10,
   },
   LegendTeamName: {
     color: '#FFFFFF',
@@ -106,23 +107,23 @@ const styles = StyleSheet.create({
   },
   LegendTeams: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   CarName: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
-    marginRight:5
+    marginRight: 5,
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: "60%",
+    width: '60%',
     marginBottom: 15,
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd:15
+    marginEnd: 15,
   },
   statValue: {
     color: '#FFFFFF',
@@ -157,12 +158,11 @@ const styles = StyleSheet.create({
   },
   proTag: {
     position: 'absolute',
-    top: "6%",  // Adjust this value to move the tag up or down
-    right: "-10%", // Adjust this value to move the tag left or right
-    backgroundColor: "red", // Gold color
+    top: '6%', // Adjust this value to move the tag up or down
+    right: '-10%', // Adjust this value to move the tag left or right
+    backgroundColor: 'red', // Gold color
     paddingHorizontal: 30,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
-    
   },
   proText: {
     color: '#fff',

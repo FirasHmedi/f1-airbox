@@ -1,6 +1,6 @@
 // TeamWidgetCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet,Image,TouchableOpacity} from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Driver {
   name: string;
@@ -35,7 +35,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
-      <Image
+        <Image
           source={require('../assets/img/sf250.jpg')}
           style={styles.TeamImage}
         />
@@ -43,9 +43,13 @@ const TeamCard: React.FC<TeamCardProps> = ({
       <View style={styles.right}>
         <View>
           <Text style={styles.teamName}>{teamName}</Text>
-          <View  style={styles.drivers}>
-            <Text style={[styles.CarName, { color: teamColor }]} >{teamCar}</Text> 
-            <Text  style={styles.CarName} >{drivers.map(driver => driver.code).join(' | ')} </Text> 
+          <View style={styles.drivers}>
+            <Text style={[styles.CarName, { color: teamColor }]}>
+              {teamCar}
+            </Text>
+            <Text style={styles.CarName}>
+              {drivers.map(driver => driver.code).join(' | ')}{' '}
+            </Text>
           </View>
         </View>
         <View style={styles.statsRow}>
@@ -54,7 +58,9 @@ const TeamCard: React.FC<TeamCardProps> = ({
             <Text style={styles.statLabel}>POS</Text>
           </View>
           <View style={styles.statContainer}>
-            <Text style={[styles.statValue, { color: teamColor }]} >{points}</Text>
+            <Text style={[styles.statValue, { color: teamColor }]}>
+              {points}
+            </Text>
             <Text style={styles.statLabel}>PTS</Text>
           </View>
         </View>
@@ -101,10 +107,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
   },
-  TeamImage:{
+  TeamImage: {
     width: '100%',
-    height: "100%",
-    borderRadius:10
+    height: '100%',
+    borderRadius: 10,
   },
   teamName: {
     color: '#FFFFFF',
@@ -114,23 +120,23 @@ const styles = StyleSheet.create({
   },
   drivers: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   CarName: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
-    marginRight:5
+    marginRight: 5,
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: "60%",
+    width: '60%',
     marginBottom: 15,
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd:15
+    marginEnd: 15,
   },
   statValue: {
     color: '#FFFFFF',

@@ -1,7 +1,6 @@
 // RaceCountdownCard.tsx
 import React from 'react';
-import { View, Text, StyleSheet, Image,TouchableOpacity } from 'react-native';
-
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface RaceCountdownCardProps {
   race: string;
@@ -44,19 +43,18 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
 
       {/* Right Part (Sessions) */}
       <View style={styles.right}>
-        
-          <View  style={styles.timeContainer}>
-              <Text style={styles.timeValue}>07</Text>
-              <Text style={styles.timeLabel}>Days</Text>
-          </View>
-          <View  style={styles.timeContainer}>
-              <Text style={styles.timeValue}>15</Text>
-              <Text style={styles.timeLabel}>hrs</Text>
-          </View>
-          <View  style={styles.timeContainer}>
-              <Text style={styles.timeValue}>50</Text>
-              <Text style={styles.timeLabel}>mins</Text>
-          </View>
+        <View style={styles.timeContainer}>
+          <Text style={styles.timeValue}>07</Text>
+          <Text style={styles.timeLabel}>Days</Text>
+        </View>
+        <View style={styles.timeContainer}>
+          <Text style={styles.timeValue}>15</Text>
+          <Text style={styles.timeLabel}>hrs</Text>
+        </View>
+        <View style={styles.timeContainer}>
+          <Text style={styles.timeValue}>50</Text>
+          <Text style={styles.timeLabel}>mins</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -132,24 +130,24 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
-  
+
   timeContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
     marginBottom: 15,
   },
- 
+
   timeValue: {
     color: '#FFFFFF',
     fontSize: 40,
     fontWeight: 900,
-    marginEnd:10
+    marginEnd: 10,
   },
   timeLabel: {
     color: '#FFFFFF',
     fontSize: 25,
-    fontWeight:'bold'
+    fontWeight: 'bold',
   },
 });
 
