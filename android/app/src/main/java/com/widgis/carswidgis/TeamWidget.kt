@@ -19,9 +19,9 @@ class TeamWidget : AppWidgetProvider() {
             val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
             
             // Determine if we should use small layout (no image)
-            // Small layout for widgets smaller than 250dp x 120dp
-            // This ensures the big layout is used for the starting size and most resizes
-            val isSmallLayout = minWidth < 250 || minHeight < 120
+            // Small layout for widgets smaller than 300dp x 150dp
+            // This ensures small layout is used by default for most widget sizes
+            val isSmallLayout = minWidth < 350 || minHeight < 150
             
             val layoutRes = if (isSmallLayout) R.layout.team_widget_small else R.layout.team_widget
             val views = RemoteViews(context.packageName, layoutRes)

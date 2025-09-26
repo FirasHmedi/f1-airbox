@@ -6,7 +6,7 @@
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/ferrari"
     android:description="@string/team_widget_description"
-    android:minWidth="300dp"
-    android:minHeight="150dp"
+    android:minWidth="150dp"
+    android:minHeight="80dp"
     android:maxWidth="400dp"
     android:maxHeight="200dp" />
