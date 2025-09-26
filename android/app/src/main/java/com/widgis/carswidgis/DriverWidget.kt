@@ -13,9 +13,19 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         for (appWidgetId in appWidgetIds) {
-            val views = RemoteViews(context.packageName, R.layout.driver_widget)
+            // Get widget size to determine which layout to use
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            
+            // Determine if we should use small layout (no image)
+            // Small layout for widgets smaller than 350dp x 150dp
+            val isSmallLayout = minWidth < 350 || minHeight < 150
+            
+            val layoutRes = if (isSmallLayout) R.layout.driver_widget_small else R.layout.driver_widget
+            val views = RemoteViews(context.packageName, layoutRes)
 
-            // Example static data for Alex Albon
+            // Set common data for both layouts
             views.setTextViewText(R.id.driverName, "ALEX ALBON")
             views.setTextViewText(R.id.driverNumber, "23")
             views.setTextViewText(R.id.teamName, "WILLIAMS")
@@ -24,10 +34,24 @@ class DriverWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.wins, "0")
             views.setTextViewText(R.id.podiums, "2")
             views.setTextViewText(R.id.poles, "0")
-            views.setImageViewResource(R.id.driverImage, R.drawable.alex_albon)
+            
+            // Only set image for large layout
+            if (!isSmallLayout) {
+                views.setImageViewResource(R.id.driverImage, R.drawable.alex_albon)
+            }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
+    }
+    
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        // Handle widget resize by updating the widget
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 }
 
