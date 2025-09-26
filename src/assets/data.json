@@ -1,0 +1,577 @@
+{
+  "standings": {
+    "drivers": [
+      {
+        "position": 1,
+        "driver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "points": 324
+      },
+      {
+        "position": 2,
+        "driver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "points": 299
+      },
+      {
+        "position": 3,
+        "driver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "points": 255
+      },
+      {
+        "position": 4,
+        "driver": "George Russell",
+        "team": "Mercedes Formula 1 Team",
+        "points": 212
+      },
+      {
+        "position": 5,
+        "driver": "Charles Leclerc",
+        "team": "Scuderia Ferrari",
+        "points": 165
+      },
+      {
+        "position": 6,
+        "driver": "Lewis Hamilton",
+        "team": "Scuderia Ferrari",
+        "points": 121
+      },
+      {
+        "position": 7,
+        "driver": "Andrea Kimi Antonelli",
+        "team": "Mercedes Formula 1 Team",
+        "points": 78
+      },
+      {
+        "position": 8,
+        "driver": "Alex Albon",
+        "team": "Williams Racing",
+        "points": 70
+      },
+      {
+        "position": 9,
+        "driver": "Isack Hadjar",
+        "team": "RB F1 Team",
+        "points": 39
+      },
+      {
+        "position": 10,
+        "driver": "Nico Hulkenberg",
+        "team": "Sauber F1 Team",
+        "points": 37
+      },
+      {
+        "position": 11,
+        "driver": "Lance Stroll",
+        "team": "Aston Martin F1 Team",
+        "points": 32
+      },
+      {
+        "position": 12,
+        "driver": "Carlos Sainz",
+        "team": "Williams Racing",
+        "points": 31
+      },
+      {
+        "position": 13,
+        "driver": "Liam Lawson",
+        "team": "RB F1 Team",
+        "points": 30
+      },
+      {
+        "position": 14,
+        "driver": "Fernando Alonso",
+        "team": "Aston Martin F1 Team",
+        "points": 30
+      },
+      {
+        "position": 15,
+        "driver": "Esteban Ocon",
+        "team": "Haas F1 Team",
+        "points": 28
+      },
+      {
+        "position": 16,
+        "driver": "Pierre Gasly",
+        "team": "Alpine F1 Team",
+        "points": 20
+      },
+      {
+        "position": 17,
+        "driver": "Yuki Tsunoda",
+        "team": "Red Bull Racing",
+        "points": 20
+      },
+      {
+        "position": 18,
+        "driver": "Gabriel Bortoleto",
+        "team": "Sauber F1 Team",
+        "points": 18
+      },
+      {
+        "position": 19,
+        "driver": "Oliver Bearman",
+        "team": "Haas F1 Team",
+        "points": 16
+      },
+      {
+        "position": 20,
+        "driver": "Franco Colapinto",
+        "team": "Alpine F1 Team",
+        "points": 0
+      },
+      {
+        "position": 21,
+        "driver": "Jack Doohan",
+        "team": "Alpine F1 Team",
+        "points": 0
+      }
+    ],
+    "constructors": [
+      {
+        "position": 1,
+        "name": "McLaren Formula 1 Team",
+        "points": 623
+      },
+      {
+        "position": 2,
+        "name": "Mercedes Formula 1 Team",
+        "points": 290
+      },
+      {
+        "position": 3,
+        "name": "Scuderia Ferrari",
+        "points": 286
+      },
+      {
+        "position": 4,
+        "name": "Red Bull Racing",
+        "points": 272
+      },
+      {
+        "position": 5,
+        "name": "Williams Racing",
+        "points": 101
+      },
+      {
+        "position": 6,
+        "name": "RB F1 Team",
+        "points": 72
+      },
+      {
+        "position": 7,
+        "name": "Aston Martin F1 Team",
+        "points": 62
+      },
+      {
+        "position": 8,
+        "name": "Sauber F1 Team",
+        "points": 55
+      },
+      {
+        "position": 9,
+        "name": "Haas F1 Team",
+        "points": 44
+      },
+      {
+        "position": 10,
+        "name": "Alpine F1 Team",
+        "points": 20
+      }
+    ],
+    "races": [
+      {
+        "id": "1",
+        "name": "Louis Vuitton Australian Grand Prix 2025 Race",
+        "country": "Australia",
+        "flag": "🇦🇺",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-03-16",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "2",
+        "name": "Heineken Chinese Grand Prix 2025 Race",
+        "country": "China",
+        "flag": "🇨🇳",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-03-23",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "3",
+        "name": "Lenovo Japanese Grand Prix 2025 Race",
+        "country": "Japan",
+        "flag": "🇯🇵",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-04-06",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "4",
+        "name": "Bahrain Grand Prix 2025 Race",
+        "country": "Bahrain",
+        "flag": "🇧🇭",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-04-13",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "5",
+        "name": "STC Saudi Arabian Grand Prix 2025 Race",
+        "country": "Saudi Arabia",
+        "flag": "🇸🇦",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-04-20",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "6",
+        "name": "CRYPTO.COM Miami Grand Prix 2025 Race",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-05-04",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "7",
+        "name": "AWS Gran Premio del Made in Italy e Dell Emilia-Romagna 2025 Race",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-05-18",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "8",
+        "name": "Grand Prix de Monaco 2025 Race",
+        "country": "Monaco",
+        "flag": "🇲🇨",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-05-25",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "9",
+        "name": "Aramco Gran Premio de España 2025 Race",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-06-01",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "10",
+        "name": "Pirelli Grand Prix Du Canada 2025 Race",
+        "country": "Canada",
+        "flag": "🇨🇦",
+        "winningDriver": "George Russell",
+        "team": "Mercedes Formula 1 Team",
+        "date": "2025-06-15",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "11",
+        "name": "MSC Cruises Austrian Grand Prix 2025 Race",
+        "country": "Austria",
+        "flag": "🇦🇹",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-06-29",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "12",
+        "name": "Qatar Airways British Grand Prix 2025 Race",
+        "country": "Great Britain",
+        "flag": "🇬🇧",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-07-06",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "13",
+        "name": "Belgian Grand Prix 2025 Race",
+        "country": "Belgium",
+        "flag": "🇧🇪",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-07-27",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "14",
+        "name": "Lenovo Hungarian Grand Prix 2025 Race",
+        "country": "Hungary",
+        "flag": "🇭🇺",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-08-03",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "15",
+        "name": "Heineken Dutch Grand Prix 2025 Race",
+        "country": "Netherlands",
+        "flag": "🇳🇱",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-08-31",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "16",
+        "name": "Pirelli Gran D&#39;Italia 2025 Race",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-09-07",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "17",
+        "name": "Qatar Airways Azerbaijan Grand Prix 2025 Race",
+        "country": "Azerbaijan",
+        "flag": "🇦🇿",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-09-21",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "18",
+        "name": "Singapore Airlines Singapore Grand Prix 2025",
+        "country": "Singapore",
+        "flag": "🇸🇬",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-10-05",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "19",
+        "name": "MSC Cruises United States Grand Prix 2025",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-10-19",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "20",
+        "name": "Gran Premio de La Ciudad de México 2025",
+        "country": "Mexico",
+        "flag": "🇲🇽",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-10-26",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "21",
+        "name": "MSC Cruises Grande Premio de Sao Paulo 2025",
+        "country": "Brazil",
+        "flag": "🇧🇷",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-09",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "22",
+        "name": "Heineken Las Vegas Grand Prix 2025",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-22",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "23",
+        "name": "Qatar Airways Qatar Grand Prix 2025",
+        "country": "Qatar",
+        "flag": "🇶🇦",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-30",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "24",
+        "name": "Etihad Airways Abu Dhabi Grand Prix 2025",
+        "country": "United Arab Emirates",
+        "flag": "🇦🇪",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-12-07",
+        "driverFlag": "🏁"
+      }
+    ]
+  },
+  "quotes": [
+    {
+      "driver": "Ayrton Senna",
+      "quote": "If you no longer go for a gap that exists, you're no longer a racing driver.",
+      "context": "After the controversial clash with Prost in 1990",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Ayrton Senna",
+      "quote": "Being second is to be the first of the ones who lose.",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Ayrton Senna",
+      "quote": "You commit yourself to such a level where there is no compromise.",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "Still I Rise.",
+      "context": "His personal motto, tattooed and often mentioned after adversity",
+      "driverFlag": "🇬🇧",
+      "category": "motivation"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "I'm not designed to come second or third… I'm designed to win.",
+      "driverFlag": "🇬🇧",
+      "category": "determination"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "The way I drive, the way I handle a car, is an expression of my inner feelings.",
+      "driverFlag": "🇬🇧",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "When you're not training, someone else is.",
+      "driverFlag": "🇬🇧",
+      "category": "motivation"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "Once something is a passion, the motivation is there.",
+      "driverFlag": "🇩🇪",
+      "category": "motivation"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "You win a race, it's history. You win a championship, it changes your life.",
+      "driverFlag": "🇩🇪",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "You don't expect to be at the top of the mountain the day you start climbing.",
+      "driverFlag": "🇩🇪",
+      "category": "determination"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "When I'm in the car, I forget everything else. It's just me and the machine.",
+      "driverFlag": "🇳🇱",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "They are so slow, it's unbelievable!",
+      "driverFlag": "🇳🇱",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "We can all be world champions if we had the best car.",
+      "context": "On criticism about car performance",
+      "driverFlag": "🇳🇱",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Kimi Räikkönen",
+      "quote": "Just leave me alone, I know what I'm doing",
+      "driverFlag": "🇫🇮",
+      "category": "funny"
+    },
+    {
+      "driver": "Kimi Räikkönen",
+      "quote": "Bwoah",
+      "driverFlag": "🇫🇮",
+      "category": "funny"
+    },
+    {
+      "driver": "Daniel Ricciardo",
+      "quote": "Sometimes you've just got to lick the stamp and send it.",
+      "driverFlag": "🇦🇺",
+      "category": "funny"
+    },
+    {
+      "driver": "Niki Lauda",
+      "quote": "There is no such thing as luck, only good preparation.",
+      "driverFlag": "🇦🇹",
+      "category": "motivation"
+    },
+    {
+      "driver": "Sebastian Vettel",
+      "quote": "I get the same feeling driving a car as I did when I was 5 years old with my go-kart.",
+      "driverFlag": "🇩🇪",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Sebastian Vettel",
+      "quote": "I have no idols. I admire work, dedication, and competence.",
+      "driverFlag": "🇩🇪",
+      "category": "motivation"
+    },
+    {
+      "driver": "Charles Leclerc",
+      "quote": "I'm stupid",
+      "driverFlag": "🇲🇨",
+      "category": "funny"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "You must always strive to be the best, but never believe that you are.",
+      "driverFlag": "🇪🇸",
+      "category": "motivation"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "All the time you have to leave the space",
+      "driverFlag": "🇪🇸",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "GP2 Engine, GP2... ARGHHH!",
+      "driverFlag": "🇪🇸",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "KARMA",
+      "driverFlag": "🇪🇸",
+      "category": "funny"
+    }
+  ],
+  "quotesVersion": "v1",
+  "standingsVersion": "v1"
+}

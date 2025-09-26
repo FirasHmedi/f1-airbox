@@ -45,6 +45,14 @@ export type RaceResult = {
   driverFlag: string; // Added driver flag
 };
 
+export type Quote = {
+  driver: string;
+  quote: string;
+  context?: string;
+  driverFlag: string;
+  category: string;
+};
+
 // UI State Types
 export type TabType = 'Teams' | 'Drivers' | 'Races';
 

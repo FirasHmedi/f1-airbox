@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
+import { fetchQuotes } from '../api/quotes';
 import DriverCard from '../cards/DriverCard';
 import LegendCard from '../cards/LegendCard';
 import LegendTeamCard from '../cards/LegendTeamCard';
@@ -15,8 +16,44 @@ import {
   MOCK_RACE_SCHEDULE,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
+import { Quote } from '../utils/types';
+
+// Type for the quote data used by QuoteCard
+type QuoteCardData = {
+  text: string;
+  driverName: string;
+};
 
 const HomeScreen = () => {
+  const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
+  const [quotesLoading, setQuotesLoading] = useState(false);
+
+  useEffect(() => {
+    const loadQuotes = async () => {
+      try {
+        setQuotesLoading(true);
+        const fetchedQuotes: Quote[] = await fetchQuotes();
+
+        if (fetchedQuotes.length > 0) {
+          // Pick a random quote from the fetched quotes
+          const randomQuote =
+            fetchedQuotes[Math.floor(Math.random() * fetchedQuotes.length)];
+          setQuotes({
+            text: randomQuote.quote,
+            driverName: randomQuote.driver,
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch quotes:', error);
+        // Keep using mock data as fallback
+      } finally {
+        setQuotesLoading(false);
+      }
+    };
+
+    loadQuotes();
+  }, []);
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.Title}>Widgets</Text>
@@ -33,7 +70,7 @@ const HomeScreen = () => {
       <Text style={styles.widgetsTitle}>Legend TEAM</Text>
       <LegendTeamCard legendTeam={MOCK_LEGEND_TEAM_DATA} />
       <Text style={styles.widgetsTitle}>Quote</Text>
-      <QuoteCard quoteData={MOCK_QUOTE_DATA} />
+      <QuoteCard quoteData={quotes} />
     </ScrollView>
   );
 };
