@@ -250,7 +250,7 @@ export const MOCK_TEAM_DATA = {
   podiums: '5',
   poles: '1',
   teamColor: 'red',
-  teamImageUrl: '../assets/img/sf250.jpg',
+  teamImageUrl: require('../assets/img/sf250.jpg'),
 } as const;
 
 export const MOCK_DRIVER_DATA = {
@@ -263,7 +263,7 @@ export const MOCK_DRIVER_DATA = {
   podiums: '5',
   poles: '1',
   DriverColor: '#0066CA',
-  driverImageUrl: '../assets/img/alex-albon.jpg',
+  driverImageUrl: require('../assets/img/alex-albon.jpg'),
 } as const;
 
 export const MOCK_LEGEND_DRIVER_DATA = {
@@ -275,7 +275,7 @@ export const MOCK_LEGEND_DRIVER_DATA = {
   podiums: '126',
   poles: '69',
   legendColor: 'gold',
-  legendImageUrl: '../assets/img/senna.jpg',
+  legendImageUrl: require('../assets/img/senna.jpg'),
 } as const;
 
 export const MOCK_LEGEND_TEAM_DATA = {
@@ -286,7 +286,7 @@ export const MOCK_LEGEND_TEAM_DATA = {
   podiums: '621',
   poles: '590',
   legendTeamColor: 'red',
-  legendTeamImageUrl: '../assets/img/ferrari.jpg',
+  legendTeamImageUrl: require('../assets/img/ferrari.jpg'),
 } as const;
 
 export const MOCK_QUOTE_DATA = {
@@ -294,4 +294,8 @@ export const MOCK_QUOTE_DATA = {
     F1_QUOTES.find(quote => quote.driver === 'Ayrton Senna')?.quote ||
     "If you no longer go for a gap that exists, you're no longer a racing driver",
   driverName: 'Ayrton Senna',
+} as const;
+
+export const MOCK_IMAGE_DATA = {
+  imageUrl: require('../assets/img/spa.jpg'),
 } as const;

@@ -12,7 +12,7 @@ interface LegendCardProps {
     readonly podiums: string;
     readonly poles: string;
     readonly legendColor: string;
-    readonly legendImageUrl: string;
+    readonly legendImageUrl: any; // Changed to any to accept require() statements
   };
 }
 
@@ -32,7 +32,7 @@ const LegendCard: React.FC<LegendCardProps> = ({ legendDriver }) => {
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
         <Image
-          source={require('../assets/img/senna.jpg')}
+          source={legendDriver.legendImageUrl}
           style={styles.LegendImage}
         />
       </View>
@@ -77,9 +77,8 @@ const LegendCard: React.FC<LegendCardProps> = ({ legendDriver }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: '#000000',
     borderRadius: 15,
-    padding: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -94,16 +93,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   right: {
-    width: '40%',
+    width: '50%',
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
+    paddingRight: 30,
+    paddingBottom: 10,
+    paddingLeft: 10,
   },
   LegendImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 10,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
   },
   LegendFirstName: {
     color: '#FFFFFF',

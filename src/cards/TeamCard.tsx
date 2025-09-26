@@ -18,7 +18,7 @@ interface TeamCardProps {
     readonly podiums: string;
     readonly poles: string;
     readonly teamColor: string;
-    readonly teamImageUrl: string;
+    readonly teamImageUrl: any; // Changed to any to accept require() statements
   };
 }
 
@@ -39,7 +39,7 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData }) => {
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
         <Image
-          source={require('../assets/img/sf250.jpg')}
+          source={teamData.teamImageUrl}
           style={styles.TeamImage}
         />
       </View>
@@ -88,9 +88,8 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: '#000000',
     borderRadius: 15,
-    padding: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -104,16 +103,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   right: {
-    width: '40%',
+    width: '50%',
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
+    paddingRight: 30,
+    paddingBottom: 10,
+    paddingLeft: 10,
   },
   TeamImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 10,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
   },
   teamName: {
     color: '#FFFFFF',

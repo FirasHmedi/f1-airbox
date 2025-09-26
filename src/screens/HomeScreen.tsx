@@ -1,6 +1,7 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Dimensions, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import DriverCard from '../cards/DriverCard';
+import ImageCard from '../cards/ImageCard';
 import LegendCard from '../cards/LegendCard';
 import LegendTeamCard from '../cards/LegendTeamCard';
 import QuoteCard from '../cards/QuoteCard';
@@ -9,53 +10,362 @@ import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
 import {
   MOCK_DRIVER_DATA,
+  MOCK_IMAGE_DATA,
   MOCK_LEGEND_DRIVER_DATA,
   MOCK_LEGEND_TEAM_DATA,
   MOCK_QUOTE_DATA,
   MOCK_RACE_SCHEDULE,
-  MOCK_TEAM_DATA,
+  MOCK_TEAM_DATA
 } from '../utils/constants';
 
+const { width } = Dimensions.get('window');
+
 const HomeScreen = () => {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.Title}>Widgets</Text>
-      <Text style={styles.widgetsTitle}>Race Schedule</Text>
-      <RaceScheduleCard raceSchedule={MOCK_RACE_SCHEDULE} />
-      <Text style={styles.widgetsTitle}>Team</Text>
-      <TeamCard teamData={MOCK_TEAM_DATA} />
-      <Text style={styles.widgetsTitle}>Driver</Text>
-      <DriverCard driverData={MOCK_DRIVER_DATA} />
-      <Text style={styles.widgetsTitle}>Race Countdown</Text>
-      <RaceCountdownCard raceCountdown={MOCK_RACE_SCHEDULE} />
-      <Text style={styles.widgetsTitle}>Legend Driver</Text>
-      <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
-      <Text style={styles.widgetsTitle}>Legend TEAM</Text>
-      <LegendTeamCard legendTeam={MOCK_LEGEND_TEAM_DATA} />
-      <Text style={styles.widgetsTitle}>Quote</Text>
-      <QuoteCard quoteData={MOCK_QUOTE_DATA} />
-    </ScrollView>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Header Section with Gradient Effect */}
+        <Animated.View
+          style={[
+            styles.header,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.titleContainer}>
+            <Text style={styles.mainTitle}>F1 WIDGETS</Text>
+            <View style={styles.titleUnderline} />
+          </View>
+          <Text style={styles.subtitle}>Your Ultimate Formula 1 Dashboard</Text>
+          <View style={styles.headerStats}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>8</Text>
+              <Text style={styles.statLabel}>Widgets</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>20</Text>
+              <Text style={styles.statLabel}>Drivers</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>10</Text>
+              <Text style={styles.statLabel}>Teams</Text>
+            </View>
+          </View>
+          <View style={styles.headerAccent}>
+            <View style={styles.accentLine} />
+            <Text style={styles.accentText}>PREMIUM F1 EXPERIENCE</Text>
+            <View style={styles.accentLine} />
+          </View>
+        </Animated.View>
+
+        {/* Race Information Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>🏁</Text>
+            <Text style={styles.sectionTitle}>RACE INFORMATION</Text>
+            <View style={styles.sectionLine} />
+          </View>
+          <View style={styles.sectionDescription}>
+            <Text style={styles.descriptionText}>Live race schedules and countdown timers</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <RaceScheduleCard raceSchedule={MOCK_RACE_SCHEDULE} />
+          </View>
+          <View style={styles.cardSpacing}>
+            <RaceCountdownCard raceCountdown={MOCK_RACE_SCHEDULE} />
+          </View>
+        </Animated.View>
+
+        {/* Current Season Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>🏆</Text>
+            <Text style={styles.sectionTitle}>CURRENT SEASON</Text>
+            <View style={styles.sectionLine} />
+          </View>
+          <View style={styles.sectionDescription}>
+            <Text style={styles.descriptionText}>2024 championship standings and statistics</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <TeamCard teamData={MOCK_TEAM_DATA} />
+          </View>
+          <View style={styles.cardSpacing}>
+            <DriverCard driverData={MOCK_DRIVER_DATA} />
+          </View>
+        </Animated.View>
+
+        {/* Legends Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>⭐</Text>
+            <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
+            <View style={styles.sectionLine} />
+          </View>
+          <View style={styles.sectionDescription}>
+            <Text style={styles.descriptionText}>Hall of fame drivers and legendary teams</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
+          </View>
+          <View style={styles.cardSpacing}>
+            <LegendTeamCard legendTeam={MOCK_LEGEND_TEAM_DATA} />
+          </View>
+        </Animated.View>
+
+        {/* Inspiration Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>💬</Text>
+            <Text style={styles.sectionTitle}>INSPIRATION</Text>
+            <View style={styles.sectionLine} />
+          </View>
+          <View style={styles.sectionDescription}>
+            <Text style={styles.descriptionText}>Motivational quotes from F1 legends</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <QuoteCard quoteData={MOCK_QUOTE_DATA} />
+          </View>
+        </Animated.View>
+
+        {/* Media Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }]
+            }
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>📸</Text>
+            <Text style={styles.sectionTitle}>F1 GALLERY</Text>
+            <View style={styles.sectionLine} />
+          </View>
+          <View style={styles.sectionDescription}>
+            <Text style={styles.descriptionText}>Stunning F1 circuit and car photography</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <ImageCard imageData={MOCK_IMAGE_DATA} />
+          </View>
+        </Animated.View>
+
+        {/* Footer Spacing */}
+        <View style={styles.footer} />
+      </ScrollView>
+    </View>
   );
 };
 const styles = StyleSheet.create({
-  Title: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 30,
-    textAlign: 'center',
-    marginTop: 30,
-  },
   container: {
     flex: 1,
-    padding: 10,
-    backgroundColor: 'black',
+    backgroundColor: '#0a0a0a',
   },
-  widgetsTitle: {
-    color: '#fff',
-    fontWeight: 'bold',
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 30,
+  },
+  header: {
+    alignItems: 'center',
+    paddingTop: 60,
+    paddingBottom: 40,
+    paddingHorizontal: 20,
+    backgroundColor: '#0a0a0a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#1a1a1a',
+  },
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  mainTitle: {
+    color: '#FFFFFF',
+    fontSize: 36,
+    fontWeight: '900',
+    textAlign: 'center',
+    letterSpacing: 3,
+
+  },
+  titleUnderline: {
+    width: 80,
+    height: 3,
+    backgroundColor: '#FF4D4D',
+    marginTop: 8,
+    borderRadius: 2,
+  },
+  subtitle: {
+    color: '#CCCCCC',
+    fontSize: 16,
+    textAlign: 'center',
+    fontWeight: '500',
+    letterSpacing: 1,
+    marginBottom: 25,
+  },
+  headerStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+  },
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statNumber: {
+    color: '#FF4D4D',
     fontSize: 20,
-    marginTop: 10,
-    marginBottom: 10,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
+  statLabel: {
+    color: '#CCCCCC',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  statDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: '#2a2a2a',
+    marginHorizontal: 15,
+  },
+  headerAccent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+    paddingVertical: 10,
+  },
+  accentLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#FF4D4D',
+    opacity: 0.6,
+  },
+  accentText: {
+    color: '#FF4D4D',
+    fontSize: 12,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    marginHorizontal: 15,
+    opacity: 0.8,
+  },
+  section: {
+    marginBottom: 35,
+    paddingHorizontal: 15,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 5,
+  },
+  sectionEmoji: {
+    fontSize: 24,
+    marginRight: 12,
+  },
+  sectionTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    flex: 1,
+  },
+  sectionLine: {
+    flex: 1,
+    height: 2,
+    backgroundColor: '#FF4D4D',
+    marginLeft: 15,
+    borderRadius: 1,
+  },
+  sectionDescription: {
+    marginBottom: 15,
+    paddingLeft: 5,
+  },
+  descriptionText: {
+    color: '#AAAAAA',
+    fontSize: 14,
+    fontStyle: 'italic',
+    letterSpacing: 0.5,
+  },
+  cardSpacing: {
+    marginBottom: 18,
+    shadowColor: '#FFFFFF',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+    borderRadius: 15,
+    overflow: 'hidden',
+  },
+  footer: {
+    height: 40,
   },
 });
 export default HomeScreen;

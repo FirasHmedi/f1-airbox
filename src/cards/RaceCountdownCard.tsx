@@ -61,7 +61,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: '#000000',
     borderRadius: 15,
     padding: 15,
     flexDirection: 'row',
