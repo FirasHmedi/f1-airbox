@@ -8,4 +8,8 @@ module.exports = {
   transformIgnorePatterns: [
     'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-vector-icons)/)',
   ],
+  moduleNameMapper: {
+    '^firebase/(.*)$': '<rootDir>/__mocks__/firebase.js',
+    '^@firebase/(.*)$': '<rootDir>/__mocks__/firebase.js',
+  },
 };
