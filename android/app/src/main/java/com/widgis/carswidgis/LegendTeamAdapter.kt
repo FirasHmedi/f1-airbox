@@ -1,0 +1,47 @@
+package com.widgis.carswidgis
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.ImageView
+import android.widget.TextView
+
+class LegendTeamAdapter(
+    private val context: Context,
+    private val legendTeams: List<LegendTeamWidgetConfigureActivity.LegendTeam>,
+    private val onTeamSelected: (LegendTeamWidgetConfigureActivity.LegendTeam) -> Unit
+) : BaseAdapter() {
+
+    override fun getCount(): Int = legendTeams.size
+
+    override fun getItem(position: Int): LegendTeamWidgetConfigureActivity.LegendTeam = legendTeams[position]
+
+    override fun getItemId(position: Int): Long = position.toLong()
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+        val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.legend_team_item, parent, false)
+        
+        val team = legendTeams[position]
+        
+        val teamImage = view.findViewById<ImageView>(R.id.team_image)
+        val teamName = view.findViewById<TextView>(R.id.team_name)
+        val teamStats = view.findViewById<TextView>(R.id.team_stats)
+        val teamPoints = view.findViewById<TextView>(R.id.team_points)
+        val checkmark = view.findViewById<TextView>(R.id.checkmark)
+        
+        teamImage.setImageResource(team.imageRes)
+        teamName.text = team.name
+        teamStats.text = "${team.wdc} WDC • ${team.wcc} WCC • ${team.wins} Wins"
+        teamPoints.text = "${team.podiums} Podiums • ${team.poles} Poles"
+        
+        checkmark.visibility = View.GONE
+        
+        view.setOnClickListener {
+            onTeamSelected(team)
+        }
+        
+        return view
+    }
+}

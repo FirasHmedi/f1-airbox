@@ -13,7 +13,7 @@ interface DriverCardProps {
     readonly podiums: string;
     readonly poles: string;
     readonly DriverColor: string;
-    readonly driverImageUrl: string;
+    readonly driverImageUrl: any; // Changed to any to accept require() statements
   };
 }
 
@@ -33,10 +33,7 @@ const DriverCard: React.FC<DriverCardProps> = ({ driverData }) => {
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
-        <Image
-          source={require('../assets/img/alex-albon.jpg')}
-          style={styles.DriverImage}
-        />
+        <Image source={driverData.driverImageUrl} style={styles.DriverImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -81,9 +78,8 @@ const DriverCard: React.FC<DriverCardProps> = ({ driverData }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: '#000000',
     borderRadius: 15,
-    padding: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -97,16 +93,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   right: {
-    width: '40%',
+    width: '50%',
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
+    paddingRight: 30,
+    paddingBottom: 10,
+    paddingLeft: 10,
   },
   DriverImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 10,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
   },
   DriverName: {
     color: '#FFFFFF',

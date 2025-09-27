@@ -11,7 +11,7 @@ interface LegendTeamCardProps {
     readonly podiums: string;
     readonly poles: string;
     readonly legendTeamColor: string;
-    readonly legendTeamImageUrl: string;
+    readonly legendTeamImageUrl: any; // Changed to any to accept require() statements
   };
 }
 
@@ -30,7 +30,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
         <Image
-          source={require('../assets/img/ferrari.jpg')}
+          source={legendTeam.legendTeamImageUrl}
           style={styles.LegendTeamImage}
         />
       </View>
@@ -74,9 +74,9 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1C1C1E',
-    borderRadius: 15,
-    padding: 15,
+    backgroundColor: '#000000',
+    borderTopRightRadius: 15,
+    borderBottomRightRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -91,16 +91,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   right: {
-    width: '40%',
+    width: '50%',
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
+    paddingRight: 30,
+    paddingBottom: 10,
+    paddingLeft: 10,
   },
   LegendTeamImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 10,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
   },
   LegendTeamName: {
     color: '#FFFFFF',

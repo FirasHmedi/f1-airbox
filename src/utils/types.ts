@@ -18,6 +18,12 @@ export type DriverItem = {
   points: number;
 };
 
+export type UserSelections = {
+  driver1?: DriverItem;
+  driver2?: DriverItem;
+  team?: TeamItem;
+};
+
 // API Response Types
 export type DriverStanding = {
   position: number;

@@ -1,34 +1,99 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
+import { clearAllStorage } from '../utils/clearStorage';
+import { getUserSelections, saveUserSelections } from '../utils/storage';
+import { getTeamColor } from '../utils/teamColors';
+import { DriverItem, TeamItem, UserSelections } from '../utils/types';
 
 const ProfileScreen = () => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState<'drivers' | 'teams'>('drivers');
+  const [currentDriverSlot, setCurrentDriverSlot] = useState<
+    'driver1' | 'driver2'
+  >('driver1');
+  const [userSelections, setUserSelections] = useState<UserSelections>({});
+
+  // Load user selections from storage on component mount
+  useEffect(() => {
+    const loadUserSelections = async () => {
+      const selections = await getUserSelections();
+      setUserSelections(selections);
+    };
+    loadUserSelections();
+  }, []);
+
+  const handleOpenDriverModal = (driverSlot: 'driver1' | 'driver2') => {
+    setCurrentDriverSlot(driverSlot);
+    setModalMode('drivers');
+    setIsModalVisible(true);
+  };
+
+  const handleOpenTeamModal = () => {
+    setModalMode('teams');
+    setIsModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalVisible(false);
+  };
+
+  const handleSelectDriver = async (driver: DriverItem) => {
+    // Check if the driver is already selected in the other slot
+    const otherSlot = currentDriverSlot === 'driver1' ? 'driver2' : 'driver1';
+    if (
+      userSelections[otherSlot] &&
+      userSelections[otherSlot].id === driver.id
+    ) {
+      console.log('Driver already selected in the other slot');
+      return; // Prevent selecting the same driver twice
+    }
+
+    const newSelections = { ...userSelections, [currentDriverSlot]: driver };
+    setUserSelections(newSelections);
+    await saveUserSelections(newSelections);
+    console.log(`Selected ${currentDriverSlot}:`, driver.name);
+  };
+
+  const handleSelectTeam = async (team: TeamItem) => {
+    const newSelections = { ...userSelections, team };
+    setUserSelections(newSelections);
+    await saveUserSelections(newSelections);
+    console.log('Selected team:', team.name);
+  };
+
+  const handleClearStorage = async () => {
+    await clearAllStorage();
+    setUserSelections({});
+    console.log('Storage cleared and state reset!');
+  };
+
   return (
     <ScrollView style={styles.container}>
-      {/* Header with Profile Image Placeholder */}
+      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.profileImage}>
-          <Image
-            source={require('../assets/img/alex-albon.jpg')}
-            style={styles.image}
-          />
-        </TouchableOpacity>
         <View style={styles.userInfo}>
           <Text style={styles.name}>Hani</Text>
           <Text style={styles.username}>@Hani.deghais</Text>
+          <Text style={styles.userTitle}>F1 Enthusiast</Text>
         </View>
         <View style={styles.headerIcons}>
-          <TouchableOpacity>
-            <Text style={styles.icon}>🌐</Text>
+          <TouchableOpacity style={styles.iconButton}>
+            <Icon name="settings" size={20} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconButton}>
+            <Icon name="language" size={20} color="#FFF" />
           </TouchableOpacity>
         </View>
       </View>
+      <View style={styles.headerDivider} />
 
       {/* My Team Section */}
       <View style={styles.section}>
@@ -37,20 +102,90 @@ const ProfileScreen = () => {
           Tap anytime to change your favorite driver or team on your dashboard.
         </Text>
         <View style={styles.teamButtons}>
-          <TouchableOpacity style={styles.teamButton}>
-            <Text style={styles.teamNumber}>16</Text>
-            <Text style={styles.teamArrow}>👇</Text>
+          {/* Driver 1 */}
+          <TouchableOpacity
+            style={[
+              styles.teamButton,
+              {
+                backgroundColor: userSelections.driver1
+                  ? getTeamColor(userSelections.driver1.team)
+                  : '#FF0000', // Default red when no driver selected
+              },
+            ]}
+            onPress={() => handleOpenDriverModal('driver1')}
+          >
+            {userSelections.driver1 ? (
+              <>
+                <Text style={styles.teamNumber}>
+                  {userSelections.driver1.id}
+                </Text>
+                <Text style={styles.driverName}>
+                  {userSelections.driver1.name}
+                </Text>
+              </>
+            ) : (
+              <View style={styles.plusButtonContainer}>
+                <Text style={styles.plusIcon}>+</Text>
+              </View>
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.teamButton, styles.blueButton]}>
-            <Text style={styles.teamNumber}>1</Text>
-            <Text style={styles.teamArrow}>👇</Text>
+
+          {/* Driver 2 */}
+          <TouchableOpacity
+            style={[
+              styles.teamButton,
+              {
+                backgroundColor: userSelections.driver2
+                  ? getTeamColor(userSelections.driver2.team)
+                  : '#00F', // Default blue when no driver selected
+              },
+            ]}
+            onPress={() => handleOpenDriverModal('driver2')}
+          >
+            {userSelections.driver2 ? (
+              <>
+                <Text style={styles.teamNumber}>
+                  {userSelections.driver2.id}
+                </Text>
+                <Text style={styles.driverName}>
+                  {userSelections.driver2.name}
+                </Text>
+              </>
+            ) : (
+              <View style={styles.plusButtonContainer}>
+                <Text style={styles.plusIcon}>+</Text>
+              </View>
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.teamButton}>
-            <Image
-              source={require('../assets/img/ferrari.jpg')}
-              style={styles.teamLogo}
-            />
-            <Text style={styles.teamArrow}>👇</Text>
+
+          {/* Team */}
+          <TouchableOpacity
+            style={[
+              styles.teamButton,
+              {
+                backgroundColor: userSelections.team
+                  ? getTeamColor(userSelections.team.name)
+                  : '#FF0000', // Default red when no team selected
+              },
+            ]}
+            onPress={handleOpenTeamModal}
+          >
+            {userSelections.team ? (
+              <View style={styles.teamInfo}>
+                {userSelections.team.car && (
+                  <Text style={styles.teamNumber}>
+                    {userSelections.team.car}
+                  </Text>
+                )}
+                <Text style={styles.driverName}>
+                  {userSelections.team.name}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.plusButtonContainer}>
+                <Text style={styles.plusIcon}>+</Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -68,6 +203,13 @@ const ProfileScreen = () => {
         <TouchableOpacity style={styles.settingsItem}>
           <Text style={styles.settingsText}>Settings</Text>
           <Text style={styles.arrow}>›</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.settingsItem}
+          onPress={handleClearStorage}
+        >
+          <Text style={styles.settingsText}>Clear Storage (Test)</Text>
+          <Text style={styles.arrow}>🗑️</Text>
         </TouchableOpacity>
       </View>
 
@@ -112,6 +254,30 @@ const ProfileScreen = () => {
       <TouchableOpacity style={styles.rateBanner}>
         <Text style={styles.rateText}>rate your experience</Text>
       </TouchableOpacity>
+
+      {/* Driver/Team Search Modal */}
+      <DriverTeamSearchModal
+        visible={isModalVisible}
+        onClose={handleCloseModal}
+        onSelectDriver={handleSelectDriver}
+        onSelectTeam={handleSelectTeam}
+        selectedDriver={
+          modalMode === 'drivers'
+            ? currentDriverSlot === 'driver1'
+              ? userSelections.driver1
+              : userSelections.driver2
+            : undefined
+        }
+        selectedTeam={modalMode === 'teams' ? userSelections.team : undefined}
+        mode={modalMode}
+        otherSelectedDriver={
+          modalMode === 'drivers'
+            ? currentDriverSlot === 'driver1'
+              ? userSelections.driver2
+              : userSelections.driver1
+            : undefined
+        }
+      />
     </ScrollView>
   );
 };
@@ -127,41 +293,55 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    backgroundColor: '#FF0000',
-    height: 150,
-  },
-  profileImage: {
-    width: 100,
-    height: 100,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  image: {
-    width: 50,
-    height: 50,
-  },
-  headerIcons: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  icon: {
-    fontSize: 20,
-    color: '#FFF',
+    paddingVertical: 30,
+    backgroundColor: '#1F1F1F',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FF0000',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   userInfo: {
-    padding: 20,
-    alignItems: 'center',
+    flex: 1,
   },
   name: {
     color: '#FFF',
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
+    marginBottom: 4,
   },
   username: {
     color: '#BBB',
     fontSize: 16,
+    marginBottom: 2,
+  },
+  userTitle: {
+    color: '#FF0000',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  headerIcons: {
+    flexDirection: 'row',
+    gap: 15,
+  },
+  iconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerDivider: {
+    height: 2,
+    backgroundColor: '#FF0000',
+    marginHorizontal: 0,
+    opacity: 0.8,
   },
   section: {
     padding: 20,
@@ -190,9 +370,6 @@ const styles = StyleSheet.create({
     width: '30%',
     alignItems: 'center',
   },
-  blueButton: {
-    backgroundColor: '#00F',
-  },
   teamNumber: {
     color: '#FFF',
     fontSize: 24,
@@ -205,6 +382,25 @@ const styles = StyleSheet.create({
   teamLogo: {
     width: 40,
     height: 40,
+  },
+  driverName: {
+    color: '#FFF',
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 2,
+  },
+  teamInfo: {
+    alignItems: 'center',
+  },
+  plusButtonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+  },
+  plusIcon: {
+    color: '#FFF',
+    fontSize: 40,
+    fontWeight: 'bold',
   },
   settingsItem: {
     flexDirection: 'row',
