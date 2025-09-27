@@ -119,6 +119,9 @@ dependencies {
     // Firebase Analytics (for breadcrumb logs)
     implementation 'com.google.firebase:firebase-analytics'
     
+    // Firebase Crashlytics
+    implementation 'com.google.firebase:firebase-crashlytics'
+    
     // Firebase Crashlytics NDK
     implementation 'com.google.firebase:firebase-crashlytics-ndk'
 

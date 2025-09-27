@@ -6,10 +6,11 @@
 2. [In-App Purchase Setup](#in-app-purchase-setup)
 3. [Secure Storage System](#secure-storage-system)
 4. [Firebase Integration](#firebase-integration)
-5. [Testing & Debugging](#testing--debugging)
-6. [Production Deployment](#production-deployment)
-7. [Troubleshooting](#troubleshooting)
-8. [API Reference](#api-reference)
+5. [Push Notifications](#push-notifications)
+6. [Testing & Debugging](#testing--debugging)
+7. [Production Deployment](#production-deployment)
+8. [Troubleshooting](#troubleshooting)
+9. [API Reference](#api-reference)
 
 ---
 
@@ -138,95 +139,49 @@ The F1 Widgi app uses a secure, encrypted local storage system to protect purcha
 
 ### **📁 File Structure**
 
-```
-src/utils/
-├── secureStorage.ts          # Main secure storage implementation
-├── testSecureStorage.ts      # Testing utilities
-└── iapTestUtils.ts          # IAP testing utilities
-```
+- **secureStorage.ts**: Main secure storage implementation
+- **testSecureStorage.ts**: Testing utilities
+- **iapTestUtils.ts**: IAP testing utilities
 
 ### **🔧 Implementation Details**
 
 #### Storage Keys
 
-```typescript
-const SECURE_KEYS = {
-  PRO_DATA: 'f1w_pro_data_v2', // Encrypted purchase data
-  DEVICE_ID: 'f1w_device_id', // Device-specific identifier
-  INTEGRITY_HASH: 'f1w_integrity_v2', // Data integrity hash
-};
-```
+- **PRO_DATA**: Encrypted purchase data
+- **DEVICE_ID**: Device-specific identifier
+- **INTEGRITY_HASH**: Data integrity hash
 
 #### Purchase Data Structure
 
-```typescript
-interface PurchaseData {
-  isProUser: boolean; // Pro status
-  purchaseToken: string; // Google Play purchase token
-  purchaseDate: number; // Purchase timestamp
-  deviceId: string; // Device identifier
-  version: string; // Storage format version
-}
-```
+- **isProUser**: Pro status boolean
+- **purchaseToken**: Google Play purchase token
+- **purchaseDate**: Purchase timestamp
+- **deviceId**: Device identifier
+- **version**: Storage format version
 
 ### **🚀 Usage**
 
 #### Basic Operations
 
-```typescript
-import {
-  storePurchaseData,
-  isProUser,
-  getPurchaseToken,
-  clearPurchaseData,
-} from '../utils/secureStorage';
-
-// Store purchase data
-await storePurchaseData('purchase_token_123');
-
-// Check pro status
-const isPro = await isProUser();
-
-// Get purchase token
-const token = await getPurchaseToken();
-
-// Clear all data (for testing)
-await clearPurchaseData();
-```
+- **storePurchaseData()**: Store encrypted purchase data
+- **isProUser()**: Check current pro status
+- **getPurchaseToken()**: Retrieve purchase token
+- **clearPurchaseData()**: Clear all stored data
 
 #### Integration with IAP Service
 
 The secure storage is automatically integrated with the IAP service:
 
-```typescript
-// In iapService.ts
-const handleSuccessfulPurchase = async (purchase: Purchase) => {
-  // Store securely instead of plain text
-  await storePurchaseData(purchase.purchaseToken || '');
-  setIsProUser(true);
-};
-```
+- **Automatic Integration**: IAP service automatically uses secure storage
+- **Seamless Storage**: Purchase data stored securely on successful purchase
 
 ### **🧪 Testing**
 
 #### Test Utilities
 
-```typescript
-import {
-  simulatePurchase,
-  quickTest,
-  testSecureStorageImplementation,
-} from '../utils/testSecureStorage';
-
-// Run all tests
-await testSecureStorageImplementation();
-
-// Simulate a purchase
-await simulatePurchase('test_token_123');
-
-// Quick test
-await quickTest();
-```
+- **simulatePurchase()**: Test purchase flow
+- **quickTest()**: Comprehensive testing
+- **testSecureStorageImplementation()**: Validate storage
 
 #### Debug Information
 
@@ -255,14 +210,6 @@ The IAP Debug Card now shows secure storage status:
 ### **🔄 Migration**
 
 The system automatically migrates from old storage format:
-
-```typescript
-// Automatic migration on app start
-useEffect(() => {
-  migrateFromOldStorage().catch(console.error);
-}, []);
-```
-
 Old storage keys (`is_pro_user`, `purchase_token`) are automatically migrated to the new secure format.
 
 ### **📱 Device-Specific Behavior**
@@ -296,28 +243,15 @@ The F1 Widgi app integrates with Firebase Realtime Database to store purchase to
 
 #### **Data Flow**
 
-```
-Purchase Success → Local Storage (Encrypted) → Firebase Database (Analytics)
-                ↓
-            Pro Status Active
-```
+Purchase Success → Local Storage (Encrypted) → Firebase Database (Analytics) → Pro Status Active
 
 ### **📊 Firebase Database Structure**
 
-```
-widgis-default-rtdb/
-└── purchases/
-    └── {purchaseToken}/
-        ├── purchaseToken: string
-        ├── deviceId: string
-        ├── platform: string
-        ├── appVersion: string
-        ├── purchaseDate: number
-        ├── timestamp: serverTimestamp
-        ├── isActive: boolean
-        ├── productId: string
-        └── deviceInfo: object
-```
+- **purchases/**: Main collection for all purchase records
+- **purchaseToken**: Unique identifier for each purchase
+- **deviceId**: Device-specific identifier
+- **timestamp**: Purchase date and time
+- **isActive**: Whether purchase is currently active
 
 ### **🔧 Implementation Details**
 
@@ -333,26 +267,20 @@ widgis-default-rtdb/
 
 ##### **Store Purchase Data**
 
-```typescript
-await storePurchaseInFirebase(
-  purchaseToken,
-  deviceId,
-  productId,
-  additionalData
-);
-```
+- **storePurchaseInFirebase()**: Store purchase data in Firebase
+- **Parameters**: purchaseToken, deviceId, productId, additionalData
+- **Returns**: Success status
 
 ##### **Verify Purchase**
 
-```typescript
-const purchase = await verifyPurchaseInFirebase(purchaseToken);
-```
+- **verifyPurchaseInFirebase()**: Check if purchase exists in Firebase
+- **Parameters**: purchaseToken
+- **Returns**: Purchase data or null
 
 ##### **Get Analytics**
 
-```typescript
-const analytics = await getPurchaseAnalytics();
-```
+- **getPurchaseAnalytics()**: Get comprehensive purchase statistics
+- **Returns**: Total purchases, active purchases, platform breakdown
 
 ### **📈 Analytics Features**
 
@@ -394,27 +322,21 @@ const analytics = await getPurchaseAnalytics();
 
 #### **Store Purchase**
 
-```typescript
-// Automatically called when purchase succeeds
-const success = await storePurchaseData(purchaseToken);
-// This stores both locally (encrypted) and in Firebase
-```
+- **Automatic Storage**: Purchase data stored automatically on successful purchase
+- **Dual Storage**: Data stored both locally (encrypted) and in Firebase
+- **Error Handling**: Graceful fallback if Firebase is unavailable
 
 #### **Verify Purchase**
 
-```typescript
-// Check if purchase exists in Firebase
-const isValid = await verifyPurchaseWithFirebase(purchaseToken);
-```
+- **Cross-Device Verification**: Verify purchases across different devices
+- **Firebase Validation**: Check purchase validity against Firebase records
+- **Local Fallback**: Use local storage if Firebase is unavailable
 
 #### **Get Analytics**
 
-```typescript
-// Get comprehensive analytics
-const analytics = await getPurchaseAnalytics();
-console.log('Total purchases:', analytics.totalPurchases);
-console.log('Platform breakdown:', analytics.platformBreakdown);
-```
+- **Real-time Data**: Live statistics from Firebase database
+- **Comprehensive Metrics**: Total purchases, active purchases, platform breakdown
+- **Device Analytics**: Purchase history and patterns per device
 
 ### **📱 Firebase Console**
 
@@ -436,27 +358,7 @@ console.log('Platform breakdown:', analytics.platformBreakdown);
 
 #### **Recommended Rules**
 
-```json
-{
-  "rules": {
-    "purchases": {
-      ".read": "auth != null", // Require authentication for reading
-      ".write": "auth != null" // Require authentication for writing
-    }
-  }
-}
-```
-
 #### **Public Rules (Current)**
-
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-```
 
 ### **🔄 Data Synchronization**
 
@@ -491,47 +393,129 @@ console.log('Platform breakdown:', analytics.platformBreakdown);
 
 ---
 
+## 📱 Push Notifications
+
+### Overview
+
+The F1 Widgi app includes a complete push notification system using Firebase Cloud Messaging (FCM). This allows you to send notifications to users about race updates, driver news, app features, and more.
+
+### Features Implemented
+
+✅ **Firebase Cloud Messaging Integration**
+
+- FCM package installed and configured
+- Android permissions added
+- Notification service setup
+
+✅ **Notification Management**
+
+- Permission request handling
+- FCM token generation and management
+- Topic subscription/unsubscription
+- Background and foreground message handling
+
+✅ **Debug Interface**
+
+- Notification debug card in Pro screen
+- FCM token display
+- Permission status monitoring
+- Topic subscription controls
+
+### Implementation Status
+
+✅ **Package Installed**: `@react-native-firebase/messaging`
+✅ **Android Permissions**: POST_NOTIFICATIONS, WAKE_LOCK, VIBRATE
+✅ **FCM Service**: Configured in AndroidManifest.xml
+
+### Components
+
+- **FCM Service**: Handles permissions, tokens, and message processing
+- **Notification Context**: Global state management for notifications
+- **Debug Card**: Testing interface in Pro screen
+- **Integration**: Seamlessly integrated with existing app structure
+
+### Features
+
+- **Permission Management**: Handles Android 13+ notification permissions
+- **Token Management**: Generates and manages FCM tokens
+- **Topic Subscriptions**: Subscribe/unsubscribe from notification topics
+- **Message Handling**: Processes foreground, background, and app-closed notifications
+- **Debug Interface**: Easy testing and monitoring in Pro screen
+- **Global State**: Manages notification state across the app
+
+### How to Test Push Notifications
+
+1. **Get FCM Token**: Go to Pro tab → Push Notifications section → Copy FCM token
+2. **Send Test Notification**:
+   - Go to [Firebase Console](https://console.firebase.google.com/) → Messaging
+   - Select "Single device" → Paste FCM token
+   - Compose notification and send
+
+### Test Scenarios
+
+#### Foreground Notifications
+
+- Keep the app open and send a notification
+- You should see an alert dialog
+
+#### Background Notifications
+
+- Minimize the app and send a notification
+- You should see a system notification
+
+#### App Closed Notifications
+
+- Close the app completely and send a notification
+- Tap the notification to open the app
+
+### Topic Subscriptions
+
+The app automatically subscribes to these topics:
+
+- `f1_widgi_general` - General app notifications
+- `f1_widgi_race_updates` - Race-specific updates
+
+#### Testing Topic-Based Notifications
+
+- **Firebase Console**: Select "Topic" instead of "Single device" → Enter topic name
+- **App Controls**: Use debug controls in Pro screen to manage subscriptions
+
+### Notification Types
+
+- **Race Updates**: Qualifying results, race schedules, standings
+- **Driver News**: Breaking news, announcements, updates
+- **App Features**: New features, updates, Pro benefits
+- **Custom Data**: Screen navigation, action types, metadata
+
+### Troubleshooting
+
+- **Not Received**: Check device notification settings, verify FCM token, check Firebase Console
+- **Permission Issues**: Device Settings → Apps → F1 Widgi → Notifications → Enable
+- **Token Issues**: Clear app data, reinstall, generate new token
+
+### Production Considerations
+
+- **Security**: Never expose FCM tokens in client-side code, use server-side validation
+- **Performance**: Batch sends, use topics for broad messaging, implement error handling
+- **UX**: Respect user preferences, provide clear opt-in/opt-out, use rich notifications
+
+### Next Steps
+
+- **Server Integration**: Backend service for automated notifications
+- **Rich Notifications**: Images, action buttons, custom layouts
+- **Scheduled Notifications**: Time-based scheduling
+- **Analytics**: Track open rates and engagement
+- **A/B Testing**: Test different formats and timing
+
+---
+
 ## 🧪 Testing & Debugging
 
 ### **Test Utilities**
 
 #### **Secure Storage Testing**
 
-```typescript
-import {
-  testSecureStorageImplementation,
-  quickTest,
-  simulatePurchase,
-} from '../utils/testSecureStorage';
-
-// Comprehensive test
-await testSecureStorageImplementation();
-
-// Quick test
-await quickTest();
-
-// Simulate purchase
-await simulatePurchase('test_token_123');
-```
-
 #### **IAP Testing**
-
-```typescript
-import {
-  clearProStatus,
-  logDebugInfo,
-  simulatePurchase,
-} from '../utils/iapTestUtils';
-
-// Clear pro status for testing
-await clearProStatus();
-
-// Log debug information
-await logDebugInfo();
-
-// Simulate a purchase
-await simulatePurchase();
-```
 
 ### **Debug Components**
 
@@ -613,28 +597,7 @@ Displays Firebase analytics:
 
 #### **Firebase Security Rules**
 
-```json
-{
-  "rules": {
-    "purchases": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    }
-  }
-}
-```
-
 #### **Environment Variables**
-
-```typescript
-// Production configuration
-const PRODUCTION_CONFIG = {
-  FIREBASE_PROJECT_ID: 'widgis',
-  GOOGLE_PLAY_PRODUCT_ID: 'com.widgis.carswidgis.pro_version',
-  ENABLE_ANALYTICS: true,
-  ENABLE_DEBUG: false,
-};
-```
 
 ### **Monitoring & Analytics**
 
@@ -709,23 +672,6 @@ const PRODUCTION_CONFIG = {
 
 ### **Debug Commands**
 
-```typescript
-// Check storage status
-const status = await getStorageStatus();
-console.log('Storage status:', status);
-
-// Validate integrity
-const validation = await validatePurchaseData();
-console.log('Validation:', validation);
-
-// Clear all data
-await clearPurchaseData();
-
-// Get Firebase analytics
-const analytics = await getPurchaseAnalytics();
-console.log('Analytics:', analytics);
-```
-
 ### **Log Analysis**
 
 #### **Key Log Messages**
@@ -748,73 +694,11 @@ console.log('Analytics:', analytics);
 
 ### **IAP Service**
 
-```typescript
-interface IAPService {
-  connected: boolean;
-  products: Product[];
-  isProUser: boolean;
-  isLoading: boolean;
-  error: string | null;
-  initializeIAP: () => Promise<void>;
-  purchaseProVersion: () => Promise<void>;
-  restorePurchases: () => Promise<void>;
-  checkProStatus: () => Promise<boolean>;
-  refreshProStatus: () => Promise<void>;
-}
-```
-
 ### **Secure Storage**
-
-```typescript
-// Store purchase data
-storePurchaseData(token: string): Promise<boolean>;
-
-// Check pro status
-isProUser(): Promise<boolean>;
-
-// Get purchase token
-getPurchaseToken(): Promise<string | null>;
-
-// Clear all data
-clearPurchaseData(): Promise<void>;
-
-// Validate data integrity
-validatePurchaseData(): Promise<ValidationResult>;
-```
 
 ### **Firebase Service**
 
-```typescript
-// Store purchase in Firebase
-storePurchaseInFirebase(
-  purchaseToken: string,
-  deviceId: string,
-  productId: string,
-  additionalData?: any
-): Promise<boolean>;
-
-// Verify purchase in Firebase
-verifyPurchaseInFirebase(purchaseToken: string): Promise<boolean>;
-
-// Get purchase analytics
-getPurchaseAnalytics(): Promise<PurchaseAnalytics>;
-
-// Get device purchases
-getDevicePurchases(deviceId: string): Promise<FirebasePurchaseRecord[]>;
-```
-
 ### **Test Utilities**
-
-```typescript
-// Test secure storage
-testSecureStorageImplementation(): Promise<boolean>;
-
-// Quick test
-quickTest(): Promise<TestResult | null>;
-
-// Simulate purchase
-simulatePurchase(token?: string): Promise<PurchaseSimulation | null>;
-```
 
 ---
 

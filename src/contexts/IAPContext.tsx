@@ -4,6 +4,7 @@ import {
   initConnection,
   requestPurchase,
 } from 'react-native-iap';
+import { logEvent, recordError, setCustomKey } from '../utils/crashlytics';
 import {
   clearPurchaseData,
   getPurchaseToken,
@@ -52,24 +53,33 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       setIsLoading(true);
       setError(null);
+      logEvent('IAP: Initializing connection');
 
       const result = await initConnection();
       if (result) {
         setConnected(true);
+        setCustomKey('iap_connected', true);
+        logEvent('IAP: Connection successful');
         await checkProStatus();
         // Auto-restore purchases silently
         try {
           await restorePurchases();
         } catch (restoreError) {
           // Silent fail for new users
+          logEvent('IAP: Auto-restore failed (new user)');
         }
       } else {
         setConnected(false);
+        setCustomKey('iap_connected', false);
+        logEvent('IAP: Connection failed');
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       setConnected(false);
+      setCustomKey('iap_connected', false);
+      recordError(err instanceof Error ? err : new Error(errorMessage));
+      logEvent(`IAP: Initialization error - ${errorMessage}`);
     } finally {
       setIsLoading(false);
       setIsInitialized(true);
@@ -109,6 +119,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       setIsLoading(true);
       setError(null);
+      logEvent('IAP: Starting purchase');
 
       const result = await requestPurchase({
         request: {
@@ -124,6 +135,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         if (purchase.purchaseToken) {
           const success = await storePurchaseData(purchase.purchaseToken);
           if (success) {
+            setCustomKey('pro_user', true);
+            setCustomKey('purchase_date', new Date().toISOString());
+            logEvent('IAP: Purchase successful');
             await checkProStatus();
           } else {
             throw new Error('Failed to store purchase data');
@@ -137,6 +151,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
+      setCustomKey('pro_user', false);
+      recordError(err instanceof Error ? err : new Error(errorMessage));
+      logEvent(`IAP: Purchase failed - ${errorMessage}`);
       throw err;
     } finally {
       setIsLoading(false);
@@ -148,6 +165,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       setIsLoading(true);
       setError(null);
+      logEvent('IAP: Starting restore purchases');
 
       const purchases = await getAvailablePurchases();
       if (Array.isArray(purchases) && purchases.length > 0) {
@@ -158,15 +176,24 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         if (proPurchase && proPurchase.purchaseToken) {
           const success = await storePurchaseData(proPurchase.purchaseToken);
           if (success) {
+            setCustomKey('pro_user', true);
+            setCustomKey('purchase_restored', true);
+            logEvent('IAP: Restore successful');
             await checkProStatus();
           } else {
             throw new Error('Failed to store restored purchase data');
           }
+        } else {
+          logEvent('IAP: No pro purchase found to restore');
         }
+      } else {
+        logEvent('IAP: No purchases found to restore');
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
+      recordError(err instanceof Error ? err : new Error(errorMessage));
+      logEvent(`IAP: Restore failed - ${errorMessage}`);
       throw err;
     } finally {
       setIsLoading(false);

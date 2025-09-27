@@ -7,10 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import FirebaseAnalyticsCard from '../cards/FirebaseAnalyticsCard';
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
+import { logEvent, recordError } from '../utils/crashlytics';
 import { simulatePurchase } from '../utils/testSecureStorage';
 
 const ProScreen: React.FC = () => {
@@ -34,37 +34,49 @@ const ProScreen: React.FC = () => {
   const handleGetProPress = async () => {
     if (!isProUser) {
       try {
+        logEvent('ProScreen: Purchase button pressed');
         await purchaseProVersion();
         await refreshProStatus();
       } catch (error) {
         console.error('Purchase failed:', error);
+        recordError(error instanceof Error ? error : new Error(String(error)));
+        logEvent('ProScreen: Purchase failed');
       }
     }
   };
 
   const handleRestorePurchases = async () => {
     try {
+      logEvent('ProScreen: Restore purchases pressed');
       await restorePurchases();
       await refreshProStatus();
     } catch (error) {
       console.error('Restore failed:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProScreen: Restore failed');
     }
   };
 
   const handleTestGetPro = async () => {
     try {
+      logEvent('ProScreen: Test purchase pressed');
       await simulatePurchase(`test_purchase_${Date.now()}`);
       await refreshProStatus();
     } catch (error) {
       console.error('Test purchase failed:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProScreen: Test purchase failed');
     }
   };
 
   const handleClearProData = async () => {
     try {
+      logEvent('ProScreen: Clear pro data pressed');
       await clearProData();
     } catch (error) {
       console.error('Failed to clear pro data:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProScreen: Clear pro data failed');
     }
   };
 
@@ -103,11 +115,11 @@ const ProScreen: React.FC = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.testButton, isLoading && styles.buttonDisabled]}
+          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
           onPress={handleTestGetPro}
           disabled={isLoading}
         >
-          <Text style={styles.testButtonText}>Test Get Pro</Text>
+          <Text style={styles.clearButtonText}>Test Get Pro</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -163,12 +175,6 @@ const ProScreen: React.FC = () => {
             </Text>
           </View>
         </View>
-      </View>
-
-      {/* Firebase Analytics */}
-      <View style={styles.debugContainer}>
-        <Text style={styles.sectionTitle}>Firebase Analytics</Text>
-        <FirebaseAnalyticsCard />
       </View>
 
       {/* IAP Debug Card */}
@@ -298,19 +304,6 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 16,
     fontWeight: '500',
-  },
-  testButton: {
-    backgroundColor: '#4ECDC4',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    marginTop: 10,
-  },
-  testButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '500',
-    textAlign: 'center',
   },
   clearButton: {
     backgroundColor: '#FF6B6B',

@@ -7,7 +7,9 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
+import ErrorBoundary from './src/components/ErrorBoundary';
 import { IAPProvider } from './src/contexts/IAPContext';
+import { NotificationProvider } from './src/contexts/NotificationContext';
 import HomeScreen from './src/screens/HomeScreen';
 import ProScreen from './src/screens/ProScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -17,12 +19,16 @@ const Tab = createBottomTabNavigator();
 
 function App() {
   return (
-    <SafeAreaProvider testID="app-root">
-      <StatusBar barStyle={'dark-content'} />
-      <IAPProvider>
-        <AppContent />
-      </IAPProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider testID="app-root">
+        <StatusBar barStyle={'dark-content'} />
+        <IAPProvider>
+          <NotificationProvider>
+            <AppContent />
+          </NotificationProvider>
+        </IAPProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
 
