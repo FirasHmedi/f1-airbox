@@ -34,6 +34,14 @@
                 android:resource="@xml/race_schedule_widget_info" />
         </receiver>
 
+        <activity android:name=".DriverWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver android:name=".DriverWidget"
             android:exported="true">
             <intent-filter>
@@ -44,6 +52,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/driver_widget_info" />
         </receiver>
+
+        <activity android:name=".TeamWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <receiver android:name=".TeamWidget"
             android:exported="true">
@@ -56,6 +72,14 @@
                 android:resource="@xml/team_widget_info" />
         </receiver>
 
+        <activity android:name=".LegendWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver android:name=".LegendWidget"
             android:exported="true">
             <intent-filter>
@@ -66,6 +90,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/legend_widget_info" />
         </receiver>
+
+        <activity android:name=".LegendTeamWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <receiver android:name=".LegendTeamWidget"
             android:exported="true">

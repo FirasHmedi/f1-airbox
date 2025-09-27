@@ -278,6 +278,70 @@ export const MOCK_LEGEND_DRIVER_DATA = {
   legendImageUrl: require('../assets/img/senna.jpg'),
 } as const;
 
+// Multiple legend drivers for dynamic widget selection
+export const LEGEND_DRIVERS = [
+  {
+    id: 'senna',
+    legendFirstName: 'Ayrton',
+    legendLastName: 'SENNA',
+    nbWdc: '3',
+    careerPoints: '3094',
+    wins: '53',
+    podiums: '126',
+    poles: '69',
+    legendColor: 'gold',
+    legendImageUrl: require('../assets/img/senna.jpg'),
+  },
+  {
+    id: 'schumacher',
+    legendFirstName: 'Michael',
+    legendLastName: 'SCHUMACHER',
+    nbWdc: '7',
+    careerPoints: '1566',
+    wins: '91',
+    podiums: '155',
+    poles: '68',
+    legendColor: 'gold',
+    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'hamilton',
+    legendFirstName: 'Lewis',
+    legendLastName: 'HAMILTON',
+    nbWdc: '7',
+    careerPoints: '4639',
+    wins: '103',
+    podiums: '197',
+    poles: '104',
+    legendColor: 'gold',
+    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'prost',
+    legendFirstName: 'Alain',
+    legendLastName: 'PROST',
+    nbWdc: '4',
+    careerPoints: '768.5',
+    wins: '51',
+    podiums: '106',
+    poles: '33',
+    legendColor: 'gold',
+    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'fangio',
+    legendFirstName: 'Juan Manuel',
+    legendLastName: 'FANGIO',
+    nbWdc: '5',
+    careerPoints: '277.64',
+    wins: '24',
+    podiums: '35',
+    poles: '29',
+    legendColor: 'gold',
+    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  }
+] as const;
+
 export const MOCK_LEGEND_TEAM_DATA = {
   legendTeamName: 'FERRARI',
   nbWdc: '15',
@@ -288,6 +352,65 @@ export const MOCK_LEGEND_TEAM_DATA = {
   legendTeamColor: 'red',
   legendTeamImageUrl: require('../assets/img/ferrari.jpg'),
 } as const;
+
+// Multiple legend teams for dynamic widget selection
+export const LEGEND_TEAMS = [
+  {
+    id: 'ferrari',
+    legendTeamName: 'FERRARI',
+    nbWdc: '15',
+    nbWcc: '16',
+    wins: '250',
+    podiums: '621',
+    poles: '590',
+    legendTeamColor: 'red',
+    legendTeamImageUrl: require('../assets/img/ferrari.jpg'),
+  },
+  {
+    id: 'mclaren',
+    legendTeamName: 'MCLAREN',
+    nbWdc: '8',
+    nbWcc: '8',
+    wins: '184',
+    podiums: '493',
+    poles: '159',
+    legendTeamColor: 'orange',
+    legendTeamImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'williams',
+    legendTeamName: 'WILLIAMS',
+    nbWdc: '9',
+    nbWcc: '9',
+    wins: '114',
+    podiums: '313',
+    poles: '128',
+    legendTeamColor: 'blue',
+    legendTeamImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'mercedes',
+    legendTeamName: 'MERCEDES',
+    nbWdc: '8',
+    nbWcc: '8',
+    wins: '125',
+    podiums: '284',
+    poles: '111',
+    legendTeamColor: 'silver',
+    legendTeamImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  },
+  {
+    id: 'redbull',
+    legendTeamName: 'RED BULL',
+    nbWdc: '6',
+    nbWcc: '5',
+    wins: '118',
+    podiums: '263',
+    poles: '102',
+    legendTeamColor: 'blue',
+    legendTeamImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+  }
+] as const;
 
 export const MOCK_QUOTE_DATA = {
   text:

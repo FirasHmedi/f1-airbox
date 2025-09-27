@@ -9,4 +9,5 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/alex_albon"
-    android:description="@string/driver_widget_description" />
+    android:description="@string/driver_widget_description"
+    android:configure="com.widgis.carswidgis.DriverWidgetConfigureActivity" />

@@ -9,4 +9,5 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/senna"
-    android:description="@string/legend_widget_description" />
+    android:description="@string/legend_widget_description"
+    android:configure="com.widgis.carswidgis.LegendWidgetConfigureActivity" />
