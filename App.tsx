@@ -8,6 +8,7 @@ import {
 } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import HomeScreen from './src/screens/HomeScreen';
+import ProScreen from './src/screens/ProScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import StandingScreen from './src/screens/StandingScreen';
 
@@ -41,14 +42,18 @@ function AppContent() {
               if (route.name === 'Home') iconName = 'home';
               else if (route.name === 'Standing') iconName = 'trophy';
               else if (route.name === 'Profile') iconName = 'person';
+              else if (route.name === 'Pro') iconName = 'star';
               return <Icon name={iconName} color={color} size={size} />;
             },
             tabBarActiveTintColor: '#fff',
             tabBarInactiveTintColor: 'gray',
+            lazy: true, // Enable lazy loading for better performance
+            unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
           })}
         >
           <Tab.Screen name="Home" component={HomeScreen} />
           <Tab.Screen name="Standing" component={StandingScreen} />
+          <Tab.Screen name="Pro" component={ProScreen} />
           <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
       </NavigationContainer>

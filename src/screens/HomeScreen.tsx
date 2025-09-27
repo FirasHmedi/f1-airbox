@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -13,10 +14,12 @@ import DriverCard from '../cards/DriverCard';
 import ImageCard from '../cards/ImageCard';
 import LegendCard from '../cards/LegendCard';
 import LegendTeamCard from '../cards/LegendTeamCard';
+import ProButton from '../cards/ProButton';
 import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import { useIAPService } from '../services/iapService';
 import {
   MOCK_DRIVER_DATA,
   MOCK_IMAGE_DATA,
@@ -39,8 +42,17 @@ const { width } = Dimensions.get('window');
 const HomeScreen = () => {
   const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
   const [quotesLoading, setQuotesLoading] = useState(false);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(50)).current;
+  const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
+  const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
+  const navigation = useNavigation();
+
+  // Initialize IAP service
+  const { initializeIAP, isProUser } = useIAPService();
+
+  const handleProButtonPress = () => {
+    // Navigate to Pro page after successful purchase
+    navigation.navigate('Pro' as never);
+  };
 
   useEffect(() => {
     const loadQuotes = async () => {
@@ -65,19 +77,21 @@ const HomeScreen = () => {
       }
     };
 
+    // Load quotes in background without blocking UI
     loadQuotes();
-  }, []);
+  }, []); // Remove initializeIAP dependency to prevent re-runs
 
   useEffect(() => {
+    // Faster, lighter animations
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 1000,
+        duration: 300,
         useNativeDriver: true,
       }),
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 800,
+        duration: 250,
         useNativeDriver: true,
       }),
     ]).start();
@@ -101,10 +115,17 @@ const HomeScreen = () => {
             },
           ]}
         >
+          {/* Title Section */}
           <View style={styles.titleContainer}>
             <Text style={styles.mainTitle}>F1 WIDGETS</Text>
             <View style={styles.titleUnderline} />
           </View>
+
+          {/* Pro Button below title */}
+          <View style={styles.proButtonContainer}>
+            <ProButton onPress={handleProButtonPress} variant="home" />
+          </View>
+
           <Text style={styles.subtitle}>Your Ultimate Formula 1 Dashboard</Text>
           <View style={styles.headerStats}>
             <View style={styles.statItem}>
@@ -365,6 +386,12 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginHorizontal: 15,
     opacity: 0.8,
+  },
+  proButtonContainer: {
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 20,
+    width: '100%',
   },
   section: {
     marginBottom: 35,
