@@ -64,16 +64,16 @@ class TeamWidget : AppWidgetProvider() {
     private fun getTeamImageResource(teamId: String?): Int {
         return when (teamId) {
             "ferrari" -> R.drawable.ferrari
-            "redbull" -> R.drawable.senna // Using Senna as placeholder for Red Bull
-            "mclaren" -> R.drawable.alex_albon // Using Alex Albon as placeholder for McLaren
+            "redbull" -> R.drawable.ferrari
+            "mclaren" -> R.drawable.ferrari
             "mercedes" -> R.drawable.ferrari
-            "astonmartin" -> R.drawable.senna
-            "alpine" -> R.drawable.alex_albon
+            "astonmartin" -> R.drawable.ferrari
+            "alpine" -> R.drawable.ferrari
             "williams" -> R.drawable.ferrari
-            "racingbulls" -> R.drawable.senna
-            "sauber" -> R.drawable.alex_albon
+            "racingbulls" -> R.drawable.ferrari
+            "sauber" -> R.drawable.ferrari
             "haas" -> R.drawable.ferrari
-            else -> R.drawable.ferrari // Default to Ferrari
+            else -> R.drawable.ferrari
         }
     }
     

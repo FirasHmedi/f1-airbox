@@ -302,7 +302,7 @@ export const LEGEND_DRIVERS = [
     podiums: '155',
     poles: '68',
     legendColor: 'gold',
-    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+    legendImageUrl: require('../assets/img/senna.jpg'), // Using Ferrari image as placeholder
   },
   {
     id: 'hamilton',
@@ -314,7 +314,7 @@ export const LEGEND_DRIVERS = [
     podiums: '197',
     poles: '104',
     legendColor: 'gold',
-    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+    legendImageUrl: require('../assets/img/senna.jpg'), // Using Ferrari image as placeholder
   },
   {
     id: 'prost',
@@ -326,7 +326,7 @@ export const LEGEND_DRIVERS = [
     podiums: '106',
     poles: '33',
     legendColor: 'gold',
-    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+    legendImageUrl: require('../assets/img/senna.jpg'), // Using Ferrari image as placeholder
   },
   {
     id: 'fangio',
@@ -338,7 +338,7 @@ export const LEGEND_DRIVERS = [
     podiums: '35',
     poles: '29',
     legendColor: 'gold',
-    legendImageUrl: require('../assets/img/ferrari.jpg'), // Using Ferrari image as placeholder
+    legendImageUrl: require('../assets/img/senna.jpg'), // Using Ferrari image as placeholder
   }
 ] as const;
 

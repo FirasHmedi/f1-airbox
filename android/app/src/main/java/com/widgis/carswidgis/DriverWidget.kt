@@ -71,25 +71,25 @@ class DriverWidget : AppWidgetProvider() {
     private fun getDriverImageResource(driverId: String?): Int {
         return when (driverId) {
             "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.senna // Using Senna as placeholder for Verstappen
-            "perez" -> R.drawable.ferrari // Using Ferrari as placeholder
-            "leclerc" -> R.drawable.senna // Ferrari driver
-            "sainz" -> R.drawable.ferrari // Ferrari driver
-            "norris" -> R.drawable.senna // McLaren driver
-            "piastri" -> R.drawable.ferrari // McLaren driver
-            "hamilton" -> R.drawable.senna // Mercedes driver
-            "russell" -> R.drawable.ferrari // Mercedes driver
-            "alonso" -> R.drawable.senna // Aston Martin driver
-            "stroll" -> R.drawable.ferrari // Aston Martin driver
-            "gasly" -> R.drawable.senna // Alpine driver
-            "ocon" -> R.drawable.ferrari // Alpine driver
-            "sargeant" -> R.drawable.senna // Williams driver
-            "ricciardo" -> R.drawable.ferrari // Racing Bulls driver
-            "tsunoda" -> R.drawable.senna // Racing Bulls driver
-            "bottas" -> R.drawable.ferrari // Sauber driver
-            "zhou" -> R.drawable.senna // Sauber driver
-            "magnussen" -> R.drawable.ferrari // Haas driver
-            "hulkenberg" -> R.drawable.senna // Haas driver
+            "verstappen" -> R.drawable.alex_albon // Using Senna as placeholder for Verstappen
+            "perez" -> R.drawable.alex_albon // Using Ferrari as placeholder
+            "leclerc" -> R.drawable.alex_albon // Ferrari driver
+            "sainz" -> R.drawable.alex_albon // Ferrari driver
+            "norris" -> R.drawable.alex_albon // McLaren driver
+            "piastri" -> R.drawable.alex_albon // McLaren driver
+            "hamilton" -> R.drawable.alex_albon // Mercedes driver
+            "russell" -> R.drawable.alex_albon // Mercedes driver
+            "alonso" -> R.drawable.alex_albon // Aston Martin driver
+            "stroll" -> R.drawable.alex_albon // Aston Martin driver
+            "gasly" -> R.drawable.alex_albon // Alpine driver
+            "ocon" -> R.drawable.alex_albon // Alpine driver
+            "sargeant" -> R.drawable.alex_albon // Williams driver
+            "ricciardo" -> R.drawable.alex_albon // Racing Bulls driver
+            "tsunoda" -> R.drawable.alex_albon // Racing Bulls driver
+            "bottas" -> R.drawable.alex_albon // Sauber driver
+            "zhou" -> R.drawable.alex_albon // Sauber driver
+            "magnussen" -> R.drawable.alex_albon // Haas driver
+            "hulkenberg" -> R.drawable.alex_albon // Haas driver
             else -> R.drawable.alex_albon // Default to Alex Albon
         }
     }

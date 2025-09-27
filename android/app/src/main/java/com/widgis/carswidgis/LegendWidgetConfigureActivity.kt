@@ -17,10 +17,10 @@ class LegendWidgetConfigureActivity : Activity() {
     // Legend driver data
     private val legendDrivers = listOf(
         LegendDriver("senna", "Ayrton", "SENNA", "3", "3094", "53", "126", "69", R.drawable.senna),
-        LegendDriver("schumacher", "Michael", "SCHUMACHER", "7", "1566", "91", "155", "68", R.drawable.ferrari),
-        LegendDriver("hamilton", "Lewis", "HAMILTON", "7", "4639", "103", "197", "104", R.drawable.ferrari),
-        LegendDriver("prost", "Alain", "PROST", "4", "768", "51", "106", "33", R.drawable.ferrari),
-        LegendDriver("fangio", "Juan Manuel", "FANGIO", "5", "277", "24", "35", "29", R.drawable.ferrari)
+        LegendDriver("schumacher", "Michael", "SCHUMACHER", "7", "1566", "91", "155", "68", R.drawable.senna),
+        LegendDriver("hamilton", "Lewis", "HAMILTON", "7", "4639", "103", "197", "104", R.drawable.senna),
+        LegendDriver("prost", "Alain", "PROST", "4", "768", "51", "106", "33", R.drawable.senna),
+        LegendDriver("fangio", "Juan Manuel", "FANGIO", "5", "277", "24", "35", "29", R.drawable.senna)
     )
 
     data class LegendDriver(
