@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { clearProStatus } from '../services/iapService';
+import { clearPurchaseData } from '../utils/secureStorage';
 
 /**
  * Utility functions for testing IAP functionality
@@ -8,7 +8,7 @@ import { clearProStatus } from '../services/iapService';
 
 export const resetIAPState = async () => {
   try {
-    await clearProStatus();
+    await clearPurchaseData();
     Alert.alert(
       'IAP State Reset',
       'Pro status has been cleared. Restart the app to test purchase flow.'

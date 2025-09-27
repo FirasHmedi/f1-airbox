@@ -7,6 +7,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { IAPProvider } from './src/contexts/IAPContext';
 import HomeScreen from './src/screens/HomeScreen';
 import ProScreen from './src/screens/ProScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -18,7 +19,9 @@ function App() {
   return (
     <SafeAreaProvider testID="app-root">
       <StatusBar barStyle={'dark-content'} />
-      <AppContent />
+      <IAPProvider>
+        <AppContent />
+      </IAPProvider>
     </SafeAreaProvider>
   );
 }

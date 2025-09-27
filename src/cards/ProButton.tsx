@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { useIAPService } from '../services/iapService';
+import { useIAP } from '../contexts/IAPContext';
 
 interface ProButtonProps {
   onPress?: () => void;
@@ -8,45 +8,47 @@ interface ProButtonProps {
   variant?: 'home' | 'pro'; // Different styles for home vs pro page
 }
 
-const ProButton: React.FC<ProButtonProps> = React.memo(
-  ({ onPress, style, variant = 'home' }) => {
-    const { isProUser } = useIAPService();
+const ProButton: React.FC<ProButtonProps> = ({
+  onPress,
+  style,
+  variant = 'home',
+}) => {
+  const { isProUser } = useIAP();
 
-    const handlePress = useCallback(() => {
-      if (onPress) {
-        onPress();
-      }
-    }, [onPress]);
-
-    if (isProUser) {
-      return (
-        <TouchableOpacity
-          style={[styles.button, styles.proButton, style]}
-          onPress={handlePress}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.proText}>✓ PRO</Text>
-        </TouchableOpacity>
-      );
+  const handlePress = useCallback(() => {
+    if (onPress) {
+      onPress();
     }
+  }, [onPress]);
 
-    const isProVariant = variant === 'pro';
-    const buttonStyle = isProVariant ? styles.proPageButton : styles.homeButton;
-    const textStyle = isProVariant ? styles.proPageText : styles.homeText;
-
+  if (isProUser) {
     return (
       <TouchableOpacity
-        style={[buttonStyle, style]}
+        style={[styles.button, styles.proButton, style]}
         onPress={handlePress}
         activeOpacity={0.7}
       >
-        <Text style={textStyle}>
-          {isProVariant ? 'Get Pro - $4.99' : 'Get Pro'}
-        </Text>
+        <Text style={styles.proText}>✓ PRO</Text>
       </TouchableOpacity>
     );
   }
-);
+
+  const isProVariant = variant === 'pro';
+  const buttonStyle = isProVariant ? styles.proPageButton : styles.homeButton;
+  const textStyle = isProVariant ? styles.proPageText : styles.homeText;
+
+  return (
+    <TouchableOpacity
+      style={[buttonStyle, style]}
+      onPress={handlePress}
+      activeOpacity={0.7}
+    >
+      <Text style={textStyle}>
+        {isProVariant ? 'Get Pro - $4.99' : 'Get Pro'}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
 ProButton.displayName = 'ProButton';
 

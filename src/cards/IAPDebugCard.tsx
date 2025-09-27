@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -6,11 +6,41 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useIAPService } from '../services/iapService';
+import { useIAP } from '../contexts/IAPContext';
+import { validatePurchaseData } from '../utils/secureStorage';
 
 const IAPDebugCard: React.FC = () => {
-  const { connected, products, isProUser, isLoading, error, restorePurchases } =
-    useIAPService();
+  const { connected, isProUser, isLoading, error, restorePurchases } = useIAP();
+
+  const [integrityStatus, setIntegrityStatus] = useState<{
+    isValid: boolean;
+    hasData: boolean;
+    isTampered: boolean;
+    deviceMatch: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    const checkIntegrity = async () => {
+      try {
+        const validation = await validatePurchaseData();
+        setIntegrityStatus({
+          isValid: validation.isValid,
+          hasData: validation.hasData,
+          isTampered: validation.isTampered,
+          deviceMatch: validation.deviceMatch,
+        });
+      } catch (error) {
+        console.error('Failed to validate purchase integrity:', error);
+        setIntegrityStatus({
+          isValid: false,
+          hasData: false,
+          isTampered: true,
+          deviceMatch: false,
+        });
+      }
+    };
+    checkIntegrity();
+  }, [isProUser]);
 
   return (
     <View style={styles.container}>
@@ -41,16 +71,11 @@ const IAPDebugCard: React.FC = () => {
       </View>
 
       <View style={styles.infoRow}>
-        <Text style={styles.label}>Products:</Text>
-        <Text style={styles.value}>{products.length}</Text>
+        <Text style={styles.label}>IAP Status:</Text>
+        <Text style={styles.value}>
+          {connected ? 'Connected to Store' : 'Not Connected'}
+        </Text>
       </View>
-
-      {products.length > 0 && (
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Product IDs:</Text>
-          <Text style={styles.value}>{products.map(p => p.id).join(', ')}</Text>
-        </View>
-      )}
 
       {error && (
         <View style={styles.infoRow}>
@@ -58,6 +83,53 @@ const IAPDebugCard: React.FC = () => {
           <Text style={[styles.value, styles.error]}>{error}</Text>
         </View>
       )}
+
+      {/* Secure Storage Status */}
+      <View style={styles.sectionDivider} />
+      <Text style={styles.sectionTitle}>Secure Storage</Text>
+
+      <View style={styles.infoRow}>
+        <Text style={styles.label}>Data Integrity:</Text>
+        <Text
+          style={[
+            styles.value,
+            integrityStatus?.isValid ? styles.success : styles.error,
+          ]}
+        >
+          {integrityStatus?.isValid ? 'Valid' : 'Invalid'}
+        </Text>
+      </View>
+
+      <View style={styles.infoRow}>
+        <Text style={styles.label}>Has Data:</Text>
+        <Text style={styles.value}>
+          {integrityStatus?.hasData ? 'Yes' : 'No'}
+        </Text>
+      </View>
+
+      <View style={styles.infoRow}>
+        <Text style={styles.label}>Tampered:</Text>
+        <Text
+          style={[
+            styles.value,
+            integrityStatus?.isTampered ? styles.error : styles.success,
+          ]}
+        >
+          {integrityStatus?.isTampered ? 'Yes' : 'No'}
+        </Text>
+      </View>
+
+      <View style={styles.infoRow}>
+        <Text style={styles.label}>Device Match:</Text>
+        <Text
+          style={[
+            styles.value,
+            integrityStatus?.deviceMatch ? styles.success : styles.warning,
+          ]}
+        >
+          {integrityStatus?.deviceMatch ? 'Yes' : 'No'}
+        </Text>
+      </View>
 
       <View style={styles.noteContainer}>
         <Text style={styles.note}>
@@ -116,6 +188,22 @@ const styles = StyleSheet.create({
   },
   error: {
     color: '#FF4D4D',
+  },
+  warning: {
+    color: '#FFE66D',
+    fontWeight: 'bold',
+  },
+  sectionDivider: {
+    height: 1,
+    backgroundColor: '#333',
+    marginVertical: 10,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 10,
+    textAlign: 'center',
   },
   noteContainer: {
     marginTop: 15,

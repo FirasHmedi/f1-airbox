@@ -1,3 +1,4 @@
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React from 'react';
 import {
   ScrollView,
@@ -6,18 +7,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import FirebaseAnalyticsCard from '../cards/FirebaseAnalyticsCard';
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
-import { useIAPService } from '../services/iapService';
+import { useIAP } from '../contexts/IAPContext';
+import { simulatePurchase } from '../utils/testSecureStorage';
 
 const ProScreen: React.FC = () => {
-  const { isProUser, purchaseProVersion, restorePurchases, isLoading } =
-    useIAPService();
+  const navigation = useNavigation();
+  const {
+    isProUser,
+    purchaseProVersion,
+    restorePurchases,
+    isLoading,
+    refreshProStatus,
+    clearProData,
+  } = useIAP();
+
+  // Refresh pro status when ProScreen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshProStatus();
+    }, [refreshProStatus])
+  );
 
   const handleGetProPress = async () => {
     if (!isProUser) {
       try {
         await purchaseProVersion();
+        await refreshProStatus();
       } catch (error) {
         console.error('Purchase failed:', error);
       }
@@ -27,8 +45,26 @@ const ProScreen: React.FC = () => {
   const handleRestorePurchases = async () => {
     try {
       await restorePurchases();
+      await refreshProStatus();
     } catch (error) {
       console.error('Restore failed:', error);
+    }
+  };
+
+  const handleTestGetPro = async () => {
+    try {
+      await simulatePurchase(`test_purchase_${Date.now()}`);
+      await refreshProStatus();
+    } catch (error) {
+      console.error('Test purchase failed:', error);
+    }
+  };
+
+  const handleClearProData = async () => {
+    try {
+      await clearProData();
+    } catch (error) {
+      console.error('Failed to clear pro data:', error);
     }
   };
 
@@ -64,6 +100,22 @@ const ProScreen: React.FC = () => {
           <Text style={styles.restoreButtonText}>
             {isLoading ? 'Restoring...' : 'Restore Purchases'}
           </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.testButton, isLoading && styles.buttonDisabled]}
+          onPress={handleTestGetPro}
+          disabled={isLoading}
+        >
+          <Text style={styles.testButtonText}>Test Get Pro</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+          onPress={handleClearProData}
+          disabled={isLoading}
+        >
+          <Text style={styles.clearButtonText}>Clear Pro Data</Text>
         </TouchableOpacity>
       </View>
 
@@ -111,6 +163,12 @@ const ProScreen: React.FC = () => {
             </Text>
           </View>
         </View>
+      </View>
+
+      {/* Firebase Analytics */}
+      <View style={styles.debugContainer}>
+        <Text style={styles.sectionTitle}>Firebase Analytics</Text>
+        <FirebaseAnalyticsCard />
       </View>
 
       {/* IAP Debug Card */}
@@ -240,6 +298,32 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 16,
     fontWeight: '500',
+  },
+  testButton: {
+    backgroundColor: '#4ECDC4',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  testButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  clearButton: {
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  clearButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   footer: {
     padding: 20,

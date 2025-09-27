@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -19,7 +19,7 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
-import { useIAPService } from '../services/iapService';
+import { useIAP } from '../contexts/IAPContext';
 import {
   MOCK_DRIVER_DATA,
   MOCK_IMAGE_DATA,
@@ -47,7 +47,14 @@ const HomeScreen = () => {
   const navigation = useNavigation();
 
   // Initialize IAP service
-  const { initializeIAP, isProUser } = useIAPService();
+  const { initializeIAP, isProUser, refreshProStatus } = useIAP();
+
+  // Refresh pro status when HomeScreen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshProStatus();
+    }, [refreshProStatus])
+  );
 
   const handleProButtonPress = () => {
     // Navigate to Pro page after successful purchase
