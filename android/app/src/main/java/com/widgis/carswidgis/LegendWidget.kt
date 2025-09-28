@@ -2,7 +2,9 @@ package com.widgis.carswidgis
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.RemoteViews
 import com.widgis.carswidgis.R
@@ -18,11 +20,61 @@ class LegendWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        
+        // Handle manual update broadcasts
+        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val appWidgetIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
+            if (appWidgetIds != null) {
+                for (appWidgetId in appWidgetIds) {
+                    updateWidget(context, appWidgetManager, appWidgetId)
+                }
+            }
+        }
+        
+        // Handle custom force update broadcasts
+        if (intent.action == "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS") {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val allWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, LegendWidget::class.java)
+            )
+            for (appWidgetId in allWidgetIds) {
+                updateWidget(context, appWidgetManager, appWidgetId)
+            }
+        }
+    }
+
     private fun updateWidget(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
+        // Check if we should force update (clear flag if present)
+        val shouldForce = shouldForceUpdate(context)
+        if (shouldForce) {
+            clearForceUpdateFlag(context)
+        }
+        
+        // Check if subscription timestamp has changed
+        val timestampChanged = checkSubscriptionTimestamp(context, appWidgetId)
+        
+        // Check subscription status first
+        val isProUser = checkSubscriptionStatus(context)
+        
+        // Log the subscription status for debugging
+        android.util.Log.d("LegendWidget", "Widget $appWidgetId - isProUser: $isProUser, shouldForce: $shouldForce, timestampChanged: $timestampChanged")
+        
+        // Always update if subscription status has changed or if we're forcing an update
+        val shouldUpdate = shouldForce || timestampChanged || isProUser
+        
+        if (!isProUser) {
+            // Show premium prompt layout
+            showPremiumPrompt(context, appWidgetManager, appWidgetId)
+            return
+        }
+
         // Get widget size to determine which layout to use
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
@@ -64,6 +116,80 @@ class LegendWidget : AppWidgetProvider() {
             views.setImageViewResource(R.id.legendImage, imageRes)
         }
 
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+    }
+
+    private fun checkSubscriptionStatus(context: Context): Boolean {
+        // Check subscription status from SharedPreferences
+        // This should be set by the React Native app when subscription status changes
+        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        val isProUser = prefs.getBoolean("isProUser", false)
+        
+        // Log subscription status for debugging
+        android.util.Log.d("LegendWidget", "Subscription status check: isProUser = $isProUser")
+        
+        return isProUser
+    }
+
+    private fun shouldForceUpdate(context: Context): Boolean {
+        // Check if there's a force update flag set
+        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        val forceUpdateFlag = prefs.getString("widget_force_update", null)
+        val immediateUpdateFlag = prefs.getString("immediate_widget_update", null)
+        return forceUpdateFlag != null || immediateUpdateFlag != null
+    }
+
+    private fun clearForceUpdateFlag(context: Context) {
+        // Clear the force update flag after processing
+        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        prefs.edit().remove("widget_force_update").apply()
+        prefs.edit().remove("immediate_widget_update").apply()
+    }
+
+    private fun checkSubscriptionTimestamp(context: Context, appWidgetId: Int): Boolean {
+        // Check if subscription status has been updated since last widget update
+        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        val lastUpdated = prefs.getString("subscription_last_updated", "0")
+        val lastWidgetUpdate = prefs.getString("widget_last_update_$appWidgetId", "0")
+        val subscriptionChanged = prefs.getString("widget_subscription_changed", null)
+        
+        val shouldUpdate = lastUpdated != lastWidgetUpdate || subscriptionChanged != null
+        if (shouldUpdate) {
+            // Update the widget's last update timestamp
+            prefs.edit().putString("widget_last_update_$appWidgetId", lastUpdated).apply()
+            // Clear the subscription changed flag
+            prefs.edit().remove("widget_subscription_changed").apply()
+        }
+        
+        return shouldUpdate
+    }
+
+    private fun showPremiumPrompt(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int
+    ) {
+        val views = RemoteViews(context.packageName, R.layout.legend_widget_premium)
+        
+        // Set premium prompt text
+        views.setTextViewText(R.id.premiumTitle, "F1 LEGENDS")
+        views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
+        views.setTextViewText(R.id.premiumDescription, "Unlock legendary drivers and teams with detailed statistics")
+        views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
+        views.setTextViewText(R.id.proText, "ULTRA")
+        
+        // Set up click intent to open the app to Pro screen
+        val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)
+        intent.putExtra("navigateTo", "Pro")
+        intent.flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = android.app.PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.upgradeButton, pendingIntent)
+        
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
     

@@ -183,6 +183,11 @@ const HomeScreen = () => {
     }
   };
 
+  const handleNavigateToPro = () => {
+    // Navigate to Pro screen when user taps on premium features
+    navigation.navigate('Pro' as never);
+  };
+
   useEffect(() => {
     // Load quotes and race data in background without blocking UI
     loadQuotes();
