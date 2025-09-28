@@ -146,11 +146,26 @@
                 android:resource="@xml/image_widget_info" />
         </receiver>
 
+
         <!-- Widget Update Receiver -->
         <receiver android:name=".WidgetUpdateReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.widgis.carswidgis.FORCE_UPDATE_WIDGETS" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Background Data Update Service -->
+        <service android:name=".DataUpdateService"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- Alarm Receiver for Periodic Updates -->
+        <receiver android:name=".DataUpdateAlarmReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.widgis.carswidgis.CHECK_DATA_UPDATES" />
             </intent-filter>
         </receiver>
 

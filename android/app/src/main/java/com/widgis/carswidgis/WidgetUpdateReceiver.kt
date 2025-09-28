@@ -18,6 +18,9 @@ class WidgetUpdateReceiver : BroadcastReceiver() {
             val legendTeamWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, LegendTeamWidget::class.java)
             )
+            val quoteWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, QuoteWidget::class.java)
+            )
             
             // Force update Legend widgets
             if (legendWidgetIds.isNotEmpty()) {
@@ -34,6 +37,15 @@ class WidgetUpdateReceiver : BroadcastReceiver() {
                 intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, legendTeamWidgetIds)
                 context.sendBroadcast(intent)
             }
+            
+            // Force update Quote widgets
+            if (quoteWidgetIds.isNotEmpty()) {
+                val intent = Intent(context, QuoteWidget::class.java)
+                intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, quoteWidgetIds)
+                context.sendBroadcast(intent)
+            }
+            
         }
     }
 }

@@ -124,6 +124,9 @@ dependencies {
     
     // Firebase Crashlytics NDK
     implementation 'com.google.firebase:firebase-crashlytics-ndk'
+    
+    // Firebase Realtime Database
+    implementation 'com.google.firebase:firebase-database'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
