@@ -69,6 +69,9 @@ class LegendWidget : AppWidgetProvider() {
         // Always update if subscription status has changed or if we're forcing an update
         val shouldUpdate = shouldForce || timestampChanged || isProUser
         
+        // Log update decision for debugging
+        android.util.Log.d("LegendWidget", "Update decision - shouldUpdate: $shouldUpdate, isProUser: $isProUser, shouldForce: $shouldForce, timestampChanged: $timestampChanged")
+        
         if (!isProUser) {
             // Show premium prompt layout
             showPremiumPrompt(context, appWidgetManager, appWidgetId)
@@ -136,14 +139,25 @@ class LegendWidget : AppWidgetProvider() {
         val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
         val forceUpdateFlag = prefs.getString("widget_force_update", null)
         val immediateUpdateFlag = prefs.getString("immediate_widget_update", null)
-        return forceUpdateFlag != null || immediateUpdateFlag != null
+        val forceRefreshFlag = prefs.getString("widget_force_refresh", null)
+        val subscriptionChangedFlag = prefs.getString("widget_subscription_changed", null)
+        
+        val shouldForce = forceUpdateFlag != null || immediateUpdateFlag != null || 
+                         forceRefreshFlag != null || subscriptionChangedFlag != null
+        
+        // Log the flags for debugging
+        android.util.Log.d("LegendWidget", "Force update flags - forceUpdate: $forceUpdateFlag, immediate: $immediateUpdateFlag, forceRefresh: $forceRefreshFlag, subscriptionChanged: $subscriptionChangedFlag")
+        
+        return shouldForce
     }
 
     private fun clearForceUpdateFlag(context: Context) {
-        // Clear the force update flag after processing
+        // Clear all force update flags after processing
         val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
         prefs.edit().remove("widget_force_update").apply()
         prefs.edit().remove("immediate_widget_update").apply()
+        prefs.edit().remove("widget_force_refresh").apply()
+        prefs.edit().remove("widget_subscription_changed").apply()
     }
 
     private fun checkSubscriptionTimestamp(context: Context, appWidgetId: Int): Boolean {
@@ -200,7 +214,24 @@ class LegendWidget : AppWidgetProvider() {
         newOptions: android.os.Bundle
     ) {
         // Handle widget resize by updating the widget
+        android.util.Log.d("LegendWidget", "Widget options changed - forcing update")
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+    }
+    
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        android.util.Log.d("LegendWidget", "Widget enabled - checking for updates")
+        // Force update all widgets when enabled
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, LegendWidget::class.java))
+        if (widgetIds.isNotEmpty()) {
+            onUpdate(context, appWidgetManager, widgetIds)
+        }
+    }
+    
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        android.util.Log.d("LegendWidget", "Widget disabled")
     }
 }
 

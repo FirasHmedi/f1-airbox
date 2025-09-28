@@ -350,7 +350,13 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           Date.now().toString()
         );
 
-        // Method 3: Use the native module
+        // Method 3: Set a force refresh flag
+        await androidSharedPreferences.setString(
+          'widget_force_refresh',
+          Date.now().toString()
+        );
+
+        // Method 4: Use the native module
         const { NativeModules } = require('react-native');
         const { AndroidWidgetUpdater } = NativeModules;
 
@@ -363,8 +369,33 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           console.log('Immediate widget update triggered');
         }
 
-        // Method 4: Use the alternative approach
+        // Method 5: Use the alternative approach
         forceUpdateWidgetsAlternative();
+
+        // Method 6: Send multiple broadcast intents with delays
+        setTimeout(() => {
+          try {
+            const { NativeModules } = require('react-native');
+            const { AndroidWidgetUpdater } = NativeModules;
+            if (AndroidWidgetUpdater) {
+              AndroidWidgetUpdater.sendWidgetUpdateBroadcast();
+            }
+          } catch (error) {
+            console.warn('Delayed broadcast failed:', error);
+          }
+        }, 100);
+
+        setTimeout(() => {
+          try {
+            const { NativeModules } = require('react-native');
+            const { AndroidWidgetUpdater } = NativeModules;
+            if (AndroidWidgetUpdater) {
+              AndroidWidgetUpdater.forceUpdateAllWidgets();
+            }
+          } catch (error) {
+            console.warn('Delayed force update failed:', error);
+          }
+        }, 200);
       } catch (error) {
         console.warn('Failed to trigger immediate widget update:', error);
       }
