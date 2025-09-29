@@ -42,49 +42,41 @@ class MainApplication : Application(), ReactApplication {
     FirebaseApp.initializeApp(this)
     loadReactNative(this)
     
-    // Check for updates immediately on app startup
-    checkForUpdatesImmediately()
+    // Load Firebase data on app startup (even if no widgets added yet)
+    loadFirebaseDataOnStartup()
     
-    // Start periodic data update checks
-    startPeriodicDataChecks()
+    // Schedule Firebase updates for all widgets
+    scheduleFirebaseUpdates()
   }
   
-  private fun checkForUpdatesImmediately() {
-    Log.d("MainApplication", "🚀 Checking for updates immediately on app startup...")
+  private fun loadFirebaseDataOnStartup() {
+    Log.d("MainApplication", "🚀 Loading Firebase data on app startup...")
     
-    val intent = Intent(this, DataUpdateAlarmReceiver::class.java)
-    sendBroadcast(intent)
+    // Initialize Firebase data service and load data
+    val dataService = FirebaseWidgetDataService.getInstance(this)
+    dataService.initializeFirebaseData()
+    
+    Log.d("MainApplication", "✅ Firebase data loading initiated")
   }
   
-    private fun startPeriodicDataChecks() {
-        Log.d("MainApplication", "🚀 ===== SETTING UP PERIODIC CHECKS =====")
-        
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-        val intent = Intent(this, DataUpdateAlarmReceiver::class.java)
-        val pendingIntent = android.app.PendingIntent.getBroadcast(
-            this, 0, intent, 
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        
-        // Check for updates - TESTING MODE: Every 2 minutes
-        val interval = 2 * 60 * 1000L        // Every 2 minutes (TESTING)
-        // val interval = 5 * 60 * 1000L    // Every 5 minutes
-        // val interval = 15 * 60 * 1000L   // Every 15 minutes  
-        // val interval = 30 * 60 * 1000L      // Every 30 minutes (production)
-        // val interval = 60 * 60 * 1000L  // Every 1 hour
-        // val interval = 2 * 60 * 60 * 1000L // Every 2 hours
-        
-        Log.d("MainApplication", "⏰ Setting alarm for every ${interval / 1000 / 60} minutes")
-        Log.d("MainApplication", "🕐 First check in: ${interval / 1000} seconds")
-        
-        alarmManager.setRepeating(
-            android.app.AlarmManager.RTC_WAKEUP,
-            System.currentTimeMillis() + interval,
-            interval,
-            pendingIntent
-        )
-        
-        Log.d("MainApplication", "✅ Alarm set successfully!")
-        Log.d("MainApplication", "🚀 ===== PERIODIC CHECKS SETUP COMPLETE =====")
-    }
+  private fun scheduleFirebaseUpdates() {
+    Log.d("MainApplication", "🔄 Scheduling Firebase updates for all widgets...")
+    
+    val alarmManager = getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+    val intent = Intent(this, FirebaseUpdateService::class.java)
+    val pendingIntent = android.app.PendingIntent.getBroadcast(
+        this, 0, intent, 
+        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+    )
+    
+    // Check Firebase updates every 2 minutes
+    alarmManager.setRepeating(
+        android.app.AlarmManager.RTC_WAKEUP,
+        System.currentTimeMillis() + 120000, // Start after 2 minutes
+        120000, // Repeat every 2 minutes
+        pendingIntent
+    )
+    
+    Log.d("MainApplication", "✅ Firebase updates scheduled every 2 minutes")
+  }
 }

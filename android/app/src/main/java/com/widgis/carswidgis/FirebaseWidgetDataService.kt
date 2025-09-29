@@ -20,6 +20,7 @@ class FirebaseWidgetDataService private constructor(context: Context) {
     // Cache quotes in memory to avoid reading file every time
     private var cachedQuotes: List<Quote>? = null
     private var lastFileCheck: Long = 0
+    private var isFetchingFromFirebase: Boolean = false
     
     companion object {
         private const val TAG = "FirebaseWidgetData"
@@ -48,13 +49,20 @@ class FirebaseWidgetDataService private constructor(context: Context) {
     fun initializeFirebaseData() {
         Log.d(TAG, "🔄 Initializing Firebase data service")
         
-        // Load data from local file if available (updated by DataUpdateAlarmReceiver)
-        val quotesFromFile = loadQuotesFromFile()
-        if (quotesFromFile.isNotEmpty()) {
-            Log.d(TAG, "📁 Loaded ${quotesFromFile.size} quotes from local file")
+        // Only load if not already cached
+        if (cachedQuotes == null) {
+            val quotesFromFile = loadQuotesFromFile()
+            if (quotesFromFile.isNotEmpty()) {
+                Log.d(TAG, "📁 Loaded ${quotesFromFile.size} quotes from local file")
+                cachedQuotes = quotesFromFile
+            } else {
+                Log.d(TAG, "⚠️ No local data found, fetching from Firebase...")
+                // Save a placeholder version to prevent duplicate fetches
+                prefs.edit().putString("quotes_version", "fetching").apply()
+                fetchQuotesFromFirebase()
+            }
         } else {
-            Log.d(TAG, "⚠️ No local data found, using fallback")
-            // Don't call loadFallbackQuotes() here, let getRandomQuote() handle it
+            Log.d(TAG, "💾 Data already cached (${cachedQuotes!!.size} quotes)")
         }
     }
     
@@ -64,8 +72,43 @@ class FirebaseWidgetDataService private constructor(context: Context) {
         fetchQuotesFromFirebase()
     }
     
+    // Check Firebase version and update if changed
+    fun checkVersionAndUpdate() {
+        Log.d(TAG, "🔍 Checking Firebase version...")
+        
+        database.reference.child("quotesVersion").get().addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val snapshot = task.result
+                val remoteVersion = snapshot.getValue(String::class.java)
+                val localVersion = prefs.getString("quotes_version", "")
+                
+                Log.d(TAG, "📈 Quotes - Remote: '$remoteVersion', Local: '$localVersion'")
+                
+                if (remoteVersion != null && remoteVersion != localVersion) {
+                    Log.d(TAG, "🚀 VERSION CHANGED! Updating from '$localVersion' to '$remoteVersion'")
+                    
+                    // Save version immediately to prevent duplicate fetches
+                    prefs.edit().putString("quotes_version", remoteVersion).apply()
+                    Log.d(TAG, "🏷️ Updated local version to: $remoteVersion")
+                    
+                    fetchQuotesFromFirebase()
+                } else {
+                    Log.d(TAG, "✅ Version unchanged - using cached data")
+                }
+            } else {
+                Log.e(TAG, "❌ Failed to check version", task.exception)
+            }
+        }
+    }
+    
     // Fetch quotes from Firebase and save to local file
     private fun fetchQuotesFromFirebase() {
+        if (isFetchingFromFirebase) {
+            Log.d(TAG, "⏳ Already fetching from Firebase, skipping duplicate request")
+            return
+        }
+        
+        isFetchingFromFirebase = true
         Log.d(TAG, "📥 Fetching quotes from Firebase...")
         
         database.reference.child("quotes").get().addOnCompleteListener { task ->
@@ -97,6 +140,18 @@ class FirebaseWidgetDataService private constructor(context: Context) {
                             // Save to SharedPreferences
                             saveQuotesToPrefs(quotesList)
                             
+                            // Get and save the current version from Firebase
+                            database.reference.child("quotesVersion").get().addOnCompleteListener { versionTask ->
+                                if (versionTask.isSuccessful) {
+                                    val versionSnapshot = versionTask.result
+                                    val currentVersion = versionSnapshot.getValue(String::class.java)
+                                    if (currentVersion != null) {
+                                        prefs.edit().putString("quotes_version", currentVersion).apply()
+                                        Log.d(TAG, "🏷️ Updated local version to: $currentVersion")
+                                    }
+                                }
+                            }
+                            
                             Log.d(TAG, "✅ SUCCESS: Fetched and saved ${quotesList.size} quotes from Firebase!")
                         }
                     } catch (e: Exception) {
@@ -106,6 +161,9 @@ class FirebaseWidgetDataService private constructor(context: Context) {
             } else {
                 Log.e(TAG, "❌ Failed to fetch quotes from Firebase", task.exception)
             }
+            
+            // Reset the fetching flag
+            isFetchingFromFirebase = false
         }
     }
     
@@ -163,7 +221,8 @@ class FirebaseWidgetDataService private constructor(context: Context) {
             return selectedQuote
         }
         
-        // Load from file and cache (only when cache is empty)
+        // Only load from file if cache is empty (avoid repeated file reads)
+        Log.d(TAG, "📁 Cache empty, loading from file...")
         val quotesFromFile = loadQuotesFromFile()
         if (quotesFromFile.isNotEmpty()) {
             Log.d(TAG, "📁 Loaded ${quotesFromFile.size} quotes from local file (caching)")
@@ -274,13 +333,15 @@ class FirebaseWidgetDataService private constructor(context: Context) {
                 return quotesList
             } else {
                 Log.d(TAG, "⚠️ Local data.json file does not exist")
+                return emptyList() // Return empty list when no file exists
             }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error loading quotes from file", e)
             Log.e(TAG, "❌ Exception details: ${e.message}")
+            return emptyList() // Return empty list on error
         }
         
-        // Fallback to hardcoded quotes
+        // This should never be reached now
         Log.d(TAG, "⚠️ Using hardcoded fallback quotes")
         return listOf(
             Quote("If you no longer go for a gap that exists, you're no longer a racing driver.", "Ayrton Senna", "Ayrton Senna"),

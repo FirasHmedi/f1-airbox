@@ -25,7 +25,7 @@ class QuoteWidget : AppWidgetProvider() {
     ) {
         Log.d(TAG, "Updating ${appWidgetIds.size} quote widgets")
         
-        // Initialize Firebase data service
+        // Initialize Firebase data service (will use cached data if available)
         val dataService = FirebaseWidgetDataService.getInstance(context)
         dataService.initializeFirebaseData()
         
@@ -33,7 +33,7 @@ class QuoteWidget : AppWidgetProvider() {
             updateQuoteWidget(context, appWidgetManager, appWidgetId)
         }
         
-        // Schedule automatic quote rotation every 10 seconds
+        // Schedule automatic quote rotation every 30 seconds
         scheduleQuoteRotation(context, appWidgetIds)
     }
     
@@ -82,36 +82,32 @@ class QuoteWidget : AppWidgetProvider() {
     }
     
     private fun scheduleQuoteRotation(context: Context, appWidgetIds: IntArray) {
-        // Check if timer is already running for these widgets
-        val prefs = context.getSharedPreferences("widget_timers", Context.MODE_PRIVATE)
-        val timerKey = "quote_timer_${appWidgetIds.joinToString()}"
-        val lastTimerTime = prefs.getLong(timerKey, 0)
-        val currentTime = System.currentTimeMillis()
+        Log.d(TAG, "🔄 Scheduling quote rotation for ${appWidgetIds.size} widgets")
         
-        // Only create a new timer if one hasn't been created recently (within 5 seconds)
-        if (currentTime - lastTimerTime > 5000) {
-            Log.d(TAG, "Creating new quote rotation timer for ${appWidgetIds.size} widgets")
-            
-            // Create a timer to rotate quotes every 30 seconds (increased from 10 to reduce frequency)
-            val timer = Timer()
-            timer.scheduleAtFixedRate(object : TimerTask() {
-                override fun run() {
-                    Log.d(TAG, "Rotating quotes for ${appWidgetIds.size} widgets")
-                    
-                    val appWidgetManager = AppWidgetManager.getInstance(context)
-                    for (appWidgetId in appWidgetIds) {
-                        updateQuoteWidget(context, appWidgetManager, appWidgetId)
-                    }
-                }
-            }, 30000, 30000) // Start after 30 seconds, repeat every 30 seconds
-            
-            // Store timer reference to cancel it later if needed
-            prefs.edit()
-                .putLong(timerKey, currentTime)
-                .apply()
-        } else {
-            Log.d(TAG, "Timer already running for these widgets, skipping creation")
+        // Use AlarmManager for reliable rotation even when app is closed
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+        
+        // Schedule quote rotation every 30 seconds
+        val rotationIntent = Intent(context, QuoteWidget::class.java).apply {
+            action = ACTION_ROTATE_QUOTE
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
         }
+        
+        val rotationPendingIntent = android.app.PendingIntent.getBroadcast(
+            context, 
+            appWidgetIds.hashCode(), 
+            rotationIntent, 
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        alarmManager.setRepeating(
+            android.app.AlarmManager.RTC_WAKEUP,
+            System.currentTimeMillis() + 30000, // Start after 30 seconds
+            30000, // Repeat every 30 seconds
+            rotationPendingIntent
+        )
+        
+        Log.d(TAG, "✅ Quote rotation scheduled every 30 seconds")
     }
     
     override fun onReceive(context: Context, intent: Intent) {
@@ -119,11 +115,22 @@ class QuoteWidget : AppWidgetProvider() {
         
         when (intent.action) {
             ACTION_ROTATE_QUOTE -> {
-                val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-                if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                val appWidgetIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
+                if (appWidgetIds != null && appWidgetIds.isNotEmpty()) {
+                    Log.d(TAG, "🔄 Rotating quotes for ${appWidgetIds.size} widgets")
                     val appWidgetManager = AppWidgetManager.getInstance(context)
-                    updateQuoteWidget(context, appWidgetManager, appWidgetId)
-                    Log.d(TAG, "Manually rotated quote for widget $appWidgetId")
+                    for (appWidgetId in appWidgetIds) {
+                        updateQuoteWidget(context, appWidgetManager, appWidgetId)
+                    }
+                    Log.d(TAG, "✅ Rotated quotes for ${appWidgetIds.size} widgets")
+                } else {
+                    // Handle single widget rotation (manual tap)
+                    val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+                    if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                        val appWidgetManager = AppWidgetManager.getInstance(context)
+                        updateQuoteWidget(context, appWidgetManager, appWidgetId)
+                        Log.d(TAG, "Manually rotated quote for widget $appWidgetId")
+                    }
                 }
             }
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
