@@ -1000,6 +1000,7 @@
         "track_name": "Albert Park Circuit",
         "country": "Australia",
         "circuit_short_name": "Melbourne",
+        "event_interval": "14 - 16 MAR",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1032,6 +1033,7 @@
         "track_name": "Shanghai International Circuit",
         "country": "China",
         "circuit_short_name": "Shanghai",
+        "event_interval": "21 - 23 MAR",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1061,6 +1063,7 @@
         "track_name": "Suzuka International Racing Course",
         "country": "Japan",
         "circuit_short_name": "Suzuka",
+        "event_interval": "04 - 06 APR",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1093,6 +1096,7 @@
         "track_name": "Bahrain International Circuit",
         "country": "Bahrain",
         "circuit_short_name": "Sakhir",
+        "event_interval": "11 - 13 APR",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1125,6 +1129,7 @@
         "track_name": "Jeddah Corniche Circuit",
         "country": "Saudi Arabia",
         "circuit_short_name": "Jeddah",
+        "event_interval": "18 - 20 APR",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1157,6 +1162,7 @@
         "track_name": "Miami International Autodrome",
         "country": "United States",
         "circuit_short_name": "Miami",
+        "event_interval": "02 - 04 MAY",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1186,6 +1192,7 @@
         "track_name": "Autodromo Enzo e Dino Ferrari",
         "country": "Italy",
         "circuit_short_name": "Imola",
+        "event_interval": "16 - 18 MAY",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1218,6 +1225,7 @@
         "track_name": "Circuit de Monaco",
         "country": "Monaco",
         "circuit_short_name": "Monte Carlo",
+        "event_interval": "23 - 25 MAY",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1250,6 +1258,7 @@
         "track_name": "Circuit de Barcelona-Catalunya",
         "country": "Spain",
         "circuit_short_name": "Catalunya",
+        "event_interval": "30 MAY - 01 JUN",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1282,6 +1291,7 @@
         "track_name": "Circuit Gilles Villeneuve",
         "country": "Canada",
         "circuit_short_name": "Montreal",
+        "event_interval": "13 - 15 JUN",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1314,6 +1324,7 @@
         "track_name": "Red Bull Ring",
         "country": "Austria",
         "circuit_short_name": "Spielberg",
+        "event_interval": "27 - 29 JUN",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1346,6 +1357,7 @@
         "track_name": "Silverstone Circuit",
         "country": "United Kingdom",
         "circuit_short_name": "Silverstone",
+        "event_interval": "04 - 06 JUL",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1378,6 +1390,7 @@
         "track_name": "Circuit de Spa-Francorchamps",
         "country": "Belgium",
         "circuit_short_name": "Spa-Francorchamps",
+        "event_interval": "25 - 27 JUL",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1407,6 +1420,7 @@
         "track_name": "Hungaroring",
         "country": "Hungary",
         "circuit_short_name": "Hungaroring",
+        "event_interval": "01 - 03 AUG",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1439,6 +1453,7 @@
         "track_name": "Circuit Zandvoort",
         "country": "Netherlands",
         "circuit_short_name": "Zandvoort",
+        "event_interval": "29 - 31 AUG",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1471,6 +1486,7 @@
         "track_name": "Autodromo Nazionale Monza",
         "country": "Italy",
         "circuit_short_name": "Monza",
+        "event_interval": "05 - 07 SEP",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1503,6 +1519,7 @@
         "track_name": "Baku City Circuit",
         "country": "Azerbaijan",
         "circuit_short_name": "Baku",
+        "event_interval": "19 - 21 SEP",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1535,6 +1552,7 @@
         "track_name": "Marina Bay Street Circuit",
         "country": "Singapore",
         "circuit_short_name": "Singapore",
+        "event_interval": "03 - 05 OCT",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1567,6 +1585,7 @@
         "track_name": "Circuit of the Americas",
         "country": "United States",
         "circuit_short_name": "Austin",
+        "event_interval": "17 - 19 OCT",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1596,6 +1615,7 @@
         "track_name": "Autódromo Hermanos Rodríguez",
         "country": "Mexico",
         "circuit_short_name": "Mexico City",
+        "event_interval": "24 - 26 OCT",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1628,6 +1648,7 @@
         "track_name": "Autódromo José Carlos Pace",
         "country": "Brazil",
         "circuit_short_name": "Interlagos",
+        "event_interval": "07 - 09 NOV",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1657,6 +1678,7 @@
         "track_name": "Las Vegas Strip Circuit",
         "country": "United States",
         "circuit_short_name": "Las Vegas",
+        "event_interval": "20 - 22 NOV",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1689,6 +1711,7 @@
         "track_name": "Lusail International Circuit",
         "country": "Qatar",
         "circuit_short_name": "Lusail",
+        "event_interval": "28 - 30 NOV",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1718,6 +1741,7 @@
         "track_name": "Yas Marina Circuit",
         "country": "United Arab Emirates",
         "circuit_short_name": "Yas Marina",
+        "event_interval": "05 - 07 DEC",
         "practice_times": [
           {
             "session": "Practice 1",
@@ -1745,6 +1769,39 @@
           "date_end": "2025-12-07T15:00:00Z"
         }
       }
-    ]
+    ],
+    "raceSchedule": {
+      "race_number": 18,
+      "track_name": "Marina Bay Street Circuit",
+      "country": "Singapore",
+      "circuit_short_name": "Singapore",
+      "event_interval": "03 - 05 OCT",
+      "practice_times": [
+        {
+          "session": "Practice 1",
+          "date_start": "2025-10-03T09:30:00Z",
+          "date_end": "2025-10-03T10:30:00Z"
+        },
+        {
+          "session": "Practice 2",
+          "date_start": "2025-10-03T13:00:00Z",
+          "date_end": "2025-10-03T14:00:00Z"
+        },
+        {
+          "session": "Practice 3",
+          "date_start": "2025-10-04T09:30:00Z",
+          "date_end": "2025-10-04T10:30:00Z"
+        }
+      ],
+      "quali_time": {
+        "date_start": "2025-10-04T13:00:00Z",
+        "date_end": "2025-10-04T14:00:00Z"
+      },
+      "sprint_time": null,
+      "race_time": {
+        "date_start": "2025-10-05T12:00:00Z",
+        "date_end": "2025-10-05T14:00:00Z"
+      }
+    }
   }
 }
