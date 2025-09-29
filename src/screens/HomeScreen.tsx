@@ -10,6 +10,11 @@ import {
   View,
 } from 'react-native';
 import { fetchQuotes } from '../api/quotes';
+import {
+  fetchRaceSchedule,
+  fetchWidgetsDrivers,
+  fetchWidgetsTeams,
+} from '../api/widgets';
 import DriverCard from '../cards/DriverCard';
 import ImageCard from '../cards/ImageCard';
 import LegendCard from '../cards/LegendCard';
@@ -21,6 +26,14 @@ import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
 import { useIAP } from '../contexts/IAPContext';
 import {
+  Quote,
+  RaceSchedule,
+  calculateCountdownData,
+  transformRaceScheduleData,
+  transformWidgetsDriverData,
+  transformWidgetsTeamData,
+} from '../utils';
+import {
   MOCK_DRIVER_DATA,
   MOCK_IMAGE_DATA,
   MOCK_LEGEND_DRIVER_DATA,
@@ -29,7 +42,6 @@ import {
   MOCK_RACE_SCHEDULE,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
-import { Quote } from '../utils/types';
 
 // Type for the quote data used by QuoteCard
 type QuoteCardData = {
@@ -42,6 +54,16 @@ const { width } = Dimensions.get('window');
 const HomeScreen = () => {
   const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
   const [quotesLoading, setQuotesLoading] = useState(false);
+  const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
+  const [countdownData, setCountdownData] = useState<{
+    days: string;
+    hours: string;
+    minutes: string;
+  } | null>(null);
+  const [driverData, setDriverData] = useState<any>(MOCK_DRIVER_DATA);
+  const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
+  const [raceDataLoading, setRaceDataLoading] = useState(false);
+  const [raceDataError, setRaceDataError] = useState<string | null>(null);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
   const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
@@ -57,8 +79,8 @@ const HomeScreen = () => {
   );
 
   const handleProButtonPress = () => {
-    // Navigate to Pro page after successful purchase
-    navigation.navigate('Pro' as never);
+    // Navigate to Profile page where Pro content is now located
+    navigation.navigate('Profile' as never);
   };
 
   useEffect(() => {
@@ -84,9 +106,69 @@ const HomeScreen = () => {
       }
     };
 
-    // Load quotes in background without blocking UI
+    const loadRaceData = async () => {
+      try {
+        setRaceDataLoading(true);
+        setRaceDataError(null);
+
+        const [scheduleData, driversData, teamsData] = await Promise.all([
+          fetchRaceSchedule(),
+          fetchWidgetsDrivers(),
+          fetchWidgetsTeams(),
+        ]);
+
+        if (scheduleData) {
+          setRaceSchedule(scheduleData);
+          // Calculate countdown from race schedule
+          const countdown = calculateCountdownData(scheduleData);
+          setCountdownData(countdown);
+        }
+
+        if (driversData && driversData.length > 0) {
+          console.log(
+            '🏎️ Drivers data received:',
+            driversData.length,
+            'drivers'
+          );
+          const transformedDriverData = transformWidgetsDriverData(driversData);
+          console.log('🏎️ Transformed driver data:', transformedDriverData);
+          setDriverData(transformedDriverData);
+        } else {
+          console.log('⚠️ No drivers data received, keeping mock data');
+        }
+
+        if (teamsData && teamsData.length > 0) {
+          console.log('🏎️ Teams data received:', teamsData.length, 'teams');
+          const transformedTeamData = transformWidgetsTeamData(
+            teamsData,
+            driversData || []
+          );
+          console.log('🏎️ Transformed team data:', transformedTeamData);
+          setTeamData(transformedTeamData);
+        } else {
+          console.log('⚠️ No teams data received, keeping mock data');
+        }
+      } catch (error) {
+        console.error('Failed to fetch race data:', error);
+        setRaceDataError('Failed to load race data');
+        // Keep using mock data as fallback
+      } finally {
+        setRaceDataLoading(false);
+      }
+    };
+
+    // Load quotes and race data in background without blocking UI
     loadQuotes();
+    loadRaceData();
   }, []); // Remove initializeIAP dependency to prevent re-runs
+
+  // Calculate countdown once when race schedule is loaded
+  useEffect(() => {
+    if (!raceSchedule) return;
+
+    const countdown = calculateCountdownData(raceSchedule);
+    setCountdownData(countdown);
+  }, [raceSchedule]);
 
   useEffect(() => {
     // Faster, lighter animations
@@ -133,7 +215,7 @@ const HomeScreen = () => {
             <ProButton onPress={handleProButtonPress} variant="home" />
           </View>
 
-          <Text style={styles.subtitle}>Your Ultimate Formula 1 Dashboard</Text>
+          <Text style={styles.subtitle}>Your ultimate Formula 1 Dashboard</Text>
           <View style={styles.headerStats}>
             <View style={styles.statItem}>
               <Text style={styles.statNumber}>8</Text>
@@ -169,8 +251,7 @@ const HomeScreen = () => {
         >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏁</Text>
-            <Text style={styles.sectionTitle}>RACE INFORMATION</Text>
-            <View style={styles.sectionLine} />
+            <Text style={styles.sectionTitle}>RACE INFO</Text>
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>
@@ -178,14 +259,27 @@ const HomeScreen = () => {
             </Text>
           </View>
           <View style={styles.cardSpacing}>
-            <RaceScheduleCard raceSchedule={MOCK_RACE_SCHEDULE} />
+            <RaceScheduleCard
+              raceSchedule={
+                raceSchedule
+                  ? transformRaceScheduleData(raceSchedule)
+                  : MOCK_RACE_SCHEDULE
+              }
+            />
           </View>
           <View style={styles.cardSpacing}>
-            <RaceCountdownCard raceCountdown={MOCK_RACE_SCHEDULE} />
+            <RaceCountdownCard
+              raceCountdown={
+                raceSchedule
+                  ? transformRaceScheduleData(raceSchedule)
+                  : MOCK_RACE_SCHEDULE
+              }
+              countdownData={countdownData}
+            />
           </View>
         </Animated.View>
 
-        {/* Current Season Section */}
+        {/* Season Section */}
         <Animated.View
           style={[
             styles.section,
@@ -197,8 +291,7 @@ const HomeScreen = () => {
         >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏆</Text>
-            <Text style={styles.sectionTitle}>CURRENT SEASON</Text>
-            <View style={styles.sectionLine} />
+            <Text style={styles.sectionTitle}>SEASON</Text>
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>
@@ -206,10 +299,10 @@ const HomeScreen = () => {
             </Text>
           </View>
           <View style={styles.cardSpacing}>
-            <TeamCard teamData={MOCK_TEAM_DATA} />
+            <TeamCard teamData={teamData} />
           </View>
           <View style={styles.cardSpacing}>
-            <DriverCard driverData={MOCK_DRIVER_DATA} />
+            <DriverCard driverData={driverData} />
           </View>
         </Animated.View>
 
@@ -226,7 +319,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>⭐</Text>
             <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
-            <View style={styles.sectionLine} />
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>
@@ -254,7 +346,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>💬</Text>
             <Text style={styles.sectionTitle}>INSPIRATION</Text>
-            <View style={styles.sectionLine} />
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>
@@ -279,7 +370,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>📸</Text>
             <Text style={styles.sectionTitle}>F1 GALLERY</Text>
-            <View style={styles.sectionLine} />
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>

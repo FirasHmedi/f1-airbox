@@ -59,6 +59,46 @@ export type Quote = {
   category: string;
 };
 
+// Race Schedule and Countdown Types
+export type PracticeTime = {
+  session: string;
+  date_start: string;
+  date_end: string;
+};
+
+export type QualiTime = {
+  date_start: string;
+  date_end: string;
+};
+
+export type SprintTime = {
+  date_start: string;
+  date_end: string;
+};
+
+export type SprintQualiTime = {
+  date_start: string;
+  date_end: string;
+};
+
+export type RaceTime = {
+  date_start: string;
+  date_end: string;
+};
+
+export type RaceSchedule = {
+  race_number: number;
+  track_name: string;
+  country: string;
+  circuit_short_name: string;
+  event_interval: string;
+  practice_times: PracticeTime[];
+  quali_time: QualiTime;
+  sprint_time: SprintTime | null;
+  sprint_quali_time?: SprintQualiTime;
+  race_time: RaceTime;
+};
+
 // UI State Types
 export type TabType = 'Teams' | 'Drivers' | 'Races';
 

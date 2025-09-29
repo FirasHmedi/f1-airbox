@@ -1,3 +1,4 @@
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
@@ -6,20 +7,43 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import IAPDebugCard from '../cards/IAPDebugCard';
+import ProButton from '../cards/ProButton';
+import { useIAP } from '../contexts/IAPContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import { clearAllStorage } from '../utils/clearStorage';
+import { logEvent, recordError } from '../utils/crashlytics';
 import { getUserSelections, saveUserSelections } from '../utils/storage';
 import { getTeamColor } from '../utils/teamColors';
+import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem, UserSelections } from '../utils/types';
 
 const ProfileScreen = () => {
+  const navigation = useNavigation();
+  const {
+    isProUser,
+    purchaseProVersion,
+    restorePurchases,
+    isLoading,
+    refreshProStatus,
+    clearProData,
+  } = useIAP();
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState<'drivers' | 'teams'>('drivers');
   const [currentDriverSlot, setCurrentDriverSlot] = useState<
     'driver1' | 'driver2'
   >('driver1');
   const [userSelections, setUserSelections] = useState<UserSelections>({});
+  const [isFeaturesExpanded, setIsFeaturesExpanded] = useState(false);
+  const [isDebugExpanded, setIsDebugExpanded] = useState(false);
+
+  // Refresh pro status when ProfileScreen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshProStatus();
+    }, [refreshProStatus])
+  );
 
   // Load user selections from storage on component mount
   useEffect(() => {
@@ -75,29 +99,186 @@ const ProfileScreen = () => {
     console.log('Storage cleared and state reset!');
   };
 
+  // Pro screen handlers
+  const handleGetProPress = async () => {
+    if (!isProUser) {
+      try {
+        logEvent('ProfileScreen: Purchase button pressed');
+        await purchaseProVersion();
+        await refreshProStatus();
+      } catch (error) {
+        console.error('Purchase failed:', error);
+        recordError(error instanceof Error ? error : new Error(String(error)));
+        logEvent('ProfileScreen: Purchase failed');
+      }
+    }
+  };
+
+  const handleRestorePurchases = async () => {
+    try {
+      logEvent('ProfileScreen: Restore purchases pressed');
+      await restorePurchases();
+      await refreshProStatus();
+    } catch (error) {
+      console.error('Restore failed:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProfileScreen: Restore failed');
+    }
+  };
+
+  const handleTestGetPro = async () => {
+    try {
+      logEvent('ProfileScreen: Test purchase pressed');
+      await simulatePurchase(`test_purchase_${Date.now()}`);
+      await refreshProStatus();
+    } catch (error) {
+      console.error('Test purchase failed:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProfileScreen: Test purchase failed');
+    }
+  };
+
+  const handleClearProData = async () => {
+    try {
+      logEvent('ProfileScreen: Clear pro data pressed');
+      await clearProData();
+    } catch (error) {
+      console.error('Failed to clear pro data:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('ProfileScreen: Clear pro data failed');
+    }
+  };
+
+  const toggleFeatures = () => {
+    setIsFeaturesExpanded(!isFeaturesExpanded);
+  };
+
+  const toggleDebug = () => {
+    setIsDebugExpanded(!isDebugExpanded);
+  };
+
   return (
     <ScrollView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.userInfo}>
-          <Text style={styles.name}>Hani</Text>
-          <Text style={styles.username}>@Hani.deghais</Text>
-          <Text style={styles.userTitle}>F1 Enthusiast</Text>
-        </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity style={styles.iconButton}>
-            <Icon name="settings" size={20} color="#FFF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton}>
-            <Icon name="language" size={20} color="#FFF" />
-          </TouchableOpacity>
-        </View>
+      {/* Pro Screen Content */}
+      <View style={styles.proHeader}>
+        <Text style={styles.proTitle}>F1 Widgi Pro</Text>
+        <Text style={styles.proSubtitle}>
+          Unlock the ultimate F1 experience
+        </Text>
       </View>
-      <View style={styles.headerDivider} />
 
-      {/* My Team Section */}
+      {/* Pro Status */}
+      {isProUser && (
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, styles.proBadge]}>
+            <Text style={styles.statusText}>✓ PRO ACTIVE</Text>
+          </View>
+        </View>
+      )}
+
+      {/* Action Buttons */}
+      <View style={styles.actionsContainer}>
+        <ProButton
+          onPress={handleGetProPress}
+          variant="pro"
+          style={styles.getProButton}
+        />
+
+        <TouchableOpacity
+          style={[styles.restoreButton, isLoading && styles.buttonDisabled]}
+          onPress={handleRestorePurchases}
+          disabled={isLoading}
+        >
+          <Text style={styles.restoreButtonText}>
+            {isLoading ? 'Restoring...' : 'Restore Purchases'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+          onPress={handleTestGetPro}
+          disabled={isLoading}
+        >
+          <Text style={styles.clearButtonText}>Test Get Pro</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+          onPress={handleClearProData}
+          disabled={isLoading}
+        >
+          <Text style={styles.clearButtonText}>Clear Pro Data</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Pro Features */}
+      <View style={styles.featuresContainer}>
+        <TouchableOpacity style={styles.sectionHeader} onPress={toggleFeatures}>
+          <Text style={styles.sectionTitle}>Pro Features</Text>
+          <Text style={styles.expandIcon}>
+            {isFeaturesExpanded ? '▼' : '▶'}
+          </Text>
+        </TouchableOpacity>
+
+        {isFeaturesExpanded && (
+          <>
+            <View style={styles.featureItem}>
+              <Text style={styles.featureIcon}>📱</Text>
+              <View style={styles.featureContent}>
+                <Text style={styles.featureTitle}>Premium Widgets</Text>
+                <Text style={styles.featureDescription}>
+                  Access to exclusive F1 widgets with real-time data, race
+                  schedules, and driver standings
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.featureItem}>
+              <Text style={styles.featureIcon}>🚫</Text>
+              <View style={styles.featureContent}>
+                <Text style={styles.featureTitle}>Ad-Free Experience</Text>
+                <Text style={styles.featureDescription}>
+                  Enjoy uninterrupted F1 content without any advertisements
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.featureItem}>
+              <Text style={styles.featureIcon}>⚡</Text>
+              <View style={styles.featureContent}>
+                <Text style={styles.featureTitle}>Priority Updates</Text>
+                <Text style={styles.featureDescription}>
+                  Get the latest features and updates before everyone else
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.featureItem}>
+              <Text style={styles.featureIcon}>🎯</Text>
+              <View style={styles.featureContent}>
+                <Text style={styles.featureTitle}>Advanced Analytics</Text>
+                <Text style={styles.featureDescription}>
+                  Detailed race statistics, lap times, and performance insights
+                </Text>
+              </View>
+            </View>
+          </>
+        )}
+      </View>
+
+      {/* IAP Debug Card */}
+      <View style={styles.debugContainer}>
+        <TouchableOpacity style={styles.sectionHeader} onPress={toggleDebug}>
+          <Text style={styles.sectionTitle}>Debug Information</Text>
+          <Text style={styles.expandIcon}>{isDebugExpanded ? '▼' : '▶'}</Text>
+        </TouchableOpacity>
+
+        {isDebugExpanded && <IAPDebugCard />}
+      </View>
+
+      {/* Preferences */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>My team</Text>
+        <Text style={styles.sectionTitle}>Preferences</Text>
         <Text style={styles.sectionDescription}>
           Tap anytime to change your favorite driver or team on your dashboard.
         </Text>
@@ -190,70 +371,39 @@ const ProfileScreen = () => {
         </View>
       </View>
 
-      {/* Settings Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Settings</Text>
-        <Text style={styles.sectionDescription}>
-          Settings and subscription can be managed here.
-        </Text>
-        <TouchableOpacity style={styles.settingsItem}>
-          <Text style={styles.settingsText}>Subscription</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.settingsItem}>
-          <Text style={styles.settingsText}>Settings</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.settingsItem}
-          onPress={handleClearStorage}
-        >
-          <Text style={styles.settingsText}>Clear Storage (Test)</Text>
-          <Text style={styles.arrow}>🗑️</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* PRO Banner */}
-      <TouchableOpacity style={styles.proBanner}>
-        <Text style={styles.proText}>ULTRA</Text>
-        <Text style={styles.proDescription}>
-          Get ULTRA home screen widgets, and build your dream F1 team.
-        </Text>
-      </TouchableOpacity>
-
       {/* Help and Support */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Help and Support</Text>
+        <Text style={styles.sectionTitle}>Contact us</Text>
         <Text style={styles.sectionDescription}>
-          If you're loving our app or have any issues? Reach out to us using the
-          channels below.
+          Reach out to us through any of these channels
         </Text>
-        <TouchableOpacity style={styles.supportItem}>
-          <Text style={styles.supportText}>Mail</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.supportItem}>
-          <Text style={styles.supportText}>WhatsApp</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.supportItem}>
-          <Text style={styles.supportText}>Instagram</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.supportItem}>
-          <Text style={styles.supportText}>Threads</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.supportItem}>
-          <Text style={styles.supportText}>X (Twitter)</Text>
-          <Text style={styles.arrow}>›</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Rate Experience */}
-      <TouchableOpacity style={styles.rateBanner}>
-        <Text style={styles.rateText}>rate your experience</Text>
-      </TouchableOpacity>
+        <View style={styles.supportIconsContainer}>
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>📧</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>📱</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>🐦</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>💬</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>📖</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.supportIconButton}>
+            <Text style={styles.supportIcon}>⭐</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
 
       {/* Driver/Team Search Modal */}
       <DriverTeamSearchModal
@@ -417,46 +567,151 @@ const styles = StyleSheet.create({
     color: '#BBB',
     fontSize: 16,
   },
-  proBanner: {
-    backgroundColor: '#00F',
-    padding: 15,
-    margin: 20,
-    borderRadius: 10,
+  supportIconsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
+    gap: 15,
   },
-  proText: {
-    color: '#FFF',
-    fontSize: 20,
+  supportIconButton: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 50,
+    width: 60,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+  },
+  supportIcon: {
+    fontSize: 28,
+  },
+  // Pro screen styles
+  proHeader: {
+    padding: 20,
+    paddingTop: 60,
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+  },
+  proTitle: {
+    fontSize: 28,
     fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 8,
   },
-  proDescription: {
-    color: '#FFF',
-    fontSize: 14,
+  proSubtitle: {
+    fontSize: 16,
+    color: '#CCCCCC',
     textAlign: 'center',
   },
-  supportItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#333',
-  },
-  supportText: {
-    color: '#FFF',
-    fontSize: 16,
-  },
-  rateBanner: {
-    backgroundColor: '#FF4500',
-    padding: 15,
-    margin: 20,
-    marginBottom: 50,
-    borderRadius: 10,
+  statusContainer: {
+    padding: 20,
     alignItems: 'center',
   },
-  rateText: {
-    color: '#FFF',
-    fontSize: 20,
+  statusBadge: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 2,
+  },
+  proBadge: {
+    backgroundColor: '#00d4aa',
+    borderColor: '#00d4aa',
+  },
+  freeBadge: {
+    backgroundColor: '#FF4D4D',
+    borderColor: '#FF4D4D',
+  },
+  statusText: {
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: 'bold',
+  },
+  featuresContainer: {
+    padding: 20,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  expandIcon: {
+    color: '#CCCCCC',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 20,
+    padding: 16,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+  },
+  featureIcon: {
+    fontSize: 24,
+    marginRight: 16,
+    marginTop: 2,
+  },
+  featureContent: {
+    flex: 1,
+  },
+  featureTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  featureDescription: {
+    fontSize: 14,
+    color: '#CCCCCC',
+    lineHeight: 20,
+  },
+  debugContainer: {
+    padding: 20,
+  },
+  actionsContainer: {
+    padding: 20,
+    paddingTop: 10,
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+  },
+  getProButton: {
+    marginBottom: 15,
+    width: '100%',
+  },
+  restoreButton: {
+    backgroundColor: '#2a2a2a',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  restoreButtonText: {
+    color: '#CCCCCC',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  clearButton: {
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  clearButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
   },
 });
 

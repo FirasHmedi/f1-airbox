@@ -11,10 +11,16 @@ interface RaceCountdownCardProps {
     readonly raceNumber: string;
     readonly circuitImageUrl: string;
   };
+  countdownData?: {
+    days: string;
+    hours: string;
+    minutes: string;
+  } | null;
 }
 
 const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
   raceCountdown,
+  countdownData,
 }) => {
   const { race, location, dateRange, raceNumber, raceDay, circuitImageUrl } =
     raceCountdown;
@@ -40,20 +46,29 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
         </View>
       </View>
 
-      {/* Right Part (Sessions) */}
+      {/* Right Part (Countdown) */}
       <View style={styles.right}>
-        <View style={styles.timeContainer}>
-          <Text style={styles.timeValue}>07</Text>
-          <Text style={styles.timeLabel}>Days</Text>
-        </View>
-        <View style={styles.timeContainer}>
-          <Text style={styles.timeValue}>15</Text>
-          <Text style={styles.timeLabel}>hrs</Text>
-        </View>
-        <View style={styles.timeContainer}>
-          <Text style={styles.timeValue}>50</Text>
-          <Text style={styles.timeLabel}>mins</Text>
-        </View>
+        {countdownData ? (
+          <>
+            <View style={styles.timeContainer}>
+              <Text style={styles.timeValue}>{countdownData.days}</Text>
+              <Text style={styles.timeLabel}>Days</Text>
+            </View>
+            <View style={styles.timeContainer}>
+              <Text style={styles.timeValue}>{countdownData.hours}</Text>
+              <Text style={styles.timeLabel}>hrs</Text>
+            </View>
+            <View style={styles.timeContainer}>
+              <Text style={styles.timeValue}>{countdownData.minutes}</Text>
+              <Text style={styles.timeLabel}>mins</Text>
+            </View>
+          </>
+        ) : (
+          <View style={styles.timeContainer}>
+            <Text style={styles.timeValue}>--</Text>
+            <Text style={styles.timeLabel}>Race Finished</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );

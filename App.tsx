@@ -10,7 +10,6 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import HomeScreen from './src/screens/HomeScreen';
-import ProScreen from './src/screens/ProScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import StandingScreen from './src/screens/StandingScreen';
 
@@ -53,8 +52,6 @@ function AppContent() {
                 iconSymbol = '🏆';
               } else if (route.name === 'Profile') {
                 iconSymbol = '👤';
-              } else if (route.name === 'Pro') {
-                iconSymbol = '⭐';
               }
               return <Text style={{ fontSize: 24 }}>{iconSymbol}</Text>;
             },
@@ -68,7 +65,6 @@ function AppContent() {
           <Tab.Screen name="Home" component={HomeScreen} />
           <Tab.Screen name="Standing" component={StandingScreen} />
           <Tab.Screen name="Profile" component={ProfileScreen} />
-          <Tab.Screen name="Pro" component={ProScreen} />
         </Tab.Navigator>
       </NavigationContainer>
     </View>

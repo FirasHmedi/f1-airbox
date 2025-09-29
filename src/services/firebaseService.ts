@@ -13,6 +13,7 @@ import {
   DriverStanding,
   Quote,
   RaceResult,
+  RaceSchedule,
 } from '../utils/types';
 
 // In-memory storage to replace AsyncStorage
@@ -22,8 +23,10 @@ const memoryStorage: { [key: string]: any } = {};
 const STORAGE_KEYS = {
   STANDINGS_VERSION: 'f1_standings_version',
   QUOTES_VERSION: 'f1_quotes_version',
+  WIDGETS_VERSION: 'f1_widgets_version',
   STANDINGS_DATA: 'f1_standings_data',
   QUOTES_DATA: 'f1_quotes_data',
+  WIDGETS_DATA: 'f1_widgets_data',
 };
 
 // Helper function to get data from in-memory storage with data.json fallback
@@ -64,10 +67,14 @@ const getFromDataJson = async (key: string) => {
       };
     } else if (key === STORAGE_KEYS.QUOTES_DATA) {
       return dataJson.quotes || [];
+    } else if (key === STORAGE_KEYS.WIDGETS_DATA) {
+      return dataJson.widgets || {};
     } else if (key === STORAGE_KEYS.STANDINGS_VERSION) {
       return dataJson.standingsVersion || 'v1';
     } else if (key === STORAGE_KEYS.QUOTES_VERSION) {
       return dataJson.quotesVersion || 'v1';
+    } else if (key === STORAGE_KEYS.WIDGETS_VERSION) {
+      return dataJson.widgetsVersion || 'v1';
     }
 
     return null;
@@ -140,8 +147,9 @@ const initializeMemoryStorage = async () => {
     // Check if we already have data in memory storage
     const existingStandings = memoryStorage[STORAGE_KEYS.STANDINGS_DATA];
     const existingQuotes = memoryStorage[STORAGE_KEYS.QUOTES_DATA];
+    const existingWidgets = memoryStorage[STORAGE_KEYS.WIDGETS_DATA];
 
-    if (!existingStandings || !existingQuotes) {
+    if (!existingStandings || !existingQuotes || !existingWidgets) {
       console.log('📱 Memory storage is empty, loading data from data.json...');
 
       // Load data from assets/data.json (read-only)
@@ -157,9 +165,13 @@ const initializeMemoryStorage = async () => {
       // Load quotes data
       const quotesData = dataJson.quotes || [];
 
+      // Load widgets data
+      const widgetsData = dataJson.widgets || {};
+
       // Load versions
       const standingsVersion = dataJson.standingsVersion || 'v1';
       const quotesVersion = dataJson.quotesVersion || 'v1';
+      const widgetsVersion = dataJson.widgetsVersion || 'v1';
 
       // Save to memory storage
       await saveToMemoryStorage(
@@ -167,14 +179,17 @@ const initializeMemoryStorage = async () => {
         standingsVersion
       );
       await saveToMemoryStorage(STORAGE_KEYS.QUOTES_VERSION, quotesVersion);
+      await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_VERSION, widgetsVersion);
       await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_DATA, standingsData);
       await saveToMemoryStorage(STORAGE_KEYS.QUOTES_DATA, quotesData);
+      await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_DATA, widgetsData);
 
       console.log('✅ Memory storage initialized with data from data.json');
       console.log(`   - ${standingsData.drivers.length} drivers`);
       console.log(`   - ${standingsData.constructors.length} constructors`);
       console.log(`   - ${standingsData.races.length} races`);
       console.log(`   - ${quotesData.length} quotes`);
+      console.log(`   - Widgets data loaded`);
       console.log('📡 App will check Firebase for updates on first load');
     } else {
       console.log(
@@ -415,14 +430,182 @@ export const fetchQuotesFromFirebase = async (): Promise<Quote[]> => {
   }
 };
 
+// Fetch race schedule with version checking
+export const fetchRaceScheduleFromFirebase =
+  async (): Promise<RaceSchedule | null> => {
+    try {
+      console.log('🔥 Fetching race schedule from Firebase...');
+
+      // Initialize memory storage if empty
+      await initializeMemoryStorage();
+
+      // Get version from Firebase
+      const remoteVersion = await fetchVersionFromFirebase('widgetsVersion');
+
+      if (!remoteVersion) {
+        throw new Error('No version information found in Firebase');
+      }
+
+      // Check local version
+      const localVersion = await getFromMemoryStorage(
+        STORAGE_KEYS.WIDGETS_VERSION
+      );
+
+      if (isDataUpToDate(localVersion, remoteVersion)) {
+        console.log(
+          '✅ Local race schedule data is up to date, using cached data'
+        );
+        const cachedData = await getFromMemoryStorage(
+          STORAGE_KEYS.WIDGETS_DATA
+        );
+        return cachedData?.raceSchedule || null;
+      }
+
+      // Fetch fresh data from Firebase
+      console.log('📡 Fetching fresh race schedule data from Firebase...');
+      const data = await fetchFromFirebase('widgets');
+      const raceSchedule = data?.raceSchedule || null;
+
+      // Save to memory storage
+      await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_VERSION, remoteVersion);
+      await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_DATA, data);
+
+      console.log(`✅ Fetched race schedule from Firebase`);
+      return raceSchedule;
+    } catch (error) {
+      console.error('Failed to fetch race schedule from Firebase:', error);
+
+      // Fallback to local storage if available
+      const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+      if (cachedData?.raceSchedule) {
+        console.log('📱 Using cached race schedule data as fallback');
+        return cachedData.raceSchedule;
+      }
+
+      throw error;
+    }
+  };
+
+// Fetch widgets drivers with version checking
+export const fetchWidgetsDriversFromFirebase = async (): Promise<
+  DriverStanding[]
+> => {
+  try {
+    console.log('🔥 Fetching widgets drivers from Firebase...');
+
+    // Initialize memory storage if empty
+    await initializeMemoryStorage();
+
+    // Get version from Firebase
+    const remoteVersion = await fetchVersionFromFirebase('widgetsVersion');
+
+    if (!remoteVersion) {
+      throw new Error('No version information found in Firebase');
+    }
+
+    // Check local version
+    const localVersion = await getFromMemoryStorage(
+      STORAGE_KEYS.WIDGETS_VERSION
+    );
+
+    if (isDataUpToDate(localVersion, remoteVersion)) {
+      console.log(
+        '✅ Local widgets drivers data is up to date, using cached data'
+      );
+      const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+      return cachedData?.drivers || [];
+    }
+
+    // Fetch fresh data from Firebase
+    console.log('📡 Fetching fresh widgets drivers data from Firebase...');
+    const data = await fetchFromFirebase('widgets');
+    const drivers = data?.drivers || [];
+
+    // Save to memory storage
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_VERSION, remoteVersion);
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_DATA, data);
+
+    console.log(`✅ Fetched ${drivers.length} drivers from Firebase`);
+    return drivers;
+  } catch (error) {
+    console.error('Failed to fetch widgets drivers from Firebase:', error);
+
+    // Fallback to local storage if available
+    const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+    if (cachedData?.drivers) {
+      console.log('📱 Using cached widgets drivers data as fallback');
+      return cachedData.drivers;
+    }
+
+    throw error;
+  }
+};
+
+// Fetch widgets teams with version checking
+export const fetchWidgetsTeamsFromFirebase = async (): Promise<
+  ConstructorStanding[]
+> => {
+  try {
+    console.log('🔥 Fetching widgets teams from Firebase...');
+
+    // Initialize memory storage if empty
+    await initializeMemoryStorage();
+
+    // Get version from Firebase
+    const remoteVersion = await fetchVersionFromFirebase('widgetsVersion');
+
+    if (!remoteVersion) {
+      throw new Error('No version information found in Firebase');
+    }
+
+    // Check local version
+    const localVersion = await getFromMemoryStorage(
+      STORAGE_KEYS.WIDGETS_VERSION
+    );
+
+    if (isDataUpToDate(localVersion, remoteVersion)) {
+      console.log(
+        '✅ Local widgets teams data is up to date, using cached data'
+      );
+      const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+      return cachedData?.teams || [];
+    }
+
+    // Fetch fresh data from Firebase
+    console.log('📡 Fetching fresh widgets teams data from Firebase...');
+    const data = await fetchFromFirebase('widgets');
+    const teams = data?.teams || [];
+
+    // Save to memory storage
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_VERSION, remoteVersion);
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_DATA, data);
+
+    console.log(`✅ Fetched ${teams.length} teams from Firebase`);
+    return teams;
+  } catch (error) {
+    console.error('Failed to fetch widgets teams from Firebase:', error);
+
+    // Fallback to local storage if available
+    const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+    if (cachedData?.teams) {
+      console.log('📱 Using cached widgets teams data as fallback');
+      return cachedData.teams;
+    }
+
+    throw error;
+  }
+};
+
 // Utility function to clear all cached data
 export const clearCache = async () => {
   try {
     // Clear memory storage
     delete memoryStorage[STORAGE_KEYS.STANDINGS_VERSION];
     delete memoryStorage[STORAGE_KEYS.QUOTES_VERSION];
+    delete memoryStorage[STORAGE_KEYS.WIDGETS_VERSION];
     delete memoryStorage[STORAGE_KEYS.STANDINGS_DATA];
     delete memoryStorage[STORAGE_KEYS.QUOTES_DATA];
+    delete memoryStorage[STORAGE_KEYS.WIDGETS_DATA];
     console.log('✅ All cached data cleared from memory storage');
   } catch (error) {
     console.error('Failed to clear cache:', error);
@@ -438,16 +621,21 @@ export const getCachedVersions = async () => {
     const quotesVersion = await getFromMemoryStorage(
       STORAGE_KEYS.QUOTES_VERSION
     );
+    const widgetsVersion = await getFromMemoryStorage(
+      STORAGE_KEYS.WIDGETS_VERSION
+    );
 
     return {
       standingsVersion,
       quotesVersion,
+      widgetsVersion,
     };
   } catch (error) {
     console.error('Failed to get cached versions:', error);
     return {
       standingsVersion: null,
       quotesVersion: null,
+      widgetsVersion: null,
     };
   }
 };
