@@ -28,26 +28,18 @@ class WidgetDataLoader private constructor(private val context: Context) {
     fun getDriversData(): List<DriverData> {
         return try {
             val file = File(context.filesDir, "drivers.json")
-            Log.d(TAG, "📁 Looking for drivers.json at: ${file.absolutePath}")
-            Log.d(TAG, "📁 File exists: ${file.exists()}")
-            
             if (!file.exists()) {
                 Log.d(TAG, "📁 drivers.json not found, using fallback data")
                 return getFallbackDrivers()
             }
             
             val jsonString = file.readText()
-            Log.d(TAG, "📁 JSON content length: ${jsonString.length}")
-            Log.d(TAG, "📁 JSON content preview: ${jsonString.take(200)}...")
             
             val jsonObject = JSONObject(jsonString)
             val driversArray = jsonObject.getJSONArray("drivers")
-            Log.d(TAG, "📁 Found ${driversArray.length()} drivers in JSON")
-            
             val drivers = mutableListOf<DriverData>()
             for (i in 0 until driversArray.length()) {
                 val driverObject = driversArray.getJSONObject(i)
-                Log.d(TAG, "📁 Driver $i: ${driverObject.optString("name", "Unknown")} - Number: ${driverObject.optString("driver_number", "0")}")
                 
                 // Handle both JSON structures: with first_name/last_name or just name
                 val fullName = driverObject.optString("name", "")
@@ -64,7 +56,6 @@ class WidgetDataLoader private constructor(private val context: Context) {
                 }
                 
                 val teamColour = driverObject.optString("team_colour", "#FFFFFF")
-                Log.d(TAG, "🎨 Driver: $driverName - Team Color: $teamColour")
                 
                 val driver = DriverData(
                     name = driverName,
@@ -83,7 +74,6 @@ class WidgetDataLoader private constructor(private val context: Context) {
                 }
             }
             
-            Log.d(TAG, "📁 Loaded ${drivers.size} drivers from drivers.json")
             drivers
             
         } catch (e: Exception) {
@@ -99,7 +89,6 @@ class WidgetDataLoader private constructor(private val context: Context) {
         return try {
             val file = File(context.filesDir, "raceSchedule.json")
             if (!file.exists()) {
-                Log.d(TAG, "📁 raceSchedule.json not found, using fallback data")
                 return getFallbackRaces()
             }
             
@@ -143,7 +132,6 @@ class WidgetDataLoader private constructor(private val context: Context) {
                 }
             }
             
-            Log.d(TAG, "📁 Loaded ${races.size} races from raceSchedule.json")
             races
             
         } catch (e: Exception) {
@@ -159,7 +147,6 @@ class WidgetDataLoader private constructor(private val context: Context) {
         return try {
             val file = File(context.filesDir, "teams.json")
             if (!file.exists()) {
-                Log.d(TAG, "📁 teams.json not found, using fallback data")
                 return getFallbackTeams()
             }
             
@@ -171,29 +158,19 @@ class WidgetDataLoader private constructor(private val context: Context) {
             for (i in 0 until teamsArray.length()) {
                 val teamObject = teamsArray.getJSONObject(i)
                 val teamColour = teamObject.optString("team_colour", "#FF0000")
-                Log.d(TAG, "🎨 Team: ${teamObject.optString("name", "")} - Team Color: $teamColour")
-                
-                // Parse teammates names from JSON array
-                Log.d(TAG, "🔍 Team ${teamObject.optString("name", "")} - All keys: ${teamObject.keys().asSequence().toList()}")
-                Log.d(TAG, "🔍 Team ${teamObject.optString("name", "")} - teammates_names raw: ${teamObject.opt("teammates_names")}")
-                
                 val teammatesNamesArray = teamObject.optJSONArray("teammates_names")
                 val teammatesNamesString = if (teammatesNamesArray != null && teammatesNamesArray.length() > 0) {
-                    Log.d(TAG, "🔍 Found teammates_names array with ${teammatesNamesArray.length()} items")
                     val driver1 = teammatesNamesArray.optString(0, "")
                     val driver2 = teammatesNamesArray.optString(1, "")
-                    Log.d(TAG, "🔍 Driver 1: '$driver1', Driver 2: '$driver2'")
                     if (driver1.isNotEmpty() && driver2.isNotEmpty()) {
                         "$driver1 | $driver2"
                     } else {
                         "Unknown Drivers"
                     }
                 } else {
-                    Log.d(TAG, "🔍 No teammates_names array found or empty")
                     "Unknown Drivers"
                 }
                 
-                Log.d(TAG, "🏎️ Team: ${teamObject.optString("name", "")} - Drivers: $teammatesNamesString")
                 
                 val team = TeamData(
                     name = teamObject.optString("name", ""),
@@ -225,42 +202,48 @@ class WidgetDataLoader private constructor(private val context: Context) {
     // Fallback data methods
     private fun getFallbackDrivers(): List<DriverData> {
         return listOf(
-            DriverData("Max Verstappen", "Red Bull Racing", "575", "1", "🇳🇱", "19", "35", "12", "1", "#1E41FF"),
-            DriverData("Sergio Pérez", "Red Bull Racing", "285", "2", "🇲🇽", "2", "15", "3", "11", "#1E41FF"),
-            DriverData("Charles Leclerc", "Ferrari", "406", "3", "🇲🇨", "3", "20", "5", "16", "#DC143C"),
-            DriverData("Carlos Sainz", "Ferrari", "302", "4", "🇪🇸", "2", "18", "4", "55", "#DC143C"),
-            DriverData("Lando Norris", "McLaren", "302", "5", "🇬🇧", "2", "18", "4", "4", "#FF8700"),
-            DriverData("Oscar Piastri", "McLaren", "302", "6", "🇦🇺", "2", "18", "4", "81", "#FF8700"),
-            DriverData("Lewis Hamilton", "Mercedes", "302", "7", "🇬🇧", "2", "18", "4", "44", "#00D2BE"),
-            DriverData("George Russell", "Mercedes", "302", "8", "🇬🇧", "2", "18", "4", "63", "#00D2BE"),
-            DriverData("Fernando Alonso", "Aston Martin", "302", "9", "🇪🇸", "2", "18", "4", "14", "#006F62"),
-            DriverData("Lance Stroll", "Aston Martin", "302", "10", "🇨🇦", "2", "18", "4", "18", "#006F62"),
-            DriverData("Pierre Gasly", "Alpine", "302", "11", "🇫🇷", "2", "18", "4", "10", "#0090FF"),
-            DriverData("Esteban Ocon", "Alpine", "302", "12", "🇫🇷", "2", "18", "4", "31", "#0090FF"),
-            DriverData("Alex Albon", "Williams", "302", "13", "🇹🇭", "2", "18", "4", "23", "#005AFF"),
-            DriverData("Logan Sargeant", "Williams", "302", "14", "🇺🇸", "2", "18", "4", "2", "#005AFF"),
-            DriverData("Daniel Ricciardo", "Racing Bulls", "302", "15", "🇦🇺", "2", "18", "4", "3", "#1E41FF"),
-            DriverData("Yuki Tsunoda", "Racing Bulls", "302", "16", "🇯🇵", "2", "18", "4", "22", "#1E41FF"),
-            DriverData("Valtteri Bottas", "Sauber", "302", "17", "🇫🇮", "2", "18", "4", "77", "#9B0000"),
-            DriverData("Zhou Guanyu", "Sauber", "302", "18", "🇨🇳", "2", "18", "4", "24", "#9B0000"),
-            DriverData("Kevin Magnussen", "Haas", "302", "19", "🇩🇰", "2", "18", "4", "20", "#FFFFFF"),
-            DriverData("Nico Hülkenberg", "Haas", "302", "20", "🇩🇪", "2", "18", "4", "27", "#FFFFFF")
+            DriverData("Oscar Piastri", "McLaren", "324", "1", "🇦🇺", "7", "12", "3", "81", "#F47600"),
+            DriverData("Lando Norris", "McLaren", "299", "2", "🇬🇧", "5", "9", "2", "4", "#F47600"),
+            DriverData("Max Verstappen", "Red Bull Racing", "255", "3", "🇳🇱", "4", "8", "4", "1", "#4781D7"),
+            DriverData("George Russell", "Mercedes", "212", "4", "🇬🇧", "1", "7", "1", "63", "#00D7B6"),
+            DriverData("Charles Leclerc", "Ferrari", "165", "5", "🇲🇨", "0", "5", "2", "16", "#ED1131"),
+            DriverData("Lewis Hamilton", "Ferrari", "121", "6", "🇬🇧", "0", "0", "0", "44", "#ED1131"),
+            DriverData("Kimi Antonelli", "Mercedes", "78", "7", "🇮🇹", "0", "1", "0", "12", "#00D7B6"),
+            DriverData("Alexander Albon", "Williams", "70", "8", "🇹🇭", "0", "0", "0", "23", "#1868DB"),
+            DriverData("Isack Hadjar", "Racing Bulls", "39", "9", "🇫🇷", "0", "1", "0", "6", "#6C98FF"),
+            DriverData("Nico Hulkenberg", "Sauber", "37", "10", "🇩🇪", "0", "1", "0", "27", "#01C00E"),
+            DriverData("Lance Stroll", "Aston Martin", "32", "11", "🇨🇦", "0", "0", "0", "18", "#229971"),
+            DriverData("Carlos Sainz", "Williams", "31", "12", "🇪🇸", "0", "1", "0", "55", "#1868DB"),
+            DriverData("Fernando Alonso", "Aston Martin", "30", "13", "🇪🇸", "0", "0", "0", "14", "#229971"),
+            DriverData("Liam Lawson", "Racing Bulls", "30", "14", "🇳🇿", "0", "0", "0", "30", "#6C98FF"),
+            DriverData("Esteban Ocon", "Haas", "28", "15", "🇫🇷", "0", "0", "0", "31", "#9C9FA2"),
+            DriverData("Pierre Gasly", "Alpine", "20", "16", "🇫🇷", "0", "0", "0", "10", "#00A1E8"),
+            DriverData("Yuki Tsunoda", "Red Bull Racing", "20", "17", "🇯🇵", "0", "0", "0", "22", "#4781D7"),
+            DriverData("Gabriel Bortoleto", "Sauber", "18", "18", "🇧🇷", "0", "0", "0", "5", "#01C00E"),
+            DriverData("Oliver Bearman", "Haas", "16", "19", "🇬🇧", "0", "0", "0", "87", "#9C9FA2"),
+            DriverData("Franco Colapinto", "Alpine", "0", "20", "🇦🇷", "0", "0", "0", "43", "#00A1E8"),
+            DriverData("Jack Doohan", "Alpine", "0", "21", "🇦🇺", "0", "0", "0", "21", "#00A1E8")
         )
     }
     
     private fun getFallbackRaces(): List<RaceData> {
         return listOf(
-            RaceData("BAHRAIN", "03 - 05 MAR", "15:00", "SAKHIR", "BAHRAIN", "🇧🇭", "1"),
-            RaceData("SAUDI ARABIA", "07 - 09 MAR", "18:00", "JEDDAH", "SAUDI ARABIA", "🇸🇦", "2"),
-            RaceData("AUSTRALIA", "21 - 24 MAR", "05:00", "MELBOURNE", "AUSTRALIA", "🇦🇺", "3")
+            RaceData("SINGAPORE", "03 - 05 OCT", "12:00", "MARINA BAY", "SINGAPORE", "🇸🇬", "18")
         )
     }
     
     private fun getFallbackTeams(): List<TeamData> {
         return listOf(
-            TeamData("RED BULL RACING", "860", "1", "#1E41FF", "", "19", "35", "12"),
-            TeamData("FERRARI", "406", "2", "#DC143C", "", "3", "20", "5"),
-            TeamData("MCLAREN", "302", "3", "#FF8700", "", "2", "18", "4")
+            TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5"),
+            TeamData("Mercedes", "290", "2", "#00D7B6", "W15", "1", "8", "1"),
+            TeamData("Ferrari", "286", "3", "#ED1131", "SF-25", "0", "5", "2"),
+            TeamData("Red Bull Racing", "275", "4", "#4781D7", "RB21", "4", "8", "4"),
+            TeamData("Williams", "101", "5", "#1868DB", "FW47", "0", "1", "0"),
+            TeamData("Racing Bulls", "72", "6", "#6C98FF", "VCARB 01", "0", "1", "0"),
+            TeamData("Aston Martin", "62", "7", "#229971", "AMR25", "0", "0", "0"),
+            TeamData("Sauber", "55", "8", "#01C00E", "C45", "0", "1", "0"),
+            TeamData("Haas", "44", "9", "#9C9FA2", "VF-25", "0", "0", "0"),
+            TeamData("Alpine", "20", "10", "#00A1E8", "A525", "0", "0", "0")
         )
     }
 }

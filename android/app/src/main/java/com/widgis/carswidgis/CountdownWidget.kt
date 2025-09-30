@@ -24,7 +24,6 @@ class CountdownWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        Log.d(TAG, "Updating ${appWidgetIds.size} countdown widgets")
         
         for (appWidgetId in appWidgetIds) {
             updateCountdownWidget(context, appWidgetManager, appWidgetId)
@@ -55,12 +54,8 @@ class CountdownWidget : AppWidgetProvider() {
         val dataLoader = WidgetDataLoader.getInstance(context)
         val races = dataLoader.getRaceScheduleData()
         
-        Log.d(TAG, "📊 Loaded ${races.size} races from data")
-        
         // Get next race or default to first race
         val nextRace = races.firstOrNull() ?: RaceData("BAHRAIN", "03 - 05 MAR", "15:00", "SAKHIR", "BAHRAIN", "🇧🇭", "1")
-        
-        Log.d(TAG, "🎯 Selected race: ${nextRace.name} - Number: ${nextRace.raceNumber} - Circuit: ${nextRace.circuit}")
         
         // Set race data
         views.setTextViewText(R.id.race, nextRace.name)
@@ -74,7 +69,6 @@ class CountdownWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.hours, countdown.hours.toString())
         views.setTextViewText(R.id.minutes, countdown.minutes.toString())
         
-        Log.d(TAG, "⏰ Countdown: ${countdown.days}d ${countdown.hours}h ${countdown.minutes}m")
         
         // Set up click intent to rotate countdown
         val rotateIntent = Intent(context, CountdownWidget::class.java).apply {
@@ -96,7 +90,6 @@ class CountdownWidget : AppWidgetProvider() {
     }
     
     private fun scheduleCountdownUpdates(context: Context, appWidgetIds: IntArray) {
-        Log.d(TAG, "🔄 Scheduling countdown updates for ${appWidgetIds.size} widgets")
         
         // Use AlarmManager for reliable updates even when app is closed
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
@@ -121,7 +114,6 @@ class CountdownWidget : AppWidgetProvider() {
             updatePendingIntent
         )
         
-        Log.d(TAG, "✅ Countdown updates scheduled every 1 minute")
     }
     
     override fun onReceive(context: Context, intent: Intent) {
@@ -131,12 +123,10 @@ class CountdownWidget : AppWidgetProvider() {
             ACTION_UPDATE_COUNTDOWN -> {
                 val appWidgetIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
                 if (appWidgetIds != null && appWidgetIds.isNotEmpty()) {
-                    Log.d(TAG, "🔄 Updating countdown for ${appWidgetIds.size} widgets")
                     val appWidgetManager = AppWidgetManager.getInstance(context)
                     for (appWidgetId in appWidgetIds) {
                         updateCountdownWidget(context, appWidgetManager, appWidgetId)
                     }
-                    Log.d(TAG, "✅ Updated countdown for ${appWidgetIds.size} widgets")
                 }
             }
             ACTION_ROTATE_COUNTDOWN -> {
@@ -145,7 +135,6 @@ class CountdownWidget : AppWidgetProvider() {
                 if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                     val appWidgetManager = AppWidgetManager.getInstance(context)
                     updateCountdownWidget(context, appWidgetManager, appWidgetId)
-                    Log.d(TAG, "Manually rotated countdown for widget $appWidgetId")
                 }
             }
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {

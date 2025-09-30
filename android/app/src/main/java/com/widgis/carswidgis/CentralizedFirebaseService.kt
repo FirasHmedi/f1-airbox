@@ -264,6 +264,9 @@ class CentralizedFirebaseService : BroadcastReceiver() {
                                 // Update race schedule widgets
                                 updateRaceScheduleWidgets(context)
                                 
+                                // Update countdown widgets
+                                updateCountdownWidgets(context)
+                                
                                 Log.d(TAG, "✅ [$source] SUCCESS: Fetched and saved race schedule data from nested structure!")
                             } else {
                                 Log.w(TAG, "⚠️ [$source] No nested races array found, treating as single race object...")
@@ -275,6 +278,9 @@ class CentralizedFirebaseService : BroadcastReceiver() {
                                 
                                 // Update race schedule widgets
                                 updateRaceScheduleWidgets(context)
+                                
+                                // Update countdown widgets
+                                updateCountdownWidgets(context)
                                 
                                 Log.d(TAG, "✅ [$source] SUCCESS: Fetched and saved single race data!")
                             }
@@ -791,6 +797,29 @@ class CentralizedFirebaseService : BroadcastReceiver() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to update team widgets", e)
+        }
+    }
+    
+    /**
+     * Update all countdown widgets when race schedule data changes
+     */
+    private fun updateCountdownWidgets(context: Context) {
+        try {
+            val appWidgetManager = android.appwidget.AppWidgetManager.getInstance(context)
+            val provider = android.content.ComponentName(context, com.widgis.carswidgis.CountdownWidget::class.java)
+            val widgetIds = appWidgetManager.getAppWidgetIds(provider)
+            
+            if (widgetIds.isNotEmpty()) {
+                val intent = android.content.Intent(context, com.widgis.carswidgis.CountdownWidget::class.java)
+                intent.action = android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                intent.putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                context.sendBroadcast(intent)
+                Log.d(TAG, "🔄 Updated ${widgetIds.size} countdown widgets")
+            } else {
+                Log.d(TAG, "🔄 No countdown widgets found to update")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to update countdown widgets", e)
         }
     }
     

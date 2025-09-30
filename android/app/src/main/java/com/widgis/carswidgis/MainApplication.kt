@@ -94,8 +94,23 @@ class MainApplication : Application(), ReactApplication {
         pendingIntent
     )
     
-    val nextMonday = java.text.SimpleDateFormat("EEEE, MMMM dd, yyyy 'at' HH:mm", java.util.Locale.getDefault()).format(calendar.time)
-    Log.d("MainApplication", "✅ Weekly Firebase updates scheduled for: $nextMonday")
+    val nextTuesday = java.text.SimpleDateFormat("EEEE, MMMM dd, yyyy 'at' HH:mm", java.util.Locale.getDefault()).format(calendar.time)
+    Log.d("MainApplication", "✅ Weekly Firebase updates scheduled for: $nextTuesday")
+    
+    // Calculate and log time remaining until next execution
+    val currentTime = System.currentTimeMillis()
+    val timeUntilNext = calendar.timeInMillis - currentTime
+    val minutesUntilNext = timeUntilNext / (1000 * 60)
+    val hoursUntilNext = minutesUntilNext / 60
+    val daysUntilNext = hoursUntilNext / 24
+    
+    val timeString = when {
+        daysUntilNext > 0 -> "$daysUntilNext days, ${hoursUntilNext % 24} hours, ${minutesUntilNext % 60} minutes"
+        hoursUntilNext > 0 -> "$hoursUntilNext hours, ${minutesUntilNext % 60} minutes"
+        else -> "$minutesUntilNext minutes"
+    }
+    
+    Log.d("MainApplication", "⏰ Next periodic task will happen in: $timeString")
     
     // Mark weekly schedule as set to prevent duplicates
     prefs.edit().putBoolean("weekly_schedule_set", true).apply()
