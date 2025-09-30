@@ -49,7 +49,7 @@ class QuoteWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, layoutRes)
         
         // Get random quote from data service
-        val dataService = WidgetDataService.getInstance(context)
+        val dataService = UnifiedDataService.getInstance(context)
         val quote = dataService.getRandomQuote()
         
         if (quote != null) {

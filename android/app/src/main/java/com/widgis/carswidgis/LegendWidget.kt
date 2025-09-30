@@ -102,6 +102,7 @@ class LegendWidget : AppWidgetProvider() {
         val wins = prefs.getString("legend_wins_$appWidgetId", "53") ?: "53"
         val podiums = prefs.getString("legend_podiums_$appWidgetId", "126") ?: "126"
         val poles = prefs.getString("legend_poles_$appWidgetId", "69") ?: "69"
+        val legendColor = prefs.getString("legend_color_$appWidgetId", "#FFFF00") ?: "#FFFF00"
         val imageRes = prefs.getInt("legend_image_$appWidgetId", R.drawable.senna)
 
         // Set driver data for both layouts
@@ -113,6 +114,19 @@ class LegendWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
         views.setTextViewText(R.id.proText, "ULTRA")
+        
+        // Apply legend color only to career points
+        try {
+            val color = android.graphics.Color.parseColor(legendColor)
+            views.setTextColor(R.id.careerPoints, color)
+        } catch (e: IllegalArgumentException) {
+            android.util.Log.w("LegendWidget", "Invalid color format: $legendColor")
+        }
+        
+        // Set wins, podiums, and poles numbers to white
+        views.setTextColor(R.id.wins, android.graphics.Color.WHITE)
+        views.setTextColor(R.id.podiums, android.graphics.Color.WHITE)
+        views.setTextColor(R.id.poles, android.graphics.Color.WHITE)
         
         // Only set image for large layout
         if (!isSmallLayout) {

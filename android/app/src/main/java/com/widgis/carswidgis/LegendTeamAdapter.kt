@@ -33,8 +33,45 @@ class LegendTeamAdapter(
         
         teamImage.setImageResource(team.imageRes)
         teamName.text = team.name
-        teamStats.text = "${team.wdc} WDC • ${team.wcc} WCC • ${team.wins} Wins"
-        teamPoints.text = "${team.podiums} Podiums • ${team.poles} Poles"
+        
+        // Show only WDC and WCC with legend color
+        try {
+            val color = android.graphics.Color.parseColor(team.legendTeamColor)
+            val statsText = "${team.wdc} WDC • ${team.wcc} WCC"
+            val spannable = android.text.SpannableString(statsText)
+            
+            // Color WDC
+            val wdcStart = 0
+            val wdcEnd = statsText.indexOf(" WDC")
+            if (wdcEnd > 0) {
+                spannable.setSpan(
+                    android.text.style.ForegroundColorSpan(color),
+                    wdcStart,
+                    wdcEnd,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            
+            // Color WCC
+            val wccStart = statsText.indexOf("• ") + 2
+            val wccEnd = statsText.indexOf(" WCC")
+            if (wccEnd > wccStart) {
+                spannable.setSpan(
+                    android.text.style.ForegroundColorSpan(color),
+                    wccStart,
+                    wccEnd,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            
+            teamStats.text = spannable
+        } catch (e: IllegalArgumentException) {
+            android.util.Log.w("LegendTeamAdapter", "Invalid color format: ${team.legendTeamColor}")
+            teamStats.text = "${team.wdc} WDC • ${team.wcc} WCC"
+        }
+        
+        // Hide teamPoints since we're not showing podiums and poles
+        teamPoints.visibility = android.view.View.GONE
         
         checkmark.visibility = View.GONE
         

@@ -77,6 +77,7 @@ class LegendTeamWidget : AppWidgetProvider() {
         val wins = prefs.getString("legend_team_wins_$appWidgetId", "250") ?: "250"
         val podiums = prefs.getString("legend_team_podiums_$appWidgetId", "621") ?: "621"
         val poles = prefs.getString("legend_team_poles_$appWidgetId", "590") ?: "590"
+        val legendTeamColor = prefs.getString("legend_team_color_$appWidgetId", "#ED1131") ?: "#ED1131"
         val imageRes = prefs.getInt("legend_team_image_$appWidgetId", R.drawable.ferrari)
 
         views.setTextViewText(R.id.legendTeamName, teamName)
@@ -86,6 +87,20 @@ class LegendTeamWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
         views.setTextViewText(R.id.proText, "ULTRA")
+        
+        // Apply legend team color to WDC and WCC
+        try {
+            val color = android.graphics.Color.parseColor(legendTeamColor)
+            views.setTextColor(R.id.nbWdc, color)
+            views.setTextColor(R.id.nbWcc, color)
+        } catch (e: IllegalArgumentException) {
+            android.util.Log.w("LegendTeamWidget", "Invalid color format: $legendTeamColor")
+        }
+        
+        // Set wins, podiums and poles numbers to white
+        views.setTextColor(R.id.wins, android.graphics.Color.WHITE)
+        views.setTextColor(R.id.podiums, android.graphics.Color.WHITE)
+        views.setTextColor(R.id.poles, android.graphics.Color.WHITE)
         
         if (!isSmallLayout) {
             views.setImageViewResource(R.id.legendTeamImage, imageRes)

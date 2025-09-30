@@ -51,7 +51,7 @@ class CountdownWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, layoutRes)
 
         // Get race schedule data from JSON files (fetched from Firebase)
-        val dataLoader = WidgetDataLoader.getInstance(context)
+        val dataLoader = UnifiedDataService.getInstance(context)
         val races = dataLoader.getRaceScheduleData()
         
         // Get next race or default to first race
@@ -196,8 +196,25 @@ class CountdownWidget : AppWidgetProvider() {
      */
     private fun parseISOTime(isoString: String): Date? {
         return try {
-            val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            format.parse(isoString)
+            if (isoString.endsWith("Z")) {
+                // Parse as GMT/UTC time first
+                val gmtFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+                gmtFormat.timeZone = TimeZone.getTimeZone("GMT")
+                
+                val gmtDate = gmtFormat.parse(isoString)
+                if (gmtDate != null) {
+                    // Convert to local timezone
+                    val localFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+                    val localTimeString = localFormat.format(gmtDate)
+                    localFormat.parse(localTimeString)
+                } else {
+                    null
+                }
+            } else {
+                // Already in local timezone format, parse directly
+                val localFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+                localFormat.parse(isoString)
+            }
         } catch (e: Exception) {
             Log.e("CountdownWidget", "❌ Failed to parse time: $isoString", e)
             null

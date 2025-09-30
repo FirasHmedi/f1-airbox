@@ -37,7 +37,7 @@ class DriverWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, layoutRes)
 
         // Get driver data from JSON files (fetched from Firebase)
-        val dataLoader = WidgetDataLoader.getInstance(context)
+        val dataLoader = UnifiedDataService.getInstance(context)
         val drivers = dataLoader.getDriversData()
         
         // Get saved driver selection from SharedPreferences
@@ -63,11 +63,11 @@ class DriverWidget : AppWidgetProvider() {
         val flag = selectedDriver.flag
         
         // Get detailed data from the JSON file (not SharedPreferences)
-        val driverNumber = selectedDriver.driverNumber
+        val driverNumber = selectedDriver.driver_number
         val wins = selectedDriver.wins
         val podiums = selectedDriver.podiums
         val poles = selectedDriver.poles
-        val teamColour = selectedDriver.teamColour
+        val teamColour = selectedDriver.team_colour
         
 
         // Set driver data for both layouts
@@ -108,8 +108,8 @@ class DriverWidget : AppWidgetProvider() {
     private fun getDriverImageResource(driverId: String?): Int {
         return when (driverId) {
             "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.alex_albon // Using Senna as placeholder for Verstappen
-            "perez" -> R.drawable.alex_albon // Using Ferrari as placeholder
+            "verstappen" -> R.drawable.alex_albon
+            "perez" -> R.drawable.alex_albon
             "leclerc" -> R.drawable.alex_albon // Ferrari driver
             "sainz" -> R.drawable.alex_albon // Ferrari driver
             "norris" -> R.drawable.alex_albon // McLaren driver

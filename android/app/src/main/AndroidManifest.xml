@@ -147,15 +147,6 @@
         </receiver>
 
 
-        <!-- Widget Update Receiver -->
-        <receiver android:name=".WidgetUpdateReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.widgis.carswidgis.FORCE_UPDATE_WIDGETS" />
-            </intent-filter>
-        </receiver>
-
-
 
         <!-- Firebase Cloud Messaging Service -->
         <service

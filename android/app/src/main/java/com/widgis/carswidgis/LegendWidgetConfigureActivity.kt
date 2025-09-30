@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.ListView
 import android.widget.Toast
 
@@ -14,14 +15,8 @@ class LegendWidgetConfigureActivity : Activity() {
     private lateinit var driverListView: ListView
     private lateinit var prefs: SharedPreferences
 
-    // Legend driver data
-    private val legendDrivers = listOf(
-        LegendDriver("senna", "Ayrton", "SENNA", "3", "3094", "53", "126", "69", R.drawable.senna),
-        LegendDriver("schumacher", "Michael", "SCHUMACHER", "7", "1566", "91", "155", "68", R.drawable.senna),
-        LegendDriver("hamilton", "Lewis", "HAMILTON", "7", "4639", "103", "197", "104", R.drawable.senna),
-        LegendDriver("prost", "Alain", "PROST", "4", "768", "51", "106", "33", R.drawable.senna),
-        LegendDriver("fangio", "Juan Manuel", "FANGIO", "5", "277", "24", "35", "29", R.drawable.senna)
-    )
+    // Legend driver data - loaded from UnifiedDataService
+    private val legendDrivers = mutableListOf<LegendDriver>()
 
     data class LegendDriver(
         val id: String,
@@ -32,6 +27,7 @@ class LegendWidgetConfigureActivity : Activity() {
         val wins: String,
         val podiums: String,
         val poles: String,
+        val legendColor: String,
         val imageRes: Int
     )
 
@@ -63,8 +59,35 @@ class LegendWidgetConfigureActivity : Activity() {
         // Initialize SharedPreferences
         prefs = getSharedPreferences("LegendWidgetPrefs", Context.MODE_PRIVATE)
 
+        // Load legend drivers data
+        loadLegendDriversData()
+
         // Setup UI
         setupUI()
+    }
+
+    private fun loadLegendDriversData() {
+        try {
+            val legendDriversData = UnifiedDataService.getInstance(this).getLegendDriversData()
+            legendDrivers.clear()
+            legendDrivers.addAll(legendDriversData.map { driverData ->
+                LegendDriver(
+                    id = driverData.id,
+                    firstName = driverData.legendFirstName,
+                    lastName = driverData.legendLastName,
+                    wdc = driverData.nbWdc,
+                    careerPoints = driverData.careerPoints,
+                    wins = driverData.wins,
+                    podiums = driverData.podiums,
+                    poles = driverData.poles,
+                    legendColor = driverData.legendColor,
+                    imageRes = R.drawable.senna // Default image
+                )
+            })
+            Log.d("LegendWidgetConfigure", "✅ Loaded ${legendDrivers.size} legend drivers from JSON")
+        } catch (e: Exception) {
+            Log.e("LegendWidgetConfigure", "❌ Failed to load legend drivers data", e)
+        }
     }
 
     private fun setupUI() {
@@ -88,6 +111,7 @@ class LegendWidgetConfigureActivity : Activity() {
         editor.putString("legend_wins_$appWidgetId", selectedDriver.wins)
         editor.putString("legend_podiums_$appWidgetId", selectedDriver.podiums)
         editor.putString("legend_poles_$appWidgetId", selectedDriver.poles)
+        editor.putString("legend_color_$appWidgetId", selectedDriver.legendColor)
         editor.putInt("legend_image_$appWidgetId", selectedDriver.imageRes)
         editor.apply()
 

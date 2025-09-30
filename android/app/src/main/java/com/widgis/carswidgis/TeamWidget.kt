@@ -33,7 +33,7 @@ class TeamWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, layoutRes)
 
         // Get team data from JSON files (fetched from Firebase)
-        val dataLoader = WidgetDataLoader.getInstance(context)
+        val dataLoader = UnifiedDataService.getInstance(context)
         val teams = dataLoader.getTeamsData()
         
         // Get saved team selection from SharedPreferences
@@ -45,38 +45,37 @@ class TeamWidget : AppWidgetProvider() {
             // Find team by exact name match
             teams.find { team -> 
                 team.name.equals(teamName, ignoreCase = true) 
-            } ?: teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "")
+            } ?: teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5", listOf("Oscar Piastri", "Lando Norris"))
         } else {
             // Fallback to first team if no name found
-            teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "")
+            teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5", listOf("Oscar Piastri", "Lando Norris"))
         }
         
         val selectedTeamName = selectedTeam.name
         val position = selectedTeam.position
         val points = selectedTeam.points
-        val teamColour = selectedTeam.color
+        val teamColour = selectedTeam.team_colour
         val wins = selectedTeam.wins
         val podiums = selectedTeam.podiums
         val poles = selectedTeam.poles
-        val carName = selectedTeam.carName
+        val carName = selectedTeam.car_name
         
         Log.d("TeamWidget", "🎨 Team: $selectedTeamName, Position: $position, Points: $points, Wins: $wins, Podiums: $podiums, Poles: $poles, Color: $teamColour")
 
         // Format driver names to 3-letter codes
-        val formattedDrivers = if (selectedTeam.teammatesNames.isNotEmpty() && selectedTeam.teammatesNames != "Unknown Drivers") {
-            val driverNames = selectedTeam.teammatesNames.split(" | ")
-            if (driverNames.size >= 2) {
-                val driver1Code = driverNames[0].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
-                val driver2Code = driverNames[1].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+        val formattedDrivers = if (selectedTeam.teammates_names.isNotEmpty()) {
+            if (selectedTeam.teammates_names.size >= 2) {
+                val driver1Code = selectedTeam.teammates_names[0].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+                val driver2Code = selectedTeam.teammates_names[1].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
                 "$driver1Code | $driver2Code"
             } else {
-                "UNK | UNK"
+                selectedTeam.teammates_names.joinToString(" | ")
             }
         } else {
             "UNK | UNK"
         }
         
-        Log.d("TeamWidget", "🏎️ Original drivers: ${selectedTeam.teammatesNames} -> Formatted: $formattedDrivers")
+        Log.d("TeamWidget", "🏎️ Original drivers: ${selectedTeam.teammates_names} -> Formatted: $formattedDrivers")
         
         // Set team data
         views.setTextViewText(R.id.teamName, selectedTeamName)

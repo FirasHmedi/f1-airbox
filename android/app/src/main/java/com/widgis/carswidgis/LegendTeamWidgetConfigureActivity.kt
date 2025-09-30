@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.ListView
 import android.widget.Toast
 
@@ -14,13 +15,7 @@ class LegendTeamWidgetConfigureActivity : Activity() {
     private lateinit var teamListView: ListView
     private lateinit var prefs: SharedPreferences
 
-    private val legendTeams = listOf(
-        LegendTeam("ferrari", "FERRARI", "15", "16", "250", "621", "590", R.drawable.ferrari),
-        LegendTeam("mclaren", "MCLAREN", "8", "8", "184", "493", "159", R.drawable.ferrari),
-        LegendTeam("williams", "WILLIAMS", "9", "9", "114", "313", "128", R.drawable.ferrari),
-        LegendTeam("mercedes", "MERCEDES", "8", "8", "125", "284", "111", R.drawable.ferrari),
-        LegendTeam("redbull", "RED BULL", "6", "5", "118", "263", "102", R.drawable.ferrari)
-    )
+    private val legendTeams = mutableListOf<LegendTeam>()
 
     data class LegendTeam(
         val id: String,
@@ -30,6 +25,7 @@ class LegendTeamWidgetConfigureActivity : Activity() {
         val wins: String,
         val podiums: String,
         val poles: String,
+        val legendTeamColor: String,
         val imageRes: Int
     )
 
@@ -54,7 +50,34 @@ class LegendTeamWidgetConfigureActivity : Activity() {
         }
 
         prefs = getSharedPreferences("LegendTeamWidgetPrefs", Context.MODE_PRIVATE)
+        
+        // Load legend teams data
+        loadLegendTeamsData()
+        
         setupUI()
+    }
+
+    private fun loadLegendTeamsData() {
+        try {
+            val legendTeamsData = UnifiedDataService.getInstance(this).getLegendTeamsData()
+            legendTeams.clear()
+            legendTeams.addAll(legendTeamsData.map { teamData ->
+                LegendTeam(
+                    id = teamData.id,
+                    name = teamData.legendTeamName,
+                    wdc = teamData.nbWdc,
+                    wcc = teamData.nbWcc,
+                    wins = teamData.wins,
+                    podiums = teamData.podiums,
+                    poles = teamData.poles,
+                    legendTeamColor = teamData.legendTeamColor,
+                    imageRes = R.drawable.ferrari // Default image
+                )
+            })
+            Log.d("LegendTeamWidgetConfigure", "✅ Loaded ${legendTeams.size} legend teams from JSON")
+        } catch (e: Exception) {
+            Log.e("LegendTeamWidgetConfigure", "❌ Failed to load legend teams data", e)
+        }
     }
 
     private fun setupUI() {
@@ -74,6 +97,7 @@ class LegendTeamWidgetConfigureActivity : Activity() {
         editor.putString("legend_team_wins_$appWidgetId", selectedTeam.wins)
         editor.putString("legend_team_podiums_$appWidgetId", selectedTeam.podiums)
         editor.putString("legend_team_poles_$appWidgetId", selectedTeam.poles)
+        editor.putString("legend_team_color_$appWidgetId", selectedTeam.legendTeamColor)
         editor.putInt("legend_team_image_$appWidgetId", selectedTeam.imageRes)
         editor.apply()
 

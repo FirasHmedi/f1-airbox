@@ -69,8 +69,8 @@ class DriverAdapter(
     private fun getDriverImageResource(driverId: String): Int {
         return when (driverId) {
             "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.alex_albon // Using Senna as placeholder for Verstappen
-            "perez" -> R.drawable.alex_albon // Using Ferrari as placeholder
+            "verstappen" -> R.drawable.alex_albon
+            "perez" -> R.drawable.alex_albon
             "leclerc" -> R.drawable.alex_albon // Ferrari driver
             "sainz" -> R.drawable.alex_albon // Ferrari driver
             "norris" -> R.drawable.alex_albon // McLaren driver

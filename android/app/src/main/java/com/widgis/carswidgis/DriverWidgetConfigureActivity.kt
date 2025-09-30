@@ -72,104 +72,42 @@ class DriverWidgetConfigureActivity : Activity() {
 
     private fun loadDriversData() {
         try {
-            // Load from drivers.json (saved by CentralizedFirebaseService)
-            val driversFile = File(filesDir, "drivers.json")
-            Log.d("DriverWidgetConfigure", "Looking for drivers.json at: ${driversFile.absolutePath}")
-            Log.d("DriverWidgetConfigure", "File exists: ${driversFile.exists()}")
+            // Use UnifiedDataService to load drivers data (internal storage first, then backup)
+            Log.d("DriverWidgetConfigure", "📁 Loading drivers from UnifiedDataService...")
+            val driversData = UnifiedDataService.getInstance(this).getDriversData()
+            drivers.clear()
             
-            if (driversFile.exists()) {
-                val jsonString = driversFile.readText()
-                val jsonObject = JSONObject(jsonString)
+            drivers.addAll(driversData.map { driverData ->
+                // Split full name into first and last name
+                val nameParts = driverData.name.split(" ")
+                val firstName = nameParts.firstOrNull() ?: ""
+                val lastName = nameParts.drop(1).joinToString(" ")
                 
-                Log.d("DriverWidgetConfigure", "📄 Drivers JSON keys: ${jsonObject.keys().asSequence().toList()}")
+                Log.d("DriverWidgetConfigure", "🎨 Driver: ${driverData.name} - Team: ${driverData.team} - Color: ${driverData.team_colour}")
                 
-                // Try to load drivers array
-                if (jsonObject.has("drivers")) {
-                    val driversArray = jsonObject.getJSONArray("drivers")
-                    drivers.clear()
-                    
-                    Log.d("DriverWidgetConfigure", "Found ${driversArray.length()} drivers in drivers.json")
-                    
-                    for (i in 0 until driversArray.length()) {
-                        val driver = driversArray.getJSONObject(i)
-                        Log.d("DriverWidgetConfigure", "Driver $i keys: ${driver.keys().asSequence().toList()}")
-                        Log.d("DriverWidgetConfigure", "Driver $i: first_name=${driver.optString("first_name", "NULL")}, last_name=${driver.optString("last_name", "NULL")}, team=${driver.optString("team", "NULL")}")
-                        
-                        // Handle both JSON structures: with first_name/last_name or just name
-                        val fullName = driver.optString("name", "")
-                        val firstName = driver.optString("first_name", "")
-                        val lastName = driver.optString("last_name", "")
-                        
-                        // Use full name if available, otherwise build from first/last
-                        val driverName = if (fullName.isNotEmpty()) {
-                            fullName
-                        } else if (firstName.isNotEmpty() && lastName.isNotEmpty()) {
-                            "$firstName $lastName"
-                        } else {
-                            "Unknown Driver"
-                        }
-                        
-                        // Split the full name for firstName/lastName if needed
-                        val nameParts = driverName.split(" ")
-                        val finalFirstName = if (firstName.isNotEmpty()) firstName else nameParts.firstOrNull() ?: "Unknown"
-                        val finalLastName = if (lastName.isNotEmpty()) lastName else nameParts.drop(1).joinToString(" ")
-                        
-                        val teamColour = driver.optString("team_colour", "#FFFFFF")
-                        Log.d("DriverWidgetConfigure", "🎨 Driver: $driverName - Team Color: $teamColour")
-                        
-                        drivers.add(Driver(
-                            id = driver.optString("acronym", "UNK"),
-                            firstName = finalFirstName,
-                            lastName = finalLastName,
-                            number = driver.optString("driver_number", "0"),
-                            team = driver.optString("team", "Unknown Team"),
-                            position = driver.optString("position", "0"),
-                            points = driver.optString("points", "0"),
-                            wins = driver.optString("wins", "0"),
-                            podiums = driver.optString("podiums", "0"),
-                            poles = driver.optString("poles", "0"),
-                            teamColour = teamColour
-                        ))
-                    }
-                    Log.d("DriverWidgetConfigure", "✅ Loaded ${drivers.size} drivers from drivers.json")
-                    return
-                }
-            }
+                Driver(
+                    id = driverData.name.lowercase().replace(" ", "").replace("-", ""),
+                    firstName = firstName,
+                    lastName = lastName,
+                    number = driverData.driver_number,
+                    team = driverData.team,
+                    position = driverData.position,
+                    points = driverData.points,
+                    wins = driverData.wins,
+                    podiums = driverData.podiums,
+                    poles = driverData.poles,
+                    teamColour = driverData.team_colour
+                )
+            })
             
-            // Fallback to hardcoded data if no JSON file
-            Log.w("DriverWidgetConfigure", "⚠️ No drivers.json found, using fallback data")
-            drivers.addAll(listOf(
-                Driver("verstappen", "Max", "Verstappen", "1", "Red Bull Racing", "1", "575", "19", "35", "12", "#1E41FF"),
-                Driver("perez", "Sergio", "Pérez", "11", "Red Bull Racing", "2", "285", "2", "15", "3", "#1E41FF"),
-                Driver("leclerc", "Charles", "Leclerc", "16", "Ferrari", "3", "406", "3", "20", "5", "#DC143C"),
-                Driver("sainz", "Carlos", "Sainz", "55", "Ferrari", "4", "302", "2", "18", "4", "#DC143C"),
-                Driver("norris", "Lando", "Norris", "4", "McLaren", "5", "302", "2", "18", "4", "#FF8700"),
-                Driver("piastri", "Oscar", "Piastri", "81", "McLaren", "6", "302", "2", "18", "4", "#FF8700"),
-                Driver("hamilton", "Lewis", "Hamilton", "44", "Mercedes", "7", "302", "2", "18", "4", "#00D2BE"),
-                Driver("russell", "George", "Russell", "63", "Mercedes", "8", "302", "2", "18", "4", "#00D2BE"),
-                Driver("alonso", "Fernando", "Alonso", "14", "Aston Martin", "9", "302", "2", "18", "4", "#006F62"),
-                Driver("stroll", "Lance", "Stroll", "18", "Aston Martin", "10", "302", "2", "18", "4", "#006F62"),
-                Driver("gasly", "Pierre", "Gasly", "10", "Alpine", "11", "302", "2", "18", "4", "#0090FF"),
-                Driver("ocon", "Esteban", "Ocon", "31", "Alpine", "12", "302", "2", "18", "4", "#0090FF"),
-                Driver("albon", "Alex", "Albon", "23", "Williams", "13", "302", "2", "18", "4", "#005AFF"),
-                Driver("sargeant", "Logan", "Sargeant", "2", "Williams", "14", "302", "2", "18", "4", "#005AFF"),
-                Driver("ricciardo", "Daniel", "Ricciardo", "3", "Racing Bulls", "15", "302", "2", "18", "4", "#1E41FF"),
-                Driver("tsunoda", "Yuki", "Tsunoda", "22", "Racing Bulls", "16", "302", "2", "18", "4", "#1E41FF"),
-                Driver("bottas", "Valtteri", "Bottas", "77", "Sauber", "17", "302", "2", "18", "4", "#9B0000"),
-                Driver("zhou", "Zhou", "Guanyu", "24", "Sauber", "18", "302", "2", "18", "4", "#9B0000"),
-                Driver("magnussen", "Kevin", "Magnussen", "20", "Haas", "19", "302", "2", "18", "4", "#FFFFFF"),
-                Driver("hulkenberg", "Nico", "Hülkenberg", "27", "Haas", "20", "302", "2", "18", "4", "#FFFFFF")
-            ))
+            Log.d("DriverWidgetConfigure", "✅ Loaded ${drivers.size} drivers from UnifiedDataService")
+            
         } catch (e: Exception) {
             Log.e("DriverWidgetConfigure", "❌ Failed to load drivers data", e)
             // Use empty list, will show error in UI
         }
-        
-        Log.d("DriverWidgetConfigure", "📊 Final result: Loaded ${drivers.size} drivers")
-        if (drivers.isNotEmpty()) {
-            Log.d("DriverWidgetConfigure", "First driver: ${drivers[0].firstName} ${drivers[0].lastName} (${drivers[0].team})")
-        }
     }
+    
 
     private fun setupUI() {
         driverListView = findViewById(R.id.driver_list_view)

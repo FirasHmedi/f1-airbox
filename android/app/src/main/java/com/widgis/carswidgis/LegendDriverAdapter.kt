@@ -35,8 +35,38 @@ class LegendDriverAdapter(
         // Set data
         driverImage.setImageResource(driver.imageRes)
         driverName.text = "${driver.firstName} ${driver.lastName}"
-        driverStats.text = "${driver.wdc} WDC • ${driver.wins} Wins • ${driver.podiums} Podiums"
-        driverPoints.text = "${driver.careerPoints} Career Points"
+        
+        // Show only WDC with number in legend color and "WDC" in white
+        try {
+            val color = android.graphics.Color.parseColor(driver.legendColor)
+            val statsText = "${driver.wdc} WDC"
+            val spannable = android.text.SpannableString(statsText)
+            
+            // Color only the WDC number in legend color
+            val wdcNumberEnd = driver.wdc.length
+            spannable.setSpan(
+                android.text.style.ForegroundColorSpan(color),
+                0,
+                wdcNumberEnd,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            
+            // Color "WDC" text in white
+            spannable.setSpan(
+                android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE),
+                wdcNumberEnd,
+                statsText.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            
+            driverStats.text = spannable
+        } catch (e: IllegalArgumentException) {
+            android.util.Log.w("LegendDriverAdapter", "Invalid color format: ${driver.legendColor}")
+            driverStats.text = "${driver.wdc} WDC"
+        }
+        
+        // Hide driverPoints since we're not showing career points
+        driverPoints.visibility = android.view.View.GONE
         
         // Hide checkmark initially (you can show it based on selection state if needed)
         checkmark.visibility = View.GONE
