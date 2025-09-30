@@ -36,6 +36,19 @@ class TeamAdapter(
         teamCar.text = team.car
         teamPoints.text = "${team.points} pts"
         
+        // Set team color for points
+        try {
+            // Ensure team color has # prefix for Android Color.parseColor()
+            val formattedColor = if (team.teamColour.startsWith("#")) team.teamColour else "#${team.teamColour}"
+            val color = android.graphics.Color.parseColor(formattedColor)
+            teamPoints.setTextColor(color)
+            android.util.Log.d("TeamAdapter", "🎨 Applied team color $formattedColor to ${team.name}")
+        } catch (e: Exception) {
+            // If color parsing fails, use default color
+            android.util.Log.w("TeamAdapter", "⚠️ Failed to parse team color: ${team.teamColour}, using white")
+            teamPoints.setTextColor(android.graphics.Color.WHITE)
+        }
+        
         checkmark.visibility = View.GONE
         
         view.setOnClickListener {

@@ -42,41 +42,63 @@ class MainApplication : Application(), ReactApplication {
     FirebaseApp.initializeApp(this)
     loadReactNative(this)
     
-    // Load Firebase data on app startup (even if no widgets added yet)
-    loadFirebaseDataOnStartup()
+    // Test Firebase connection first
+    CentralizedFirebaseService.testFirebaseConnection(this)
     
-    // Schedule Firebase updates for all widgets
-    scheduleFirebaseUpdates()
+    // Fetch Firebase data immediately on app startup (with version checking)
+    CentralizedFirebaseService.fetchOnStartup(this)
+    
+    // Schedule Firebase updates for Mondays at 08:00
+    scheduleWeeklyFirebaseUpdates()
   }
   
-  private fun loadFirebaseDataOnStartup() {
-    Log.d("MainApplication", "🚀 Loading Firebase data on app startup...")
+  private fun scheduleWeeklyFirebaseUpdates() {
+    // Check if weekly schedule is already set to prevent duplicates
+    val prefs = getSharedPreferences("f1_widget_data", Context.MODE_PRIVATE)
+    val isWeeklyScheduleSet = prefs.getBoolean("weekly_schedule_set", false)
     
-    // Initialize Firebase data service and load data
-    val dataService = FirebaseWidgetDataService.getInstance(this)
-    dataService.initializeFirebaseData()
+    if (isWeeklyScheduleSet) {
+      Log.d("MainApplication", "✅ Weekly Firebase updates already scheduled, skipping...")
+      return
+    }
     
-    Log.d("MainApplication", "✅ Firebase data loading initiated")
-  }
-  
-  private fun scheduleFirebaseUpdates() {
-    Log.d("MainApplication", "🔄 Scheduling Firebase updates for all widgets...")
+    Log.d("MainApplication", "🔄 Scheduling weekly Firebase updates for Mondays at 08:00...")
     
     val alarmManager = getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-    val intent = Intent(this, FirebaseUpdateService::class.java)
+    val intent = Intent(this, CentralizedFirebaseService::class.java).apply {
+      action = "com.widgis.carswidgis.WEEKLY_UPDATE"
+    }
     val pendingIntent = android.app.PendingIntent.getBroadcast(
         this, 0, intent, 
         android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
     )
     
-    // Check Firebase updates every 2 minutes
+    // Calculate next Monday at 08:00
+    val calendar = java.util.Calendar.getInstance()
+    calendar.set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.MONDAY)
+    calendar.set(java.util.Calendar.HOUR_OF_DAY, 8)
+    calendar.set(java.util.Calendar.MINUTE, 0)
+    calendar.set(java.util.Calendar.SECOND, 0)
+    calendar.set(java.util.Calendar.MILLISECOND, 0)
+    
+    // If it's already past Monday 08:00 this week, schedule for next Monday
+    if (calendar.timeInMillis <= System.currentTimeMillis()) {
+      calendar.add(java.util.Calendar.WEEK_OF_YEAR, 1)
+    }
+    
+    // Schedule for next Monday at 08:00, then repeat weekly
     alarmManager.setRepeating(
         android.app.AlarmManager.RTC_WAKEUP,
-        System.currentTimeMillis() + 120000, // Start after 2 minutes
-        120000, // Repeat every 2 minutes
+        calendar.timeInMillis,
+        7 * 24 * 60 * 60 * 1000L, // Repeat every 7 days (1 week)
         pendingIntent
     )
     
-    Log.d("MainApplication", "✅ Firebase updates scheduled every 2 minutes")
+    val nextMonday = java.text.SimpleDateFormat("EEEE, MMMM dd, yyyy 'at' HH:mm", java.util.Locale.getDefault()).format(calendar.time)
+    Log.d("MainApplication", "✅ Weekly Firebase updates scheduled for: $nextMonday")
+    
+    // Mark weekly schedule as set to prevent duplicates
+    prefs.edit().putBoolean("weekly_schedule_set", true).apply()
+    Log.d("MainApplication", "🏷️ Weekly schedule flag set to prevent duplicates")
   }
 }

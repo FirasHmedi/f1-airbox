@@ -30,6 +30,7 @@ class DriverAdapter(
         val driverName = view.findViewById<TextView>(R.id.driver_name)
         val driverTeam = view.findViewById<TextView>(R.id.driver_team)
         val driverPoints = view.findViewById<TextView>(R.id.driver_points)
+        val driverNumber = view.findViewById<TextView>(R.id.driver_number)
         val checkmark = view.findViewById<TextView>(R.id.checkmark)
         
         // Set data
@@ -37,6 +38,22 @@ class DriverAdapter(
         driverName.text = "${driver.firstName} ${driver.lastName}"
         driverTeam.text = driver.team
         driverPoints.text = "${driver.points} pts"
+        driverNumber.text = driver.number
+        
+        // Set team color for points and driver number
+        try {
+            // Ensure team color has # prefix for Android Color.parseColor()
+            val formattedColor = if (driver.teamColour.startsWith("#")) driver.teamColour else "#${driver.teamColour}"
+            val color = android.graphics.Color.parseColor(formattedColor)
+            driverPoints.setTextColor(color)
+            driverNumber.setTextColor(color)
+            android.util.Log.d("DriverAdapter", "🎨 Applied team color $formattedColor to ${driver.firstName} ${driver.lastName}")
+        } catch (e: Exception) {
+            // If color parsing fails, use default color
+            android.util.Log.w("DriverAdapter", "⚠️ Failed to parse team color: ${driver.teamColour}, using white")
+            driverPoints.setTextColor(android.graphics.Color.WHITE)
+            driverNumber.setTextColor(android.graphics.Color.WHITE)
+        }
         
         // Hide checkmark initially
         checkmark.visibility = View.GONE

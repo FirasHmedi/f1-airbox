@@ -166,12 +166,13 @@
             </intent-filter>
         </service>
         
-        <!-- Firebase Update Service for all widgets -->
-        <receiver android:name=".FirebaseUpdateService"
+        <!-- Centralized Firebase Service for all widgets -->
+        <receiver android:name=".CentralizedFirebaseService"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.widgis.carswidgis.CHECK_FIREBASE_UPDATES" />
+                <action android:name="com.widgis.carswidgis.STARTUP_FETCH" />
+                <action android:name="com.widgis.carswidgis.PERIODIC_UPDATE" />
             </intent-filter>
         </receiver>
     </application>

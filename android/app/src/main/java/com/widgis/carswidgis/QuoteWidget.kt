@@ -25,15 +25,11 @@ class QuoteWidget : AppWidgetProvider() {
     ) {
         Log.d(TAG, "Updating ${appWidgetIds.size} quote widgets")
         
-        // Initialize Firebase data service (will use cached data if available)
-        val dataService = FirebaseWidgetDataService.getInstance(context)
-        dataService.initializeFirebaseData()
-        
         for (appWidgetId in appWidgetIds) {
             updateQuoteWidget(context, appWidgetManager, appWidgetId)
         }
         
-        // Schedule automatic quote rotation every 30 seconds
+        // Schedule automatic quote rotation every 1 minute
         scheduleQuoteRotation(context, appWidgetIds)
     }
     
@@ -52,8 +48,8 @@ class QuoteWidget : AppWidgetProvider() {
         val layoutRes = if (isSmallLayout) R.layout.quote_widget_small else R.layout.quote_widget
         val views = RemoteViews(context.packageName, layoutRes)
         
-        // Get random quote from Firebase data
-        val dataService = FirebaseWidgetDataService.getInstance(context)
+        // Get random quote from data service
+        val dataService = WidgetDataService.getInstance(context)
         val quote = dataService.getRandomQuote()
         
         if (quote != null) {
@@ -87,7 +83,7 @@ class QuoteWidget : AppWidgetProvider() {
         // Use AlarmManager for reliable rotation even when app is closed
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
         
-        // Schedule quote rotation every 30 seconds
+        // Schedule quote rotation every 1 minute
         val rotationIntent = Intent(context, QuoteWidget::class.java).apply {
             action = ACTION_ROTATE_QUOTE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
@@ -102,12 +98,12 @@ class QuoteWidget : AppWidgetProvider() {
         
         alarmManager.setRepeating(
             android.app.AlarmManager.RTC_WAKEUP,
-            System.currentTimeMillis() + 30000, // Start after 30 seconds
-            30000, // Repeat every 30 seconds
+            System.currentTimeMillis() + 60000, // Start after 1 minute
+            60000, // Repeat every 1 minute
             rotationPendingIntent
         )
         
-        Log.d(TAG, "✅ Quote rotation scheduled every 30 seconds")
+        Log.d(TAG, "✅ Quote rotation scheduled every 1 minute")
     }
     
     override fun onReceive(context: Context, intent: Intent) {
