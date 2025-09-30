@@ -2,6 +2,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
   Alert,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +14,9 @@ import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
+import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
+import TermsOfUseModal from '../modal/TermsOfUseModal';
+import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import { clearAllStorage } from '../utils/clearStorage';
 import { logEvent, recordError } from '../utils/crashlytics';
 import { getTeamColor } from '../utils/teamColors';
@@ -43,6 +47,8 @@ const SettingsScreen = () => {
   >('driver1');
   const [isFeaturesExpanded, setIsFeaturesExpanded] = useState(false);
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
+  const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
+  const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
 
   // Refresh pro status when SettingsScreen comes into focus
   useFocusEffect(
@@ -108,6 +114,78 @@ const SettingsScreen = () => {
     }
   };
 
+  // Contact handlers
+  const handleEmailPress = () => {
+    Linking.openURL('mailto:fwidgi@gmail.com');
+    logEvent('SettingsScreen: Email pressed');
+  };
+
+  const handleTikTokPress = () => {
+    Linking.openURL('https://www.tiktok.com/@fwidgis');
+    logEvent('SettingsScreen: TikTok pressed');
+  };
+
+  const handleXPress = () => {
+    Linking.openURL('https://x.com/FWidgi19978');
+    logEvent('SettingsScreen: X pressed');
+  };
+
+  const handleInstagramPress = () => {
+    Linking.openURL('https://www.instagram.com/fwidgis/');
+    logEvent('SettingsScreen: Instagram pressed');
+  };
+
+  // Terms of Use handler
+  const handleTermsPress = () => {
+    setIsTermsModalVisible(true);
+    logEvent('SettingsScreen: Terms of Use pressed');
+  };
+
+  const handleCloseTermsModal = () => {
+    setIsTermsModalVisible(false);
+  };
+
+  // Privacy Policy handler
+  const handlePrivacyPress = () => {
+    setIsPrivacyModalVisible(true);
+    logEvent('SettingsScreen: Privacy Policy pressed');
+  };
+
+  const handleClosePrivacyModal = () => {
+    setIsPrivacyModalVisible(false);
+  };
+
+  // Rate us handler - Android only
+  const handleRateUsPress = async () => {
+    try {
+      logEvent('SettingsScreen: Rate us pressed');
+
+      // Fetch rate link from Firebase
+      const rateLink = await fetchRateLinkFromFirebase();
+
+      if (rateLink) {
+        // Use the link from Firebase
+        await Linking.openURL(rateLink);
+        console.log('🔗 Opened rate link from Firebase:', rateLink);
+      } else {
+        // Fallback to generic Google Play Store search
+        const fallbackUrl = 'https://play.google.com/store/search?q=f1+widgi';
+        await Linking.openURL(fallbackUrl);
+        console.log('🔗 Opened fallback rate link:', fallbackUrl);
+      }
+    } catch (error) {
+      console.error('❌ Failed to open rate link:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+
+      // Final fallback - show alert with manual instructions
+      Alert.alert(
+        'Rate F1 Widgi',
+        'Please search for "F1 Widgi" in the Google Play Store to rate our app!',
+        [{ text: 'OK' }]
+      );
+    }
+  };
+
   // Pro screen handlers
   const handleGetProPress = async () => {
     if (!isProUser) {
@@ -167,7 +245,10 @@ const SettingsScreen = () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+    >
       {/* Pro Screen Content */}
       <View style={styles.proHeader}>
         <Text style={styles.proTitle}>F1 Widgi Pro</Text>
@@ -404,36 +485,67 @@ const SettingsScreen = () => {
         )}
       </View>
 
-      {/* Help and Support */}
+      {/* Contact us */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Contact us</Text>
         <Text style={styles.sectionDescription}>
           Reach out to us through any of these channels
         </Text>
 
-        <View style={styles.supportIconsContainer}>
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>📧</Text>
+        {/* Contact Icons */}
+        <View style={styles.contactIconsContainer}>
+          <TouchableOpacity
+            style={styles.contactIconButton}
+            onPress={handleEmailPress}
+          >
+            <Text style={styles.contactIcon}>📧</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>📱</Text>
+          <TouchableOpacity
+            style={styles.contactIconButton}
+            onPress={handleTikTokPress}
+          >
+            <Text style={styles.contactIcon}>🎵</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>🐦</Text>
+          <TouchableOpacity
+            style={styles.contactIconButton}
+            onPress={handleXPress}
+          >
+            <Text style={styles.contactIcon}>🐦</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>💬</Text>
+          <TouchableOpacity
+            style={styles.contactIconButton}
+            onPress={handleInstagramPress}
+          >
+            <Text style={styles.contactIcon}>📷</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Rate us */}
+      <View style={styles.section}>
+        <View style={styles.rateUsHeader}>
+          <Text style={styles.rateUsTitle}>Rate us</Text>
+          <TouchableOpacity
+            style={styles.rateUsIconButton}
+            onPress={handleRateUsPress}
+          >
+            <Text style={styles.rateUsIcon}>⭐</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Legal Links */}
+      <View style={styles.section}>
+        <View style={styles.legalLinksContainer}>
+          <TouchableOpacity onPress={handleTermsPress}>
+            <Text style={styles.legalLinkText}>Terms of Use</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>📖</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.supportIconButton}>
-            <Text style={styles.supportIcon}>⭐</Text>
+          <TouchableOpacity onPress={handlePrivacyPress}>
+            <Text style={styles.legalLinkText}>Privacy Policy</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -461,6 +573,18 @@ const SettingsScreen = () => {
             : undefined
         }
       />
+
+      {/* Terms of Use Modal */}
+      <TermsOfUseModal
+        visible={isTermsModalVisible}
+        onClose={handleCloseTermsModal}
+      />
+
+      {/* Privacy Policy Modal */}
+      <PrivacyPolicyModal
+        visible={isPrivacyModalVisible}
+        onClose={handleClosePrivacyModal}
+      />
     </ScrollView>
   );
 };
@@ -470,6 +594,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#1A1A1A',
     paddingTop: 40,
+  },
+  scrollContent: {
+    paddingBottom: 50, // Extra padding to prevent cropping
   },
   header: {
     flexDirection: 'row',
@@ -759,6 +886,77 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     textAlign: 'center',
+  },
+  // Contact icon styles
+  contactIconsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20,
+    marginTop: 10,
+    marginBottom: 20, // Extra margin to ensure visibility
+  },
+  contactIconButton: {
+    backgroundColor: '#2a2a2a',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 50,
+    minHeight: 50,
+  },
+  contactIcon: {
+    fontSize: 24,
+  },
+  // Rate us styles
+  rateUsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  rateUsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  rateUsIconButton: {
+    padding: 8,
+  },
+  rateUsIcon: {
+    fontSize: 28,
+  },
+  // Legal links styles
+  legalLinksContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  legalLinkText: {
+    color: '#e10600',
+    fontSize: 16,
+    textDecorationLine: 'underline',
+  },
+  // Save button styles
+  saveButtonContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+    paddingBottom: 60, // Extra padding for safe area and prevent cropping
+  },
+  saveButton: {
+    backgroundColor: '#E10600',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
   },
 });
 
