@@ -6,3 +6,4 @@ data class Quote(
     val driver: String?,
     val author: String?
 )
+

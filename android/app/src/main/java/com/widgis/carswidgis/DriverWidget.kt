@@ -69,7 +69,6 @@ class DriverWidget : AppWidgetProvider() {
         val poles = selectedDriver.poles
         val teamColour = selectedDriver.teamColour
         
-        Log.d("DriverWidget", "🎨 Driver: $selectedDriverName, Team: $teamName, Color: $teamColour")
 
         // Set driver data for both layouts
         views.setTextViewText(R.id.driverName, selectedDriverName)
@@ -89,7 +88,6 @@ class DriverWidget : AppWidgetProvider() {
             views.setTextColor(R.id.points, color)
             views.setTextColor(R.id.position, color)
             views.setTextColor(R.id.driverNumber, color)
-            Log.d("DriverWidget", "🎨 Applied team color $formattedColor to driver ${selectedDriverName}")
         } catch (e: Exception) {
             // If color parsing fails, use default color
             Log.w("DriverWidget", "⚠️ Failed to parse team color: $teamColour, using white")
