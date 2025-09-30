@@ -3,10 +3,18 @@
  * Static data used when API calls fail
  */
 
+import dataJson from '../assets/data.json';
 import { DriverItem, RaceResult, TeamItem } from './types';
 
-// Fallback Teams Data (2025 F1 Season)
-export const FALLBACK_TEAMS: TeamItem[] = [
+// Fallback Teams Data from data.json
+export const FALLBACK_TEAMS: TeamItem[] = dataJson.widgets?.teams?.map(
+  (team: any, index: number) => ({
+    id: (index + 1).toString().padStart(2, '0'),
+    name: team.name,
+    car: team.car_name || 'Unknown',
+    points: team.points || 0,
+  })
+) || [
   { id: '01', name: 'Red Bull Racing', car: 'RB20', points: 0 },
   { id: '02', name: 'Ferrari', car: 'SF-24', points: 0 },
   { id: '03', name: 'McLaren', car: 'MCL38', points: 0 },
@@ -19,8 +27,17 @@ export const FALLBACK_TEAMS: TeamItem[] = [
   { id: '10', name: 'Haas', car: 'VF-24', points: 0 },
 ];
 
-// Fallback Drivers Data (2025 F1 Season)
-export const FALLBACK_DRIVERS: DriverItem[] = [
+// Fallback Drivers Data from data.json
+export const FALLBACK_DRIVERS: DriverItem[] = dataJson.widgets?.drivers?.map(
+  (driver: any, index: number) => ({
+    id:
+      driver.driver_number?.toString() ||
+      (index + 1).toString().padStart(2, '0'),
+    name: driver.name,
+    team: driver.team,
+    points: driver.points || 0,
+  })
+) || [
   { id: '01', name: 'Max Verstappen', team: 'Red Bull Racing', points: 0 },
   { id: '02', name: 'Sergio Pérez', team: 'Red Bull Racing', points: 0 },
   { id: '03', name: 'Charles Leclerc', team: 'Ferrari', points: 0 },

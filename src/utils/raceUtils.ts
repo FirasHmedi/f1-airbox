@@ -114,9 +114,15 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
 /**
  * Transform widgets driver data to DriverCard format
  * @param drivers - Array of driver data from widgets
+ * @param userSelections - User's selected drivers and team
+ * @param driverSlot - Which driver slot to transform ('driver1' or 'driver2')
  * @returns Transformed driver data for DriverCard component
  */
-export const transformWidgetsDriverData = (drivers: any[]) => {
+export const transformWidgetsDriverData = (
+  drivers: any[],
+  userSelections?: any,
+  driverSlot: 'driver1' | 'driver2' = 'driver1'
+) => {
   // Create driver lookup by name for O(1) access
   const driverLookup = createDriverLookup(drivers);
 
@@ -129,7 +135,31 @@ export const transformWidgetsDriverData = (drivers: any[]) => {
     return lookup;
   }, {} as { [key: string]: any[] });
 
-  // Find Ferrari drivers using lookup
+  // Check if user has selected a driver for this slot
+  const selectedDriver = userSelections?.[driverSlot];
+
+  if (selectedDriver) {
+    // Use the selected driver
+    const driverData = driverLookup[selectedDriver.name];
+    if (driverData) {
+      return {
+        DriverName: driverData.name, // Keep full name
+        DriverNumber: driverData.driver_number?.toString() || selectedDriver.id,
+        TeamName: driverData.team,
+        position: driverData.position.toString().padStart(2, '0'),
+        points: driverData.points.toString(),
+        wins: driverData.wins?.toString() || '0',
+        podiums: driverData.podiums?.toString() || '0',
+        poles: driverData.poles?.toString() || '0',
+        DriverColor: driverData.team_colour
+          ? `#${driverData.team_colour}`
+          : '#ED1131',
+        driverImageUrl: require('../assets/img/alex-albon.jpg'), // Default image
+      };
+    }
+  }
+
+  // Fallback to Ferrari drivers (Charles Leclerc and Lewis Hamilton)
   const ferrariDrivers =
     teamLookup.Ferrari || teamLookup['Scuderia Ferrari'] || [];
 
@@ -152,7 +182,7 @@ export const transformWidgetsDriverData = (drivers: any[]) => {
     };
   }
 
-  // Use Charles Leclerc (first Ferrari driver found)
+  // Use Charles Leclerc (first Ferrari driver found) as default
   const leclerc = ferrariDrivers[0];
   return {
     DriverName: leclerc.name, // Keep full name
@@ -195,9 +225,14 @@ const getDriverCode = (
  * Transform widgets team data to TeamCard format
  * @param teams - Array of team data from widgets
  * @param drivers - Array of driver data from widgets (for getting driver codes)
+ * @param userSelections - User's selected drivers and team
  * @returns Transformed team data for TeamCard component
  */
-export const transformWidgetsTeamData = (teams: any[], drivers: any[] = []) => {
+export const transformWidgetsTeamData = (
+  teams: any[],
+  drivers: any[] = [],
+  userSelections?: any
+) => {
   // Create driver lookup for O(1) access
   const driverLookup = createDriverLookup(drivers);
 
@@ -207,10 +242,21 @@ export const transformWidgetsTeamData = (teams: any[], drivers: any[] = []) => {
     return lookup;
   }, {} as { [key: string]: any });
 
-  // Find Ferrari team using lookup
-  const ferrariTeam = teamLookup.Ferrari || teamLookup['Scuderia Ferrari'];
+  // Check if user has selected a team
+  const selectedTeam = userSelections?.team;
+  let targetTeam = null;
 
-  if (!ferrariTeam) {
+  if (selectedTeam) {
+    // Use the selected team
+    targetTeam = teamLookup[selectedTeam.name];
+  }
+
+  // Fallback to Ferrari team if no selection or team not found
+  if (!targetTeam) {
+    targetTeam = teamLookup.Ferrari || teamLookup['Scuderia Ferrari'];
+  }
+
+  if (!targetTeam) {
     // Fallback to first team if Ferrari not found
     const firstTeam = teams[0];
     return {
@@ -236,22 +282,22 @@ export const transformWidgetsTeamData = (teams: any[], drivers: any[] = []) => {
   }
 
   return {
-    teamName: ferrariTeam.name,
-    teamCar: ferrariTeam.car_name || 'SF-25', // Use car name from data
-    drivers: ferrariTeam.teammates_names?.map((name: string) => ({
+    teamName: targetTeam.name,
+    teamCar: targetTeam.car_name || 'SF-25', // Use car name from data
+    drivers: targetTeam.teammates_names?.map((name: string) => ({
       name: name,
       code: getDriverCode(name, driverLookup), // Use driver lookup for O(1) access
     })) || [
       { name: 'Charles Leclerc', code: 'LEC' },
       { name: 'Lewis Hamilton', code: 'HAM' },
     ],
-    position: ferrariTeam.position.toString().padStart(2, '0'),
-    points: ferrariTeam.points.toString(),
-    wins: ferrariTeam.wins?.toString() || '0',
-    podiums: ferrariTeam.podiums?.toString() || '0',
-    poles: ferrariTeam.poles?.toString() || '0',
-    teamColor: ferrariTeam.team_colour
-      ? `#${ferrariTeam.team_colour}`
+    position: targetTeam.position.toString().padStart(2, '0'),
+    points: targetTeam.points.toString(),
+    wins: targetTeam.wins?.toString() || '0',
+    podiums: targetTeam.podiums?.toString() || '0',
+    poles: targetTeam.poles?.toString() || '0',
+    teamColor: targetTeam.team_colour
+      ? `#${targetTeam.team_colour}`
       : '#ED1131',
     teamImageUrl: require('../assets/img/ferrari.jpg'), // Ferrari image
   };

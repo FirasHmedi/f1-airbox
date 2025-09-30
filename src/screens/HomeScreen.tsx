@@ -1,5 +1,5 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useEffect, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -25,6 +25,7 @@ import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
 import { useIAP } from '../contexts/IAPContext';
+import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import {
   Quote,
   RaceSchedule,
@@ -61,9 +62,12 @@ const HomeScreen = () => {
     minutes: string;
   } | null>(null);
   const [driverData, setDriverData] = useState<any>(MOCK_DRIVER_DATA);
+  const [driver2Data, setDriver2Data] = useState<any>(null); // Second driver data (optional)
   const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
   const [raceDataLoading, setRaceDataLoading] = useState(false);
   const [raceDataError, setRaceDataError] = useState<string | null>(null);
+  const [driverDataLoading, setDriverDataLoading] = useState(false);
+  const [teamDataLoading, setTeamDataLoading] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
   const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
@@ -71,96 +75,125 @@ const HomeScreen = () => {
   // Initialize IAP service
   const { initializeIAP, isProUser, refreshProStatus } = useIAP();
 
-  // Refresh pro status when HomeScreen comes into focus
-  useFocusEffect(
-    React.useCallback(() => {
-      refreshProStatus();
-    }, [refreshProStatus])
-  );
+  // User preferences context
+  const { userSelections } = useUserPreferences();
+
+  // Refresh pro status on component mount
+  useEffect(() => {
+    refreshProStatus();
+  }, [refreshProStatus]);
 
   const handleProButtonPress = () => {
-    // Navigate to Profile page where Pro content is now located
-    navigation.navigate('Profile' as never);
+    // Navigate to Settings page where Pro content is now located
+    navigation.navigate('Settings' as never);
+  };
+
+  const loadQuotes = async () => {
+    try {
+      setQuotesLoading(true);
+      const fetchedQuotes: Quote[] = await fetchQuotes();
+
+      if (fetchedQuotes.length > 0) {
+        // Pick a random quote from the fetched quotes
+        const randomQuote =
+          fetchedQuotes[Math.floor(Math.random() * fetchedQuotes.length)];
+        setQuotes({
+          text: randomQuote.quote,
+          driverName: randomQuote.driver,
+        });
+      }
+    } catch (error) {
+      console.error('Failed to fetch quotes:', error);
+      // Keep using mock data as fallback
+    } finally {
+      setQuotesLoading(false);
+    }
+  };
+
+  const loadRaceData = async () => {
+    try {
+      setRaceDataLoading(true);
+      setDriverDataLoading(true);
+      setTeamDataLoading(true);
+      setRaceDataError(null);
+
+      const [scheduleData, driversData, teamsData] = await Promise.all([
+        fetchRaceSchedule(),
+        fetchWidgetsDrivers(),
+        fetchWidgetsTeams(),
+      ]);
+
+      if (scheduleData) {
+        setRaceSchedule(scheduleData);
+        // Calculate countdown from race schedule
+        const countdown = calculateCountdownData(scheduleData);
+        setCountdownData(countdown);
+      }
+
+      if (driversData && driversData.length > 0) {
+        console.log('🏎️ Drivers data received:', driversData.length, 'drivers');
+        const transformedDriverData = transformWidgetsDriverData(
+          driversData,
+          userSelections,
+          'driver1'
+        );
+        console.log('🏎️ Transformed driver data:', transformedDriverData);
+        setDriverData(transformedDriverData);
+
+        // Transform second driver if selected
+        if (userSelections.driver2) {
+          const transformedDriver2Data = transformWidgetsDriverData(
+            driversData,
+            userSelections,
+            'driver2'
+          );
+          console.log('🏎️ Transformed driver2 data:', transformedDriver2Data);
+          setDriver2Data(transformedDriver2Data);
+        } else {
+          setDriver2Data(null);
+        }
+        setDriverDataLoading(false);
+      } else {
+        console.log('⚠️ No drivers data received, keeping mock data');
+        setDriverDataLoading(false);
+      }
+
+      if (teamsData && teamsData.length > 0) {
+        console.log('🏎️ Teams data received:', teamsData.length, 'teams');
+        const transformedTeamData = transformWidgetsTeamData(
+          teamsData,
+          driversData || [],
+          userSelections
+        );
+        console.log('🏎️ Transformed team data:', transformedTeamData);
+        setTeamData(transformedTeamData);
+        setTeamDataLoading(false);
+      } else {
+        console.log('⚠️ No teams data received, keeping mock data');
+        setTeamDataLoading(false);
+      }
+    } catch (error) {
+      console.error('Failed to fetch race data:', error);
+      setRaceDataError('Failed to load race data');
+      setDriverDataLoading(false);
+      setTeamDataLoading(false);
+      // Keep using mock data as fallback
+    } finally {
+      setRaceDataLoading(false);
+    }
   };
 
   useEffect(() => {
-    const loadQuotes = async () => {
-      try {
-        setQuotesLoading(true);
-        const fetchedQuotes: Quote[] = await fetchQuotes();
-
-        if (fetchedQuotes.length > 0) {
-          // Pick a random quote from the fetched quotes
-          const randomQuote =
-            fetchedQuotes[Math.floor(Math.random() * fetchedQuotes.length)];
-          setQuotes({
-            text: randomQuote.quote,
-            driverName: randomQuote.driver,
-          });
-        }
-      } catch (error) {
-        console.error('Failed to fetch quotes:', error);
-        // Keep using mock data as fallback
-      } finally {
-        setQuotesLoading(false);
-      }
-    };
-
-    const loadRaceData = async () => {
-      try {
-        setRaceDataLoading(true);
-        setRaceDataError(null);
-
-        const [scheduleData, driversData, teamsData] = await Promise.all([
-          fetchRaceSchedule(),
-          fetchWidgetsDrivers(),
-          fetchWidgetsTeams(),
-        ]);
-
-        if (scheduleData) {
-          setRaceSchedule(scheduleData);
-          // Calculate countdown from race schedule
-          const countdown = calculateCountdownData(scheduleData);
-          setCountdownData(countdown);
-        }
-
-        if (driversData && driversData.length > 0) {
-          console.log(
-            '🏎️ Drivers data received:',
-            driversData.length,
-            'drivers'
-          );
-          const transformedDriverData = transformWidgetsDriverData(driversData);
-          console.log('🏎️ Transformed driver data:', transformedDriverData);
-          setDriverData(transformedDriverData);
-        } else {
-          console.log('⚠️ No drivers data received, keeping mock data');
-        }
-
-        if (teamsData && teamsData.length > 0) {
-          console.log('🏎️ Teams data received:', teamsData.length, 'teams');
-          const transformedTeamData = transformWidgetsTeamData(
-            teamsData,
-            driversData || []
-          );
-          console.log('🏎️ Transformed team data:', transformedTeamData);
-          setTeamData(transformedTeamData);
-        } else {
-          console.log('⚠️ No teams data received, keeping mock data');
-        }
-      } catch (error) {
-        console.error('Failed to fetch race data:', error);
-        setRaceDataError('Failed to load race data');
-        // Keep using mock data as fallback
-      } finally {
-        setRaceDataLoading(false);
-      }
-    };
-
     // Load quotes and race data in background without blocking UI
     loadQuotes();
     loadRaceData();
   }, []); // Remove initializeIAP dependency to prevent re-runs
+
+  // Reload race data when user selections change
+  useEffect(() => {
+    // Always reload race data when userSelections change, even if empty (cleared preferences)
+    loadRaceData();
+  }, [userSelections]);
 
   // Calculate countdown once when race schedule is loaded
   useEffect(() => {
@@ -215,23 +248,6 @@ const HomeScreen = () => {
             <ProButton onPress={handleProButtonPress} variant="home" />
           </View>
 
-          <Text style={styles.subtitle}>Your ultimate Formula 1 Dashboard</Text>
-          <View style={styles.headerStats}>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>8</Text>
-              <Text style={styles.statLabel}>Widgets</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>20</Text>
-              <Text style={styles.statLabel}>Drivers</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>10</Text>
-              <Text style={styles.statLabel}>Teams</Text>
-            </View>
-          </View>
           <View style={styles.headerAccent}>
             <View style={styles.accentLine} />
             <Text style={styles.accentText}>PREMIUM F1 EXPERIENCE</Text>
@@ -299,11 +315,19 @@ const HomeScreen = () => {
             </Text>
           </View>
           <View style={styles.cardSpacing}>
-            <TeamCard teamData={teamData} />
+            <TeamCard teamData={teamData} isLoading={teamDataLoading} />
           </View>
           <View style={styles.cardSpacing}>
-            <DriverCard driverData={driverData} />
+            <DriverCard driverData={driverData} isLoading={driverDataLoading} />
           </View>
+          {driver2Data && (
+            <View style={styles.cardSpacing}>
+              <DriverCard
+                driverData={driver2Data}
+                isLoading={driverDataLoading}
+              />
+            </View>
+          )}
         </Animated.View>
 
         {/* Legends Section */}

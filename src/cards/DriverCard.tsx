@@ -1,6 +1,13 @@
 // DriverWidgetCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface DriverCardProps {
   driverData: {
@@ -15,9 +22,13 @@ interface DriverCardProps {
     readonly DriverColor: string;
     readonly driverImageUrl: any; // Changed to any to accept require() statements
   };
+  isLoading?: boolean;
 }
 
-const DriverCard: React.FC<DriverCardProps> = ({ driverData }) => {
+const DriverCard: React.FC<DriverCardProps> = ({
+  driverData,
+  isLoading = false,
+}) => {
   const {
     DriverName,
     DriverNumber,
@@ -30,6 +41,17 @@ const DriverCard: React.FC<DriverCardProps> = ({ driverData }) => {
     DriverColor,
     driverImageUrl,
   } = driverData;
+  if (isLoading) {
+    return (
+      <View style={[styles.card, styles.loadingCard]}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#E10600" />
+          <Text style={styles.loadingText}>Loading driver data...</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <TouchableOpacity style={styles.card}>
       <View style={styles.left}>
@@ -164,6 +186,20 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '500',
+  },
+  loadingCard: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+    marginTop: 10,
   },
 });
 

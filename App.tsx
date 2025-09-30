@@ -9,8 +9,9 @@ import {
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
+import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import HomeScreen from './src/screens/HomeScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 import StandingScreen from './src/screens/StandingScreen';
 
 const Tab = createBottomTabNavigator();
@@ -22,7 +23,9 @@ function App() {
         <StatusBar barStyle={'dark-content'} />
         <IAPProvider>
           <NotificationProvider>
-            <AppContent />
+            <UserPreferencesProvider>
+              <AppContent />
+            </UserPreferencesProvider>
           </NotificationProvider>
         </IAPProvider>
       </SafeAreaProvider>
@@ -50,8 +53,8 @@ function AppContent() {
                 iconSymbol = '🏠';
               } else if (route.name === 'Standing') {
                 iconSymbol = '🏆';
-              } else if (route.name === 'Profile') {
-                iconSymbol = '👤';
+              } else if (route.name === 'Settings') {
+                iconSymbol = '⚙️';
               }
               return <Text style={{ fontSize: 24 }}>{iconSymbol}</Text>;
             },
@@ -64,7 +67,7 @@ function AppContent() {
         >
           <Tab.Screen name="Home" component={HomeScreen} />
           <Tab.Screen name="Standing" component={StandingScreen} />
-          <Tab.Screen name="Profile" component={ProfileScreen} />
+          <Tab.Screen name="Settings" component={SettingsScreen} />
         </Tab.Navigator>
       </NavigationContainer>
     </View>

@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,15 +11,17 @@ import {
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
+import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import { clearAllStorage } from '../utils/clearStorage';
 import { logEvent, recordError } from '../utils/crashlytics';
-import { getUserSelections, saveUserSelections } from '../utils/storage';
 import { getTeamColor } from '../utils/teamColors';
 import { simulatePurchase } from '../utils/testSecureStorage';
-import { DriverItem, TeamItem, UserSelections } from '../utils/types';
+import { DriverItem, TeamItem } from '../utils/types';
 
-const ProfileScreen = () => {
+// Use React Native's built-in __DEV__ flag
+
+const SettingsScreen = () => {
   const navigation = useNavigation();
   const {
     isProUser,
@@ -29,30 +32,24 @@ const ProfileScreen = () => {
     clearProData,
   } = useIAP();
 
+  // User preferences context
+  const { userSelections, setUserSelections, clearUserSelections } =
+    useUserPreferences();
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState<'drivers' | 'teams'>('drivers');
   const [currentDriverSlot, setCurrentDriverSlot] = useState<
     'driver1' | 'driver2'
   >('driver1');
-  const [userSelections, setUserSelections] = useState<UserSelections>({});
   const [isFeaturesExpanded, setIsFeaturesExpanded] = useState(false);
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
 
-  // Refresh pro status when ProfileScreen comes into focus
+  // Refresh pro status when SettingsScreen comes into focus
   useFocusEffect(
     React.useCallback(() => {
       refreshProStatus();
     }, [refreshProStatus])
   );
-
-  // Load user selections from storage on component mount
-  useEffect(() => {
-    const loadUserSelections = async () => {
-      const selections = await getUserSelections();
-      setUserSelections(selections);
-    };
-    loadUserSelections();
-  }, []);
 
   const handleOpenDriverModal = (driverSlot: 'driver1' | 'driver2') => {
     setCurrentDriverSlot(driverSlot);
@@ -81,15 +78,13 @@ const ProfileScreen = () => {
     }
 
     const newSelections = { ...userSelections, [currentDriverSlot]: driver };
-    setUserSelections(newSelections);
-    await saveUserSelections(newSelections);
+    await setUserSelections(newSelections);
     console.log(`Selected ${currentDriverSlot}:`, driver.name);
   };
 
   const handleSelectTeam = async (team: TeamItem) => {
     const newSelections = { ...userSelections, team };
-    setUserSelections(newSelections);
-    await saveUserSelections(newSelections);
+    await setUserSelections(newSelections);
     console.log('Selected team:', team.name);
   };
 
@@ -99,53 +94,67 @@ const ProfileScreen = () => {
     console.log('Storage cleared and state reset!');
   };
 
+  const handleClearPreferences = async () => {
+    try {
+      logEvent('SettingsScreen: Clear preferences pressed');
+      await clearUserSelections();
+      // Show success feedback
+      Alert.alert('Success', 'Preferences cleared successfully!');
+    } catch (error) {
+      console.error('Failed to clear preferences:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('SettingsScreen: Clear preferences failed');
+      Alert.alert('Error', 'Failed to clear preferences. Please try again.');
+    }
+  };
+
   // Pro screen handlers
   const handleGetProPress = async () => {
     if (!isProUser) {
       try {
-        logEvent('ProfileScreen: Purchase button pressed');
+        logEvent('SettingsScreen: Purchase button pressed');
         await purchaseProVersion();
         await refreshProStatus();
       } catch (error) {
         console.error('Purchase failed:', error);
         recordError(error instanceof Error ? error : new Error(String(error)));
-        logEvent('ProfileScreen: Purchase failed');
+        logEvent('SettingsScreen: Purchase failed');
       }
     }
   };
 
   const handleRestorePurchases = async () => {
     try {
-      logEvent('ProfileScreen: Restore purchases pressed');
+      logEvent('SettingsScreen: Restore purchases pressed');
       await restorePurchases();
       await refreshProStatus();
     } catch (error) {
       console.error('Restore failed:', error);
       recordError(error instanceof Error ? error : new Error(String(error)));
-      logEvent('ProfileScreen: Restore failed');
+      logEvent('SettingsScreen: Restore failed');
     }
   };
 
   const handleTestGetPro = async () => {
     try {
-      logEvent('ProfileScreen: Test purchase pressed');
+      logEvent('SettingsScreen: Test purchase pressed');
       await simulatePurchase(`test_purchase_${Date.now()}`);
       await refreshProStatus();
     } catch (error) {
       console.error('Test purchase failed:', error);
       recordError(error instanceof Error ? error : new Error(String(error)));
-      logEvent('ProfileScreen: Test purchase failed');
+      logEvent('SettingsScreen: Test purchase failed');
     }
   };
 
   const handleClearProData = async () => {
     try {
-      logEvent('ProfileScreen: Clear pro data pressed');
+      logEvent('SettingsScreen: Clear pro data pressed');
       await clearProData();
     } catch (error) {
       console.error('Failed to clear pro data:', error);
       recordError(error instanceof Error ? error : new Error(String(error)));
-      logEvent('ProfileScreen: Clear pro data failed');
+      logEvent('SettingsScreen: Clear pro data failed');
     }
   };
 
@@ -194,21 +203,27 @@ const ProfileScreen = () => {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
-          onPress={handleTestGetPro}
-          disabled={isLoading}
-        >
-          <Text style={styles.clearButtonText}>Test Get Pro</Text>
-        </TouchableOpacity>
+        {/* Test Button - Only in development */}
+        {__DEV__ && (
+          <TouchableOpacity
+            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+            onPress={handleTestGetPro}
+            disabled={isLoading}
+          >
+            <Text style={styles.clearButtonText}>Test Get Pro</Text>
+          </TouchableOpacity>
+        )}
 
-        <TouchableOpacity
-          style={[styles.clearButton, isLoading && styles.buttonDisabled]}
-          onPress={handleClearProData}
-          disabled={isLoading}
-        >
-          <Text style={styles.clearButtonText}>Clear Pro Data</Text>
-        </TouchableOpacity>
+        {/* Clear Pro Data Button - Only in development */}
+        {__DEV__ && (
+          <TouchableOpacity
+            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+            onPress={handleClearProData}
+            disabled={isLoading}
+          >
+            <Text style={styles.clearButtonText}>Clear Pro Data</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Pro Features */}
@@ -266,15 +281,17 @@ const ProfileScreen = () => {
         )}
       </View>
 
-      {/* IAP Debug Card */}
-      <View style={styles.debugContainer}>
-        <TouchableOpacity style={styles.sectionHeader} onPress={toggleDebug}>
-          <Text style={styles.sectionTitle}>Debug Information</Text>
-          <Text style={styles.expandIcon}>{isDebugExpanded ? '▼' : '▶'}</Text>
-        </TouchableOpacity>
+      {/* IAP Debug Card - Only in development */}
+      {__DEV__ && (
+        <View style={styles.debugContainer}>
+          <TouchableOpacity style={styles.sectionHeader} onPress={toggleDebug}>
+            <Text style={styles.sectionTitle}>Debug Information</Text>
+            <Text style={styles.expandIcon}>{isDebugExpanded ? '▼' : '▶'}</Text>
+          </TouchableOpacity>
 
-        {isDebugExpanded && <IAPDebugCard />}
-      </View>
+          {isDebugExpanded && <IAPDebugCard />}
+        </View>
+      )}
 
       {/* Preferences */}
       <View style={styles.section}>
@@ -369,6 +386,22 @@ const ProfileScreen = () => {
             )}
           </TouchableOpacity>
         </View>
+
+        {/* Clear Preferences Button - Only in development */}
+        {__DEV__ && (
+          <TouchableOpacity
+            style={[
+              styles.clearPreferencesButton,
+              isLoading && styles.buttonDisabled,
+            ]}
+            onPress={handleClearPreferences}
+            disabled={isLoading}
+          >
+            <Text style={styles.clearPreferencesButtonText}>
+              Clear Preferences
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Help and Support */}
@@ -713,6 +746,20 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     textAlign: 'center',
   },
+  clearPreferencesButton: {
+    backgroundColor: '#FF6B6B',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 15,
+    alignSelf: 'center',
+  },
+  clearPreferencesButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
 });
 
-export default ProfileScreen;
+export default SettingsScreen;
