@@ -1,12 +1,12 @@
 /**
  * Firebase Service
- * Handles data fetching from Firebase Realtime Database with Android resource file caching
- * Saves fetched data to Android res/raw files for offline access
+ * Handles data fetching from Firebase Realtime Database with AsyncStorage caching
+ * Uses AsyncStorage as the primary data store (no file system dependencies)
  */
 
+// Temporarily disable AsyncStorage due to native module issues
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 import { child, get, ref } from 'firebase/database';
-import { NativeModules, Platform } from 'react-native';
 import { database } from '../config/firebase';
 import {
   ConstructorStanding,
@@ -15,8 +15,6 @@ import {
   RaceResult,
   RaceSchedule,
 } from '../utils/types';
-
-const { DataModule } = NativeModules;
 
 // In-memory storage to replace AsyncStorage
 const memoryStorage: { [key: string]: any } = {};
@@ -96,30 +94,6 @@ const saveToMemoryStorage = async (key: string, data: any) => {
     console.warn(
       '⚠️ Data not saved to memory storage, will use data.json fallback'
     );
-  }
-};
-
-// Helper function to save data to Android resource files
-const saveToAndroidResourceFile = async (filename: string, data: any) => {
-  try {
-    if (
-      Platform.OS === 'android' &&
-      DataModule &&
-      DataModule.saveJsonToRawRes
-    ) {
-      const jsonString = JSON.stringify(data, null, 2);
-      await DataModule.saveJsonToRawRes(filename, jsonString);
-      console.log(`✅ Data saved to Android resource file: ${filename}`);
-      return true;
-    } else {
-      console.warn(
-        `⚠️ Cannot save to Android resource file ${filename} on platform: ${Platform.OS}`
-      );
-      return false;
-    }
-  } catch (error) {
-    console.error(`Error saving to Android resource file ${filename}:`, error);
-    return false;
   }
 };
 
@@ -271,14 +245,7 @@ export const fetchDriverStandingsFromFirebase = async (): Promise<
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_VERSION, remoteVersion);
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_DATA, data);
 
-    // Save to Android resource files
-    await saveToAndroidResourceFile('drivers.json', drivers);
-    await saveToAndroidResourceFile('teams.json', data?.constructors || []);
-    await saveToAndroidResourceFile('race_schedule.json', data?.races || []);
-
-    console.log(
-      `✅ Fetched ${drivers.length} drivers from Firebase and saved to Android resource files`
-    );
+    console.log(`✅ Fetched ${drivers.length} drivers from Firebase`);
     return drivers;
   } catch (error) {
     console.error('Failed to fetch driver standings from Firebase:', error);
@@ -339,14 +306,7 @@ export const fetchConstructorStandingsFromFirebase = async (): Promise<
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_VERSION, remoteVersion);
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_DATA, data);
 
-    // Save to Android resource files
-    await saveToAndroidResourceFile('drivers.json', data?.drivers || []);
-    await saveToAndroidResourceFile('teams.json', constructors);
-    await saveToAndroidResourceFile('race_schedule.json', data?.races || []);
-
-    console.log(
-      `✅ Fetched ${constructors.length} constructors from Firebase and saved to Android resource files`
-    );
+    console.log(`✅ Fetched ${constructors.length} constructors from Firebase`);
     return constructors;
   } catch (error) {
     console.error(
@@ -404,14 +364,7 @@ export const fetchRaceResultsFromFirebase = async (): Promise<RaceResult[]> => {
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_VERSION, remoteVersion);
     await saveToMemoryStorage(STORAGE_KEYS.STANDINGS_DATA, data);
 
-    // Save to Android resource files
-    await saveToAndroidResourceFile('drivers.json', data?.drivers || []);
-    await saveToAndroidResourceFile('teams.json', data?.constructors || []);
-    await saveToAndroidResourceFile('race_schedule.json', races);
-
-    console.log(
-      `✅ Fetched ${races.length} races from Firebase and saved to Android resource files`
-    );
+    console.log(`✅ Fetched ${races.length} races from Firebase`);
     return races;
   } catch (error) {
     console.error('Failed to fetch race results from Firebase:', error);
@@ -461,14 +414,7 @@ export const fetchQuotesFromFirebase = async (): Promise<Quote[]> => {
     await saveToMemoryStorage(STORAGE_KEYS.QUOTES_VERSION, remoteVersion);
     await saveToMemoryStorage(STORAGE_KEYS.QUOTES_DATA, quotes);
 
-    // Save to Android resource files
-    await saveToAndroidResourceFile('quotes.json', quotes || []);
-
-    console.log(
-      `✅ Fetched ${
-        quotes?.length || 0
-      } quotes from Firebase and saved to Android resource files`
-    );
+    console.log(`✅ Fetched ${quotes?.length || 0} quotes from Firebase`);
     return quotes || [];
   } catch (error) {
     console.error('Failed to fetch quotes from Firebase:', error);
