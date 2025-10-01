@@ -1,7 +1,8 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
   Alert,
+  Image,
   Linking,
   ScrollView,
   StyleSheet,
@@ -17,16 +18,14 @@ import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
-import { clearAllStorage } from '../utils/clearStorage';
+import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
-import { getTeamColor } from '../utils/teamColors';
 import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem } from '../utils/types';
 
 // Use React Native's built-in __DEV__ flag
 
 const SettingsScreen = () => {
-  const navigation = useNavigation();
   const {
     isProUser,
     purchaseProVersion,
@@ -92,12 +91,6 @@ const SettingsScreen = () => {
     const newSelections = { ...userSelections, team };
     await setUserSelections(newSelections);
     console.log('Selected team:', team.name);
-  };
-
-  const handleClearStorage = async () => {
-    await clearAllStorage();
-    setUserSelections({});
-    console.log('Storage cleared and state reset!');
   };
 
   const handleClearPreferences = async () => {
@@ -387,16 +380,33 @@ const SettingsScreen = () => {
               styles.teamButton,
               {
                 backgroundColor: userSelections.driver1
-                  ? getTeamColor(userSelections.driver1.team)
-                  : '#FF0000', // Default red when no driver selected
+                  ? TEAM_COLORS[userSelections.driver1.team] || '#666'
+                  : '#666',
               },
             ]}
             onPress={() => handleOpenDriverModal('driver1')}
           >
             {userSelections.driver1 ? (
               <>
+                <View
+                  style={[
+                    styles.driverLogoContainer,
+                    {
+                      backgroundColor: '#FFFFFF',
+                    },
+                  ]}
+                >
+                  <Image
+                    source={
+                      DRIVER_LOGOS[userSelections.driver1.name] ||
+                      DRIVER_LOGOS['Max Verstappen']
+                    }
+                    style={styles.driverLogo}
+                    resizeMode="stretch"
+                  />
+                </View>
                 <Text style={styles.teamNumber}>
-                  {userSelections.driver1.id}
+                  #{userSelections.driver1.id}
                 </Text>
                 <Text style={styles.driverName}>
                   {userSelections.driver1.name}
@@ -415,16 +425,33 @@ const SettingsScreen = () => {
               styles.teamButton,
               {
                 backgroundColor: userSelections.driver2
-                  ? getTeamColor(userSelections.driver2.team)
-                  : '#00F', // Default blue when no driver selected
+                  ? TEAM_COLORS[userSelections.driver2.team] || '#666'
+                  : '#666',
               },
             ]}
             onPress={() => handleOpenDriverModal('driver2')}
           >
             {userSelections.driver2 ? (
               <>
+                <View
+                  style={[
+                    styles.driverLogoContainer,
+                    {
+                      backgroundColor: '#FFFFFF',
+                    },
+                  ]}
+                >
+                  <Image
+                    source={
+                      DRIVER_LOGOS[userSelections.driver2.name] ||
+                      DRIVER_LOGOS['Max Verstappen']
+                    }
+                    style={styles.driverLogo}
+                    resizeMode="stretch"
+                  />
+                </View>
                 <Text style={styles.teamNumber}>
-                  {userSelections.driver2.id}
+                  #{userSelections.driver2.id}
                 </Text>
                 <Text style={styles.driverName}>
                   {userSelections.driver2.name}
@@ -443,23 +470,41 @@ const SettingsScreen = () => {
               styles.teamButton,
               {
                 backgroundColor: userSelections.team
-                  ? getTeamColor(userSelections.team.name)
-                  : '#FF0000', // Default red when no team selected
+                  ? TEAM_COLORS[userSelections.team.name] || '#666'
+                  : '#666',
               },
             ]}
             onPress={handleOpenTeamModal}
           >
             {userSelections.team ? (
-              <View style={styles.teamInfo}>
-                {userSelections.team.car && (
-                  <Text style={styles.teamNumber}>
-                    {userSelections.team.car}
+              <>
+                <View
+                  style={[
+                    styles.teamLogoContainer,
+                    {
+                      backgroundColor: '#FFFFFF',
+                    },
+                  ]}
+                >
+                  <Image
+                    source={
+                      TEAM_LOGOS[userSelections.team.name] || TEAM_LOGOS.McLaren
+                    }
+                    style={styles.teamLogo}
+                    resizeMode="contain"
+                  />
+                </View>
+                <View style={styles.teamInfo}>
+                  {userSelections.team.car && (
+                    <Text style={styles.teamNumber}>
+                      {userSelections.team.car}
+                    </Text>
+                  )}
+                  <Text style={styles.driverName}>
+                    {userSelections.team.name}
                   </Text>
-                )}
-                <Text style={styles.driverName}>
-                  {userSelections.team.name}
-                </Text>
-              </View>
+                </View>
+              </>
             ) : (
               <View style={styles.plusButtonContainer}>
                 <Text style={styles.plusIcon}>+</Text>
@@ -674,11 +719,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   teamButton: {
-    backgroundColor: '#FF0000',
-    padding: 10,
-    borderRadius: 10,
+    backgroundColor: '#666',
+    padding: 15,
+    borderRadius: 15,
     width: '30%',
+    aspectRatio: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   teamNumber: {
     color: '#FFF',
@@ -688,10 +735,6 @@ const styles = StyleSheet.create({
   teamArrow: {
     color: '#FFF',
     fontSize: 16,
-  },
-  teamLogo: {
-    width: 40,
-    height: 40,
   },
   driverName: {
     color: '#FFF',
@@ -711,6 +754,36 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 40,
     fontWeight: 'bold',
+  },
+  driverLogoContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginBottom: 8,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    padding: 0,
+    overflow: 'hidden',
+  },
+  driverLogo: {
+    width: 40,
+    height: 120,
+    resizeMode: 'stretch',
+    position: 'absolute',
+    top: 0,
+  },
+  teamLogoContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginBottom: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 4,
+  },
+  teamLogo: {
+    width: 28,
+    height: 28,
   },
   settingsItem: {
     flexDirection: 'row',
