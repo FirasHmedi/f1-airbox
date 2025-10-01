@@ -203,6 +203,87 @@ export const CONSTRUCTOR_COLORS: { [key: string]: string } = {
   'Alpine F1 Team': '#FF87BC', // Pink
 } as const;
 
+// F1 Team Colors for UI elements (circular backgrounds, etc.)
+export const TEAM_COLORS: { [key: string]: string } = {
+  // Full team names (from API)
+  'McLaren Formula 1 Team': '#FF8000', // Orange
+  'Mercedes Formula 1 Team': '#00D2BE', // Teal
+  'Scuderia Ferrari': '#DC143C', // Ferrari Red
+  'Red Bull Racing': '#1E41CE', // Blue
+  'Williams Racing': '#005AFF', // Blue
+  'RB F1 Team': '#6692FF', // Light Blue
+  'Aston Martin F1 Team': '#006F62', // Green
+  'Sauber F1 Team': '#07c00f', // Red
+  'Haas F1 Team': '#9c9fa2', // White
+  'Alpine F1 Team': '#00a1e8', // Pink
+  // Short team names (from fallback data)
+  McLaren: '#FF8000', // Orange
+  Mercedes: '#00D2BE', // Teal
+  Ferrari: '#DC143C', // Ferrari Red
+  Williams: '#005AFF', // Blue
+  'Racing Bulls': '#6692FF', // Light Blue
+  'Aston Martin': '#006F62', // Green
+  Sauber: '#07c00f', // Red
+  Haas: '#9c9fa2', // White
+  Alpine: '#00a1e8', // Pink
+} as const;
+
+// F1 Team Logo Mapping
+export const TEAM_LOGOS: { [key: string]: any } = {
+  // Full team names (from API)
+  'McLaren Formula 1 Team': require('../assets/team-logos/mclaren.png'),
+  'Mercedes Formula 1 Team': require('../assets/team-logos/merc.png'),
+  'Scuderia Ferrari': require('../assets/team-logos/ferrari.png'),
+  'Red Bull Racing': require('../assets/team-logos/redbull.png'),
+  'Williams Racing': require('../assets/team-logos/williams.png'),
+  'RB F1 Team': require('../assets/team-logos/racing_bulls.png'),
+  'Aston Martin F1 Team': require('../assets/team-logos/aston.png'),
+  'Sauber F1 Team': require('../assets/team-logos/kick.png'), // Using Kick Sauber logo
+  'Haas F1 Team': require('../assets/team-logos/haas.png'),
+  'Alpine F1 Team': require('../assets/team-logos/alpine.png'),
+  // Short team names (from fallback data)
+  McLaren: require('../assets/team-logos/mclaren.png'),
+  Mercedes: require('../assets/team-logos/merc.png'),
+  Ferrari: require('../assets/team-logos/ferrari.png'),
+  Williams: require('../assets/team-logos/williams.png'),
+  'Racing Bulls': require('../assets/team-logos/racing_bulls.png'),
+  'Aston Martin': require('../assets/team-logos/aston.png'),
+  Sauber: require('../assets/team-logos/kick.png'),
+  Haas: require('../assets/team-logos/haas.png'),
+  Alpine: require('../assets/team-logos/alpine.png'),
+} as const;
+
+// F1 Driver Logo Mapping
+export const DRIVER_LOGOS: { [key: string]: any } = {
+  'Max Verstappen': require('../assets/drivers-logos/max.png'),
+  'Lando Norris': require('../assets/drivers-logos/norris.png'),
+  'Oscar Piastri': require('../assets/drivers-logos/piastri.png'),
+  'George Russell': require('../assets/drivers-logos/russel.png'),
+  'Charles Leclerc': require('../assets/drivers-logos/leclerc.png'),
+  'Lewis Hamilton': require('../assets/drivers-logos/lewis.png'),
+  'Andrea Kimi Antonelli': require('../assets/drivers-logos/kimi.png'),
+  'Alex Albon': require('../assets/drivers-logos/albon.png'),
+  'Isack Hadjar': require('../assets/drivers-logos/hadjar.png'),
+  'Nico Hulkenberg': require('../assets/drivers-logos/hulk.png'),
+  'Sergio Pérez': require('../assets/drivers-logos/max.png'), // Using Max as placeholder
+  'Carlos Sainz': require('../assets/drivers-logos/sainz.png'),
+  'Fernando Alonso': require('../assets/drivers-logos/alonso.png'),
+  'Lance Stroll': require('../assets/drivers-logos/stroll.png'),
+  'Pierre Gasly': require('../assets/drivers-logos/gasly.png'),
+  'Esteban Ocon': require('../assets/drivers-logos/ocon.png'),
+  'Logan Sargeant': require('../assets/drivers-logos/albon.png'), // Using Albon as placeholder
+  'Daniel Ricciardo': require('../assets/drivers-logos/max.png'), // Using Max as placeholder
+  'Yuki Tsunoda': require('../assets/drivers-logos/yuki.png'),
+  'Valtteri Bottas': require('../assets/drivers-logos/max.png'), // Using Max as placeholder
+  'Zhou Guanyu': require('../assets/drivers-logos/max.png'), // Using Max as placeholder
+  'Kevin Magnussen': require('../assets/drivers-logos/hulk.png'), // Using Hulkenberg as placeholder
+  'Liam Lawson': require('../assets/drivers-logos/liam.png'),
+  'Gabriel Bortoleto': require('../assets/drivers-logos/bortoleto.png'),
+  'Oliver Bearman': require('../assets/drivers-logos/oliver.png'),
+  'Franco Colapinto': require('../assets/drivers-logos/colapinto.png'),
+  'Jack Doohan': require('../assets/drivers-logos/max.png'), // Using Max as placeholder
+} as const;
+
 // HomeScreen Mock Data
 export const MOCK_RACE_SCHEDULE = {
   race: 'BAHRAIN',

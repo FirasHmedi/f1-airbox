@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   FlatList,
+  Image,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -13,7 +14,7 @@ import {
   fetchDriverStandings,
   fetchRaceResults,
 } from '../api/standings';
-import { CONSTRUCTOR_COLORS, DRIVER_FLAGS } from '../utils/constants';
+import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { formatPoints } from '../utils/helpers';
 import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
@@ -107,13 +108,19 @@ const StandingScreen = () => {
 
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
     <TouchableOpacity style={styles.card}>
-      <Text style={styles.rank}>{item.id}</Text>
+      <Text style={styles.rank}>#{item.id}</Text>
       <View
         style={[
-          styles.teamColorCircle,
-          { backgroundColor: CONSTRUCTOR_COLORS[item.name] || '#666' },
+          styles.teamLogoContainer,
+          { backgroundColor: TEAM_COLORS[item.name] || '#666' },
         ]}
-      />
+      >
+        <Image
+          source={TEAM_LOGOS[item.name] || TEAM_LOGOS.McLaren}
+          style={styles.teamLogo}
+          resizeMode="contain"
+        />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{item.name}</Text>
         {!!item.car && <Text style={styles.subtitle}>{item.car}</Text>}
@@ -127,7 +134,18 @@ const StandingScreen = () => {
   const renderDriverItem = ({ item }: { item: DriverItem }) => (
     <TouchableOpacity style={styles.card}>
       <Text style={styles.rank}>#{item.id}</Text>
-      <Text style={styles.flag}>{DRIVER_FLAGS[item.name] || '🏁'}</Text>
+      <View
+        style={[
+          styles.driverLogoContainer,
+          { backgroundColor: TEAM_COLORS[item.team] || '#666' },
+        ]}
+      >
+        <Image
+          source={DRIVER_LOGOS[item.name] || DRIVER_LOGOS['Max Verstappen']}
+          style={styles.driverLogo}
+          resizeMode="contain"
+        />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{item.name}</Text>
         <Text style={styles.subtitle}>{item.team}</Text>
@@ -321,6 +339,36 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     marginRight: 12,
+  },
+  teamLogoContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 4,
+  },
+  teamLogo: {
+    width: 28,
+    height: 28,
+  },
+  driverLogoContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    padding: 0,
+    overflow: 'hidden',
+  },
+  driverLogo: {
+    width: 40,
+    height: 120,
+    resizeMode: 'stretch',
+    position: 'absolute',
+    top: 0,
   },
   flag: {
     fontSize: 24,
