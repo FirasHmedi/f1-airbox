@@ -36,6 +36,19 @@ class TeamAdapter(
         teamCar.text = team.car
         teamPoints.text = "${team.points} pts"
         
+        // Set team color for points
+        try {
+            // Ensure team color has # prefix for Android Color.parseColor()
+            val formattedColor = if (team.teamColour.startsWith("#")) team.teamColour else "#${team.teamColour}"
+            val color = android.graphics.Color.parseColor(formattedColor)
+            teamPoints.setTextColor(color)
+            android.util.Log.d("TeamAdapter", "🎨 Applied team color $formattedColor to ${team.name} (original: ${team.teamColour})")
+        } catch (e: Exception) {
+            // If color parsing fails, use default color
+            android.util.Log.w("TeamAdapter", "⚠️ Failed to parse team color: ${team.teamColour}, using white. Error: ${e.message}")
+            teamPoints.setTextColor(android.graphics.Color.WHITE)
+        }
+        
         checkmark.visibility = View.GONE
         
         view.setOnClickListener {
@@ -48,8 +61,8 @@ class TeamAdapter(
     private fun getTeamImageResource(teamId: String): Int {
         return when (teamId) {
             "ferrari" -> R.drawable.ferrari
-            "redbull" -> R.drawable.ferrari // Using Senna as placeholder for Red Bull
-            "mclaren" -> R.drawable.ferrari // Using Alex Albon as placeholder for McLaren
+            "redbull" -> R.drawable.ferrari
+            "mclaren" -> R.drawable.ferrari
             "mercedes" -> R.drawable.ferrari
             "astonmartin" -> R.drawable.ferrari
             "alpine" -> R.drawable.ferrari

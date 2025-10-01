@@ -6,27 +6,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.ListView
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 class TeamWidgetConfigureActivity : Activity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var teamListView: ListView
     private lateinit var prefs: SharedPreferences
 
-    // Team data
-    private val teams = listOf(
-        Team("redbull", "Red Bull Racing", "RB20", "VER | PER", "1", "0", "0", "0", "0"),
-        Team("ferrari", "Ferrari", "SF-24", "LEC | SAI", "2", "0", "0", "0", "0"),
-        Team("mclaren", "McLaren", "MCL38", "NOR | PIA", "3", "0", "0", "0", "0"),
-        Team("mercedes", "Mercedes", "W15", "HAM | RUS", "4", "0", "0", "0", "0"),
-        Team("astonmartin", "Aston Martin", "AMR24", "ALO | STR", "5", "0", "0", "0", "0"),
-        Team("alpine", "Alpine", "A524", "GAS | OCO", "6", "0", "0", "0", "0"),
-        Team("williams", "Williams", "FW46", "ALB | SAR", "7", "0", "0", "0", "0"),
-        Team("racingbulls", "Racing Bulls", "VCARB 01", "RIC | TSU", "8", "0", "0", "0", "0"),
-        Team("sauber", "Sauber", "C44", "BOT | ZHO", "9", "0", "0", "0", "0"),
-        Team("haas", "Haas", "VF-24", "MAG | HUL", "10", "0", "0", "0", "0")
-    )
+    // Team data - will be loaded from JSON files
+    private var teams = mutableListOf<Team>()
 
     data class Team(
         val id: String,
@@ -37,7 +30,8 @@ class TeamWidgetConfigureActivity : Activity() {
         val points: String,
         val wins: String,
         val podiums: String,
-        val poles: String
+        val poles: String,
+        val teamColour: String = "#FFFFFF"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,7 +55,56 @@ class TeamWidgetConfigureActivity : Activity() {
         }
 
         prefs = getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
+        
+        // Load teams data from JSON files
+        loadTeamsData()
+        
         setupUI()
+    }
+
+    private fun loadTeamsData() {
+        try {
+            // Use UnifiedDataService to load teams data (internal storage first, then backup)
+            Log.d("TeamWidgetConfigure", "📁 Loading teams from UnifiedDataService...")
+            val teamsData = UnifiedDataService.getInstance(this).getTeamsData()
+            teams.clear()
+            
+            teams.addAll(teamsData.map { teamData ->
+                // Format driver names to 3-letter codes
+                val driversString = if (teamData.teammates_names.isNotEmpty()) {
+                    if (teamData.teammates_names.size >= 2) {
+                        val driver1Code = teamData.teammates_names[0].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+                        val driver2Code = teamData.teammates_names[1].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+                        "$driver1Code | $driver2Code"
+                    } else {
+                        teamData.teammates_names.joinToString(" | ")
+                    }
+                } else {
+                    "UNK | UNK"
+                }
+                
+                Log.d("TeamWidgetConfigure", "🎨 Team: ${teamData.name} - Team Color: ${teamData.team_colour} - Drivers: $driversString")
+                
+                Team(
+                    id = teamData.name.lowercase().replace(" ", "").replace("-", ""),
+                    name = teamData.name,
+                    car = teamData.car_name,
+                    drivers = driversString,
+                    position = teamData.position,
+                    points = teamData.points,
+                    wins = teamData.wins,
+                    podiums = teamData.podiums,
+                    poles = teamData.poles,
+                    teamColour = teamData.team_colour
+                )
+            })
+            
+            Log.d("TeamWidgetConfigure", "✅ Loaded ${teams.size} teams from UnifiedDataService")
+            
+        } catch (e: Exception) {
+            Log.e("TeamWidgetConfigure", "❌ Failed to load teams data", e)
+            // Use empty list, will show error in UI
+        }
     }
 
     private fun setupUI() {
@@ -83,6 +126,7 @@ class TeamWidgetConfigureActivity : Activity() {
         editor.putString("team_wins_$appWidgetId", selectedTeam.wins)
         editor.putString("team_podiums_$appWidgetId", selectedTeam.podiums)
         editor.putString("team_poles_$appWidgetId", selectedTeam.poles)
+        editor.putString("team_colour_$appWidgetId", selectedTeam.teamColour)
         editor.apply()
 
         val appWidgetManager = AppWidgetManager.getInstance(this)

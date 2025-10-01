@@ -108,7 +108,7 @@
                         android:layout_height="wrap_content"
                         android:text="3"
                         android:textColor="#FFFFFF"
-                        android:textSize="30sp"
+                        android:textSize="25sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="2dp"/>
 
@@ -133,7 +133,7 @@
                         android:layout_height="wrap_content"
                         android:text="610"
                         android:textColor="#FF0000"
-                        android:textSize="30sp"
+                        android:textSize="25sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="2dp"/>
 

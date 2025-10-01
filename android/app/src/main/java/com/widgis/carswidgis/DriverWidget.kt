@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.RemoteViews
 import com.widgis.carswidgis.R
 
@@ -35,22 +36,42 @@ class DriverWidget : AppWidgetProvider() {
         val layoutRes = if (isSmallLayout) R.layout.driver_widget_small else R.layout.driver_widget
         val views = RemoteViews(context.packageName, layoutRes)
 
-        // Get saved driver data from SharedPreferences
-        val prefs = context.getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
-        val driverId = prefs.getString("driver_id_$appWidgetId", "albon")
+        // Get driver data from JSON files (fetched from Firebase)
+        val dataLoader = UnifiedDataService.getInstance(context)
+        val drivers = dataLoader.getDriversData()
         
-        // Default to Alex Albon if no data is saved
-        val driverName = prefs.getString("driver_name_$appWidgetId", "ALEX ALBON") ?: "ALEX ALBON"
-        val driverNumber = prefs.getString("driver_number_$appWidgetId", "23") ?: "23"
-        val teamName = prefs.getString("driver_team_$appWidgetId", "WILLIAMS") ?: "WILLIAMS"
-        val position = prefs.getString("driver_position_$appWidgetId", "13") ?: "13"
-        val points = prefs.getString("driver_points_$appWidgetId", "27") ?: "27"
-        val wins = prefs.getString("driver_wins_$appWidgetId", "0") ?: "0"
-        val podiums = prefs.getString("driver_podiums_$appWidgetId", "2") ?: "2"
-        val poles = prefs.getString("driver_poles_$appWidgetId", "0") ?: "0"
+        // Get saved driver selection from SharedPreferences
+        val prefs = context.getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
+        val selectedDriverId = prefs.getString("driver_id_$appWidgetId", "0") ?: "0"
+        
+        // Find driver by name match (stored as driver_name)
+        val driverName = prefs.getString("driver_name_$appWidgetId", "") ?: ""
+        val selectedDriver = if (driverName.isNotEmpty()) {
+            // Find driver by exact name match
+            drivers.find { driver -> 
+                driver.name.equals(driverName, ignoreCase = true) 
+            } ?: drivers.firstOrNull() ?: DriverData("ALEX ALBON", "WILLIAMS", "27", "13", "🇹🇭", "0", "2", "0", "23", "#FFFFFF")
+        } else {
+            // Fallback to first driver if no name found
+            drivers.firstOrNull() ?: DriverData("ALEX ALBON", "WILLIAMS", "27", "13", "🇹🇭", "0", "2", "0", "23", "#FFFFFF")
+        }
+        
+        val selectedDriverName = selectedDriver.name
+        val teamName = selectedDriver.team
+        val position = selectedDriver.position
+        val points = selectedDriver.points
+        val flag = selectedDriver.flag
+        
+        // Get detailed data from the JSON file (not SharedPreferences)
+        val driverNumber = selectedDriver.driver_number
+        val wins = selectedDriver.wins
+        val podiums = selectedDriver.podiums
+        val poles = selectedDriver.poles
+        val teamColour = selectedDriver.team_colour
+        
 
         // Set driver data for both layouts
-        views.setTextViewText(R.id.driverName, driverName)
+        views.setTextViewText(R.id.driverName, selectedDriverName)
         views.setTextViewText(R.id.driverNumber, driverNumber)
         views.setTextViewText(R.id.teamName, teamName)
         views.setTextViewText(R.id.position, position)
@@ -59,9 +80,25 @@ class DriverWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
         
+        // Set team color for points, position, and driver number
+        try {
+            // Ensure team color has # prefix for Android Color.parseColor()
+            val formattedColor = if (teamColour.startsWith("#")) teamColour else "#$teamColour"
+            val color = android.graphics.Color.parseColor(formattedColor)
+            views.setTextColor(R.id.points, color)
+            views.setTextColor(R.id.position, color)
+            views.setTextColor(R.id.driverNumber, color)
+        } catch (e: Exception) {
+            // If color parsing fails, use default color
+            Log.w("DriverWidget", "⚠️ Failed to parse team color: $teamColour, using white")
+            views.setTextColor(R.id.points, android.graphics.Color.WHITE)
+            views.setTextColor(R.id.position, android.graphics.Color.WHITE)
+            views.setTextColor(R.id.driverNumber, android.graphics.Color.WHITE)
+        }
+        
         // Only set image for large layout
         if (!isSmallLayout) {
-            val imageRes = getDriverImageResource(driverId)
+            val imageRes = getDriverImageResource(selectedDriver.name.lowercase().replace(" ", ""))
             views.setImageViewResource(R.id.driverImage, imageRes)
         }
 
@@ -71,8 +108,8 @@ class DriverWidget : AppWidgetProvider() {
     private fun getDriverImageResource(driverId: String?): Int {
         return when (driverId) {
             "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.alex_albon // Using Senna as placeholder for Verstappen
-            "perez" -> R.drawable.alex_albon // Using Ferrari as placeholder
+            "verstappen" -> R.drawable.alex_albon
+            "perez" -> R.drawable.alex_albon
             "leclerc" -> R.drawable.alex_albon // Ferrari driver
             "sainz" -> R.drawable.alex_albon // Ferrari driver
             "norris" -> R.drawable.alex_albon // McLaren driver

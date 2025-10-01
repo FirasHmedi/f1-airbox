@@ -6,37 +6,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.ListView
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 class DriverWidgetConfigureActivity : Activity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var driverListView: ListView
     private lateinit var prefs: SharedPreferences
 
-    // Driver data
-    private val drivers = listOf(
-        Driver("verstappen", "Max", "Verstappen", "1", "Red Bull Racing", "0", "0", "0", "0", "0"),
-        Driver("perez", "Sergio", "Pérez", "11", "Red Bull Racing", "0", "0", "0", "0", "0"),
-        Driver("leclerc", "Charles", "Leclerc", "16", "Ferrari", "0", "0", "0", "0", "0"),
-        Driver("sainz", "Carlos", "Sainz", "55", "Ferrari", "0", "0", "0", "0", "0"),
-        Driver("norris", "Lando", "Norris", "4", "McLaren", "0", "0", "0", "0", "0"),
-        Driver("piastri", "Oscar", "Piastri", "81", "McLaren", "0", "0", "0", "0", "0"),
-        Driver("hamilton", "Lewis", "Hamilton", "44", "Mercedes", "0", "0", "0", "0", "0"),
-        Driver("russell", "George", "Russell", "63", "Mercedes", "0", "0", "0", "0", "0"),
-        Driver("alonso", "Fernando", "Alonso", "14", "Aston Martin", "0", "0", "0", "0", "0"),
-        Driver("stroll", "Lance", "Stroll", "18", "Aston Martin", "0", "0", "0", "0", "0"),
-        Driver("gasly", "Pierre", "Gasly", "10", "Alpine", "0", "0", "0", "0", "0"),
-        Driver("ocon", "Esteban", "Ocon", "31", "Alpine", "0", "0", "0", "0", "0"),
-        Driver("albon", "Alex", "Albon", "23", "Williams", "0", "0", "0", "0", "0"),
-        Driver("sargeant", "Logan", "Sargeant", "2", "Williams", "0", "0", "0", "0", "0"),
-        Driver("ricciardo", "Daniel", "Ricciardo", "3", "Racing Bulls", "0", "0", "0", "0", "0"),
-        Driver("tsunoda", "Yuki", "Tsunoda", "22", "Racing Bulls", "0", "0", "0", "0", "0"),
-        Driver("bottas", "Valtteri", "Bottas", "77", "Sauber", "0", "0", "0", "0", "0"),
-        Driver("zhou", "Zhou", "Guanyu", "24", "Sauber", "0", "0", "0", "0", "0"),
-        Driver("magnussen", "Kevin", "Magnussen", "20", "Haas", "0", "0", "0", "0", "0"),
-        Driver("hulkenberg", "Nico", "Hülkenberg", "27", "Haas", "0", "0", "0", "0", "0")
-    )
+    // Driver data - will be loaded from JSON files
+    private var drivers = mutableListOf<Driver>()
 
     data class Driver(
         val id: String,
@@ -48,7 +31,8 @@ class DriverWidgetConfigureActivity : Activity() {
         val points: String,
         val wins: String,
         val podiums: String,
-        val poles: String
+        val poles: String,
+        val teamColour: String = "#FFFFFF"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,9 +63,51 @@ class DriverWidgetConfigureActivity : Activity() {
         // Initialize SharedPreferences
         prefs = getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
 
+        // Load drivers data from JSON files
+        loadDriversData()
+        
         // Setup UI
         setupUI()
     }
+
+    private fun loadDriversData() {
+        try {
+            // Use UnifiedDataService to load drivers data (internal storage first, then backup)
+            Log.d("DriverWidgetConfigure", "📁 Loading drivers from UnifiedDataService...")
+            val driversData = UnifiedDataService.getInstance(this).getDriversData()
+            drivers.clear()
+            
+            drivers.addAll(driversData.map { driverData ->
+                // Split full name into first and last name
+                val nameParts = driverData.name.split(" ")
+                val firstName = nameParts.firstOrNull() ?: ""
+                val lastName = nameParts.drop(1).joinToString(" ")
+                
+                Log.d("DriverWidgetConfigure", "🎨 Driver: ${driverData.name} - Team: ${driverData.team} - Color: ${driverData.team_colour}")
+                
+                Driver(
+                    id = driverData.name.lowercase().replace(" ", "").replace("-", ""),
+                    firstName = firstName,
+                    lastName = lastName,
+                    number = driverData.driver_number,
+                    team = driverData.team,
+                    position = driverData.position,
+                    points = driverData.points,
+                    wins = driverData.wins,
+                    podiums = driverData.podiums,
+                    poles = driverData.poles,
+                    teamColour = driverData.team_colour
+                )
+            })
+            
+            Log.d("DriverWidgetConfigure", "✅ Loaded ${drivers.size} drivers from UnifiedDataService")
+            
+        } catch (e: Exception) {
+            Log.e("DriverWidgetConfigure", "❌ Failed to load drivers data", e)
+            // Use empty list, will show error in UI
+        }
+    }
+    
 
     private fun setupUI() {
         driverListView = findViewById(R.id.driver_list_view)

@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.RemoteViews
 import com.widgis.carswidgis.R
 
@@ -31,26 +32,77 @@ class TeamWidget : AppWidgetProvider() {
         val layoutRes = if (isSmallLayout) R.layout.team_widget_small else R.layout.team_widget
         val views = RemoteViews(context.packageName, layoutRes)
 
-        // Get saved team data from SharedPreferences
-        val prefs = context.getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
+        // Get team data from JSON files (fetched from Firebase)
+        val dataLoader = UnifiedDataService.getInstance(context)
+        val teams = dataLoader.getTeamsData()
         
-        val teamName = prefs.getString("team_name_$appWidgetId", "FERRARI") ?: "FERRARI"
-        val teamCar = prefs.getString("team_car_$appWidgetId", "SF-24") ?: "SF-24"
-        val drivers = prefs.getString("team_drivers_$appWidgetId", "LEC | SAI") ?: "LEC | SAI"
-        val position = prefs.getString("team_position_$appWidgetId", "2") ?: "2"
-        val points = prefs.getString("team_points_$appWidgetId", "406") ?: "406"
-        val wins = prefs.getString("team_wins_$appWidgetId", "1") ?: "1"
-        val podiums = prefs.getString("team_podiums_$appWidgetId", "7") ?: "7"
-        val poles = prefs.getString("team_poles_$appWidgetId", "2") ?: "2"
+        // Get saved team selection from SharedPreferences
+        val prefs = context.getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
+        val teamName = prefs.getString("team_name_$appWidgetId", "") ?: ""
+        
+        // Find team by name match (stored as team_name)
+        val selectedTeam = if (teamName.isNotEmpty()) {
+            // Find team by exact name match
+            teams.find { team -> 
+                team.name.equals(teamName, ignoreCase = true) 
+            } ?: teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5", listOf("Oscar Piastri", "Lando Norris"))
+        } else {
+            // Fallback to first team if no name found
+            teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5", listOf("Oscar Piastri", "Lando Norris"))
+        }
+        
+        val selectedTeamName = selectedTeam.name
+        val position = selectedTeam.position
+        val points = selectedTeam.points
+        val teamColour = selectedTeam.team_colour
+        val wins = selectedTeam.wins
+        val podiums = selectedTeam.podiums
+        val poles = selectedTeam.poles
+        val carName = selectedTeam.car_name
+        
+        Log.d("TeamWidget", "🎨 Team: $selectedTeamName, Position: $position, Points: $points, Wins: $wins, Podiums: $podiums, Poles: $poles, Color: $teamColour")
 
-        views.setTextViewText(R.id.teamName, teamName)
-        views.setTextViewText(R.id.teamCar, teamCar)
-        views.setTextViewText(R.id.drivers, drivers)
+        // Format driver names to 3-letter codes
+        val formattedDrivers = if (selectedTeam.teammates_names.isNotEmpty()) {
+            if (selectedTeam.teammates_names.size >= 2) {
+                val driver1Code = selectedTeam.teammates_names[0].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+                val driver2Code = selectedTeam.teammates_names[1].split(" ").lastOrNull()?.take(3)?.uppercase() ?: "UNK"
+                "$driver1Code | $driver2Code"
+            } else {
+                selectedTeam.teammates_names.joinToString(" | ")
+            }
+        } else {
+            "UNK | UNK"
+        }
+        
+        Log.d("TeamWidget", "🏎️ Original drivers: ${selectedTeam.teammates_names} -> Formatted: $formattedDrivers")
+        
+        // Set team data
+        views.setTextViewText(R.id.teamName, selectedTeamName)
+        views.setTextViewText(R.id.teamCar, carName)
+        views.setTextViewText(R.id.drivers, formattedDrivers)
         views.setTextViewText(R.id.position, position)
         views.setTextViewText(R.id.points, points)
         views.setTextViewText(R.id.wins, wins)
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
+        
+        // Set team color for car name, points, and position
+        try {
+            // Ensure team color has # prefix for Android Color.parseColor()
+            val formattedColor = if (teamColour.startsWith("#")) teamColour else "#$teamColour"
+            val color = android.graphics.Color.parseColor(formattedColor)
+            views.setTextColor(R.id.teamCar, color)
+            views.setTextColor(R.id.points, color)
+            views.setTextColor(R.id.position, color)
+            Log.d("TeamWidget", "🎨 Applied team color $formattedColor to team $selectedTeamName")
+        } catch (e: Exception) {
+            // If color parsing fails, use default color
+            Log.w("TeamWidget", "⚠️ Failed to parse team color: $teamColour, using white")
+            views.setTextColor(R.id.teamCar, android.graphics.Color.WHITE)
+            views.setTextColor(R.id.points, android.graphics.Color.WHITE)
+            views.setTextColor(R.id.position, android.graphics.Color.WHITE)
+        }
         
         if (!isSmallLayout) {
             val teamId = prefs.getString("team_id_$appWidgetId", "ferrari")
