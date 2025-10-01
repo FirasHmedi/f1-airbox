@@ -46,6 +46,34 @@ export const updateDoc = jest.fn();
 export const deleteDoc = jest.fn();
 export const onSnapshot = jest.fn();
 
+// Mock React Native Firebase Crashlytics
+const crashlyticsMock = jest.fn(() => ({
+  setUserId: jest.fn(),
+  setAttribute: jest.fn(),
+  log: jest.fn(),
+  recordError: jest.fn(),
+}));
+
+export const crashlytics = crashlyticsMock;
+
+// Mock React Native Firebase Messaging
+export const messaging = jest.fn(() => ({
+  requestPermission: jest.fn(() => Promise.resolve(1)), // AUTHORIZED
+  getToken: jest.fn(() => Promise.resolve('mock-fcm-token')),
+  subscribeToTopic: jest.fn(() => Promise.resolve()),
+  unsubscribeFromTopic: jest.fn(() => Promise.resolve()),
+  setBackgroundMessageHandler: jest.fn(),
+  onMessage: jest.fn(),
+  onNotificationOpenedApp: jest.fn(),
+  getInitialNotification: jest.fn(() => Promise.resolve(null)),
+  AuthorizationStatus: {
+    AUTHORIZED: 1,
+    DENIED: 0,
+    NOT_DETERMINED: -1,
+    PROVISIONAL: 2,
+  },
+}));
+
 // Default export for Firebase
 export default {
   database,
@@ -66,4 +94,6 @@ export default {
   updateDoc,
   deleteDoc,
   onSnapshot,
+  crashlytics: crashlyticsMock,
+  messaging,
 };
