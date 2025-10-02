@@ -81,7 +81,7 @@ class LegendWidgetConfigureActivity : Activity() {
                     podiums = driverData.podiums,
                     poles = driverData.poles,
                     legendColor = driverData.legendColor,
-                    imageRes = R.drawable.senna // Default image
+                    imageRes = ImageResourceUtils.getLegendDriverImageResource(driverData.id)
                 )
             })
             Log.d("LegendWidgetConfigure", "✅ Loaded ${legendDrivers.size} legend drivers from JSON")
@@ -128,4 +128,5 @@ class LegendWidgetConfigureActivity : Activity() {
         setResult(RESULT_OK, resultValue)
         finish()
     }
+    
 }

@@ -99,17 +99,6 @@
         "legendColor": "#FFFFFF"
     },
     {
-        "id": "moss",
-        "legendFirstName": "Stirling",
-        "legendLastName": "MOSS",
-        "nbWdc": "0",
-        "careerPoints": "186.64",
-        "wins": "16",
-        "podiums": "24",
-        "poles": "16",
-        "legendColor": "#B0BCFF"
-    },
-    {
         "id": "alonso",
         "legendFirstName": "Fernando",
         "legendLastName": "ALONSO",
@@ -118,6 +107,28 @@
         "wins": "32",
         "podiums": "106",
         "poles": "22",
-        "legendColor": "#FFDE21"
+        "legendColor": "#617cb5"
+    },
+    {
+        "id": "Vettel",
+        "legendFirstName": "Sebastian",
+        "legendLastName": "Vettel",
+        "nbWdc": "4",
+        "careerPoints": "3098",
+        "wins": "53",
+        "podiums": "122",
+        "poles": "57",
+        "legendColor": "#1b0ecc"
+    },
+    {
+        "id": "Lauda",
+        "legendFirstName": "Niki",
+        "legendLastName": "Lauda",
+        "nbWdc": "3",
+        "careerPoints": "420.5",
+        "wins": "25",
+        "podiums": "54",
+        "poles": "24",
+        "legendColor": "#FF2800"
     }
 ]

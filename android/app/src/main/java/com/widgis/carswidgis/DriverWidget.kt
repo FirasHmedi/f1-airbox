@@ -42,8 +42,7 @@ class DriverWidget : AppWidgetProvider() {
         
         // Get saved driver selection from SharedPreferences
         val prefs = context.getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
-        val selectedDriverId = prefs.getString("driver_id_$appWidgetId", "0") ?: "0"
-        
+
         // Find driver by name match (stored as driver_name)
         val driverName = prefs.getString("driver_name_$appWidgetId", "") ?: ""
         val selectedDriver = if (driverName.isNotEmpty()) {
@@ -98,38 +97,13 @@ class DriverWidget : AppWidgetProvider() {
         
         // Only set image for large layout
         if (!isSmallLayout) {
-            val imageRes = getDriverImageResource(selectedDriver.name.lowercase().replace(" ", ""))
+            val imageRes = ImageResourceUtils.getDriverImageResource(selectedDriver.name)
             views.setImageViewResource(R.id.driverImage, imageRes)
         }
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun getDriverImageResource(driverId: String?): Int {
-        return when (driverId) {
-            "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.alex_albon
-            "perez" -> R.drawable.alex_albon
-            "leclerc" -> R.drawable.alex_albon // Ferrari driver
-            "sainz" -> R.drawable.alex_albon // Ferrari driver
-            "norris" -> R.drawable.alex_albon // McLaren driver
-            "piastri" -> R.drawable.alex_albon // McLaren driver
-            "hamilton" -> R.drawable.alex_albon // Mercedes driver
-            "russell" -> R.drawable.alex_albon // Mercedes driver
-            "alonso" -> R.drawable.alex_albon // Aston Martin driver
-            "stroll" -> R.drawable.alex_albon // Aston Martin driver
-            "gasly" -> R.drawable.alex_albon // Alpine driver
-            "ocon" -> R.drawable.alex_albon // Alpine driver
-            "sargeant" -> R.drawable.alex_albon // Williams driver
-            "ricciardo" -> R.drawable.alex_albon // Racing Bulls driver
-            "tsunoda" -> R.drawable.alex_albon // Racing Bulls driver
-            "bottas" -> R.drawable.alex_albon // Sauber driver
-            "zhou" -> R.drawable.alex_albon // Sauber driver
-            "magnussen" -> R.drawable.alex_albon // Haas driver
-            "hulkenberg" -> R.drawable.alex_albon // Haas driver
-            else -> R.drawable.alex_albon // Default to Alex Albon
-        }
-    }
     
     override fun onAppWidgetOptionsChanged(
         context: Context,

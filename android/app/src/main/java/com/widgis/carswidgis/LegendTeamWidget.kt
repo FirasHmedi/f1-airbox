@@ -71,6 +71,7 @@ class LegendTeamWidget : AppWidgetProvider() {
         // Get saved legend team data from SharedPreferences
         val prefs = context.getSharedPreferences("LegendTeamWidgetPrefs", Context.MODE_PRIVATE)
         
+        val teamId = prefs.getString("legend_team_id_$appWidgetId", "ferrari")
         val teamName = prefs.getString("legend_team_name_$appWidgetId", "FERRARI") ?: "FERRARI"
         val wdc = prefs.getString("legend_team_wdc_$appWidgetId", "15") ?: "15"
         val wcc = prefs.getString("legend_team_wcc_$appWidgetId", "16") ?: "16"
@@ -78,7 +79,9 @@ class LegendTeamWidget : AppWidgetProvider() {
         val podiums = prefs.getString("legend_team_podiums_$appWidgetId", "621") ?: "621"
         val poles = prefs.getString("legend_team_poles_$appWidgetId", "590") ?: "590"
         val legendTeamColor = prefs.getString("legend_team_color_$appWidgetId", "#ED1131") ?: "#ED1131"
-        val imageRes = prefs.getInt("legend_team_image_$appWidgetId", R.drawable.ferrari)
+        
+        // Get dynamic image based on team ID
+        val imageRes = ImageResourceUtils.getLegendTeamImageResource(teamId)
 
         views.setTextViewText(R.id.legendTeamName, teamName)
         views.setTextViewText(R.id.nbWdc, wdc)
@@ -187,5 +190,6 @@ class LegendTeamWidget : AppWidgetProvider() {
         // Handle widget resize by updating the widget
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
+    
 }
 

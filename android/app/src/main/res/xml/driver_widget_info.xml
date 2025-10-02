@@ -4,10 +4,10 @@
     android:minWidth="150dp"
     android:minHeight="80dp"
     android:maxWidth="400dp"
-    android:maxHeight="200dp"
+    android:maxHeight="250dp"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/alex_albon"
+    android:previewImage="@drawable/charles"
     android:description="@string/driver_widget_description"
     android:configure="com.widgis.carswidgis.DriverWidgetConfigureActivity" />

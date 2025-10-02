@@ -34,7 +34,7 @@ class DriverAdapter(
         val checkmark = view.findViewById<TextView>(R.id.checkmark)
         
         // Set data
-        driverImage.setImageResource(getDriverImageResource(driver.id))
+        driverImage.setImageResource(ImageResourceUtils.getDriverImageResource(driver.name))
         driverName.text = "${driver.firstName} ${driver.lastName}"
         driverTeam.text = driver.team
         driverPoints.text = "${driver.points} pts"
@@ -66,29 +66,4 @@ class DriverAdapter(
         return view
     }
 
-    private fun getDriverImageResource(driverId: String): Int {
-        return when (driverId) {
-            "albon" -> R.drawable.alex_albon
-            "verstappen" -> R.drawable.alex_albon
-            "perez" -> R.drawable.alex_albon
-            "leclerc" -> R.drawable.alex_albon // Ferrari driver
-            "sainz" -> R.drawable.alex_albon // Ferrari driver
-            "norris" -> R.drawable.alex_albon // McLaren driver
-            "piastri" -> R.drawable.alex_albon // McLaren driver
-            "hamilton" -> R.drawable.alex_albon // Mercedes driver
-            "russell" -> R.drawable.alex_albon // Mercedes driver
-            "alonso" -> R.drawable.alex_albon // Aston Martin driver
-            "stroll" -> R.drawable.alex_albon // Aston Martin driver
-            "gasly" -> R.drawable.alex_albon // Alpine driver
-            "ocon" -> R.drawable.alex_albon // Alpine driver
-            "sargeant" -> R.drawable.alex_albon // Williams driver
-            "ricciardo" -> R.drawable.alex_albon // Racing Bulls driver
-            "tsunoda" -> R.drawable.alex_albon // Racing Bulls driver
-            "bottas" -> R.drawable.alex_albon // Sauber driver
-            "zhou" -> R.drawable.alex_albon // Sauber driver
-            "magnussen" -> R.drawable.alex_albon // Haas driver
-            "hulkenberg" -> R.drawable.alex_albon // Haas driver
-            else -> R.drawable.alex_albon // Default to Alex Albon
-        }
-    }
 }

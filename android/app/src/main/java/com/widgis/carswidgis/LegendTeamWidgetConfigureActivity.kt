@@ -71,7 +71,7 @@ class LegendTeamWidgetConfigureActivity : Activity() {
                     podiums = teamData.podiums,
                     poles = teamData.poles,
                     legendTeamColor = teamData.legendTeamColor,
-                    imageRes = R.drawable.ferrari // Default image
+                    imageRes = ImageResourceUtils.getLegendTeamImageResource(teamData.id)
                 )
             })
             Log.d("LegendTeamWidgetConfigure", "✅ Loaded ${legendTeams.size} legend teams from JSON")
@@ -111,4 +111,5 @@ class LegendTeamWidgetConfigureActivity : Activity() {
         setResult(RESULT_OK, resultValue)
         finish()
     }
+    
 }
