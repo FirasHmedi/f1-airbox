@@ -17,6 +17,20 @@ class CountdownWidget : AppWidgetProvider() {
         private const val TAG = "CountdownWidget"
         private const val ACTION_UPDATE_COUNTDOWN = "com.widgis.carswidgis.UPDATE_COUNTDOWN"
         private const val ACTION_ROTATE_COUNTDOWN = "com.widgis.carswidgis.ROTATE_COUNTDOWN"
+        
+        // Circuit image mapping for Android drawables
+        private fun getCircuitDrawable(circuitShortName: String): Int {
+            return when (circuitShortName.lowercase()) {
+                "singapore" -> R.drawable.singapore
+                "austin" -> R.drawable.austin
+                "mexico city" -> R.drawable.mexico
+                "interlagos" -> R.drawable.brazil
+                "las vegas" -> R.drawable.lasvegas
+                "lusail" -> R.drawable.qatar
+                "yas marina" -> R.drawable.abudhabi
+                else -> R.drawable.singapore // Default fallback
+            }
+        }
     }
     
     override fun onUpdate(
@@ -83,7 +97,8 @@ class CountdownWidget : AppWidgetProvider() {
         
         // Only set image for large layout
         if (!isSmallLayout) {
-            views.setImageViewResource(R.id.circuitImage, R.drawable.bahrain)
+            val circuitDrawable = getCircuitDrawable(nextRace.circuit)
+            views.setImageViewResource(R.id.circuitImage, circuitDrawable)
         }
 
         appWidgetManager.updateAppWidget(appWidgetId, views)

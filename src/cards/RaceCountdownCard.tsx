@@ -31,10 +31,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
         <Text style={styles.race}>{race}</Text>
         <Text style={styles.location}>{location}</Text>
         <Text style={styles.dateRange}>{dateRange}</Text>
-        <Image
-          source={require('../assets/img/bahrain.png')}
-          style={styles.circuitImage}
-        />
+        <Image source={circuitImageUrl} style={styles.circuitImage} />
         <View style={styles.raceDayContainer}>
           <View style={styles.leftRaceDay}>
             <Text style={styles.raceNumber}>{raceNumber}</Text>

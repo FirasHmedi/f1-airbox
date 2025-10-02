@@ -284,6 +284,63 @@ export const DRIVER_LOGOS: { [key: string]: any } = {
   'Jack Doohan': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
 } as const;
 
+// Circuit Image Mapping
+export const CIRCUIT_IMAGES: { [key: string]: any } = {
+  // Available circuit images from tracks_pics folder
+  Singapore: require('../assets/tracks_pics/singapore.png'),
+  Austin: require('../assets/tracks_pics/austin.png'),
+  'Mexico City': require('../assets/tracks_pics/mexico.png'),
+  Interlagos: require('../assets/tracks_pics/brazil.png'),
+  'Las Vegas': require('../assets/tracks_pics/lasvegas.png'),
+  Lusail: require('../assets/tracks_pics/qatar.png'),
+  'Yas Marina': require('../assets/tracks_pics/abudhabi.png'),
+
+  // Fallback for circuits without specific images (using Singapore as default)
+  Melbourne: require('../assets/tracks_pics/singapore.png'),
+  Shanghai: require('../assets/tracks_pics/singapore.png'),
+  Suzuka: require('../assets/tracks_pics/singapore.png'),
+  Sakhir: require('../assets/tracks_pics/singapore.png'),
+  Jeddah: require('../assets/tracks_pics/singapore.png'),
+  Miami: require('../assets/tracks_pics/singapore.png'),
+  Imola: require('../assets/tracks_pics/singapore.png'),
+  'Monte Carlo': require('../assets/tracks_pics/singapore.png'),
+  Catalunya: require('../assets/tracks_pics/singapore.png'),
+  Montreal: require('../assets/tracks_pics/singapore.png'),
+  Spielberg: require('../assets/tracks_pics/singapore.png'),
+  Silverstone: require('../assets/tracks_pics/singapore.png'),
+  'Spa-Francorchamps': require('../assets/tracks_pics/singapore.png'),
+  Hungaroring: require('../assets/tracks_pics/singapore.png'),
+  Zandvoort: require('../assets/tracks_pics/singapore.png'),
+  Monza: require('../assets/tracks_pics/singapore.png'),
+  Baku: require('../assets/tracks_pics/singapore.png'),
+} as const;
+
+// Get circuit image by circuit short name with fallback logic
+export const getCircuitImage = (circuitShortName: string): any => {
+  // Handle null/undefined/empty strings
+  if (!circuitShortName) {
+    return CIRCUIT_IMAGES.Singapore;
+  }
+
+  // Try exact match first
+  if (CIRCUIT_IMAGES[circuitShortName]) {
+    return CIRCUIT_IMAGES[circuitShortName];
+  }
+
+  // Try case-insensitive match
+  const normalizedName = circuitShortName.trim();
+  const matchingKey = Object.keys(CIRCUIT_IMAGES).find(
+    key => key.toLowerCase() === normalizedName.toLowerCase()
+  );
+
+  if (matchingKey) {
+    return CIRCUIT_IMAGES[matchingKey];
+  }
+
+  // Default fallback to Singapore
+  return CIRCUIT_IMAGES.Singapore;
+};
+
 // HomeScreen Mock Data
 export const MOCK_RACE_SCHEDULE = {
   race: 'BAHRAIN',
@@ -291,7 +348,7 @@ export const MOCK_RACE_SCHEDULE = {
   dateRange: '03 - 05 MAR',
   raceNumber: '06',
   raceDay: '30 APR 03:30 AM',
-  circuitImageUrl: '../assets/img/bahrain.png',
+  circuitImageUrl: getCircuitImage('Singapore'),
   sessions: [
     {
       date: '20',

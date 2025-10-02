@@ -1,3 +1,4 @@
+import { getCircuitImage } from './constants';
 import { RaceSchedule } from './types';
 
 /**
@@ -106,7 +107,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
     raceDay: `${formatDate(apiData.race_time.date_start)} ${formatTime(
       apiData.race_time.date_start
     )}`,
-    circuitImageUrl: '../assets/img/bahrain.png', // Keep using default image for now
+    circuitImageUrl: getCircuitImage(apiData.circuit_short_name),
     sessions: sessions,
   };
 };
