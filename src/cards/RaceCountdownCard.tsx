@@ -74,12 +74,12 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
-    borderRadius: 15,
-    padding: 15,
+    borderRadius: 12,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 180,
     // split into left & right
   },
   left: {
@@ -98,22 +98,22 @@ const styles = StyleSheet.create({
   },
   race: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   location: {
     color: '#FF4D4D',
-    fontSize: 14,
+    fontSize: 10,
     marginBottom: 4,
   },
   dateRange: {
     color: '#AAAAAA',
-    fontSize: 14,
+    fontSize: 10,
     marginBottom: 12,
   },
   circuitImage: {
     width: '70%',
-    height: 80,
+    height: 60,
   },
   raceDayContainer: {
     flexDirection: 'row',
@@ -128,17 +128,17 @@ const styles = StyleSheet.create({
   },
   raceNumber: {
     color: '#AAAAAA',
-    fontSize: 30,
+    fontSize: 21,
     fontWeight: 'bold',
   },
   raceDayText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: 'bold',
   },
   raceDay: {
     color: '#CCCCCC',
-    fontSize: 10,
+    fontSize: 7,
     fontWeight: 'bold',
   },
 
@@ -151,13 +151,13 @@ const styles = StyleSheet.create({
 
   timeValue: {
     color: '#FFFFFF',
-    fontSize: 40,
+    fontSize: 28,
     fontWeight: 900,
     marginEnd: 10,
   },
   timeLabel: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 18,
     fontWeight: 'bold',
   },
 });

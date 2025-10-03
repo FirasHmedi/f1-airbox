@@ -18,6 +18,7 @@ import {
   validatePurchaseData,
   verifyPurchaseWithFirebase,
 } from '../utils/secureStorage';
+import { getTrialStatus } from '../utils/trialManager';
 import { forceUpdateWidgetsAlternative } from '../utils/widgetUpdater';
 
 // Product IDs
@@ -37,6 +38,7 @@ interface IAPContextType {
   checkProStatus: () => Promise<boolean>;
   refreshProStatus: () => Promise<void>;
   clearProData: () => Promise<void>;
+  refreshTrialStatus: () => Promise<void>;
 }
 
 // Create Context
@@ -92,14 +94,25 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Check pro status from secure storage
+  // Check pro status from secure storage and trial
   const checkProStatus = async (): Promise<boolean> => {
     try {
       const proStatus = await secureIsProUser();
-      setIsProUser(proStatus);
+      console.log('checkProStatus: proStatus =', proStatus);
+
+      // Check if user has active trial
+      const trialStatus = await getTrialStatus();
+      const hasActiveTrial = trialStatus.isTrialActive;
+      console.log('checkProStatus: trialStatus =', trialStatus);
+      console.log('checkProStatus: hasActiveTrial =', hasActiveTrial);
+
+      // User is considered pro if they have purchased OR have active trial
+      const isPro = proStatus || hasActiveTrial;
+      console.log('checkProStatus: final isPro =', isPro);
+      setIsProUser(isPro);
 
       // Sync subscription status with Android SharedPreferences for widgets
-      await syncSubscriptionStatus(proStatus);
+      await syncSubscriptionStatus(isPro);
 
       // Validate data integrity
       const validation = await validatePurchaseData();
@@ -107,7 +120,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         console.warn('Purchase data integrity check failed');
       }
 
-      // Firebase verification for extra security
+      // Firebase verification for extra security (only for actual purchases)
       if (proStatus) {
         const purchaseToken = await getPurchaseToken();
         if (purchaseToken) {
@@ -115,7 +128,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
 
-      return proStatus;
+      // Log trial status
+      if (hasActiveTrial && !proStatus) {
+        logEvent('IAP: User has active trial');
+      }
+
+      return isPro;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
@@ -152,7 +170,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             await checkProStatus();
 
             // Add a small delay to ensure SharedPreferences is updated before widget update
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await new Promise<void>(resolve => setTimeout(resolve, 500));
 
             // Force update widgets to reflect the change
             forceUpdateWidgets();
@@ -161,13 +179,14 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             await triggerImmediateWidgetUpdate();
 
             // Add an additional delayed update to ensure widgets get the latest status
-            setTimeout(async () => {
-              try {
-                await triggerImmediateWidgetUpdate();
-                console.log('Delayed widget update completed');
-              } catch (error) {
-                console.warn('Delayed widget update failed:', error);
-              }
+            setTimeout(() => {
+              triggerImmediateWidgetUpdate()
+                .then(() => {
+                  console.log('Delayed widget update completed');
+                })
+                .catch(error => {
+                  console.warn('Delayed widget update failed:', error);
+                });
             }, 1000);
           } else {
             throw new Error('Failed to store purchase data');
@@ -214,7 +233,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             await checkProStatus();
 
             // Add a small delay to ensure SharedPreferences is updated before widget update
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await new Promise<void>(resolve => setTimeout(resolve, 500));
 
             // Force update widgets to reflect the change
             forceUpdateWidgets();
@@ -223,13 +242,14 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             await triggerImmediateWidgetUpdate();
 
             // Add an additional delayed update to ensure widgets get the latest status
-            setTimeout(async () => {
-              try {
-                await triggerImmediateWidgetUpdate();
-                console.log('Delayed widget update completed');
-              } catch (error) {
-                console.warn('Delayed widget update failed:', error);
-              }
+            setTimeout(() => {
+              triggerImmediateWidgetUpdate()
+                .then(() => {
+                  console.log('Delayed widget update completed');
+                })
+                .catch(error => {
+                  console.warn('Delayed widget update failed:', error);
+                });
             }, 1000);
           } else {
             throw new Error('Failed to store restored purchase data');
@@ -263,17 +283,43 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
   // Clear pro data
   const clearProData = async (): Promise<void> => {
     try {
+      console.log('Starting to clear pro data...');
       await clearPurchaseData();
-      setIsProUser(false);
+
+      // Clear custom keys
+      setCustomKey('pro_user', false);
+      setCustomKey('purchase_date', '');
+      setCustomKey('purchase_restored', false);
+      console.log('Custom keys cleared');
+
+      // Also clear trial data
+      const { clearTrialData } = await import('../utils/trialManager');
+      await clearTrialData();
+      console.log('Trial data cleared');
+
       // Sync subscription status when clearing pro data
       await syncSubscriptionStatus(false);
+      console.log('Subscription status synced');
+
       // Force update widgets to reflect the change
       forceUpdateWidgets();
       forceUpdateWidgetsAlternative();
       // Also trigger immediate widget update
       await triggerImmediateWidgetUpdate();
+      console.log('Widgets updated');
+
+      // IMPORTANT: Refresh pro status to update context state
+      // Add a small delay to ensure all clearing operations are complete
+      await new Promise<void>(resolve => setTimeout(resolve, 100));
+      await checkProStatus();
+      console.log('Pro status refreshed in context');
+
+      logEvent('IAP: Pro data cleared successfully');
+      console.log('Pro data cleared successfully');
     } catch (err) {
       console.error('Failed to clear pro data:', err);
+      recordError(err instanceof Error ? err : new Error(String(err)));
+      logEvent('IAP: Clear pro data failed');
     }
   };
 
@@ -402,6 +448,16 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Refresh trial status
+  const refreshTrialStatus = async (): Promise<void> => {
+    try {
+      await checkProStatus();
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      console.error('Error refreshing trial status:', errorMessage);
+    }
+  };
+
   // Initialize IAP on mount
   useEffect(() => {
     initializeIAP();
@@ -418,6 +474,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     checkProStatus,
     refreshProStatus,
     clearProData,
+    refreshTrialStatus,
   };
 
   return <IAPContext.Provider value={value}>{children}</IAPContext.Provider>;

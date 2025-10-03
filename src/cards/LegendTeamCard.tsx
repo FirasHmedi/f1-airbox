@@ -65,9 +65,6 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
           </View>
         </View>
       </View>
-      <View style={styles.proTag}>
-        <Text style={styles.proText}>ULTRA</Text>
-      </View>
     </TouchableOpacity>
   );
 };
@@ -75,12 +72,12 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
-    borderTopRightRadius: 15,
-    borderBottomRightRadius: 15,
+    borderTopRightRadius: 12,
+    borderBottomRightRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 180,
     overflow: 'hidden',
   },
   left: {
@@ -108,7 +105,7 @@ const styles = StyleSheet.create({
   },
   LegendTeamName: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 1,
   },
@@ -118,7 +115,7 @@ const styles = StyleSheet.create({
   },
   CarName: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: 'bold',
     marginRight: 5,
   },
@@ -134,13 +131,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 30,
+    fontSize: 21,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   statLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: '500',
   },
   achievementsRow: {
@@ -154,13 +151,13 @@ const styles = StyleSheet.create({
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 14,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   achievementLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: '500',
   },
   proTag: {
@@ -174,7 +171,7 @@ const styles = StyleSheet.create({
   proText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: 13,
   },
 });
 

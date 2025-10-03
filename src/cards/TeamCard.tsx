@@ -106,11 +106,11 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
-    borderRadius: 15,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 180,
   },
   left: {
     width: '55%',
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   teamName: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 4,
   },
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   CarName: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: 'bold',
     marginRight: 5,
   },
@@ -163,13 +163,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 30,
+    fontSize: 21,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   statLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: '500',
   },
   achievementsRow: {
@@ -183,13 +183,13 @@ const styles = StyleSheet.create({
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   achievementLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: '500',
   },
   loadingCard: {
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: '500',
     marginTop: 10,
   },

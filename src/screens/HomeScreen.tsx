@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -24,6 +24,7 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import TrialCounter from '../components/TrialCounter';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import {
@@ -73,10 +74,20 @@ const HomeScreen = () => {
   const navigation = useNavigation();
 
   // Initialize IAP service
-  const { initializeIAP, isProUser, refreshProStatus } = useIAP();
+  const { initializeIAP, isProUser, refreshProStatus, refreshTrialStatus } =
+    useIAP();
 
   // User preferences context
   const { userSelections } = useUserPreferences();
+
+  // Refresh pro status when HomeScreen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      console.log('HomeScreen: Refreshing pro status on focus');
+      refreshProStatus();
+      refreshTrialStatus();
+    }, [refreshProStatus, refreshTrialStatus])
+  );
 
   // Refresh pro status on component mount
   useEffect(() => {
@@ -242,12 +253,23 @@ const HomeScreen = () => {
             <ProButton onPress={handleProButtonPress} variant="home" />
           </View>
 
-          <View style={styles.headerAccent}>
-            <View style={styles.accentLine} />
-            <Text style={styles.accentText}>PREMIUM F1 EXPERIENCE</Text>
-            <View style={styles.accentLine} />
-          </View>
+          {/* Trial Counter below Pro Button */}
+          <TrialCounter
+            onTrialStart={async () => {
+              console.log('Trial started!');
+              await refreshTrialStatus();
+            }}
+            onTrialExpired={async () => {
+              console.log('Trial expired!');
+              await refreshTrialStatus();
+            }}
+          />
         </Animated.View>
+
+        {/* Our Widgets Title */}
+        <View style={styles.widgetsTitleContainer}>
+          <Text style={styles.widgetsTitle}>Our Widgets</Text>
+        </View>
 
         {/* Race Information Section */}
         <Animated.View
@@ -262,11 +284,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏁</Text>
             <Text style={styles.sectionTitle}>RACE INFO</Text>
-          </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Live race schedules and countdown timers
-            </Text>
           </View>
           <View style={styles.cardSpacing}>
             <RaceScheduleCard
@@ -303,11 +320,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>🏆</Text>
             <Text style={styles.sectionTitle}>SEASON</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              2025 championship standings and statistics
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} isLoading={teamDataLoading} />
           </View>
@@ -338,11 +350,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>⭐</Text>
             <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Hall of fame drivers and legendary teams
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
           </View>
@@ -365,11 +372,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>💬</Text>
             <Text style={styles.sectionTitle}>INSPIRATION</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Motivational quotes from F1 legends
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <QuoteCard quoteData={quotes} />
           </View>
@@ -388,11 +390,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>📸</Text>
             <Text style={styles.sectionTitle}>F1 GALLERY</Text>
-          </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Stunning F1 circuit and car photography
-            </Text>
           </View>
           <View style={styles.cardSpacing}>
             <ImageCard imageData={MOCK_IMAGE_DATA} />
@@ -419,7 +416,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 20,
     paddingHorizontal: 20,
     backgroundColor: '#0a0a0a',
     borderBottomWidth: 1,
@@ -509,13 +506,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   section: {
-    marginBottom: 35,
-    paddingHorizontal: 15,
+    marginBottom: 18,
+    paddingHorizontal: 12,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 12,
     paddingHorizontal: 5,
   },
   sectionEmoji: {
@@ -524,7 +521,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1,
     flex: 1,
@@ -537,7 +534,7 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   sectionDescription: {
-    marginBottom: 15,
+    marginBottom: 10,
     paddingLeft: 5,
   },
   descriptionText: {
@@ -547,20 +544,34 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   cardSpacing: {
-    marginBottom: 18,
+    marginBottom: 12,
+    width: '85%',
+    alignSelf: 'center',
     shadowColor: '#FFFFFF',
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-    borderRadius: 15,
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+    borderRadius: 12,
     overflow: 'hidden',
   },
   footer: {
     height: 40,
+  },
+  widgetsTitleContainer: {
+    alignItems: 'center',
+    marginBottom: 12,
+    paddingHorizontal: 20,
+  },
+  widgetsTitle: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    textAlign: 'center',
   },
 });
 export default HomeScreen;

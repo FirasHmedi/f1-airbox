@@ -11,7 +11,6 @@ import {
   View,
 } from 'react-native';
 import IAPDebugCard from '../cards/IAPDebugCard';
-import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
@@ -180,19 +179,6 @@ const SettingsScreen = () => {
   };
 
   // Pro screen handlers
-  const handleGetProPress = async () => {
-    if (!isProUser) {
-      try {
-        logEvent('SettingsScreen: Purchase button pressed');
-        await purchaseProVersion();
-        await refreshProStatus();
-      } catch (error) {
-        console.error('Purchase failed:', error);
-        recordError(error instanceof Error ? error : new Error(String(error)));
-        logEvent('SettingsScreen: Purchase failed');
-      }
-    }
-  };
 
   const handleRestorePurchases = async () => {
     try {
@@ -222,10 +208,17 @@ const SettingsScreen = () => {
     try {
       logEvent('SettingsScreen: Clear pro data pressed');
       await clearProData();
+
+      // Force refresh pro status to ensure context is updated
+      await refreshProStatus();
+      console.log('SettingsScreen: Pro status refreshed after clear');
+
+      Alert.alert('Success', 'Pro data cleared successfully!');
     } catch (error) {
       console.error('Failed to clear pro data:', error);
       recordError(error instanceof Error ? error : new Error(String(error)));
       logEvent('SettingsScreen: Clear pro data failed');
+      Alert.alert('Error', 'Failed to clear pro data. Please try again.');
     }
   };
 
@@ -260,12 +253,6 @@ const SettingsScreen = () => {
 
       {/* Action Buttons */}
       <View style={styles.actionsContainer}>
-        <ProButton
-          onPress={handleGetProPress}
-          variant="pro"
-          style={styles.getProButton}
-        />
-
         <TouchableOpacity
           style={[styles.restoreButton, isLoading && styles.buttonDisabled]}
           onPress={handleRestorePurchases}
@@ -295,6 +282,22 @@ const SettingsScreen = () => {
             disabled={isLoading}
           >
             <Text style={styles.clearButtonText}>Clear Pro Data</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Debug Pro Status Button - Only in development */}
+        {__DEV__ && (
+          <TouchableOpacity
+            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+            onPress={async () => {
+              console.log('Current isProUser status:', isProUser);
+              await refreshProStatus();
+              console.log('Refreshed isProUser status:', isProUser);
+              Alert.alert('Debug', `Current pro status: ${isProUser}`);
+            }}
+            disabled={isLoading}
+          >
+            <Text style={styles.clearButtonText}>Debug Pro Status</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -698,7 +701,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   section: {
-    padding: 10,
+    padding: 6,
   },
   sectionTitle: {
     color: '#FFF',
@@ -910,10 +913,6 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     alignItems: 'center',
     backgroundColor: '#1a1a1a',
-  },
-  getProButton: {
-    marginBottom: 15,
-    width: '100%',
   },
   restoreButton: {
     backgroundColor: '#2a2a2a',
