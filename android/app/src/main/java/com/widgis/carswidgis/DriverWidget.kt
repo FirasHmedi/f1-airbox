@@ -14,8 +14,17 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId)
+        try {
+            for (appWidgetId in appWidgetIds) {
+                try {
+                    updateWidget(context, appWidgetManager, appWidgetId)
+                } catch (e: Exception) {
+                    Log.e("DriverWidget", "Failed to update widget $appWidgetId", e)
+                    // Continue with other widgets even if one fails
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("DriverWidget", "Critical error in onUpdate", e)
         }
     }
 
@@ -24,30 +33,31 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // Get widget size to determine which layout to use
-        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-        
-        // Determine if we should use small layout (no image)
-        // Small layout for widgets smaller than 350dp x 150dp
-        val isSmallLayout = minWidth < 350 || minHeight < 150
-        
-        val layoutRes = if (isSmallLayout) R.layout.driver_widget_small else R.layout.driver_widget
-        val views = RemoteViews(context.packageName, layoutRes)
+        try {
+            // Get widget size to determine which layout to use
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            
+            // Determine if we should use small layout (no image)
+            // Small layout for widgets smaller than 350dp x 150dp
+            val isSmallLayout = minWidth < 350 || minHeight < 150
+            
+            val layoutRes = if (isSmallLayout) R.layout.driver_widget_small else R.layout.driver_widget
+            val views = RemoteViews(context.packageName, layoutRes)
 
-        // Get driver data from JSON files (fetched from Firebase)
-        val dataLoader = UnifiedDataService.getInstance(context)
-        val drivers = dataLoader.getDriversData()
-        
-        // Get saved driver selection from SharedPreferences
-        val prefs = context.getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
-        val selectedDriverId = prefs.getString("driver_id_$appWidgetId", "0") ?: "0"
-        
-        // Find driver by name match (stored as driver_name)
-        val driverName = prefs.getString("driver_name_$appWidgetId", "") ?: ""
-        val selectedDriver = if (driverName.isNotEmpty()) {
-            // Find driver by exact name match
+            // Get driver data from JSON files (fetched from Firebase)
+            val dataLoader = UnifiedDataService.getInstance(context)
+            val drivers = dataLoader.getDriversData()
+            
+            // Get saved driver selection from SharedPreferences
+            val prefs = context.getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
+            val selectedDriverId = prefs.getString("driver_id_$appWidgetId", "0") ?: "0"
+            
+            // Find driver by name match (stored as driver_name)
+            val driverName = prefs.getString("driver_name_$appWidgetId", "") ?: ""
+            val selectedDriver = if (driverName.isNotEmpty()) {
+                // Find driver by exact name match
             drivers.find { driver -> 
                 driver.name.equals(driverName, ignoreCase = true) 
             } ?: drivers.firstOrNull() ?: DriverData("ALEX ALBON", "WILLIAMS", "27", "13", "🇹🇭", "0", "2", "0", "23", "#FFFFFF")
@@ -102,7 +112,19 @@ class DriverWidget : AppWidgetProvider() {
             views.setImageViewResource(R.id.driverImage, imageRes)
         }
 
-        appWidgetManager.updateAppWidget(appWidgetId, views)
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        } catch (e: Exception) {
+            Log.e("DriverWidget", "Failed to update widget $appWidgetId", e)
+            // Try to show a basic error state
+            try {
+                val errorViews = RemoteViews(context.packageName, R.layout.driver_widget_small)
+                errorViews.setTextViewText(R.id.driverName, "Error")
+                errorViews.setTextViewText(R.id.teamName, "Failed to load")
+                appWidgetManager.updateAppWidget(appWidgetId, errorViews)
+            } catch (e2: Exception) {
+                Log.e("DriverWidget", "Failed to show error state", e2)
+            }
+        }
     }
 
     private fun getDriverImageResource(driverId: String?): Int {
@@ -137,8 +159,12 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: android.os.Bundle
     ) {
-        // Handle widget resize by updating the widget
-        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+        try {
+            // Handle widget resize by updating the widget
+            onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+        } catch (e: Exception) {
+            Log.e("DriverWidget", "Failed to handle widget options change", e)
+        }
     }
 }
 

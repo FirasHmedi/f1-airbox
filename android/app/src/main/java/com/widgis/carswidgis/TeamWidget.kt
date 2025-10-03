@@ -14,8 +14,17 @@ class TeamWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId)
+        try {
+            for (appWidgetId in appWidgetIds) {
+                try {
+                    updateWidget(context, appWidgetManager, appWidgetId)
+                } catch (e: Exception) {
+                    Log.e("TeamWidget", "Failed to update widget $appWidgetId", e)
+                    // Continue with other widgets even if one fails
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("TeamWidget", "Critical error in onUpdate", e)
         }
     }
 
@@ -24,25 +33,26 @@ class TeamWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-        
-        val isSmallLayout = minWidth < 350 || minHeight < 150
-        val layoutRes = if (isSmallLayout) R.layout.team_widget_small else R.layout.team_widget
-        val views = RemoteViews(context.packageName, layoutRes)
+        try {
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            
+            val isSmallLayout = minWidth < 350 || minHeight < 150
+            val layoutRes = if (isSmallLayout) R.layout.team_widget_small else R.layout.team_widget
+            val views = RemoteViews(context.packageName, layoutRes)
 
-        // Get team data from JSON files (fetched from Firebase)
-        val dataLoader = UnifiedDataService.getInstance(context)
-        val teams = dataLoader.getTeamsData()
-        
-        // Get saved team selection from SharedPreferences
-        val prefs = context.getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
-        val teamName = prefs.getString("team_name_$appWidgetId", "") ?: ""
-        
-        // Find team by name match (stored as team_name)
-        val selectedTeam = if (teamName.isNotEmpty()) {
-            // Find team by exact name match
+            // Get team data from JSON files (fetched from Firebase)
+            val dataLoader = UnifiedDataService.getInstance(context)
+            val teams = dataLoader.getTeamsData()
+            
+            // Get saved team selection from SharedPreferences
+            val prefs = context.getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
+            val teamName = prefs.getString("team_name_$appWidgetId", "") ?: ""
+            
+            // Find team by name match (stored as team_name)
+            val selectedTeam = if (teamName.isNotEmpty()) {
+                // Find team by exact name match
             teams.find { team -> 
                 team.name.equals(teamName, ignoreCase = true) 
             } ?: teams.firstOrNull() ?: TeamData("McLaren", "623", "1", "#F47600", "MCL38", "12", "21", "5", listOf("Oscar Piastri", "Lando Norris"))
@@ -110,7 +120,19 @@ class TeamWidget : AppWidgetProvider() {
             views.setImageViewResource(R.id.teamImage, imageRes)
         }
 
-        appWidgetManager.updateAppWidget(appWidgetId, views)
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        } catch (e: Exception) {
+            Log.e("TeamWidget", "Failed to update widget $appWidgetId", e)
+            // Try to show a basic error state
+            try {
+                val errorViews = RemoteViews(context.packageName, R.layout.team_widget_small)
+                errorViews.setTextViewText(R.id.teamName, "Error")
+                errorViews.setTextViewText(R.id.teamCar, "Failed to load")
+                appWidgetManager.updateAppWidget(appWidgetId, errorViews)
+            } catch (e2: Exception) {
+                Log.e("TeamWidget", "Failed to show error state", e2)
+            }
+        }
     }
 
     private fun getTeamImageResource(teamId: String?): Int {
@@ -135,8 +157,12 @@ class TeamWidget : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: android.os.Bundle
     ) {
-        // Handle widget resize by updating the widget
-        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+        try {
+            // Handle widget resize by updating the widget
+            onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+        } catch (e: Exception) {
+            Log.e("TeamWidget", "Failed to handle widget options change", e)
+        }
     }
 }
 
