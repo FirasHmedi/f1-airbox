@@ -12,7 +12,7 @@ const SECURE_KEYS = {
 };
 
 // Simple encryption key (in production, use a more secure method)
-const ENCRYPTION_KEY = 'F1WidgiPro2024!@#';
+const ENCRYPTION_KEY = 'F1WidgiPro2025!@#';
 
 // Device-specific salt for additional security
 const getDeviceSalt = async (): Promise<string> => {
@@ -227,6 +227,8 @@ export const getPurchaseData = async (): Promise<PurchaseData | null> => {
 export const isProUser = async (): Promise<boolean> => {
   try {
     const purchaseData = await getPurchaseData();
+    console.log('isProUser: purchaseData =', purchaseData);
+
     // Only return true if we have valid purchase data AND it's marked as pro
     if (purchaseData && purchaseData.isProUser === true) {
       // Additional verification: check if purchase token exists and is not empty
@@ -234,9 +236,11 @@ export const isProUser = async (): Promise<boolean> => {
         purchaseData.purchaseToken &&
         purchaseData.purchaseToken.trim() !== ''
       ) {
+        console.log('isProUser: returning true - valid pro data found');
         return true;
       }
     }
+    console.log('isProUser: returning false - no valid pro data');
     return false;
   } catch (error) {
     console.error('Failed to check pro status:', error);

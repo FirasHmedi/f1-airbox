@@ -662,3 +662,34 @@ export const MOCK_QUOTE_DATA = {
 export const MOCK_IMAGE_DATA = {
   imageUrl: require('../assets/imgWidgets/wall/wall1.jpg'),
 } as const;
+
+// Privacy Policy Content
+export const PRIVACY_POLICY_CONTENT = {
+  title: 'Airbox - Privacy Policy',
+  lastUpdated: 'Octobre 2025',
+  contactEmail: 'fwidgi@gmail.com',
+  content: `Airbox is an unofficial Android app and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing BV.
+
+Airbox is a fan-made Android application. Live data is used for non-commercial, fair use. All live data is available free of charge.
+
+All product, teams and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
+
+Any product names, logos, brands, and other trademarks or images featured or referred to within the app are the property of their respective trademark holders. These trademark holders are not affiliated with Airbox. They do not sponsor or endorse Airbox.
+
+Data Collection & Privacy
+The app does not collect or store any user data or information.
+
+Third-Party Services
+No third parties are used to collect or store data or analytics, and no services that may be used to identify or track you are used in this offering. No other services get access to the app or your data.
+
+Personal Information
+This app does not ask for any information that can be used to identify you.
+
+Additional Information
+This privacy policy is designed to be transparent about our data practices. We believe in user privacy and have designed our app to minimize data collection while providing the best possible experience.
+
+If you have any questions or concerns about this privacy policy, please don't hesitate to contact us. We are committed to addressing any privacy-related inquiries promptly and thoroughly.
+
+Updates to This Policy
+We may update this privacy policy from time to time. When we do, we will notify users through the app or other appropriate means. Continued use of the app after any changes constitutes acceptance of the updated policy.`,
+} as const;

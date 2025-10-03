@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -7,6 +7,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { fetchQuotes } from '../api/quotes';
@@ -24,8 +25,10 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import TrialCounter from '../components/TrialCounter';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
+import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import {
   Quote,
   RaceSchedule,
@@ -68,15 +71,26 @@ const HomeScreen = () => {
   const [raceDataError, setRaceDataError] = useState<string | null>(null);
   const [driverDataLoading, setDriverDataLoading] = useState(false);
   const [teamDataLoading, setTeamDataLoading] = useState(false);
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
   const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
 
   // Initialize IAP service
-  const { initializeIAP, isProUser, refreshProStatus } = useIAP();
+  const { initializeIAP, isProUser, refreshProStatus, refreshTrialStatus } =
+    useIAP();
 
   // User preferences context
   const { userSelections } = useUserPreferences();
+
+  // Refresh pro status when HomeScreen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      console.log('HomeScreen: Refreshing pro status on focus');
+      refreshProStatus();
+      refreshTrialStatus();
+    }, [refreshProStatus, refreshTrialStatus])
+  );
 
   // Refresh pro status on component mount
   useEffect(() => {
@@ -86,6 +100,10 @@ const HomeScreen = () => {
   const handleProButtonPress = () => {
     // Navigate to Settings page where Pro content is now located
     navigation.navigate('Settings' as never);
+  };
+
+  const handleWidgetInstructionPress = () => {
+    setShowInstructionsModal(true);
   };
 
   const loadQuotes = async () => {
@@ -237,22 +255,53 @@ const HomeScreen = () => {
             },
           ]}
         >
-          {/* Title Section */}
-          <View style={styles.titleContainer}>
-            <Text style={styles.mainTitle}>F1 WIDGETS</Text>
-            <View style={styles.titleUnderline} />
-          </View>
-
           {/* Pro Button below title */}
           <View style={styles.proButtonContainer}>
             <ProButton onPress={handleProButtonPress} variant="home" />
           </View>
 
-          <View style={styles.headerAccent}>
-            <View style={styles.accentLine} />
-            <Text style={styles.accentText}>PREMIUM RACING EXPERIENCE</Text>
-            <View style={styles.accentLine} />
-          </View>
+          {/* Trial Counter below Pro Button */}
+          <TrialCounter
+            onTrialStart={async () => {
+              console.log('Trial started!');
+              await refreshTrialStatus();
+            }}
+            onTrialExpired={async () => {
+              console.log('Trial expired!');
+              await refreshTrialStatus();
+            }}
+          />
+        </Animated.View>
+
+        {/* Our Widgets Title */}
+        <View style={styles.widgetsTitleContainer}>
+          <Text style={styles.widgetsTitle}>Our Widgets</Text>
+        </View>
+
+        {/* Widget Instructions Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }],
+            },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.widgetInstructionButton}
+            onPress={handleWidgetInstructionPress}
+          >
+            <View style={styles.widgetInstructionButtonContent}>
+              <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
+              <View style={styles.widgetInstructionButtonText}>
+                <Text style={styles.widgetInstructionButtonTitle}>
+                  How to Add Widgets
+                </Text>
+              </View>
+              <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+            </View>
+          </TouchableOpacity>
         </Animated.View>
 
         {/* Race Information Section */}
@@ -268,11 +317,6 @@ const HomeScreen = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏁</Text>
             <Text style={styles.sectionTitle}>RACE INFO</Text>
-          </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Live race schedules and countdown timers
-            </Text>
           </View>
           <View style={styles.cardSpacing}>
             <RaceScheduleCard
@@ -309,11 +353,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>🏆</Text>
             <Text style={styles.sectionTitle}>SEASON</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              2024 championship standings and statistics
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} isLoading={teamDataLoading} />
           </View>
@@ -344,11 +383,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>⭐</Text>
             <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Hall of fame drivers and legendary teams
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
           </View>
@@ -371,11 +405,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>💬</Text>
             <Text style={styles.sectionTitle}>INSPIRATION</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Motivational quotes from F1 legends
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <QuoteCard quoteData={quotes} />
           </View>
@@ -395,11 +424,6 @@ const HomeScreen = () => {
             <Text style={styles.sectionEmoji}>📸</Text>
             <Text style={styles.sectionTitle}>F1 GALLERY</Text>
           </View>
-          <View style={styles.sectionDescription}>
-            <Text style={styles.descriptionText}>
-              Stunning F1 circuit and car photography
-            </Text>
-          </View>
           <View style={styles.cardSpacing}>
             <ImageCard imageData={MOCK_IMAGE_DATA} />
           </View>
@@ -408,6 +432,12 @@ const HomeScreen = () => {
         {/* Footer Spacing */}
         <View style={styles.footer} />
       </ScrollView>
+
+      {/* Widget Instructions Modal */}
+      <WidgetInstructionModal
+        visible={showInstructionsModal}
+        onClose={() => setShowInstructionsModal(false)}
+      />
     </View>
   );
 };
@@ -425,7 +455,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingTop: 60,
-    paddingBottom: 30,
+    paddingBottom: 20,
     paddingHorizontal: 20,
     backgroundColor: '#0a0a0a',
     borderBottomWidth: 1,
@@ -437,16 +467,16 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     color: '#FFFFFF',
-    fontSize: 38,
+    fontSize: 36,
     fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 4,
+    letterSpacing: 3,
   },
   titleUnderline: {
-    width: 100,
-    height: 4,
+    width: 80,
+    height: 3,
     backgroundColor: '#FF4D4D',
-    marginTop: 10,
+    marginTop: 8,
     borderRadius: 2,
   },
   subtitle: {
@@ -461,12 +491,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#1a1a1a',
-    paddingVertical: 18,
-    paddingHorizontal: 25,
-    borderRadius: 18,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 15,
     borderWidth: 1,
     borderColor: '#2a2a2a',
-    marginTop: 10,
   },
   statItem: {
     alignItems: 'center',
@@ -474,15 +503,14 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     color: '#FF4D4D',
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 3,
+    marginBottom: 2,
   },
   statLabel: {
     color: '#CCCCCC',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '500',
-    letterSpacing: 0.5,
   },
   statDivider: {
     width: 1,
@@ -512,34 +540,29 @@ const styles = StyleSheet.create({
   },
   proButtonContainer: {
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 20,
+    marginTop: 4,
+    marginBottom: 4,
     width: '100%',
   },
   section: {
-    marginBottom: 40,
-    paddingHorizontal: 15,
+    marginBottom: 18,
+    paddingHorizontal: 12,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-    backgroundColor: '#1a1a1a',
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-    borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#FF4D4D',
+    marginBottom: 12,
+    paddingHorizontal: 5,
   },
   sectionEmoji: {
-    fontSize: 28,
-    marginRight: 15,
+    fontSize: 24,
+    marginRight: 12,
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 16,
     fontWeight: 'bold',
-    letterSpacing: 1.5,
+    letterSpacing: 1,
     flex: 1,
   },
   sectionLine: {
@@ -550,40 +573,79 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   sectionDescription: {
-    marginBottom: 18,
-    paddingLeft: 8,
-    backgroundColor: '#1a1a1a',
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    borderLeftWidth: 3,
-    borderLeftColor: '#FF4D4D',
+    marginBottom: 10,
+    paddingLeft: 5,
   },
   descriptionText: {
-    color: '#CCCCCC',
-    fontSize: 15,
+    color: '#AAAAAA',
+    fontSize: 14,
     fontStyle: 'italic',
     letterSpacing: 0.5,
-    lineHeight: 20,
   },
   cardSpacing: {
-    marginBottom: 25,
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#1a1a1a',
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
-    shadowColor: '#000000',
+    marginBottom: 12,
+    width: '85%',
+    alignSelf: 'center',
+    shadowColor: '#FFFFFF',
     shadowOffset: {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.2,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 4,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   footer: {
     height: 40,
+  },
+  widgetsTitleContainer: {
+    alignItems: 'center',
+    marginBottom: 12,
+    paddingHorizontal: 20,
+  },
+  widgetsTitle: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    textAlign: 'center',
+  },
+  // Widget instruction styles
+  widgetInstructionButton: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginTop: 15,
+  },
+  widgetInstructionButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 4,
+  },
+  widgetInstructionButtonIcon: {
+    fontSize: 32,
+    marginRight: 15,
+  },
+  widgetInstructionButtonText: {
+    flex: 1,
+  },
+  widgetInstructionButtonTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  widgetInstructionButtonSubtitle: {
+    fontSize: 14,
+    color: '#CCCCCC',
+  },
+  widgetInstructionButtonArrow: {
+    fontSize: 24,
+    color: '#FF4D4D',
+    fontWeight: 'bold',
   },
 });
 export default HomeScreen;

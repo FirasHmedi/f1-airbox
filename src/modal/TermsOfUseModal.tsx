@@ -35,7 +35,7 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
           showsVerticalScrollIndicator={true}
         >
           <Text style={styles.contentText}>
-            WIDGIS - Terms of Use{'\n\n'}
+            Airbox - Terms of Use{'\n\n'}
             Apps made available through the Play Store are licensed, not sold,
             to you. Your license to each App is subject to your prior acceptance
             of either this Licensed Application End User License Agreement
@@ -50,25 +50,25 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             ("Licensor") reserves all rights in and to the Licensed Application
             not expressly granted to you under this Standard EULA.{'\n\n'}
             a. Scope of License{'\n'}
-            Licensor grants to you a nontransferable license to use WIDGIS on
-            any Android devices that you own or control and as permitted by the
-            Usage Rules. The terms of this Standard EULA will govern any
-            content, materials, or services accessible from or purchased within
-            WIDGIS as well as upgrades provided by Licensor that replace or
-            supplement the original WIDGIS, unless such upgrade is accompanied
-            by a Custom EULA. Except as provided in the Usage Rules, you may not
-            distribute or make WIDGIS available over a network where it could be
-            used by multiple devices at the same time. You may not transfer,
-            redistribute or sublicense WIDGIS and, if you sell your Android
-            Device to a third party, you must remove WIDGIS from the Android
-            Device before doing so. You may not copy (except as permitted by
-            this license and the Usage Rules), reverse-engineer, disassemble,
-            attempt to derive the source code of, modify, or create derivative
-            works of WIDGIS, any updates, or any part thereof (except as and
-            only to the extent that any foregoing restriction is prohibited by
-            applicable law or to the extent as may be permitted by the licensing
-            terms governing use of any open-sourced components included with
-            WIDGIS).
+            Licensor grants to you a nontransferable license to use Pitlane
+            Widgets on any Android devices that you own or control and as
+            permitted by the Usage Rules. The terms of this Standard EULA will
+            govern any content, materials, or services accessible from or
+            purchased within Airbox as well as upgrades provided by Licensor
+            that replace or supplement the original Airbox, unless such upgrade
+            is accompanied by a Custom EULA. Except as provided in the Usage
+            Rules, you may not distribute or make Pitlane Widgets available over
+            a network where it could be used by multiple devices at the same
+            time. You may not transfer, redistribute or sublicense Airbox and,
+            if you sell your Android Device to a third party, you must remove
+            Airbox from the Android Device before doing so. You may not copy
+            (except as permitted by this license and the Usage Rules),
+            reverse-engineer, disassemble, attempt to derive the source code of,
+            modify, or create derivative works of Airbox, any updates, or any
+            part thereof (except as and only to the extent that any foregoing
+            restriction is prohibited by applicable law or to the extent as may
+            be permitted by the licensing terms governing use of any
+            open-sourced components included with Airbox).
             {'\n\n'}
             b. Consent to Use of Data{'\n'}
             You agree that Licensor may collect and use technical data and
@@ -76,7 +76,7 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             information about your device, system and application software, and
             peripherals—that is gathered periodically to facilitate the
             provision of software updates, product support, and other services
-            to you (if any) related to WIDGIS. Licensor may use this
+            to you (if any) related to Airbox. Licensor may use this
             information, as long as it is in a form that does not personally
             identify you, to improve its products or to provide services or
             technologies to you.{'\n\n'}
@@ -85,13 +85,13 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             Your rights under this Standard EULA will terminate automatically if
             you fail to comply with any of its terms.{'\n\n'}
             d. External Services{'\n'}
-            WIDGIS may enable access to Licensor's and/or third-party services
+            Airbox may enable access to Licensor's and/or third-party services
             and websites (collectively and individually, "External Services").
             You agree to use the External Services at your sole risk. Licensor
             is not responsible for examining or evaluating the content or
             accuracy of any third-party External Services, and shall not be
             liable for any such third-party External Services. Data displayed by
-            WIDGIS or External Service, including but not limited to financial,
+            Airbox or External Service, including but not limited to financial,
             medical and location information, is for general informational
             purposes only and is not guaranteed by Licensor or its agents. You
             will not use the External Services in any manner that is
@@ -108,30 +108,30 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             limits on any External Services at any time without notice or
             liability to you.{'\n\n'}
             e. NO WARRANTY{'\n'}
-            YOU EXPRESSLY ACKNOWLEDGE AND AGREE THAT USE OF WIDGIS IS AT YOUR
-            SOLE RISK. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, WIDGIS
-            AND ANY SERVICES PERFORMED OR PROVIDED BY WIDGIS ARE PROVIDED "AS
-            IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY
-            KIND, AND LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS
-            WITH RESPECT TO WIDGIS AND ANY SERVICES, EITHER EXPRESS, IMPLIED, OR
-            STATUTORY, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-            AND/OR CONDITIONS OF MERCHANTABILITY, OF SATISFACTORY QUALITY, OF
-            FITNESS FOR A PARTICULAR PURPOSE, OF ACCURACY, OF QUIET ENJOYMENT,
-            AND OF NONINFRINGEMENT OF THIRD-PARTY RIGHTS. NO ORAL OR WRITTEN
-            INFORMATION OR ADVICE GIVEN BY LICENSOR OR ITS AUTHORIZED
-            REPRESENTATIVE SHALL CREATE A WARRANTY. SHOULD WIDGIS OR SERVICES
-            PROVE DEFECTIVE, YOU ASSUME THE ENTIRE COST OF ALL NECESSARY
-            SERVICING, REPAIR, OR CORRECTION. SOME JURISDICTIONS DO NOT ALLOW
-            THE EXCLUSION OF IMPLIED WARRANTIES OR LIMITATIONS ON APPLICABLE
-            STATUTORY RIGHTS OF A CONSUMER, SO THE ABOVE EXCLUSION AND
-            LIMITATIONS MAY NOT APPLY TO YOU.{'\n\n'}
+            YOU EXPRESSLY ACKNOWLEDGE AND AGREE THAT USE OF Airbox IS AT YOUR
+            SOLE RISK. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, Airbox
+            AND ANY SERVICES PERFORMED OR PROVIDED BY Airbox Widgets ARE
+            PROVIDED "AS IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT
+            WARRANTY OF ANY KIND, AND LICENSOR HEREBY DISCLAIMS ALL WARRANTIES
+            AND CONDITIONS WITH RESPECT TO PITLANE WIDGETS AND ANY SERVICES,
+            EITHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING, BUT NOT LIMITED
+            TO, THE IMPLIED WARRANTIES AND/OR CONDITIONS OF MERCHANTABILITY, OF
+            SATISFACTORY QUALITY, OF FITNESS FOR A PARTICULAR PURPOSE, OF
+            ACCURACY, OF QUIET ENJOYMENT, AND OF NONINFRINGEMENT OF THIRD-PARTY
+            RIGHTS. NO ORAL OR WRITTEN INFORMATION OR ADVICE GIVEN BY LICENSOR
+            OR ITS AUTHORIZED REPRESENTATIVE SHALL CREATE A WARRANTY. SHOULD
+            Airbox OR SERVICES PROVE DEFECTIVE, YOU ASSUME THE ENTIRE COST OF
+            ALL NECESSARY SERVICING, REPAIR, OR CORRECTION. SOME JURISDICTIONS
+            DO NOT ALLOW THE EXCLUSION OF IMPLIED WARRANTIES OR LIMITATIONS ON
+            APPLICABLE STATUTORY RIGHTS OF A CONSUMER, SO THE ABOVE EXCLUSION
+            AND LIMITATIONS MAY NOT APPLY TO YOU.{'\n\n'}
             f. Limitation of Liability{'\n'}
             TO THE EXTENT NOT PROHIBITED BY LAW, IN NO EVENT SHALL LICENSOR BE
             LIABLE FOR PERSONAL INJURY OR ANY INCIDENTAL, SPECIAL, INDIRECT, OR
             CONSEQUENTIAL DAMAGES WHATSOEVER, INCLUDING, WITHOUT LIMITATION,
             DAMAGES FOR LOSS OF PROFITS, LOSS OF DATA, BUSINESS INTERRUPTION, OR
             ANY OTHER COMMERCIAL DAMAGES OR LOSSES, ARISING OUT OF OR RELATED TO
-            YOUR USE OF OR INABILITY TO USE WIDGIS, HOWEVER CAUSED, REGARDLESS
+            YOUR USE OF OR INABILITY TO USE Airbox, HOWEVER CAUSED, REGARDLESS
             OF THE THEORY OF LIABILITY (CONTRACT, TORT, OR OTHERWISE) AND EVEN
             IF LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
             SOME JURISDICTIONS DO NOT ALLOW THE LIMITATION OF LIABILITY FOR
@@ -142,21 +142,21 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             of fifty dollars ($50.00). The foregoing limitations will apply even
             if the above stated remedy fails of its essential purpose.{'\n\n'}
             g. Export Control{'\n'}
-            You may not use or otherwise export or re-export WIDGIS except as
+            You may not use or otherwise export or re-export Airbox except as
             authorized by United States law and the laws of the jurisdiction in
-            which WIDGIS was obtained. In particular, but without limitation,
-            WIDGIS may not be exported or re-exported (a) into any
+            which Airbox was obtained. In particular, but without limitation,
+            Airbox may not be exported or re-exported (a) into any
             U.S.-embargoed countries or (b) to anyone on the U.S. Treasury
             Department's Specially Designated Nationals List or the U.S.
             Department of Commerce Denied Persons List or Entity List. By using
-            WIDGIS, you represent and warrant that you are not located in any
+            Airbox, you represent and warrant that you are not located in any
             such country or on any such list. You also agree that you will not
             use these products for any purposes prohibited by United States law,
             including, without limitation, the development, design, manufacture,
             or production of nuclear, missile, or chemical or biological
             weapons.{'\n\n'}
             h. Government End Users{'\n'}
-            WIDGIS and related documentation are "Commercial Items", as that
+            Airbox and related documentation are "Commercial Items", as that
             term is defined at 48 C.F.R. §2.101, consisting of "Commercial
             Computer Software" and "Commercial Computer Software Documentation",
             as such terms are used in 48 C.F.R. §12.212 or 48 C.F.R. §227.7202,
@@ -190,7 +190,7 @@ const TermsOfUseModal: React.FC<TermsOfUseModalProps> = ({
             Specifically excluded from application to this Agreement is that law
             known as the United Nations Convention on the International Sale of
             Goods.{'\n\n'}
-            Last updated: December 2024{'\n'}
+            Last updated: Octobre 2025{'\n'}
             Contact: For questions about these Terms of Use, please contact us
             at fwidgi@gmail.com
           </Text>

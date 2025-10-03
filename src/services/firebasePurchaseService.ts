@@ -33,7 +33,7 @@ const FIREBASE_PATHS = {
 export const storePurchaseInFirebase = async (
   purchaseToken: string,
   deviceId: string,
-  productId: string = 'com.widgis.carswidgis.pro_version',
+  productId: string = 'pro_version',
   additionalData?: Partial<PurchaseRecord>
 ): Promise<boolean> => {
   try {

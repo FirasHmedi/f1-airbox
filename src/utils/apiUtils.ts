@@ -132,7 +132,7 @@ export const parseIndividualRaceResultFromHTML = (
   if (!titleMatch) return null;
 
   const raceTitle = titleMatch[1].trim();
-  const raceDate = dateMatch ? convertDateToISO(dateMatch[1]) : '2024-01-01';
+  const raceDate = dateMatch ? convertDateToISO(dateMatch[1]) : '2025-01-01';
 
   // Extract winner from the first row of the results table
   const winnerRowMatch = html.match(
@@ -144,7 +144,7 @@ export const parseIndividualRaceResultFromHTML = (
   const winner = winnerRowMatch[1].trim();
   const team = winnerRowMatch[2].trim();
 
-  // Extract country from race title (e.g., "Race - Bahrain 2024" -> "Bahrain")
+  // Extract country from race title (e.g., "Race - Bahrain 2025" -> "Bahrain")
   const countryMatch = raceTitle.match(/Race - ([^0-9]+)/);
   const country = countryMatch ? countryMatch[1].trim() : 'Unknown';
 

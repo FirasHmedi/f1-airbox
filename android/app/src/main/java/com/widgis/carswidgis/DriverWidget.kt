@@ -115,4 +115,3 @@ class DriverWidget : AppWidgetProvider() {
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 }
-

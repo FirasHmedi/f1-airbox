@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   success: {
-    color: '#00d4aa',
+    color: '#FF4D4D',
   },
   error: {
     color: '#FF4D4D',

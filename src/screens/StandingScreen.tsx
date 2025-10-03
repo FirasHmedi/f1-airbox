@@ -20,7 +20,7 @@ import { formatPoints } from '../utils/helpers';
 import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
 
 const StandingScreen = () => {
-  const [activeTab, setActiveTab] = useState<TabType>('Teams');
+  const [activeTab, setActiveTab] = useState<TabType>('Drivers');
   const [teams, setTeams] = useState<TeamItem[]>(FALLBACK_TEAMS);
   const [drivers, setDrivers] = useState<DriverItem[]>(FALLBACK_DRIVERS);
   const [races, setRaces] = useState<RaceResult[]>([]);

@@ -35,12 +35,12 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
           showsVerticalScrollIndicator={true}
         >
           <Text style={styles.contentText}>
-            WIDGIS - Privacy Policy{'\n\n'}
-            WIDGIS is an unofficial Android app and is not associated in any way
+            Airbox - Privacy Policy{'\n\n'}
+            Airbox is an unofficial Android app and is not associated in any way
             with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA
             FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are
             trade marks of Formula One Licensing BV.{'\n\n'}
-            WIDGIS is a fan-made Android application. Live data is used for
+            Airbox is a fan-made Android application. Live data is used for
             non-commercial, fair use. All live data is available free of charge.
             {'\n\n'}
             All product, teams and company names are trademarks™ or registered®
@@ -50,7 +50,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             Any product names, logos, brands, and other trademarks or images
             featured or referred to within the app are the property of their
             respective trademark holders. These trademark holders are not
-            affiliated with WIDGIS. They do not sponsor or endorse WIDGIS.
+            affiliated with Airbox. They do not sponsor or endorse Airbox.
             {'\n\n'}
             Data Collection & Privacy{'\n'}
             The app does not collect or store any user data or information.
@@ -77,7 +77,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             will notify users through the app or other appropriate means.
             Continued use of the app after any changes constitutes acceptance of
             the updated policy.{'\n\n'}
-            Last updated: December 2024{'\n'}
+            Last updated: Octobre 2025{'\n'}
             Contact: For questions about this Privacy Policy, please contact us
             at fwidgi@gmail.com
           </Text>

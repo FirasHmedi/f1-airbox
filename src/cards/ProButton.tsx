@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   proButton: {
-    backgroundColor: '#00d4aa',
+    backgroundColor: '#FF4D4D',
   },
   homeText: {
     color: '#FFFFFF',

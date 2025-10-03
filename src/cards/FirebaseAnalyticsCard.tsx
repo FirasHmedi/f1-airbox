@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   refreshButton: {
-    backgroundColor: '#4ECDC4',
+    backgroundColor: '#FF4D4D',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   success: {
-    color: '#00d4aa',
+    color: '#FF4D4D',
     fontWeight: 'bold',
   },
   error: {
