@@ -23,7 +23,7 @@ import { forceUpdateWidgetsAlternative } from '../utils/widgetUpdater';
 
 // Product IDs
 const ANDROID_PRODUCT_IDS = {
-  PRO_VERSION: 'com.widgis.carswidgis.pro_version',
+  PRO_VERSION: 'pro_version',
 };
 
 // IAP Context Type

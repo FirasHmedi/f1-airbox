@@ -44,7 +44,7 @@ F1 Widgi is a React Native app that provides F1 widgets and features with a prem
 
 **Product Details:**
 
-- **Product ID**: `com.widgis.carswidgis.pro_version`
+- **Product ID**: `pro_version`
 - **Name**: F1 Widgi Pro
 - **Description**: Unlock all premium features and widgets
 - **Price**: $4.99 USD (or your preferred price)
@@ -92,7 +92,7 @@ The following files have been implemented:
 
 #### Product Not Found
 
-- Verify product ID matches exactly: `com.widgis.carswidgis.pro_version`
+- Verify product ID matches exactly: `pro_version`
 - Ensure product is Active in Play Console
 - Check app is uploaded to testing track
 
