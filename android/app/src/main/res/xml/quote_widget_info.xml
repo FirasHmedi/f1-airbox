@@ -4,9 +4,9 @@
     android:minWidth="150dp"
     android:minHeight="80dp"
     android:maxWidth="400dp"
-    android:maxHeight="200dp"
+    android:maxHeight="250dp"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/senna"
+    android:previewImage="@drawable/legend_senna"
     android:description="@string/quote_widget_description" />

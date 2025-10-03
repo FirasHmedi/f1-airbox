@@ -70,16 +70,6 @@
         "legendTeamColor": "#0033CC"
     },
     {
-        "id": "alpharomeo",
-        "legendTeamName": "ALFA ROMEO",
-        "nbWdc": "2",
-        "nbWcc": "0",
-        "wins": "10",
-        "podiums": "26",
-        "poles": "12",
-        "legendTeamColor": "#9B0000"
-    },
-    {
         "id": "renault",
         "legendTeamName": "RENAULT",
         "nbWdc": "2",
@@ -87,6 +77,6 @@
         "wins": "35",
         "podiums": "103",
         "poles": "51",
-        "legendTeamColor": "#FFDE21"
+        "legendTeamColor": "#617cb5"
     }
 ]

@@ -7,6 +7,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { fetchQuotes } from '../api/quotes';
@@ -27,6 +28,7 @@ import TeamCard from '../cards/TeamCard';
 import TrialCounter from '../components/TrialCounter';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
+import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import {
   Quote,
   RaceSchedule,
@@ -69,6 +71,7 @@ const HomeScreen = () => {
   const [raceDataError, setRaceDataError] = useState<string | null>(null);
   const [driverDataLoading, setDriverDataLoading] = useState(false);
   const [teamDataLoading, setTeamDataLoading] = useState(false);
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
   const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
@@ -97,6 +100,10 @@ const HomeScreen = () => {
   const handleProButtonPress = () => {
     // Navigate to Settings page where Pro content is now located
     navigation.navigate('Settings' as never);
+  };
+
+  const handleWidgetInstructionPress = () => {
+    setShowInstructionsModal(true);
   };
 
   const loadQuotes = async () => {
@@ -271,6 +278,32 @@ const HomeScreen = () => {
           <Text style={styles.widgetsTitle}>Our Widgets</Text>
         </View>
 
+        {/* Widget Instructions Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }],
+            },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.widgetInstructionButton}
+            onPress={handleWidgetInstructionPress}
+          >
+            <View style={styles.widgetInstructionButtonContent}>
+              <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
+              <View style={styles.widgetInstructionButtonText}>
+                <Text style={styles.widgetInstructionButtonTitle}>
+                  How to Add Widgets
+                </Text>
+              </View>
+              <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+            </View>
+          </TouchableOpacity>
+        </Animated.View>
+
         {/* Race Information Section */}
         <Animated.View
           style={[
@@ -399,6 +432,12 @@ const HomeScreen = () => {
         {/* Footer Spacing */}
         <View style={styles.footer} />
       </ScrollView>
+
+      {/* Widget Instructions Modal */}
+      <WidgetInstructionModal
+        visible={showInstructionsModal}
+        onClose={() => setShowInstructionsModal(false)}
+      />
     </View>
   );
 };
@@ -501,8 +540,8 @@ const styles = StyleSheet.create({
   },
   proButtonContainer: {
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 20,
+    marginTop: 4,
+    marginBottom: 4,
     width: '100%',
   },
   section: {
@@ -572,6 +611,41 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 2,
     textAlign: 'center',
+  },
+  // Widget instruction styles
+  widgetInstructionButton: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginTop: 15,
+  },
+  widgetInstructionButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 4,
+  },
+  widgetInstructionButtonIcon: {
+    fontSize: 32,
+    marginRight: 15,
+  },
+  widgetInstructionButtonText: {
+    flex: 1,
+  },
+  widgetInstructionButtonTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  widgetInstructionButtonSubtitle: {
+    fontSize: 14,
+    color: '#CCCCCC',
+  },
+  widgetInstructionButtonArrow: {
+    fontSize: 24,
+    color: '#FF4D4D',
+    fontWeight: 'bold',
   },
 });
 export default HomeScreen;

@@ -4,10 +4,10 @@
     android:minWidth="150dp"
     android:minHeight="80dp"
     android:maxWidth="400dp"
-    android:maxHeight="200dp"
+    android:maxHeight="250dp"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/ferrari"
+    android:previewImage="@drawable/legend_ferrari"
     android:description="@string/legend_team_widget_description"
     android:configure="com.widgis.carswidgis.LegendTeamWidgetConfigureActivity" />

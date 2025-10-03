@@ -31,7 +31,7 @@ class TeamAdapter(
         val teamPoints = view.findViewById<TextView>(R.id.team_points)
         val checkmark = view.findViewById<TextView>(R.id.checkmark)
         
-        teamImage.setImageResource(getTeamImageResource(team.id))
+        teamImage.setImageResource(ImageResourceUtils.getTeamImageResource(team.name))
         teamName.text = team.name
         teamCar.text = team.car
         teamPoints.text = "${team.points} pts"
@@ -58,19 +58,4 @@ class TeamAdapter(
         return view
     }
 
-    private fun getTeamImageResource(teamId: String): Int {
-        return when (teamId) {
-            "ferrari" -> R.drawable.ferrari
-            "redbull" -> R.drawable.ferrari
-            "mclaren" -> R.drawable.ferrari
-            "mercedes" -> R.drawable.ferrari
-            "astonmartin" -> R.drawable.ferrari
-            "alpine" -> R.drawable.ferrari
-            "williams" -> R.drawable.ferrari
-            "racingbulls" -> R.drawable.ferrari
-            "sauber" -> R.drawable.ferrari
-            "haas" -> R.drawable.ferrari
-            else -> R.drawable.ferrari // Default to Ferrari
-        }
-    }
 }

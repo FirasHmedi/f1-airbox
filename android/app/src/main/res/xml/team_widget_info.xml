@@ -9,5 +9,5 @@
     android:minWidth="150dp"
     android:minHeight="80dp"
     android:maxWidth="400dp"
-    android:maxHeight="200dp"
+    android:maxHeight="250dp"
     android:configure="com.widgis.carswidgis.TeamWidgetConfigureActivity" />

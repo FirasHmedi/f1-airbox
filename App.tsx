@@ -43,9 +43,8 @@ function AppContent() {
           screenOptions={({ route }) => ({
             headerShown: false,
             tabBarStyle: {
-              backgroundColor: '#000',
+              backgroundColor: 'black',
               borderTopWidth: 0,
-              height: 70,
             },
             tabBarIcon: ({ color, size, focused }) => {
               let iconSymbol = '';
