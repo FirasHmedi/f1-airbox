@@ -25,6 +25,7 @@ class DriverWidgetConfigureActivity : Activity() {
         val id: String,
         val firstName: String,
         val lastName: String,
+        val name: String,
         val number: String,
         val team: String,
         val position: String,
@@ -32,7 +33,8 @@ class DriverWidgetConfigureActivity : Activity() {
         val wins: String,
         val podiums: String,
         val poles: String,
-        val teamColour: String = "#FFFFFF"
+        val teamColour: String = "#FFFFFF",
+        val imageRes: Int = R.drawable.charles
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +91,7 @@ class DriverWidgetConfigureActivity : Activity() {
                     id = driverData.name.lowercase().replace(" ", "").replace("-", ""),
                     firstName = firstName,
                     lastName = lastName,
+                    name = driverData.name,
                     number = driverData.driver_number,
                     team = driverData.team,
                     position = driverData.position,
@@ -96,7 +99,8 @@ class DriverWidgetConfigureActivity : Activity() {
                     wins = driverData.wins,
                     podiums = driverData.podiums,
                     poles = driverData.poles,
-                    teamColour = driverData.team_colour
+                    teamColour = driverData.team_colour,
+                    imageRes = ImageResourceUtils.getDriverImageResource(driverData.name)
                 )
             })
             
@@ -131,6 +135,7 @@ class DriverWidgetConfigureActivity : Activity() {
         editor.putString("driver_wins_$appWidgetId", selectedDriver.wins)
         editor.putString("driver_podiums_$appWidgetId", selectedDriver.podiums)
         editor.putString("driver_poles_$appWidgetId", selectedDriver.poles)
+        editor.putInt("driver_image_$appWidgetId", selectedDriver.imageRes)
         editor.apply()
 
         // Update the widget
@@ -146,4 +151,5 @@ class DriverWidgetConfigureActivity : Activity() {
         setResult(RESULT_OK, resultValue)
         finish()
     }
+    
 }

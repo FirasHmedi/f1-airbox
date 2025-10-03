@@ -6,6 +6,6 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/spa"
+    android:previewImage="@drawable/wall4"
     android:description="@string/image_widget_description" />
 

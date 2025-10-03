@@ -103,7 +103,9 @@ class LegendWidget : AppWidgetProvider() {
         val podiums = prefs.getString("legend_podiums_$appWidgetId", "126") ?: "126"
         val poles = prefs.getString("legend_poles_$appWidgetId", "69") ?: "69"
         val legendColor = prefs.getString("legend_color_$appWidgetId", "#FFFF00") ?: "#FFFF00"
-        val imageRes = prefs.getInt("legend_image_$appWidgetId", R.drawable.senna)
+        
+        // Get dynamic image based on driver ID
+        val imageRes = ImageResourceUtils.getLegendDriverImageResource(driverId)
 
         // Set driver data for both layouts
         views.setTextViewText(R.id.legendFirstName, firstName)
@@ -247,5 +249,6 @@ class LegendWidget : AppWidgetProvider() {
         super.onDisabled(context)
         android.util.Log.d("LegendWidget", "Widget disabled")
     }
+    
 }
 

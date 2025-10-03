@@ -10,19 +10,6 @@ import com.widgis.carswidgis.R
 class RaceScheduleWidget : AppWidgetProvider() {
     
     companion object {
-        // Circuit image mapping for Android drawables
-        private fun getCircuitDrawable(circuitShortName: String): Int {
-            return when (circuitShortName.lowercase()) {
-                "singapore" -> R.drawable.singapore
-                "austin" -> R.drawable.austin
-                "mexico city" -> R.drawable.mexico
-                "interlagos" -> R.drawable.brazil
-                "las vegas" -> R.drawable.lasvegas
-                "lusail" -> R.drawable.qatar
-                "yas marina" -> R.drawable.abudhabi
-                else -> R.drawable.singapore // Default fallback
-            }
-        }
     }
     override fun onUpdate(
         context: Context,
@@ -185,7 +172,7 @@ class RaceScheduleWidget : AppWidgetProvider() {
 
             // Only set image for large layout
             if (!isSmallLayout) {
-                val circuitDrawable = getCircuitDrawable(nextRace.circuit)
+                val circuitDrawable = ImageResourceUtils.getCircuitImageResource(nextRace.raceNumber)
                 views.setImageViewResource(R.id.circuitImage, circuitDrawable)
             }
 

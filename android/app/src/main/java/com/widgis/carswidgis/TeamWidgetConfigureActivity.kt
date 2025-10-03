@@ -31,7 +31,8 @@ class TeamWidgetConfigureActivity : Activity() {
         val wins: String,
         val podiums: String,
         val poles: String,
-        val teamColour: String = "#FFFFFF"
+        val teamColour: String = "#FFFFFF",
+        val imageRes: Int = R.drawable.ferrari
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +96,8 @@ class TeamWidgetConfigureActivity : Activity() {
                     wins = teamData.wins,
                     podiums = teamData.podiums,
                     poles = teamData.poles,
-                    teamColour = teamData.team_colour
+                    teamColour = teamData.team_colour,
+                    imageRes = ImageResourceUtils.getTeamImageResource(teamData.name)
                 )
             })
             
@@ -127,6 +129,7 @@ class TeamWidgetConfigureActivity : Activity() {
         editor.putString("team_podiums_$appWidgetId", selectedTeam.podiums)
         editor.putString("team_poles_$appWidgetId", selectedTeam.poles)
         editor.putString("team_colour_$appWidgetId", selectedTeam.teamColour)
+        editor.putInt("team_image_$appWidgetId", selectedTeam.imageRes)
         editor.apply()
 
         val appWidgetManager = AppWidgetManager.getInstance(this)
@@ -139,4 +142,5 @@ class TeamWidgetConfigureActivity : Activity() {
         setResult(RESULT_OK, resultValue)
         finish()
     }
+    
 }

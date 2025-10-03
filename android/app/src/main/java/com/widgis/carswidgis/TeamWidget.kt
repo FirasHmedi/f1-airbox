@@ -105,29 +105,13 @@ class TeamWidget : AppWidgetProvider() {
         }
         
         if (!isSmallLayout) {
-            val teamId = prefs.getString("team_id_$appWidgetId", "ferrari")
-            val imageRes = getTeamImageResource(teamId)
+            val imageRes = ImageResourceUtils.getTeamImageResource(selectedTeamName)
             views.setImageViewResource(R.id.teamImage, imageRes)
         }
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun getTeamImageResource(teamId: String?): Int {
-        return when (teamId) {
-            "ferrari" -> R.drawable.ferrari
-            "redbull" -> R.drawable.ferrari
-            "mclaren" -> R.drawable.ferrari
-            "mercedes" -> R.drawable.ferrari
-            "astonmartin" -> R.drawable.ferrari
-            "alpine" -> R.drawable.ferrari
-            "williams" -> R.drawable.ferrari
-            "racingbulls" -> R.drawable.ferrari
-            "sauber" -> R.drawable.ferrari
-            "haas" -> R.drawable.ferrari
-            else -> R.drawable.ferrari
-        }
-    }
     
     override fun onAppWidgetOptionsChanged(
         context: Context,
