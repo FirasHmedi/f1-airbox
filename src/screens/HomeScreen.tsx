@@ -311,7 +311,7 @@ const HomeScreen = () => {
           </View>
           <View style={styles.sectionDescription}>
             <Text style={styles.descriptionText}>
-              2024 championship standings and statistics
+              2025 championship standings and statistics
             </Text>
           </View>
           <View style={styles.cardSpacing}>

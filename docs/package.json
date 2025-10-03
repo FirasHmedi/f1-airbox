@@ -1,0 +1,26 @@
+{
+  "name": "f1-widgi-static",
+  "version": "1.0.0",
+  "description": "Pitlane Widgets - Static Privacy Policy Page",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'Static site - no build needed'",
+    "deploy": "echo 'Deploy via GitHub Actions'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/firashmedi/f1-widgi.git"
+  },
+  "keywords": [
+    "f1",
+    "formula1",
+    "widgets",
+    "android",
+    "privacy-policy",
+    "static-site"
+  ],
+  "author": "Pitlane Widgets Team",
+  "license": "MIT",
+  "homepage": "https://firashmedi.github.io/f1-widgi/"
+}

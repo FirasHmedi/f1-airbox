@@ -12,7 +12,7 @@ const SECURE_KEYS = {
 };
 
 // Simple encryption key (in production, use a more secure method)
-const ENCRYPTION_KEY = 'F1WidgiPro2024!@#';
+const ENCRYPTION_KEY = 'F1WidgiPro2025!@#';
 
 // Device-specific salt for additional security
 const getDeviceSalt = async (): Promise<string> => {
