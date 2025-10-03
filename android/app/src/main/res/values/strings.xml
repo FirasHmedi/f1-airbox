@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Pitlane Widgets</string>
+    <string name="app_name">Airbox</string>
     
     <!-- Widget Descriptions -->
     <string name="driver_widget_description">F1 Driver Stats - Shows driver information, position, points, and achievements</string>

@@ -614,16 +614,16 @@ export const MOCK_IMAGE_DATA = {
 
 // Privacy Policy Content
 export const PRIVACY_POLICY_CONTENT = {
-  title: 'Pitlane Widgets - Privacy Policy',
+  title: 'Airbox - Privacy Policy',
   lastUpdated: 'Octobre 2025',
   contactEmail: 'fwidgi@gmail.com',
-  content: `Pitlane Widgets is an unofficial Android app and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing BV.
+  content: `Airbox is an unofficial Android app and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing BV.
 
-Pitlane Widgets is a fan-made Android application. Live data is used for non-commercial, fair use. All live data is available free of charge.
+Airbox is a fan-made Android application. Live data is used for non-commercial, fair use. All live data is available free of charge.
 
 All product, teams and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
 
-Any product names, logos, brands, and other trademarks or images featured or referred to within the app are the property of their respective trademark holders. These trademark holders are not affiliated with Pitlane Widgets. They do not sponsor or endorse Pitlane Widgets.
+Any product names, logos, brands, and other trademarks or images featured or referred to within the app are the property of their respective trademark holders. These trademark holders are not affiliated with Airbox. They do not sponsor or endorse Airbox.
 
 Data Collection & Privacy
 The app does not collect or store any user data or information.

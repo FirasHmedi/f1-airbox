@@ -35,14 +35,13 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
           showsVerticalScrollIndicator={true}
         >
           <Text style={styles.contentText}>
-            Pitlane Widgets - Privacy Policy{'\n\n'}
-            Pitlane Widgets is an unofficial Android app and is not associated
-            in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1,
-            FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are
+            Airbox - Privacy Policy{'\n\n'}
+            Airbox is an unofficial Android app and is not associated in any way
+            with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA
+            FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are
             trade marks of Formula One Licensing BV.{'\n\n'}
-            Pitlane Widgets is a fan-made Android application. Live data is used
-            for non-commercial, fair use. All live data is available free of
-            charge.
+            Airbox is a fan-made Android application. Live data is used for
+            non-commercial, fair use. All live data is available free of charge.
             {'\n\n'}
             All product, teams and company names are trademarks™ or registered®
             trademarks of their respective holders. Use of them does not imply
@@ -51,8 +50,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             Any product names, logos, brands, and other trademarks or images
             featured or referred to within the app are the property of their
             respective trademark holders. These trademark holders are not
-            affiliated with Pitlane Widgets. They do not sponsor or endorse
-            Pitlane Widgets.
+            affiliated with Airbox. They do not sponsor or endorse Airbox.
             {'\n\n'}
             Data Collection & Privacy{'\n'}
             The app does not collect or store any user data or information.

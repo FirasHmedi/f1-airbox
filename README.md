@@ -1,14 +1,14 @@
-# Pitlane Widgets - F1 Widget App
+# Airbox - F1 Widget App
 
-Pitlane Widgets is an unofficial Android app that provides Formula 1 widgets and information. This repository contains the React Native source code and hosts a static privacy policy page.
+Airbox is an unofficial Android app that provides Formula 1 widgets and information. This repository contains the React Native source code and hosts a static privacy policy page.
 
 ## Privacy Policy
 
-The privacy policy for Pitlane Widgets is available at: [Privacy Policy](https://firashmedi.github.io/f1-widgi/)
+The privacy policy for Airbox is available at: [Privacy Policy](https://firashmedi.github.io/f1-widgi/)
 
-## About Pitlane Widgets
+## About Airbox
 
-Pitlane Widgets is a fan-made Android application that provides:
+Airbox is a fan-made Android application that provides:
 
 - F1 race schedules and countdowns
 - Driver and team standings
@@ -18,7 +18,7 @@ Pitlane Widgets is a fan-made Android application that provides:
 
 ## Disclaimer
 
-Pitlane Widgets is an unofficial Android app and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing BV.
+Airbox is an unofficial Android app and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing BV.
 
 ## Development
 

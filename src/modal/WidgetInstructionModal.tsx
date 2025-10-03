@@ -99,10 +99,10 @@ const WidgetInstructionModal: React.FC<WidgetInstructionModalProps> = ({
                 <Text style={styles.stepNumberText}>3</Text>
               </View>
               <View style={styles.stepContent}>
-                <Text style={styles.stepTitle}>Find Pitlane Widgets</Text>
+                <Text style={styles.stepTitle}>Find Airbox</Text>
                 <Text style={styles.stepDescription}>
-                  Scroll through the widget list and find "Pitlane Widgets" or
-                  "CARS WIDGIS" in the list.
+                  Scroll through the widget list and find "Airbox" or "CARS
+                  WIDGIS" in the list.
                 </Text>
               </View>
             </View>
