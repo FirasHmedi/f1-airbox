@@ -1,64 +1,47 @@
-name: Deploy to GitHub Pages
+name: Deploy to Firebase Hosting
 
 on:
   push:
     branches: [main]
     paths:
-      - 'docs/**'
+      - 'public/**'
+      - 'firebase.json'
+      - '.firebaserc'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Validate HTML
         run: |
-          if [ ! -f "docs/index.html" ]; then
-            echo "❌ docs/index.html not found!"
+          if [ ! -f "public/index.html" ]; then
+            echo "❌ public/index.html not found!"
             exit 1
           fi
-          echo "✅ docs/index.html found"
+          echo "✅ public/index.html found"
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-        with:
-          enablement: true
-        continue-on-error: true
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: './docs'
-          name: github-pages-${{ github.run_id }}
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}
-
-      - name: Cleanup old artifacts
-        if: always()
-        run: |
-          echo "Cleaning up old artifacts to prevent accumulation..."
+      - name: Deploy to Firebase
+        run: firebase deploy --only hosting --token ${{ secrets.FIREBASE_TOKEN }}
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
 
       - name: Deployment Status
         run: |
           echo "🚀 Deployment completed successfully!"
-          echo "📄 Privacy Policy available at: ${{ steps.deployment.outputs.page_url }}"
+          echo "📄 Privacy Policy deployed to Firebase Hosting"
