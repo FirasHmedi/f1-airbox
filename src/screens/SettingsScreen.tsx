@@ -244,7 +244,6 @@ const SettingsScreen = () => {
     >
       {/* Pro Screen Content */}
       <View style={styles.proHeader}>
-        <Text style={styles.proTitle}>F1 Widgi Pro</Text>
         <Text style={styles.proSubtitle}>
           Unlock the ultimate F1 experience
         </Text>
@@ -273,7 +272,7 @@ const SettingsScreen = () => {
           disabled={isLoading}
         >
           <Text style={styles.restoreButtonText}>
-            {isLoading ? 'Restoring...' : 'Restore Purchases'}
+            {isLoading ? 'Restoring...' : 'Restore Purchase'}
           </Text>
         </TouchableOpacity>
 
@@ -699,9 +698,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   section: {
-    padding: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#333',
+    padding: 10,
   },
   sectionTitle: {
     color: '#FFF',
@@ -834,9 +831,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   proSubtitle: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#CCCCCC',
     textAlign: 'center',
+    fontWeight: '700',
   },
   statusContainer: {
     padding: 20,
@@ -849,8 +847,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   proBadge: {
-    backgroundColor: '#00d4aa',
-    borderColor: '#00d4aa',
+    backgroundColor: '#FF4D4D',
+    borderColor: '#FF4D4D',
   },
   freeBadge: {
     backgroundColor: '#FF4D4D',
@@ -988,7 +986,7 @@ const styles = StyleSheet.create({
   rateUsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   rateUsTitle: {
     fontSize: 18,
@@ -996,7 +994,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
   },
   rateUsIconButton: {
-    padding: 8,
+    padding: 4,
   },
   rateUsIcon: {
     fontSize: 28,

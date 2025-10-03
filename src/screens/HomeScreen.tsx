@@ -237,12 +237,6 @@ const HomeScreen = () => {
             },
           ]}
         >
-          {/* Title Section */}
-          <View style={styles.titleContainer}>
-            <Text style={styles.mainTitle}>F1 WIDGETS</Text>
-            <View style={styles.titleUnderline} />
-          </View>
-
           {/* Pro Button below title */}
           <View style={styles.proButtonContainer}>
             <ProButton onPress={handleProButtonPress} variant="home" />
