@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface QuoteCardProps {
   quoteData: {
@@ -11,29 +11,24 @@ interface QuoteCardProps {
 const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
   const { text, driverName } = quoteData;
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <Text style={styles.text}>"{text}"</Text>
 
       <View style={styles.divider} />
 
       <Text style={styles.driverName}>— {driverName}</Text>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderRadius: 15,
-    padding: 20,
+    backgroundColor: 'transparent',
+    borderRadius: 20,
+    padding: 25,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 6,
-    elevation: 5,
-    marginVertical: 10,
+    marginVertical: 5,
   },
   text: {
     color: '#fff',
@@ -44,16 +39,17 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   divider: {
-    width: '40%',
-    height: 2,
-    backgroundColor: '#FFD700',
-    marginVertical: 10,
+    width: '50%',
+    height: 3,
+    backgroundColor: '#FF4D4D',
+    marginVertical: 15,
     borderRadius: 2,
   },
   driverName: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 18,
     fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });
 

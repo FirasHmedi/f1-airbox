@@ -250,7 +250,7 @@ const HomeScreen = () => {
 
           <View style={styles.headerAccent}>
             <View style={styles.accentLine} />
-            <Text style={styles.accentText}>PREMIUM F1 EXPERIENCE</Text>
+            <Text style={styles.accentText}>PREMIUM RACING EXPERIENCE</Text>
             <View style={styles.accentLine} />
           </View>
         </Animated.View>
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 30,
     paddingHorizontal: 20,
     backgroundColor: '#0a0a0a',
     borderBottomWidth: 1,
@@ -437,16 +437,16 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     color: '#FFFFFF',
-    fontSize: 36,
+    fontSize: 38,
     fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 3,
+    letterSpacing: 4,
   },
   titleUnderline: {
-    width: 80,
-    height: 3,
+    width: 100,
+    height: 4,
     backgroundColor: '#FF4D4D',
-    marginTop: 8,
+    marginTop: 10,
     borderRadius: 2,
   },
   subtitle: {
@@ -461,11 +461,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#1a1a1a',
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    borderRadius: 15,
+    paddingVertical: 18,
+    paddingHorizontal: 25,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#2a2a2a',
+    marginTop: 10,
   },
   statItem: {
     alignItems: 'center',
@@ -473,14 +474,15 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     color: '#FF4D4D',
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 3,
   },
   statLabel: {
     color: '#CCCCCC',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
+    letterSpacing: 0.5,
   },
   statDivider: {
     width: 1,
@@ -515,24 +517,29 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   section: {
-    marginBottom: 35,
+    marginBottom: 40,
     paddingHorizontal: 15,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
-    paddingHorizontal: 5,
+    backgroundColor: '#1a1a1a',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#FF4D4D',
   },
   sectionEmoji: {
-    fontSize: 24,
-    marginRight: 12,
+    fontSize: 28,
+    marginRight: 15,
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    letterSpacing: 1,
+    letterSpacing: 1.5,
     flex: 1,
   },
   sectionLine: {
@@ -543,27 +550,37 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   sectionDescription: {
-    marginBottom: 15,
-    paddingLeft: 5,
+    marginBottom: 18,
+    paddingLeft: 8,
+    backgroundColor: '#1a1a1a',
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: 10,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF4D4D',
   },
   descriptionText: {
-    color: '#AAAAAA',
-    fontSize: 14,
+    color: '#CCCCCC',
+    fontSize: 15,
     fontStyle: 'italic',
     letterSpacing: 0.5,
+    lineHeight: 20,
   },
   cardSpacing: {
-    marginBottom: 18,
-    shadowColor: '#FFFFFF',
+    marginBottom: 25,
+    borderRadius: 20,
+    overflow: 'hidden',
+    backgroundColor: '#1a1a1a',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    shadowColor: '#000000',
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-    borderRadius: 15,
-    overflow: 'hidden',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   footer: {
     height: 40,

@@ -284,6 +284,57 @@ export const DRIVER_LOGOS: { [key: string]: any } = {
   'Jack Doohan': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
 } as const;
 
+// Widget Driver Images - Using imgWidgets
+export const WIDGET_DRIVER_IMAGES: { [key: string]: any } = {
+  // Current drivers from data.json standings
+  'Oscar Piastri': require('../assets/imgWidgets/drivers/oscar.png'),
+  'Lando Norris': require('../assets/imgWidgets/drivers/norris.png'),
+  'Max Verstappen': require('../assets/imgWidgets/drivers/max.png'),
+  'George Russell': require('../assets/imgWidgets/drivers/russel.png'),
+  'Charles Leclerc': require('../assets/imgWidgets/drivers/charles.png'),
+  'Lewis Hamilton': require('../assets/imgWidgets/drivers/lewis.png'),
+  'Kimi Antonelli': require('../assets/imgWidgets/drivers/kimi_.png'),
+  'Alex Albon': require('../assets/imgWidgets/drivers/albon.png'),
+  'Isack Hadjar': require('../assets/imgWidgets/drivers/isack.png'),
+  'Nico Hulkenberg': require('../assets/imgWidgets/drivers/nico.png'),
+  'Lance Stroll': require('../assets/imgWidgets/drivers/stroll.png'),
+  'Carlos Sainz': require('../assets/imgWidgets/drivers/carlos.png'),
+  'Liam Lawson': require('../assets/imgWidgets/drivers/liam.png'),
+  'Fernando Alonso': require('../assets/imgWidgets/drivers/alonso.png'),
+  'Esteban Ocon': require('../assets/imgWidgets/drivers/ocon.png'),
+  'Pierre Gasly': require('../assets/imgWidgets/drivers/gasly.png'),
+  'Yuki Tsunoda': require('../assets/imgWidgets/drivers/yuki.png'),
+  'Gabriel Bortoleto': require('../assets/imgWidgets/drivers/gabriel.png'),
+  'Oliver Bearman': require('../assets/imgWidgets/drivers/ollie.png'),
+  'Franco Colapinto': require('../assets/imgWidgets/drivers/colapinto.png'),
+  'Jack Doohan': require('../assets/imgWidgets/drivers/jack.png'),
+} as const;
+
+// Widget Team Images - Using imgWidgets
+export const WIDGET_TEAM_IMAGES: { [key: string]: any } = {
+  // Current teams from data.json standings
+  'McLaren Formula 1 Team': require('../assets/imgWidgets/teams/mclearn.png'),
+  'Mercedes Formula 1 Team': require('../assets/imgWidgets/teams/mercedes.png'),
+  'Scuderia Ferrari': require('../assets/imgWidgets/teams/ferrari.png'),
+  'Red Bull Racing': require('../assets/imgWidgets/teams/redbull.png'),
+  'Williams Racing': require('../assets/imgWidgets/teams/williams.png'),
+  'RB F1 Team': require('../assets/imgWidgets/teams/rb.png'),
+  'Aston Martin F1 Team': require('../assets/imgWidgets/teams/aston.png'),
+  'Sauber F1 Team': require('../assets/imgWidgets/teams/sauber.png'),
+  'Haas F1 Team': require('../assets/imgWidgets/teams/haas.png'),
+  'Alpine F1 Team': require('../assets/imgWidgets/teams/alpine.png'),
+  // Short team names from data.json widgets
+  McLaren: require('../assets/imgWidgets/teams/mclearn.png'),
+  Mercedes: require('../assets/imgWidgets/teams/mercedes.png'),
+  Ferrari: require('../assets/imgWidgets/teams/ferrari.png'),
+  Williams: require('../assets/imgWidgets/teams/williams.png'),
+  'Racing Bulls': require('../assets/imgWidgets/teams/rb.png'),
+  'Aston Martin': require('../assets/imgWidgets/teams/aston.png'),
+  Sauber: require('../assets/imgWidgets/teams/sauber.png'),
+  Haas: require('../assets/imgWidgets/teams/haas.png'),
+  Alpine: require('../assets/imgWidgets/teams/alpine.png'),
+} as const;
+
 // Circuit Image Mapping
 export const CIRCUIT_IMAGES: { [key: string]: any } = {
   // Available circuit images from tracks_pics folder
@@ -464,7 +515,7 @@ export const MOCK_LEGEND_DRIVER_DATA = {
   podiums: '126',
   poles: '69',
   legendColor: 'gold',
-  legendImageUrl: require('../assets/img/senna.jpg'),
+  legendImageUrl: require('../assets/imgWidgets/legend/senna_.png'),
 } as const;
 
 // Multiple legend drivers for dynamic widget selection
@@ -535,11 +586,11 @@ export const MOCK_LEGEND_TEAM_DATA = {
   legendTeamName: 'FERRARI',
   nbWdc: '15',
   nbWcc: '16',
-  wins: '250',
-  podiums: '621',
-  poles: '590',
+  wins: '247',
+  podiums: '829',
+  poles: '254',
   legendTeamColor: 'red',
-  legendTeamImageUrl: require('../assets/img/ferrari.jpg'),
+  legendTeamImageUrl: require('../assets/imgWidgets/legendTeams/ferrari.png'),
 } as const;
 
 // Multiple legend teams for dynamic widget selection
@@ -609,5 +660,5 @@ export const MOCK_QUOTE_DATA = {
 } as const;
 
 export const MOCK_IMAGE_DATA = {
-  imageUrl: require('../assets/img/spa.jpg'),
+  imageUrl: require('../assets/imgWidgets/wall/wall1.jpg'),
 } as const;

@@ -1,6 +1,7 @@
 // LegendTeamWidgetCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 interface LegendTeamCardProps {
   legendTeam: {
@@ -26,13 +27,15 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
     legendTeamColor,
     legendTeamImageUrl,
   } = legendTeam;
+
+  // Get dynamic legend team image
+  const legendTeamImage =
+    WIDGET_TEAM_IMAGES[legendTeamName] || legendTeam.legendTeamImageUrl;
+
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.left}>
-        <Image
-          source={legendTeam.legendTeamImageUrl}
-          style={styles.LegendTeamImage}
-        />
+        <Image source={legendTeamImage} style={styles.LegendTeamImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -68,20 +71,22 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
       <View style={styles.proTag}>
         <Text style={styles.proText}>ULTRA</Text>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderTopRightRadius: 15,
-    borderBottomRightRadius: 15,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 260,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 2,
   },
   left: {
     width: '55%',
@@ -103,8 +108,8 @@ const styles = StyleSheet.create({
   LegendTeamImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
   },
   LegendTeamName: {
     color: '#FFFFFF',

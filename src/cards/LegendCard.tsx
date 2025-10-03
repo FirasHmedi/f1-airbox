@@ -1,6 +1,7 @@
 // LegendWidgetCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 interface LegendCardProps {
   legendDriver: {
@@ -28,13 +29,16 @@ const LegendCard: React.FC<LegendCardProps> = ({ legendDriver }) => {
     legendColor,
     legendImageUrl,
   } = legendDriver;
+
+  // Get dynamic legend driver image
+  const fullName = `${legendFirstName} ${legendLastName}`;
+  const legendImage =
+    WIDGET_DRIVER_IMAGES[fullName] || legendDriver.legendImageUrl;
+
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.left}>
-        <Image
-          source={legendDriver.legendImageUrl}
-          style={styles.LegendImage}
-        />
+        <Image source={legendImage} style={styles.LegendImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -71,19 +75,22 @@ const LegendCard: React.FC<LegendCardProps> = ({ legendDriver }) => {
       <View style={styles.proTag}>
         <Text style={styles.proText}>ULTRA</Text>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderRadius: 15,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 260,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 2,
   },
   left: {
     width: '55%',
@@ -105,8 +112,8 @@ const styles = StyleSheet.create({
   LegendImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
   },
   LegendFirstName: {
     color: '#FFFFFF',

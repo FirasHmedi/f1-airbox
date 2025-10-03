@@ -1,13 +1,7 @@
 // TeamWidgetCard.tsx
 import React from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 interface Driver {
   readonly name: string;
@@ -55,10 +49,13 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
     );
   }
 
+  // Get dynamic team image
+  const teamImage = WIDGET_TEAM_IMAGES[teamName] || teamData.teamImageUrl;
+
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.left}>
-        <Image source={teamData.teamImageUrl} style={styles.TeamImage} />
+        <Image source={teamImage} style={styles.TeamImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -99,18 +96,21 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderRadius: 15,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 260,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 2,
   },
   left: {
     width: '55%',
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
   TeamImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
   },
   teamName: {
     color: '#FFFFFF',

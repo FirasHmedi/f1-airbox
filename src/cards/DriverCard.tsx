@@ -1,13 +1,7 @@
 // DriverWidgetCard.tsx
 import React from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 interface DriverCardProps {
   driverData: {
@@ -52,10 +46,14 @@ const DriverCard: React.FC<DriverCardProps> = ({
     );
   }
 
+  // Get dynamic driver image
+  const driverImage =
+    WIDGET_DRIVER_IMAGES[DriverName] || driverData.driverImageUrl;
+
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.left}>
-        <Image source={driverData.driverImageUrl} style={styles.DriverImage} />
+        <Image source={driverImage} style={styles.DriverImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -94,18 +92,21 @@ const DriverCard: React.FC<DriverCardProps> = ({
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderRadius: 15,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 250,
+    height: 260,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 2,
   },
   left: {
     width: '55%',
@@ -127,8 +128,8 @@ const styles = StyleSheet.create({
   DriverImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
   },
   DriverName: {
     color: '#FFFFFF',

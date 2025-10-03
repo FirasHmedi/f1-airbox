@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 interface ImageCardProps {
   imageData: {
@@ -9,21 +9,23 @@ interface ImageCardProps {
 
 const ImageCard: React.FC<ImageCardProps> = ({ imageData }) => {
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <Image
         source={imageData.imageUrl}
         style={styles.cardImage}
         resizeMode="cover"
       />
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 15,
+    borderRadius: 20,
     overflow: 'hidden',
-    height: 220,
+    height: 240,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   cardImage: {
     width: '100%',
