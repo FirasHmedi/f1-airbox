@@ -17,6 +17,7 @@ import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
+import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
@@ -48,6 +49,8 @@ const SettingsScreen = () => {
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
+  const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
+    useState(false);
 
   // Refresh pro status when SettingsScreen comes into focus
   useFocusEffect(
@@ -146,6 +149,16 @@ const SettingsScreen = () => {
 
   const handleClosePrivacyModal = () => {
     setIsPrivacyModalVisible(false);
+  };
+
+  // Widget instruction modal handlers
+  const handleWidgetInstructionPress = () => {
+    setIsWidgetInstructionModalVisible(true);
+    logEvent('SettingsScreen: Widget instructions pressed');
+  };
+
+  const handleCloseWidgetInstructionModal = () => {
+    setIsWidgetInstructionModalVisible(false);
   };
 
   // Rate us handler - Android only
@@ -569,6 +582,28 @@ const SettingsScreen = () => {
         </View>
       </View>
 
+      {/* Widget Instructions */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}> Instructions</Text>
+        <TouchableOpacity
+          style={styles.widgetInstructionButton}
+          onPress={handleWidgetInstructionPress}
+        >
+          <View style={styles.widgetInstructionButtonContent}>
+            <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
+            <View style={styles.widgetInstructionButtonText}>
+              <Text style={styles.widgetInstructionButtonTitle}>
+                How to Add Widgets
+              </Text>
+              <Text style={styles.widgetInstructionButtonSubtitle}>
+                Step-by-step guide with video tutorial
+              </Text>
+            </View>
+            <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {/* Rate us */}
       <View style={styles.section}>
         <View style={styles.rateUsHeader}>
@@ -629,6 +664,12 @@ const SettingsScreen = () => {
       <PrivacyPolicyModal
         visible={isPrivacyModalVisible}
         onClose={handleClosePrivacyModal}
+      />
+
+      {/* Widget Instruction Modal */}
+      <WidgetInstructionModal
+        visible={isWidgetInstructionModalVisible}
+        onClose={handleCloseWidgetInstructionModal}
       />
     </ScrollView>
   );
@@ -983,6 +1024,41 @@ const styles = StyleSheet.create({
   },
   contactIcon: {
     fontSize: 24,
+  },
+  // Widget instruction styles
+  widgetInstructionButton: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginTop: 15,
+  },
+  widgetInstructionButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 20,
+  },
+  widgetInstructionButtonIcon: {
+    fontSize: 32,
+    marginRight: 15,
+  },
+  widgetInstructionButtonText: {
+    flex: 1,
+  },
+  widgetInstructionButtonTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  widgetInstructionButtonSubtitle: {
+    fontSize: 14,
+    color: '#CCCCCC',
+  },
+  widgetInstructionButtonArrow: {
+    fontSize: 20,
+    color: '#FF4D4D',
+    fontWeight: 'bold',
   },
   // Rate us styles
   rateUsHeader: {
