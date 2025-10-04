@@ -95,10 +95,14 @@ android {
             keyPassword 'android'
         }
         release {
-            storeFile file('/Users/firashmedi/initial-key.jks')
-            storePassword '***REMOVED***'
-            keyAlias 'key0'
-            keyPassword '***REMOVED***'
+            if (file('/Users/firashmedi/initial-key.jks').exists()) {
+                // Local development with keystore
+                storeFile file('/Users/firashmedi/initial-key.jks')
+                storePassword '***REMOVED***'
+                keyAlias 'key0'
+                keyPassword '***REMOVED***'
+            }
+            // If no keystore is available, release builds will be unsigned
         }
     }
     buildTypes {
@@ -106,7 +110,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
