@@ -90,10 +90,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build Release APK and AAB
+      - name: Build Debug APK and AAB
         run: |
           cd android
-          ./gradlew assembleRelease bundleRelease
+          ./gradlew assembleDebug bundleDebug
 
       - name: Set timestamp
         id: vars
@@ -101,10 +101,10 @@ jobs:
 
       - name: Copy APK and AAB with timestamp
         run: |
-          cp "android/app/build/outputs/apk/release/app-release.apk" \
-             "android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk"
-          cp "android/app/build/outputs/bundle/release/app-release.aab" \
-             "android/app/build/outputs/bundle/release/app-release-${{ steps.vars.outputs.timestamp }}.aab"
+          cp "android/app/build/outputs/apk/debug/app-debug.apk" \
+             "android/app/build/outputs/apk/debug/app-debug-${{ steps.vars.outputs.timestamp }}.apk"
+          cp "android/app/build/outputs/bundle/debug/app-debug.aab" \
+             "android/app/build/outputs/bundle/debug/app-debug-${{ steps.vars.outputs.timestamp }}.aab"
 
       - name: Distribute to Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1
@@ -112,17 +112,17 @@ jobs:
           appId: ${{ secrets.FIREBASE_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           groups: testers
-          file: android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk
-          releaseNotes: 'CI build ${{ github.run_number }} at ${{ steps.vars.outputs.timestamp }}'
+          file: android/app/build/outputs/apk/debug/app-debug-${{ steps.vars.outputs.timestamp }}.apk
+          releaseNotes: 'Debug build ${{ github.run_number }} at ${{ steps.vars.outputs.timestamp }}'
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-${{ steps.vars.outputs.timestamp }}.apk
-          path: android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk
+          name: app-debug-${{ steps.vars.outputs.timestamp }}.apk
+          path: android/app/build/outputs/apk/debug/app-debug-${{ steps.vars.outputs.timestamp }}.apk
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-${{ steps.vars.outputs.timestamp }}.aab
-          path: android/app/build/outputs/bundle/release/app-release-${{ steps.vars.outputs.timestamp }}.aab
+          name: app-debug-${{ steps.vars.outputs.timestamp }}.aab
+          path: android/app/build/outputs/bundle/debug/app-debug-${{ steps.vars.outputs.timestamp }}.aab
