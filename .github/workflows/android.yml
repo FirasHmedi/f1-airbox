@@ -99,16 +99,42 @@ jobs:
           cd android
           ./gradlew assembleRelease bundleRelease
 
+      - name: Debug - List build outputs
+        run: |
+          echo "=== APK outputs ==="
+          find android/app/build/outputs -name "*.apk" -type f || echo "No APK files found"
+          echo "=== AAB outputs ==="
+          find android/app/build/outputs -name "*.aab" -type f || echo "No AAB files found"
+          echo "=== Release directory contents ==="
+          ls -la android/app/build/outputs/apk/release/ || echo "Release APK directory not found"
+          echo "=== Bundle directory contents ==="
+          ls -la android/app/build/outputs/bundle/release/ || echo "Release bundle directory not found"
+
       - name: Set timestamp
         id: vars
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
 
       - name: Copy APK and AAB with timestamp
         run: |
-          cp "android/app/build/outputs/apk/release/app-release.apk" \
-             "android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk"
-          cp "android/app/build/outputs/bundle/release/app-release.aab" \
-             "android/app/build/outputs/bundle/release/app-release-${{ steps.vars.outputs.timestamp }}.aab"
+          # Find and copy APK
+          APK_FILE=$(find android/app/build/outputs -name "*.apk" -type f | head -1)
+          if [ -n "$APK_FILE" ]; then
+            cp "$APK_FILE" "android/app/build/outputs/apk/release/app-release-${{ steps.vars.outputs.timestamp }}.apk"
+            echo "APK copied: $APK_FILE"
+          else
+            echo "No APK file found!"
+            exit 1
+          fi
+
+          # Find and copy AAB
+          AAB_FILE=$(find android/app/build/outputs -name "*.aab" -type f | head -1)
+          if [ -n "$AAB_FILE" ]; then
+            cp "$AAB_FILE" "android/app/build/outputs/bundle/release/app-release-${{ steps.vars.outputs.timestamp }}.aab"
+            echo "AAB copied: $AAB_FILE"
+          else
+            echo "No AAB file found!"
+            exit 1
+          fi
 
       - name: Distribute to Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1
