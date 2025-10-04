@@ -155,19 +155,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       console.log('IAP: Connected status:', connected);
       console.log('IAP: Platform:', Platform.OS);
 
-      // Check if running on emulator
-      if (Platform.OS === 'android') {
-        console.log(
-          'IAP: WARNING - In-App Purchases do not work on Android emulators!'
-        );
-        console.log(
-          'IAP: Please test on a real Android device for IAP functionality.'
-        );
-        throw new Error(
-          'In-App Purchases are not supported on Android emulators. Please test on a real device.'
-        );
-      }
-
       const result = await requestPurchase({
         request: {
           android: {
