@@ -134,25 +134,46 @@ class LegendTeamWidgetConfigureActivity : Activity() {
     }
 
     private fun showSubscriptionRequiredDialog() {
-        val builder = android.app.AlertDialog.Builder(this)
-        builder.setTitle("Premium Feature")
-        builder.setMessage("The F1 Legend Teams widget is a premium feature. Upgrade to Pro to access all F1 widgets and unlock the full experience.")
+        val builder = android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
         
-        builder.setPositiveButton("Upgrade to Pro") { _, _ ->
+        // Create custom layout for the dialog
+        val inflater = layoutInflater
+        val dialogView = inflater.inflate(R.layout.subscription_required_dialog, null)
+        
+        // Set custom view
+        builder.setView(dialogView)
+        
+        // Customize the dialog appearance
+        builder.setCancelable(false)
+        
+        val dialog = builder.create()
+        
+        // Set custom window properties for better styling
+        dialog.window?.let { window ->
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            window.setDimAmount(0.8f)
+        }
+        
+        // Update the widget type badge for Legend Teams
+        dialogView.findViewById<android.widget.TextView>(R.id.widget_type_badge)?.text = "F1 LEGEND TEAMS WIDGET"
+        
+        // Set up custom buttons
+        dialogView.findViewById<android.widget.Button>(R.id.btn_upgrade)?.setOnClickListener {
             // Navigate to main app settings
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             intent.putExtra("open_settings", true)
             startActivity(intent)
+            dialog.dismiss()
             finish()
         }
         
-        builder.setNegativeButton("Maybe Later") { _, _ ->
+        dialogView.findViewById<android.widget.Button>(R.id.btn_later)?.setOnClickListener {
+            dialog.dismiss()
             finish()
         }
         
-        builder.setCancelable(false)
-        builder.show()
+        dialog.show()
     }
     
 }
