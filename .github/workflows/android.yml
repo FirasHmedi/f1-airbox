@@ -84,6 +84,11 @@ jobs:
         run: |
           echo "React Native Gradle Plugin will automatically bundle JavaScript for release builds"
 
+      - name: Setup Debug Keystore for Signing
+        run: |
+          # Use debug keystore for CI/CD builds (Firebase requires signed APKs)
+          echo "Using debug keystore for CI/CD builds"
+
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
