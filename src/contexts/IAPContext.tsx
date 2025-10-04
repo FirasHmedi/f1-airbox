@@ -1,14 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
 import {
   getAvailablePurchases,
   initConnection,
   requestPurchase,
 } from 'react-native-iap';
-import {
-  androidSharedPreferences,
-  syncSubscriptionStatus,
-} from '../utils/androidSharedPreferences';
+import { syncSubscriptionStatus } from '../utils/androidSharedPreferences';
 import { logEvent, recordError, setCustomKey } from '../utils/crashlytics';
 import {
   clearPurchaseData,
@@ -18,9 +14,7 @@ import {
   validatePurchaseData,
   verifyPurchaseWithFirebase,
 } from '../utils/secureStorage';
-import { updateWidgetsOnSubscriptionChange } from '../utils/subscriptionWidgetUpdater';
 import { getTrialStatus } from '../utils/trialManager';
-import { forceUpdateWidgetsAlternative } from '../utils/widgetUpdater';
 
 // Product IDs
 const ANDROID_PRODUCT_IDS = {
@@ -167,8 +161,8 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             setCustomKey('purchase_date', new Date().toISOString());
             logEvent('IAP: Purchase successful');
 
-            // Use the dedicated function to update widgets when subscription changes FIRST
-            await updateWidgetsOnSubscriptionChange(true, 'purchase');
+            // Simple widget update - just sync subscription status
+            await syncSubscriptionStatus(true);
 
             // THEN check pro status to update context state
             await checkProStatus();
@@ -213,8 +207,8 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             setCustomKey('purchase_restored', true);
             logEvent('IAP: Restore successful');
 
-            // Use the dedicated function to update widgets when subscription changes FIRST
-            await updateWidgetsOnSubscriptionChange(true, 'restore');
+            // Simple widget update - just sync subscription status
+            await syncSubscriptionStatus(true);
 
             // THEN check pro status to update context state
             await checkProStatus();
@@ -264,8 +258,8 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       await clearTrialData();
       console.log('Trial data cleared');
 
-      // Use the dedicated function to update widgets when subscription changes
-      await updateWidgetsOnSubscriptionChange(false, 'clear');
+      // Simple widget update - just sync subscription status
+      await syncSubscriptionStatus(false);
       console.log('Widgets updated');
 
       // IMPORTANT: Refresh pro status to update context state
@@ -280,125 +274,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       console.error('Failed to clear pro data:', err);
       recordError(err instanceof Error ? err : new Error(String(err)));
       logEvent('IAP: Clear pro data failed');
-    }
-  };
-
-  // Force update all widgets to reflect subscription status changes
-  const forceUpdateWidgets = (): void => {
-    if (Platform.OS === 'android') {
-      try {
-        // Import the native module dynamically to avoid issues
-        const { NativeModules } = require('react-native');
-        console.log('Available native modules:', Object.keys(NativeModules));
-
-        const { AndroidWidgetUpdater } = NativeModules;
-        console.log('AndroidWidgetUpdater module:', AndroidWidgetUpdater);
-
-        if (AndroidWidgetUpdater) {
-          // Try multiple approaches to ensure widgets update
-          const updateWidgetsWithRetry = async (attempt: number = 1) => {
-            try {
-              // Method 1: Direct force update
-              await AndroidWidgetUpdater.forceUpdateAllWidgets();
-              console.log(
-                `Widgets force updated successfully (attempt ${attempt})`
-              );
-
-              // Method 2: Send broadcast intent
-              await AndroidWidgetUpdater.sendWidgetUpdateBroadcast();
-              console.log(`Widget broadcast sent (attempt ${attempt})`);
-
-              logEvent('IAP: Widgets force updated');
-
-              // If this is the first attempt, try again after a delay
-              if (attempt === 1) {
-                setTimeout(() => {
-                  updateWidgetsWithRetry(2);
-                }, 1000);
-              }
-            } catch (error: any) {
-              console.error(
-                `Failed to force update widgets (attempt ${attempt}):`,
-                error
-              );
-              if (attempt === 1) {
-                // Retry once more after a longer delay
-                setTimeout(() => {
-                  updateWidgetsWithRetry(2);
-                }, 2000);
-              }
-            }
-          };
-
-          updateWidgetsWithRetry();
-        } else {
-          console.warn('AndroidWidgetUpdater module not found');
-        }
-      } catch (error) {
-        console.warn('Failed to force update widgets:', error);
-      }
-    }
-  };
-
-  // Trigger immediate widget update using multiple methods (legacy function)
-  const triggerImmediateWidgetUpdate = async (): Promise<void> => {
-    if (Platform.OS === 'android') {
-      try {
-        console.log('Starting immediate widget update...');
-
-        // Method 1: Set a special flag that widgets check
-        await androidSharedPreferences.setString(
-          'immediate_widget_update',
-          Date.now().toString()
-        );
-
-        // Method 2: Set a subscription change flag
-        await androidSharedPreferences.setString(
-          'widget_subscription_changed',
-          Date.now().toString()
-        );
-
-        // Method 3: Set a force refresh flag
-        await androidSharedPreferences.setString(
-          'widget_force_refresh',
-          Date.now().toString()
-        );
-
-        // Method 4: Use the native module
-        const { NativeModules } = require('react-native');
-        const { AndroidWidgetUpdater } = NativeModules;
-
-        if (AndroidWidgetUpdater) {
-          // Try all methods sequentially for better reliability
-          try {
-            await AndroidWidgetUpdater.forceUpdateWidgetsOnSubscriptionChange();
-            console.log('Subscription change update completed');
-          } catch (error) {
-            console.warn('Subscription change update failed:', error);
-          }
-
-          try {
-            await AndroidWidgetUpdater.forceUpdateAllWidgets();
-            console.log('Force update all widgets completed');
-          } catch (error) {
-            console.warn('Force update all widgets failed:', error);
-          }
-
-          try {
-            await AndroidWidgetUpdater.sendWidgetUpdateBroadcast();
-            console.log('Widget update broadcast sent');
-          } catch (error) {
-            console.warn('Widget update broadcast failed:', error);
-          }
-        }
-
-        // Method 5: Use the alternative approach
-        forceUpdateWidgetsAlternative();
-
-        console.log('Immediate widget update completed successfully');
-      } catch (error) {
-        console.warn('Failed to trigger immediate widget update:', error);
-      }
     }
   };
 

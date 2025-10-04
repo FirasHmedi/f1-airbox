@@ -130,6 +130,17 @@ class AndroidWidgetUpdaterModule(reactContext: ReactApplicationContext) : ReactC
                     updateIntent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
                     updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
                     context.sendBroadcast(updateIntent)
+                    
+                    // Force update each widget individually for better reliability
+                    for (widgetId in widgetIds) {
+                        val individualIntent = Intent(context, widgetClass)
+                        individualIntent.action = "com.widgis.carswidgis.SUBSCRIPTION_CHANGED"
+                        individualIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
+                        context.sendBroadcast(individualIntent)
+                        
+                        // Also force a direct widget update
+                        appWidgetManager.notifyAppWidgetViewDataChanged(widgetId, android.R.id.list)
+                    }
                 }
             }
             

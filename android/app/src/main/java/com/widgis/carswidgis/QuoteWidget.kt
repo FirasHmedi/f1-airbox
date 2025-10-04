@@ -40,14 +40,6 @@ class QuoteWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // Check subscription status first
-        val isProUser = checkSubscriptionStatus(context)
-        
-        if (!isProUser) {
-            // Show premium prompt layout
-            showPremiumPrompt(context, appWidgetManager, appWidgetId)
-            return
-        }
 
         // Get widget size to determine which layout to use
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -149,8 +141,9 @@ class QuoteWidget : AppWidgetProvider() {
                 }
             }
             "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS",
-            "com.widgis.carswidgis.SUBSCRIPTION_CHANGED" -> {
-                // Handle subscription changes
+            "com.widgis.carswidgis.SUBSCRIPTION_CHANGED",
+            "com.widgis.carswidgis.PRO_ACTIVATED" -> {
+                // Handle subscription changes and Pro activation
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 val allWidgetIds = appWidgetManager.getAppWidgetIds(
                     ComponentName(context, QuoteWidget::class.java)
@@ -185,43 +178,6 @@ class QuoteWidget : AppWidgetProvider() {
         editor.apply()
     }
 
-    private fun checkSubscriptionStatus(context: Context): Boolean {
-        // Check subscription status from SharedPreferences
-        // This should be set by the React Native app when subscription status changes
-        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
-        val isProUser = prefs.getBoolean("isProUser", false)
-        
-        // Log subscription status for debugging
-        android.util.Log.d("QuoteWidget", "Subscription status check: isProUser = $isProUser")
-        
-        return isProUser
-    }
 
-    private fun showPremiumPrompt(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int
-    ) {
-        val views = RemoteViews(context.packageName, R.layout.quote_widget_premium)
-        
-        // Set premium prompt text
-        views.setTextViewText(R.id.premiumTitle, "RACING QUOTES")
-        views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
-        views.setTextViewText(R.id.premiumDescription, "Discover inspirational quotes from racing legends and champions")
-        views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
-        
-        // Set up click intent to open the app to Pro screen
-        val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)
-        intent.putExtra("navigateTo", "Pro")
-        val pendingIntent = android.app.PendingIntent.getActivity(
-            context,
-            appWidgetId,
-            intent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.upgradeButton, pendingIntent)
-        
-        appWidgetManager.updateAppWidget(appWidgetId, views)
-    }
 }
 

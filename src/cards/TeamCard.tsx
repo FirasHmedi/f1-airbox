@@ -96,9 +96,6 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
           </View>
         </View>
       </View>
-      <View style={styles.proTag}>
-        <Text style={styles.proText}>PRO</Text>
-      </View>
     </View>
   );
 };
@@ -144,19 +141,6 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: 'bold',
     marginBottom: 4,
-  },
-  proTag: {
-    position: 'absolute',
-    top: '6%', // Adjust this value to move the tag up or down
-    right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: 'red', // Gold color
-    paddingHorizontal: 40,
-    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
-  },
-  proText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 18,
   },
   drivers: {
     flexDirection: 'row',
