@@ -23,8 +23,7 @@ const WidgetInstructionModal: React.FC<WidgetInstructionModalProps> = ({
 }) => {
   const handleVideoPress = () => {
     // You can replace this with your actual video URL
-    const videoUrl =
-      'https://www.youtube.com/watch?v=your-widget-tutorial-video';
+    const videoUrl = 'https://www.youtube.com/shorts/_RlGUKyiSuc';
     Linking.openURL(videoUrl).catch(err =>
       console.error('Failed to open video:', err)
     );

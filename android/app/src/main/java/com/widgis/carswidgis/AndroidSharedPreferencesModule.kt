@@ -18,8 +18,13 @@ class AndroidSharedPreferencesModule(reactContext: ReactApplicationContext) : Re
     @ReactMethod
     fun setBoolean(key: String, value: Boolean, promise: Promise) {
         try {
-            prefs.edit().putBoolean(key, value).apply()
-            promise.resolve(null)
+            // Use commit() instead of apply() for synchronous operation
+            val success = prefs.edit().putBoolean(key, value).commit()
+            if (success) {
+                promise.resolve(null)
+            } else {
+                promise.reject("SET_BOOLEAN_ERROR", "Failed to commit boolean value")
+            }
         } catch (e: Exception) {
             promise.reject("SET_BOOLEAN_ERROR", e.message, e)
         }
@@ -38,8 +43,13 @@ class AndroidSharedPreferencesModule(reactContext: ReactApplicationContext) : Re
     @ReactMethod
     fun setString(key: String, value: String, promise: Promise) {
         try {
-            prefs.edit().putString(key, value).apply()
-            promise.resolve(null)
+            // Use commit() instead of apply() for synchronous operation
+            val success = prefs.edit().putString(key, value).commit()
+            if (success) {
+                promise.resolve(null)
+            } else {
+                promise.reject("SET_STRING_ERROR", "Failed to commit string value")
+            }
         } catch (e: Exception) {
             promise.reject("SET_STRING_ERROR", e.message, e)
         }

@@ -58,12 +58,12 @@ const styles = StyleSheet.create({
   divider: {
     width: '50%',
     height: 3,
-    backgroundColor: '#FF4D4D',
+    backgroundColor: 'gold',
     marginVertical: 15,
     borderRadius: 2,
   },
   driverName: {
-    color: '#FF4D4D',
+    color: 'gold',
     fontSize: 18,
     fontWeight: '600',
     letterSpacing: 0.5,

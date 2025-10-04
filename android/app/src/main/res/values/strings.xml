@@ -2,13 +2,13 @@
     <string name="app_name">Airbox</string>
     
     <!-- Widget Descriptions -->
-    <string name="driver_widget_description">F1 Driver Stats - Shows driver information, position, points, and achievements</string>
-    <string name="team_widget_description">F1 Team Stats - Shows team information, drivers, position, points, and achievements</string>
-    <string name="legend_widget_description">F1 Legend Driver - Shows legendary driver stats with ULTRA badge</string>
-    <string name="legend_team_widget_description">F1 Legend Team - Shows legendary team stats with ULTRA badge</string>
-    <string name="quote_widget_description">F1 Quote - Shows inspirational quotes from F1 drivers</string>
-    <string name="countdown_widget_description">Race Countdown - Shows next race information with countdown timer</string>
-    <string name="image_widget_description">F1 Image - Shows beautiful F1 circuit and car images</string>
+    <string name="driver_widget_description">Driver - Shows driver information, position, points, and achievements</string>
+    <string name="team_widget_description">Team - Shows team information, drivers, position, points, and achievements</string>
+    <string name="legend_widget_description">Legend Driver - Shows legendary driver stats with ULTRA badge</string>
+    <string name="legend_team_widget_description">Legend Team - Shows legendary team stats with ULTRA badge</string>
+    <string name="quote_widget_description">Quote - Shows inspirational quotes from F1 drivers</string>
+    <string name="countdown_widget_description">Countdown - Shows next race information with countdown timer</string>
+    <string name="image_widget_description">Image - Shows beautiful F1 images</string>
     <string name="race_schedule_widget_description">Race Schedule - Shows upcoming race sessions and schedule</string>
     
     <!-- Widget Content -->

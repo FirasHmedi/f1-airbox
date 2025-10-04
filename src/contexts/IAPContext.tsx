@@ -18,6 +18,7 @@ import {
   validatePurchaseData,
   verifyPurchaseWithFirebase,
 } from '../utils/secureStorage';
+import { updateWidgetsOnSubscriptionChange } from '../utils/subscriptionWidgetUpdater';
 import { getTrialStatus } from '../utils/trialManager';
 import { forceUpdateWidgetsAlternative } from '../utils/widgetUpdater';
 
@@ -165,39 +166,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             setCustomKey('pro_user', true);
             setCustomKey('purchase_date', new Date().toISOString());
             logEvent('IAP: Purchase successful');
-            // Sync subscription status immediately after successful purchase
-            await syncSubscriptionStatus(true);
+
+            // Use the dedicated function to update widgets when subscription changes FIRST
+            await updateWidgetsOnSubscriptionChange(true, 'purchase');
+
+            // THEN check pro status to update context state
             await checkProStatus();
-
-            // Add a small delay to ensure SharedPreferences is updated before widget update
-            await new Promise<void>(resolve => setTimeout(resolve, 500));
-
-            // Force update widgets to reflect the change
-            forceUpdateWidgets();
-            forceUpdateWidgetsAlternative();
-            // Also trigger immediate widget update
-            await triggerImmediateWidgetUpdate();
-
-            // Additional immediate update with shorter delay
-            setTimeout(async () => {
-              await triggerImmediateWidgetUpdate();
-            }, 100);
-
-            // Final update after longer delay to ensure all widgets are updated
-            setTimeout(async () => {
-              await triggerImmediateWidgetUpdate();
-            }, 1000);
-
-            // Add an additional delayed update to ensure widgets get the latest status
-            setTimeout(() => {
-              triggerImmediateWidgetUpdate()
-                .then(() => {
-                  console.log('Delayed widget update completed');
-                })
-                .catch(error => {
-                  console.warn('Delayed widget update failed:', error);
-                });
-            }, 1000);
           } else {
             throw new Error('Failed to store purchase data');
           }
@@ -238,29 +212,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             setCustomKey('pro_user', true);
             setCustomKey('purchase_restored', true);
             logEvent('IAP: Restore successful');
-            // Sync subscription status immediately after successful restore
-            await syncSubscriptionStatus(true);
+
+            // Use the dedicated function to update widgets when subscription changes FIRST
+            await updateWidgetsOnSubscriptionChange(true, 'restore');
+
+            // THEN check pro status to update context state
             await checkProStatus();
-
-            // Add a small delay to ensure SharedPreferences is updated before widget update
-            await new Promise<void>(resolve => setTimeout(resolve, 500));
-
-            // Force update widgets to reflect the change
-            forceUpdateWidgets();
-            forceUpdateWidgetsAlternative();
-            // Also trigger immediate widget update
-            await triggerImmediateWidgetUpdate();
-
-            // Add an additional delayed update to ensure widgets get the latest status
-            setTimeout(() => {
-              triggerImmediateWidgetUpdate()
-                .then(() => {
-                  console.log('Delayed widget update completed');
-                })
-                .catch(error => {
-                  console.warn('Delayed widget update failed:', error);
-                });
-            }, 1000);
           } else {
             throw new Error('Failed to store restored purchase data');
           }
@@ -307,15 +264,8 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       await clearTrialData();
       console.log('Trial data cleared');
 
-      // Sync subscription status when clearing pro data
-      await syncSubscriptionStatus(false);
-      console.log('Subscription status synced');
-
-      // Force update widgets to reflect the change
-      forceUpdateWidgets();
-      forceUpdateWidgetsAlternative();
-      // Also trigger immediate widget update
-      await triggerImmediateWidgetUpdate();
+      // Use the dedicated function to update widgets when subscription changes
+      await updateWidgetsOnSubscriptionChange(false, 'clear');
       console.log('Widgets updated');
 
       // IMPORTANT: Refresh pro status to update context state
@@ -390,10 +340,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Trigger immediate widget update using multiple methods
+  // Trigger immediate widget update using multiple methods (legacy function)
   const triggerImmediateWidgetUpdate = async (): Promise<void> => {
     if (Platform.OS === 'android') {
       try {
+        console.log('Starting immediate widget update...');
+
         // Method 1: Set a special flag that widgets check
         await androidSharedPreferences.setString(
           'immediate_widget_update',
@@ -417,42 +369,33 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         const { AndroidWidgetUpdater } = NativeModules;
 
         if (AndroidWidgetUpdater) {
-          // Try all methods at once
-          await Promise.all([
-            AndroidWidgetUpdater.forceUpdateAllWidgets(),
-            AndroidWidgetUpdater.sendWidgetUpdateBroadcast(),
-            AndroidWidgetUpdater.forceUpdateWidgetsOnSubscriptionChange(),
-          ]);
-          console.log('Immediate widget update triggered');
+          // Try all methods sequentially for better reliability
+          try {
+            await AndroidWidgetUpdater.forceUpdateWidgetsOnSubscriptionChange();
+            console.log('Subscription change update completed');
+          } catch (error) {
+            console.warn('Subscription change update failed:', error);
+          }
+
+          try {
+            await AndroidWidgetUpdater.forceUpdateAllWidgets();
+            console.log('Force update all widgets completed');
+          } catch (error) {
+            console.warn('Force update all widgets failed:', error);
+          }
+
+          try {
+            await AndroidWidgetUpdater.sendWidgetUpdateBroadcast();
+            console.log('Widget update broadcast sent');
+          } catch (error) {
+            console.warn('Widget update broadcast failed:', error);
+          }
         }
 
         // Method 5: Use the alternative approach
         forceUpdateWidgetsAlternative();
 
-        // Method 6: Send multiple broadcast intents with delays
-        setTimeout(() => {
-          try {
-            const { NativeModules } = require('react-native');
-            const { AndroidWidgetUpdater } = NativeModules;
-            if (AndroidWidgetUpdater) {
-              AndroidWidgetUpdater.sendWidgetUpdateBroadcast();
-            }
-          } catch (error) {
-            console.warn('Delayed broadcast failed:', error);
-          }
-        }, 100);
-
-        setTimeout(() => {
-          try {
-            const { NativeModules } = require('react-native');
-            const { AndroidWidgetUpdater } = NativeModules;
-            if (AndroidWidgetUpdater) {
-              AndroidWidgetUpdater.forceUpdateAllWidgets();
-            }
-          } catch (error) {
-            console.warn('Delayed force update failed:', error);
-          }
-        }, 200);
+        console.log('Immediate widget update completed successfully');
       } catch (error) {
         console.warn('Failed to trigger immediate widget update:', error);
       }

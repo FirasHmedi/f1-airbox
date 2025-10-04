@@ -4,7 +4,7 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/ferrari"
+    android:previewImage="@drawable/prev_team"
     android:description="@string/team_widget_description"
     android:minWidth="280dp"
     android:minHeight="140dp"

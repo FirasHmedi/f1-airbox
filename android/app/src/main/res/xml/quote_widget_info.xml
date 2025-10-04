@@ -10,5 +10,5 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/legend_senna"
+    android:previewImage="@drawable/prev_quote"
     android:description="@string/quote_widget_description" />
