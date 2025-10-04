@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     top: '6%', // Adjust this value to move the tag up or down
     right: '-10%', // Adjust this value to move the tag left or right
     backgroundColor: 'red', // Gold color
-    paddingHorizontal: 30,
+    paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
   },
   proText: {

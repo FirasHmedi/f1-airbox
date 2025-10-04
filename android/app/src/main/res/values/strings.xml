@@ -1,15 +1,25 @@
 <resources>
     <string name="app_name">Airbox</string>
     
+    <!-- Widget Titles -->
+    <string name="driver_widget_title">1. Driver</string>
+    <string name="team_widget_title">2. Team</string>
+    <string name="legend_widget_title">4. Legend Driver</string>
+    <string name="legend_team_widget_title">5. Legend Team</string>
+    <string name="quote_widget_title">3. Quote</string>
+    <string name="countdown_widget_title">7. Race Countdown</string>
+    <string name="image_widget_title">8. Image</string>
+    <string name="race_schedule_widget_title">6. Race Schedule</string>
+    
     <!-- Widget Descriptions -->
-    <string name="driver_widget_description">Driver - Shows driver information, position, points, and achievements</string>
-    <string name="team_widget_description">Team - Shows team information, drivers, position, points, and achievements</string>
-    <string name="legend_widget_description">Legend Driver - Shows legendary driver stats with ULTRA badge</string>
-    <string name="legend_team_widget_description">Legend Team - Shows legendary team stats with ULTRA badge</string>
-    <string name="quote_widget_description">Quote - Shows inspirational quotes from F1 drivers</string>
-    <string name="countdown_widget_description">Countdown - Shows next race information with countdown timer</string>
-    <string name="image_widget_description">Image - Shows beautiful F1 images</string>
-    <string name="race_schedule_widget_description">Race Schedule - Shows upcoming race sessions and schedule</string>
+    <string name="driver_widget_description">Live driver standings, points, and achievements</string>
+    <string name="team_widget_description">Live team standings, drivers, and achievements</string>
+    <string name="legend_widget_description">Legendary driver stats</string>
+    <string name="legend_team_widget_description">Legendary team stats</string>
+    <string name="quote_widget_description">Inspirational quotes from F1 drivers</string>
+    <string name="countdown_widget_description">Next race countdown timer</string>
+    <string name="image_widget_description">Beautiful F1 images and wallpapers</string>
+    <string name="race_schedule_widget_description">Upcoming race sessions and schedule</string>
     
     <!-- Widget Content -->
     <string name="quote_text">Loading quote...</string>

@@ -39,7 +39,8 @@
         </activity>
 
         <receiver android:name=".DriverWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/driver_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -58,7 +59,8 @@
         </activity>
 
         <receiver android:name=".TeamWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/team_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -66,6 +68,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/team_widget_info" />
+        </receiver>
+
+        <receiver android:name=".QuoteWidget"
+            android:exported="true"
+            android:label="@string/quote_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quote_widget_info" />
         </receiver>
 
         <activity android:name=".LegendWidgetConfigureActivity"
@@ -77,7 +91,8 @@
         </activity>
 
         <receiver android:name=".LegendWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/legend_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -96,7 +111,8 @@
         </activity>
 
         <receiver android:name=".LegendTeamWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/legend_team_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -105,19 +121,9 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/legend_team_widget_info" />
         </receiver>
-
-        <receiver android:name=".QuoteWidget"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/quote_widget_info" />
-        </receiver>
         <receiver android:name=".RaceScheduleWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/race_schedule_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -127,7 +133,8 @@
                 android:resource="@xml/race_schedule_widget_info" />
         </receiver>
         <receiver android:name=".CountdownWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/countdown_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -138,7 +145,8 @@
         </receiver>
 
         <receiver android:name=".ImageWidget"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/image_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
