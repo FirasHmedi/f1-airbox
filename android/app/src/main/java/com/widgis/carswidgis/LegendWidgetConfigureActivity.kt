@@ -37,9 +37,6 @@ class LegendWidgetConfigureActivity : Activity() {
         // Set the result to CANCELED initially
         setResult(RESULT_CANCELED)
         
-        // Set the layout
-        setContentView(R.layout.legend_widget_configure)
-        
         // Find the widget id from the intent
         val intent = intent
         val extras = intent.extras
@@ -56,6 +53,19 @@ class LegendWidgetConfigureActivity : Activity() {
             return
         }
 
+        // Check subscription status first
+        val isProUser = checkSubscriptionStatus()
+        
+        if (!isProUser) {
+            // User doesn't have subscription, redirect to main app
+            redirectToMainApp()
+            return
+        }
+
+        // User has subscription, proceed with configuration
+        // Set the layout
+        setContentView(R.layout.legend_widget_configure)
+        
         // Initialize SharedPreferences
         prefs = getSharedPreferences("LegendWidgetPrefs", Context.MODE_PRIVATE)
 
@@ -127,6 +137,39 @@ class LegendWidgetConfigureActivity : Activity() {
         resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         setResult(RESULT_OK, resultValue)
         finish()
+    }
+
+    private fun checkSubscriptionStatus(): Boolean {
+        // Check subscription status from SharedPreferences
+        val prefs = getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        return prefs.getBoolean("isProUser", false)
+    }
+
+    private fun redirectToMainApp() {
+        // Show native Android dialog for subscription required
+        showSubscriptionRequiredDialog()
+    }
+
+    private fun showSubscriptionRequiredDialog() {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Premium Feature")
+        builder.setMessage("The F1 Legends widget is a premium feature. Upgrade to Pro to access all F1 widgets and unlock the full experience.")
+        
+        builder.setPositiveButton("Upgrade to Pro") { _, _ ->
+            // Navigate to main app settings
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            intent.putExtra("open_settings", true)
+            startActivity(intent)
+            finish()
+        }
+        
+        builder.setNegativeButton("Maybe Later") { _, _ ->
+            finish()
+        }
+        
+        builder.setCancelable(false)
+        builder.show()
     }
     
 }

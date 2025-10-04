@@ -10,7 +10,15 @@ import { useIAP } from '../contexts/IAPContext';
 import { validatePurchaseData } from '../utils/secureStorage';
 
 const IAPDebugCard: React.FC = () => {
-  const { connected, isProUser, isLoading, error, restorePurchases } = useIAP();
+  const {
+    connected,
+    isProUser,
+    isLoading,
+    error,
+    restorePurchases,
+    purchaseProVersion,
+    clearProData,
+  } = useIAP();
 
   const [integrityStatus, setIntegrityStatus] = useState<{
     isValid: boolean;
@@ -138,15 +146,37 @@ const IAPDebugCard: React.FC = () => {
         </Text>
       </View>
 
-      <TouchableOpacity
-        style={styles.restoreButton}
-        onPress={restorePurchases}
-        disabled={isLoading}
-      >
-        <Text style={styles.restoreButtonText}>
-          {isLoading ? 'Restoring...' : 'Test Restore Purchases'}
-        </Text>
-      </TouchableOpacity>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={[styles.button, styles.restoreButton]}
+          onPress={restorePurchases}
+          disabled={isLoading}
+        >
+          <Text style={styles.buttonText}>
+            {isLoading ? 'Restoring...' : 'Test Restore Purchases'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.purchaseButton]}
+          onPress={purchaseProVersion}
+          disabled={isLoading || isProUser}
+        >
+          <Text style={styles.buttonText}>
+            {isLoading ? 'Processing...' : 'Test Purchase Pro'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.clearButton]}
+          onPress={clearProData}
+          disabled={isLoading || !isProUser}
+        >
+          <Text style={styles.buttonText}>
+            {isLoading ? 'Clearing...' : 'Clear Pro Data'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -217,18 +247,30 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     textAlign: 'center',
   },
-  restoreButton: {
+  buttonContainer: {
     marginTop: 15,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: '#FF4D4D',
-    borderRadius: 8,
+    gap: 10,
   },
-  restoreButtonText: {
+  button: {
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  buttonText: {
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
     textAlign: 'center',
+  },
+  restoreButton: {
+    backgroundColor: '#4CAF50',
+  },
+  purchaseButton: {
+    backgroundColor: '#FF4D4D',
+  },
+  clearButton: {
+    backgroundColor: '#FF9800',
   },
 });
 

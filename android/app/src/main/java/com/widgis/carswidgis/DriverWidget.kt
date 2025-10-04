@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.util.Log
 import android.widget.RemoteViews
 import com.widgis.carswidgis.R
@@ -59,14 +58,6 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // Check subscription status first
-        val isProUser = checkSubscriptionStatus(context)
-        
-        if (!isProUser) {
-            // Show premium prompt layout
-            showPremiumPrompt(context, appWidgetManager, appWidgetId)
-            return
-        }
 
         // Get widget size
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -142,52 +133,7 @@ class DriverWidget : AppWidgetProvider() {
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun checkSubscriptionStatus(context: Context): Boolean {
-        // Check subscription status from SharedPreferences
-        // This should be set by the React Native app when subscription status changes
-        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
-        val isProUser = prefs.getBoolean("isProUser", false)
-        
-        // Also check for subscription change flags to force refresh
-        val subscriptionChanged = prefs.getString("widget_subscription_changed", "")
-        val forceRefresh = prefs.getString("widget_force_refresh", "")
-        val immediateUpdate = prefs.getString("immediate_widget_update", "")
-        
-        // Log subscription status for debugging
-        android.util.Log.d("DriverWidget", "Subscription status check: isProUser = $isProUser")
-        android.util.Log.d("DriverWidget", "Subscription flags - changed: $subscriptionChanged, force: $forceRefresh, immediate: $immediateUpdate")
-        
-        // If we have subscription change flags, log them but don't change the logic
-        // The widget should always respect the current subscription status
-        return isProUser
-    }
 
-    private fun showPremiumPrompt(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int
-    ) {
-        val views = RemoteViews(context.packageName, R.layout.driver_widget_premium)
-        
-        // Set premium prompt text
-        views.setTextViewText(R.id.premiumTitle, "DRIVER STATISTICS")
-        views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
-        views.setTextViewText(R.id.premiumDescription, "Unlock detailed driver statistics, performance data, and real-time standings")
-        views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
-        
-        // Set up click intent to open the app to Pro screen
-        val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)
-        intent.putExtra("navigateTo", "Pro")
-        val pendingIntent = android.app.PendingIntent.getActivity(
-            context,
-            appWidgetId,
-            intent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.upgradeButton, pendingIntent)
-        
-        appWidgetManager.updateAppWidget(appWidgetId, views)
-    }
     
     override fun onAppWidgetOptionsChanged(
         context: Context,
