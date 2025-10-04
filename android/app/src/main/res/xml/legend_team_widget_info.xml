@@ -10,6 +10,6 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/legend_ferrari"
+    android:previewImage="@drawable/prev_legend_t"
     android:description="@string/legend_team_widget_description"
     android:configure="com.widgis.carswidgis.LegendTeamWidgetConfigureActivity" />

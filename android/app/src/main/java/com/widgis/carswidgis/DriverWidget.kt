@@ -148,9 +148,17 @@ class DriverWidget : AppWidgetProvider() {
         val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
         val isProUser = prefs.getBoolean("isProUser", false)
         
+        // Also check for subscription change flags to force refresh
+        val subscriptionChanged = prefs.getString("widget_subscription_changed", "")
+        val forceRefresh = prefs.getString("widget_force_refresh", "")
+        val immediateUpdate = prefs.getString("immediate_widget_update", "")
+        
         // Log subscription status for debugging
         android.util.Log.d("DriverWidget", "Subscription status check: isProUser = $isProUser")
+        android.util.Log.d("DriverWidget", "Subscription flags - changed: $subscriptionChanged, force: $forceRefresh, immediate: $immediateUpdate")
         
+        // If we have subscription change flags, log them but don't change the logic
+        // The widget should always respect the current subscription status
         return isProUser
     }
 

@@ -10,5 +10,5 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/singapore"
+    android:previewImage="@drawable/prev_race"
     android:description="@string/race_schedule_widget_description" />

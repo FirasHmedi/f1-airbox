@@ -14,6 +14,6 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/charles"
+    android:previewImage="@drawable/prev_driver"
     android:description="@string/driver_widget_description"
     android:configure="com.widgis.carswidgis.DriverWidgetConfigureActivity" />
