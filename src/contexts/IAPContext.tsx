@@ -1,9 +1,20 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Platform } from 'react-native';
 import {
+  finishTransaction,
   getAvailablePurchases,
   initConnection,
+  purchaseErrorListener,
+  purchaseUpdatedListener,
   requestPurchase,
+  type Purchase,
+  type PurchaseError,
 } from 'react-native-iap';
 import {
   androidSharedPreferences,
@@ -53,6 +64,88 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
   const [error, setError] = useState<string | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
+  // Refs to store event listener subscriptions
+  const purchaseUpdateSubscription = useRef<any>(null);
+  const purchaseErrorSubscription = useRef<any>(null);
+  const pendingPurchaseResolve = useRef<((value: Purchase) => void) | null>(
+    null
+  );
+  const pendingPurchaseReject = useRef<((error: Error) => void) | null>(null);
+
+  // Setup event listeners for purchase updates and errors
+  const setupEventListeners = (): void => {
+    console.log('IAP: Setting up event listeners...');
+
+    // Purchase update listener
+    purchaseUpdateSubscription.current = purchaseUpdatedListener(
+      async (purchase: Purchase) => {
+        console.log('IAP: Purchase update received:', purchase);
+
+        try {
+          // Finish the transaction first
+          await finishTransaction({ purchase, isConsumable: false });
+          console.log('IAP: Transaction finished successfully');
+
+          // Resolve pending purchase if there is one
+          if (pendingPurchaseResolve.current) {
+            pendingPurchaseResolve.current(purchase);
+            pendingPurchaseResolve.current = null;
+            pendingPurchaseReject.current = null;
+          }
+        } catch (error) {
+          console.error('IAP: Error finishing transaction:', error);
+          if (pendingPurchaseReject.current) {
+            pendingPurchaseReject.current(
+              error instanceof Error ? error : new Error(String(error))
+            );
+            pendingPurchaseResolve.current = null;
+            pendingPurchaseReject.current = null;
+          }
+        }
+      }
+    );
+
+    // Purchase error listener
+    purchaseErrorSubscription.current = purchaseErrorListener(
+      (error: PurchaseError) => {
+        console.error('IAP: Purchase error received:', error);
+
+        // Reject pending purchase if there is one
+        if (pendingPurchaseReject.current) {
+          pendingPurchaseReject.current(new Error(error.message));
+          pendingPurchaseResolve.current = null;
+          pendingPurchaseReject.current = null;
+        }
+      }
+    );
+
+    console.log('IAP: Event listeners set up successfully');
+  };
+
+  // Cleanup event listeners
+  const cleanupEventListeners = (): void => {
+    console.log('IAP: Cleaning up event listeners...');
+
+    if (purchaseUpdateSubscription.current) {
+      purchaseUpdateSubscription.current.remove();
+      purchaseUpdateSubscription.current = null;
+    }
+
+    if (purchaseErrorSubscription.current) {
+      purchaseErrorSubscription.current.remove();
+      purchaseErrorSubscription.current = null;
+    }
+
+    // Clear any pending purchase promises
+    if (pendingPurchaseReject.current) {
+      pendingPurchaseReject.current(new Error('IAP context unmounted'));
+      pendingPurchaseResolve.current = null;
+      pendingPurchaseReject.current = null;
+    }
+
+    console.log('IAP: Event listeners cleaned up');
+  };
+
   // Initialize IAP connection
   const initializeIAP = async (): Promise<void> => {
     if (isInitialized) return;
@@ -73,7 +166,14 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         setConnected(true);
         setCustomKey('iap_connected', true);
         logEvent('IAP: Connection successful');
-        console.log('IAP: Connection successful, checking pro status...');
+        console.log(
+          'IAP: Connection successful, setting up event listeners...'
+        );
+
+        // Setup event listeners after successful connection
+        setupEventListeners();
+
+        console.log('IAP: Checking pro status...');
         await checkProStatus();
 
         // Auto-restore purchases silently
@@ -141,77 +241,116 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Purchase pro version
+  // Purchase pro version (event-based)
   const purchaseProVersion = async (): Promise<void> => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      logEvent('IAP: Starting purchase');
+    return new Promise(async (resolve, reject) => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        logEvent('IAP: Starting purchase');
 
-      console.log(
-        'IAP: Requesting purchase for product:',
-        ANDROID_PRODUCT_IDS.PRO_VERSION
-      );
-      console.log('IAP: Connected status:', connected);
-      console.log('IAP: Platform:', Platform.OS);
+        console.log(
+          'IAP: Requesting purchase for product:',
+          ANDROID_PRODUCT_IDS.PRO_VERSION
+        );
+        console.log('IAP: Connected status:', connected);
+        console.log('IAP: Platform:', Platform.OS);
 
-      const result = await requestPurchase({
-        request: {
-          android: {
-            skus: [ANDROID_PRODUCT_IDS.PRO_VERSION],
-          },
-        },
-        type: 'in-app',
-      });
+        // Set up promise resolvers for event-based purchase
+        pendingPurchaseResolve.current = async (purchase: Purchase) => {
+          try {
+            console.log('IAP: Processing successful purchase:', purchase);
 
-      console.log('IAP: Purchase result received:', result);
-      console.log('IAP: Result type:', typeof result);
-      console.log('IAP: Is array:', Array.isArray(result));
+            if (purchase.purchaseToken) {
+              console.log('IAP: Purchase token:', purchase.purchaseToken);
+              const success = await storePurchaseData(purchase.purchaseToken);
+              if (success) {
+                setCustomKey('pro_user', true);
+                setCustomKey('purchase_date', new Date().toISOString());
+                logEvent('IAP: Purchase successful');
 
-      // Handle both single purchase and array of purchases
-      let purchases = Array.isArray(result) ? result : [result];
-      console.log('IAP: Processed purchases:', purchases);
-      console.log('IAP: Number of purchases:', purchases.length);
+                // Use the dedicated function to update widgets when subscription changes FIRST
+                await updateWidgetsOnSubscriptionChange(true, 'purchase');
 
-      if (purchases && purchases.length > 0) {
-        const purchase = purchases[0];
-        console.log('IAP: Purchase object:', purchase);
+                // THEN check pro status to update context state
+                await checkProStatus();
 
-        if (purchase && purchase.purchaseToken) {
-          console.log('IAP: Purchase token:', purchase.purchaseToken);
-          const success = await storePurchaseData(purchase.purchaseToken);
-          if (success) {
-            setCustomKey('pro_user', true);
-            setCustomKey('purchase_date', new Date().toISOString());
-            logEvent('IAP: Purchase successful');
-
-            // Use the dedicated function to update widgets when subscription changes FIRST
-            await updateWidgetsOnSubscriptionChange(true, 'purchase');
-
-            // THEN check pro status to update context state
-            await checkProStatus();
-          } else {
-            throw new Error('Failed to store purchase data');
+                resolve();
+              } else {
+                throw new Error('Failed to store purchase data');
+              }
+            } else {
+              throw new Error('No purchase token received');
+            }
+          } catch (error) {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error';
+            console.error('IAP: Error processing purchase:', error);
+            setError(errorMessage);
+            setCustomKey('pro_user', false);
+            recordError(
+              error instanceof Error ? error : new Error(errorMessage)
+            );
+            logEvent(`IAP: Purchase processing failed - ${errorMessage}`);
+            reject(error);
+          } finally {
+            setIsLoading(false);
           }
-        } else {
-          throw new Error('No purchase token received');
-        }
-      } else {
-        console.log('IAP: No valid purchase data received');
-        console.log('IAP: Result was:', result);
-        throw new Error('No purchase data received');
+        };
+
+        pendingPurchaseReject.current = (error: Error) => {
+          console.error('IAP: Purchase rejected:', error);
+          setError(error.message);
+          setCustomKey('pro_user', false);
+          recordError(error);
+          logEvent(`IAP: Purchase failed - ${error.message}`);
+          setIsLoading(false);
+          reject(error);
+        };
+
+        // Request the purchase (this triggers the event listeners)
+        await requestPurchase({
+          request: {
+            android: {
+              skus: [ANDROID_PRODUCT_IDS.PRO_VERSION],
+            },
+          },
+          type: 'in-app',
+        });
+
+        console.log('IAP: Purchase request sent, waiting for event...');
+
+        // Set a timeout to prevent hanging
+        setTimeout(() => {
+          if (pendingPurchaseResolve.current || pendingPurchaseReject.current) {
+            const timeoutError = new Error(
+              'Purchase timeout - no response received'
+            );
+            console.error('IAP: Purchase timeout');
+            setError(timeoutError.message);
+            setCustomKey('pro_user', false);
+            recordError(timeoutError);
+            logEvent('IAP: Purchase timeout');
+            setIsLoading(false);
+
+            // Clear pending state
+            pendingPurchaseResolve.current = null;
+            pendingPurchaseReject.current = null;
+            reject(timeoutError);
+          }
+        }, 60000); // 60 second timeout
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Unknown error';
+        console.error('IAP: Purchase request error:', err);
+        setError(errorMessage);
+        setCustomKey('pro_user', false);
+        recordError(err instanceof Error ? err : new Error(errorMessage));
+        logEvent(`IAP: Purchase request failed - ${errorMessage}`);
+        setIsLoading(false);
+        reject(err);
       }
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      console.error('IAP: Purchase error:', err);
-      setError(errorMessage);
-      setCustomKey('pro_user', false);
-      recordError(err instanceof Error ? err : new Error(errorMessage));
-      logEvent(`IAP: Purchase failed - ${errorMessage}`);
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   // Restore purchases
@@ -421,6 +560,11 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
   // Initialize IAP on mount
   useEffect(() => {
     initializeIAP();
+
+    // Cleanup on unmount
+    return () => {
+      cleanupEventListeners();
+    };
   }, []);
 
   const value: IAPContextType = {
