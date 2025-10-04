@@ -17,9 +17,6 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
       <View style={styles.divider} />
 
       <Text style={styles.driverName}>— {driverName}</Text>
-      <View style={styles.proTag}>
-        <Text style={styles.proText}>PRO</Text>
-      </View>
     </View>
   );
 };
@@ -28,43 +25,31 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: 'transparent',
     borderRadius: 20,
-    padding: 25,
+    padding: 20, // 25 * 0.8 = 20
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 5,
     overflow: 'hidden',
-  },
-  proTag: {
-    position: 'absolute',
-    top: '6%', // Adjust this value to move the tag up or down
-    right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: 'red', // Gold color
-    paddingHorizontal: 30,
-    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
-  },
-  proText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 18,
+    minHeight: 120, // Add minimum height to maintain card structure
   },
   text: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: 16, // 20 * 0.8 = 16
     fontStyle: 'italic',
     textAlign: 'center',
-    lineHeight: 28,
-    marginBottom: 15,
+    lineHeight: 22, // 28 * 0.8 = 22.4, rounded to 22
+    marginBottom: 12, // 15 * 0.8 = 12
   },
   divider: {
     width: '50%',
-    height: 3,
+    height: 2, // 3 * 0.8 = 2.4, rounded to 2
     backgroundColor: 'gold',
-    marginVertical: 15,
+    marginVertical: 12, // 15 * 0.8 = 12
     borderRadius: 2,
   },
   driverName: {
     color: 'gold',
-    fontSize: 18,
+    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
     fontWeight: '600',
     letterSpacing: 0.5,
   },

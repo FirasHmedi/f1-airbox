@@ -25,7 +25,6 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
-import TrialCounter from '../components/TrialCounter';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
@@ -77,8 +76,14 @@ const HomeScreen = () => {
   const navigation = useNavigation();
 
   // Initialize IAP service
-  const { initializeIAP, isProUser, refreshProStatus, refreshTrialStatus } =
-    useIAP();
+  const {
+    initializeIAP,
+    isProUser,
+    refreshProStatus,
+    purchaseProVersion,
+    restorePurchases,
+    isLoading,
+  } = useIAP();
 
   // User preferences context
   const { userSelections } = useUserPreferences();
@@ -88,8 +93,7 @@ const HomeScreen = () => {
     useCallback(() => {
       console.log('HomeScreen: Refreshing pro status on focus');
       refreshProStatus();
-      refreshTrialStatus();
-    }, [refreshProStatus, refreshTrialStatus])
+    }, [refreshProStatus])
   );
 
   // Refresh pro status on component mount
@@ -97,9 +101,20 @@ const HomeScreen = () => {
     refreshProStatus();
   }, [refreshProStatus]);
 
-  const handleProButtonPress = () => {
-    // Navigate to Settings page where Pro content is now located
-    navigation.navigate('Settings' as never);
+  const handleProButtonPress = async () => {
+    try {
+      await purchaseProVersion();
+    } catch (error) {
+      console.error('Purchase failed:', error);
+    }
+  };
+
+  const handleRestorePress = async () => {
+    try {
+      await restorePurchases();
+    } catch (error) {
+      console.error('Restore failed:', error);
+    }
   };
 
   const handleWidgetInstructionPress = () => {
@@ -245,37 +260,9 @@ const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header Section with Gradient Effect */}
-        <Animated.View
-          style={[
-            styles.header,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
-          {/* Pro Button below title */}
-          <View style={styles.proButtonContainer}>
-            <ProButton onPress={handleProButtonPress} variant="home" />
-          </View>
-
-          {/* Trial Counter below Pro Button */}
-          <TrialCounter
-            onTrialStart={async () => {
-              console.log('Trial started!');
-              await refreshTrialStatus();
-            }}
-            onTrialExpired={async () => {
-              console.log('Trial expired!');
-              await refreshTrialStatus();
-            }}
-          />
-        </Animated.View>
-
-        {/* Our Widgets Title */}
+        {/* Widgets Title at the top */}
         <View style={styles.widgetsTitleContainer}>
-          <Text style={styles.widgetsTitle}>Our Widgets</Text>
+          <Text style={styles.widgetsTitle}>Widgets</Text>
         </View>
 
         {/* Widget Instructions Section */}
@@ -298,10 +285,34 @@ const HomeScreen = () => {
                 <Text style={styles.widgetInstructionButtonTitle}>
                   How to Add Widgets
                 </Text>
+                <Text style={styles.widgetInstructionButtonSubtitle}>
+                  Step-by-step guide with video tutorial
+                </Text>
               </View>
               <Text style={styles.widgetInstructionButtonArrow}>→</Text>
             </View>
           </TouchableOpacity>
+        </Animated.View>
+
+        {/* Unlock and Restore Buttons */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }],
+            },
+          ]}
+        >
+          <View style={styles.proButtonContainer}>
+            <ProButton
+              onPress={handleProButtonPress}
+              variant="home"
+              isLoading={isLoading}
+              onRestorePress={handleRestorePress}
+              showRestoreButton={!isProUser}
+            />
+          </View>
         </Animated.View>
 
         {/* Race Information Section */}
@@ -545,7 +556,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   section: {
-    marginBottom: 40,
+    marginBottom: 20,
     paddingHorizontal: 15,
   },
   sectionHeader: {
@@ -553,7 +564,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
     backgroundColor: '#1a1a1a',
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 15,
     borderRadius: 12,
     borderLeftWidth: 4,
@@ -565,7 +576,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: 'bold',
     letterSpacing: 1.5,
     flex: 1,
@@ -607,12 +618,13 @@ const styles = StyleSheet.create({
   },
   widgetsTitleContainer: {
     alignItems: 'center',
-    marginBottom: 20,
     paddingHorizontal: 20,
+    paddingTop: 20,
+    marginBottom: 30,
   },
   widgetsTitle: {
     color: '#FFFFFF',
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
     letterSpacing: 2,
     textAlign: 'center',

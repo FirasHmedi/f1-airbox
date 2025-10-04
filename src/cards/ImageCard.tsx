@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     overflow: 'hidden',
-    height: 240,
+    height: 192, // 240 * 0.8 = 192
     borderWidth: 1,
     borderColor: '#2a2a2a',
   },

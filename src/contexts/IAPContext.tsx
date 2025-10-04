@@ -19,7 +19,6 @@ import {
   verifyPurchaseWithFirebase,
 } from '../utils/secureStorage';
 import { updateWidgetsOnSubscriptionChange } from '../utils/subscriptionWidgetUpdater';
-import { getTrialStatus } from '../utils/trialManager';
 import { forceUpdateWidgetsAlternative } from '../utils/widgetUpdater';
 
 // Product IDs
@@ -39,7 +38,6 @@ interface IAPContextType {
   checkProStatus: () => Promise<boolean>;
   refreshProStatus: () => Promise<void>;
   clearProData: () => Promise<void>;
-  refreshTrialStatus: () => Promise<void>;
 }
 
 // Create Context
@@ -64,26 +62,38 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setError(null);
       logEvent('IAP: Initializing connection');
 
+      console.log('IAP: Starting initialization...');
+      console.log('IAP: Platform:', Platform.OS);
+      console.log('IAP: Product ID:', ANDROID_PRODUCT_IDS.PRO_VERSION);
+
       const result = await initConnection();
+      console.log('IAP: Init connection result:', result);
+
       if (result) {
         setConnected(true);
         setCustomKey('iap_connected', true);
         logEvent('IAP: Connection successful');
+        console.log('IAP: Connection successful, checking pro status...');
         await checkProStatus();
+
         // Auto-restore purchases silently
         try {
+          console.log('IAP: Attempting auto-restore...');
           await restorePurchases();
         } catch (restoreError) {
           // Silent fail for new users
+          console.log('IAP: Auto-restore failed (new user):', restoreError);
           logEvent('IAP: Auto-restore failed (new user)');
         }
       } else {
         setConnected(false);
         setCustomKey('iap_connected', false);
         logEvent('IAP: Connection failed');
+        console.log('IAP: Connection failed');
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      console.error('IAP: Initialization error:', err);
       setError(errorMessage);
       setConnected(false);
       setCustomKey('iap_connected', false);
@@ -95,20 +105,14 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Check pro status from secure storage and trial
+  // Check pro status from secure storage
   const checkProStatus = async (): Promise<boolean> => {
     try {
       const proStatus = await secureIsProUser();
       console.log('checkProStatus: proStatus =', proStatus);
 
-      // Check if user has active trial
-      const trialStatus = await getTrialStatus();
-      const hasActiveTrial = trialStatus.isTrialActive;
-      console.log('checkProStatus: trialStatus =', trialStatus);
-      console.log('checkProStatus: hasActiveTrial =', hasActiveTrial);
-
-      // User is considered pro if they have purchased OR have active trial
-      const isPro = proStatus || hasActiveTrial;
+      // User is considered pro only if they have purchased
+      const isPro = proStatus;
       console.log('checkProStatus: final isPro =', isPro);
       setIsProUser(isPro);
 
@@ -129,11 +133,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
 
-      // Log trial status
-      if (hasActiveTrial && !proStatus) {
-        logEvent('IAP: User has active trial');
-      }
-
       return isPro;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
@@ -149,6 +148,26 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setError(null);
       logEvent('IAP: Starting purchase');
 
+      console.log(
+        'IAP: Requesting purchase for product:',
+        ANDROID_PRODUCT_IDS.PRO_VERSION
+      );
+      console.log('IAP: Connected status:', connected);
+      console.log('IAP: Platform:', Platform.OS);
+
+      // Check if running on emulator
+      if (Platform.OS === 'android') {
+        console.log(
+          'IAP: WARNING - In-App Purchases do not work on Android emulators!'
+        );
+        console.log(
+          'IAP: Please test on a real Android device for IAP functionality.'
+        );
+        throw new Error(
+          'In-App Purchases are not supported on Android emulators. Please test on a real device.'
+        );
+      }
+
       const result = await requestPurchase({
         request: {
           android: {
@@ -158,9 +177,21 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         type: 'in-app',
       });
 
-      if (result && Array.isArray(result) && result.length > 0) {
-        const purchase = result[0];
-        if (purchase.purchaseToken) {
+      console.log('IAP: Purchase result received:', result);
+      console.log('IAP: Result type:', typeof result);
+      console.log('IAP: Is array:', Array.isArray(result));
+
+      // Handle both single purchase and array of purchases
+      let purchases = Array.isArray(result) ? result : [result];
+      console.log('IAP: Processed purchases:', purchases);
+      console.log('IAP: Number of purchases:', purchases.length);
+
+      if (purchases && purchases.length > 0) {
+        const purchase = purchases[0];
+        console.log('IAP: Purchase object:', purchase);
+
+        if (purchase && purchase.purchaseToken) {
+          console.log('IAP: Purchase token:', purchase.purchaseToken);
           const success = await storePurchaseData(purchase.purchaseToken);
           if (success) {
             setCustomKey('pro_user', true);
@@ -179,10 +210,13 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           throw new Error('No purchase token received');
         }
       } else {
+        console.log('IAP: No valid purchase data received');
+        console.log('IAP: Result was:', result);
         throw new Error('No purchase data received');
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      console.error('IAP: Purchase error:', err);
       setError(errorMessage);
       setCustomKey('pro_user', false);
       recordError(err instanceof Error ? err : new Error(errorMessage));
@@ -258,11 +292,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setCustomKey('purchase_date', '');
       setCustomKey('purchase_restored', false);
       console.log('Custom keys cleared');
-
-      // Also clear trial data
-      const { clearTrialData } = await import('../utils/trialManager');
-      await clearTrialData();
-      console.log('Trial data cleared');
 
       // Use the dedicated function to update widgets when subscription changes
       await updateWidgetsOnSubscriptionChange(false, 'clear');
@@ -402,16 +431,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Refresh trial status
-  const refreshTrialStatus = async (): Promise<void> => {
-    try {
-      await checkProStatus();
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      console.error('Error refreshing trial status:', errorMessage);
-    }
-  };
-
   // Initialize IAP on mount
   useEffect(() => {
     initializeIAP();
@@ -428,7 +447,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     checkProStatus,
     refreshProStatus,
     clearProData,
-    refreshTrialStatus,
   };
 
   return <IAPContext.Provider value={value}>{children}</IAPContext.Provider>;

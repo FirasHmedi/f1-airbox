@@ -277,13 +277,11 @@ const styles = StyleSheet.create({
   headerBackground: {
     justifyContent: 'flex-start',
     paddingHorizontal: 40,
-    paddingTop: 50,
+    paddingTop: 20,
     paddingBottom: 8,
     backgroundColor: '#1a1a1a',
   },
-  headerContent: {
-    paddingTop: 10,
-  },
+  headerContent: {},
   headerText: {
     fontSize: 22,
     fontWeight: 'bold',

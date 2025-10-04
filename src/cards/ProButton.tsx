@@ -1,19 +1,45 @@
-import React, { useCallback } from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useIAP } from '../contexts/IAPContext';
+import {
+  getCurrentPrice,
+  getFormattedPrice,
+} from '../services/firebasePricingService';
 
 interface ProButtonProps {
   onPress?: () => void;
   style?: any;
   variant?: 'home' | 'pro'; // Different styles for home vs pro page
+  isLoading?: boolean;
+  onRestorePress?: () => void;
+  showRestoreButton?: boolean;
 }
 
 const ProButton: React.FC<ProButtonProps> = ({
   onPress,
   style,
   variant = 'home',
+  isLoading = false,
+  onRestorePress,
+  showRestoreButton = false,
 }) => {
   const { isProUser } = useIAP();
+  const [price, setPrice] = useState<number>(1.99);
+
+  // Fetch dynamic pricing on component mount
+  useEffect(() => {
+    const fetchPrice = async () => {
+      try {
+        const currentPrice = await getCurrentPrice();
+        setPrice(currentPrice);
+      } catch (error) {
+        console.error('Error fetching price:', error);
+        // Keep default price of 1.99
+      }
+    };
+
+    fetchPrice();
+  }, []);
 
   const handlePress = useCallback(() => {
     if (onPress) {
@@ -23,13 +49,11 @@ const ProButton: React.FC<ProButtonProps> = ({
 
   if (isProUser) {
     return (
-      <TouchableOpacity
-        style={[styles.button, styles.proButton, style]}
-        onPress={handlePress}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.proText}>✓ PRO</Text>
-      </TouchableOpacity>
+      <View style={styles.proStatusContainer}>
+        <View style={styles.proStatusBadge}>
+          <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
+        </View>
+      </View>
     );
   }
 
@@ -38,15 +62,32 @@ const ProButton: React.FC<ProButtonProps> = ({
   const textStyle = isProVariant ? styles.proPageText : styles.homeText;
 
   return (
-    <TouchableOpacity
-      style={[buttonStyle, style]}
-      onPress={handlePress}
-      activeOpacity={0.7}
-    >
-      <Text style={textStyle}>
-        {isProVariant ? 'Get Pro - $4.99' : 'Get Pro'}
-      </Text>
-    </TouchableOpacity>
+    <View style={[styles.buttonContainer, style]}>
+      <TouchableOpacity
+        style={[buttonStyle, isLoading && styles.buttonDisabled]}
+        onPress={handlePress}
+        activeOpacity={0.7}
+        disabled={isLoading}
+      >
+        <Text style={textStyle}>
+          {isLoading
+            ? 'Processing...'
+            : isProVariant
+            ? `Get Pro - ${getFormattedPrice(price)}`
+            : `Unlock All Widgets (${getFormattedPrice(price)})`}
+        </Text>
+      </TouchableOpacity>
+
+      {showRestoreButton && onRestorePress && (
+        <TouchableOpacity
+          style={styles.restoreButton}
+          onPress={onRestorePress}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.restoreButtonText}>Restore Purchase</Text>
+        </TouchableOpacity>
+      )}
+    </View>
   );
 };
 
@@ -96,6 +137,39 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  buttonContainer: {
+    alignItems: 'center',
+  },
+  proStatusContainer: {
+    alignItems: 'center',
+  },
+  proStatusBadge: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#45A049',
+  },
+  proStatusText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  restoreButton: {
+    marginTop: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  restoreButtonText: {
+    color: '#E10600',
+    fontSize: 14,
+    textDecorationLine: 'underline',
   },
 });
 

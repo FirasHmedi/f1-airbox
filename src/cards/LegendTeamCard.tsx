@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 260,
+    height: 208, // 260 * 0.8 = 208
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#2a2a2a',
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   LegendTeamName: {
     color: '#FFFFFF',
-    fontSize: 25,
+    fontSize: 20, // 25 * 0.8 = 20
     fontWeight: 'bold',
     marginBottom: 1,
   },
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   CarName: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 13, // 16 * 0.8 = 12.8, rounded to 13
     fontWeight: 'bold',
     marginRight: 5,
   },
@@ -139,13 +139,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 30,
+    fontSize: 24, // 30 * 0.8 = 24
     fontWeight: 'bold',
     marginBottom: 2,
   },
   statLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 10, // 12 * 0.8 = 9.6, rounded to 10
     fontWeight: '500',
   },
   achievementsRow: {
@@ -159,13 +159,13 @@ const styles = StyleSheet.create({
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 16, // 20 * 0.8 = 16
     fontWeight: 'bold',
     marginBottom: 2,
   },
   achievementLabel: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 10, // 12 * 0.8 = 9.6, rounded to 10
     fontWeight: '500',
   },
   proTag: {
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   proText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
   },
 });
 

@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -11,12 +11,14 @@ import {
   View,
 } from 'react-native';
 import IAPDebugCard from '../cards/IAPDebugCard';
+import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
+import { getCurrentPrice } from '../services/firebasePricingService';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
@@ -50,6 +52,22 @@ const SettingsScreen = () => {
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
   const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
     useState(false);
+  const [price, setPrice] = useState<number>(1.99);
+
+  // Fetch dynamic pricing on component mount
+  useEffect(() => {
+    const fetchPrice = async () => {
+      try {
+        const currentPrice = await getCurrentPrice();
+        setPrice(currentPrice);
+      } catch (error) {
+        console.error('Error fetching price:', error);
+        // Keep default price of 1.99
+      }
+    };
+
+    fetchPrice();
+  }, []);
 
   // Refresh pro status when SettingsScreen comes into focus
   useFocusEffect(
@@ -193,18 +211,6 @@ const SettingsScreen = () => {
 
   // Pro screen handlers
 
-  const handleRestorePurchases = async () => {
-    try {
-      logEvent('SettingsScreen: Restore purchases pressed');
-      await restorePurchases();
-      await refreshProStatus();
-    } catch (error) {
-      console.error('Restore failed:', error);
-      recordError(error instanceof Error ? error : new Error(String(error)));
-      logEvent('SettingsScreen: Restore failed');
-    }
-  };
-
   const handleTestGetPro = async () => {
     try {
       logEvent('SettingsScreen: Test purchase pressed');
@@ -248,34 +254,35 @@ const SettingsScreen = () => {
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
     >
-      {/* Pro Screen Content */}
-      <View style={styles.proHeader}>
-        <Text style={styles.proSubtitle}>
-          Unlock the ultimate F1 experience
-        </Text>
+      {/* Settings Title */}
+      <View style={styles.settingsTitleContainer}>
+        <Text style={styles.settingsTitle}>Settings</Text>
       </View>
 
-      {/* Pro Status */}
+      {/* Purchase Section for Non-Pro Users */}
+      {!isProUser && (
+        <View style={styles.purchaseSection}>
+          <ProButton
+            onPress={purchaseProVersion}
+            variant="home"
+            isLoading={isLoading}
+            onRestorePress={restorePurchases}
+            showRestoreButton={!isProUser}
+          />
+        </View>
+      )}
+
+      {/* Pro Status Section for Pro Users */}
       {isProUser && (
         <View style={styles.statusContainer}>
           <View style={[styles.statusBadge, styles.proBadge]}>
-            <Text style={styles.statusText}>✓ PRO ACTIVE</Text>
+            <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
           </View>
         </View>
       )}
 
       {/* Action Buttons */}
       <View style={styles.actionsContainer}>
-        <TouchableOpacity
-          style={[styles.restoreButton, isLoading && styles.buttonDisabled]}
-          onPress={handleRestorePurchases}
-          disabled={isLoading}
-        >
-          <Text style={styles.restoreButtonText}>
-            {isLoading ? 'Restoring...' : 'Restore Purchase'}
-          </Text>
-        </TouchableOpacity>
-
         {/* Test Button - Only in development */}
         {__DEV__ && (
           <TouchableOpacity
@@ -296,77 +303,6 @@ const SettingsScreen = () => {
           >
             <Text style={styles.clearButtonText}>Clear Pro Data</Text>
           </TouchableOpacity>
-        )}
-
-        {/* Debug Pro Status Button - Only in development */}
-        {__DEV__ && (
-          <TouchableOpacity
-            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
-            onPress={async () => {
-              console.log('Current isProUser status:', isProUser);
-              await refreshProStatus();
-              console.log('Refreshed isProUser status:', isProUser);
-              Alert.alert('Debug', `Current pro status: ${isProUser}`);
-            }}
-            disabled={isLoading}
-          >
-            <Text style={styles.clearButtonText}>Debug Pro Status</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Pro Features */}
-      <View style={styles.featuresContainer}>
-        <TouchableOpacity style={styles.sectionHeader} onPress={toggleFeatures}>
-          <Text style={styles.sectionTitle}>Pro Features</Text>
-          <Text style={styles.expandIcon}>
-            {isFeaturesExpanded ? '▼' : '▶'}
-          </Text>
-        </TouchableOpacity>
-
-        {isFeaturesExpanded && (
-          <>
-            <View style={styles.featureItem}>
-              <Text style={styles.featureIcon}>📱</Text>
-              <View style={styles.featureContent}>
-                <Text style={styles.featureTitle}>Premium Widgets</Text>
-                <Text style={styles.featureDescription}>
-                  Access to exclusive F1 widgets with real-time data, race
-                  schedules, and driver standings
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.featureItem}>
-              <Text style={styles.featureIcon}>🚫</Text>
-              <View style={styles.featureContent}>
-                <Text style={styles.featureTitle}>Ad-Free Experience</Text>
-                <Text style={styles.featureDescription}>
-                  Enjoy uninterrupted F1 content without any advertisements
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.featureItem}>
-              <Text style={styles.featureIcon}>⚡</Text>
-              <View style={styles.featureContent}>
-                <Text style={styles.featureTitle}>Priority Updates</Text>
-                <Text style={styles.featureDescription}>
-                  Get the latest features and updates before everyone else
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.featureItem}>
-              <Text style={styles.featureIcon}>🎯</Text>
-              <View style={styles.featureContent}>
-                <Text style={styles.featureTitle}>Advanced Analytics</Text>
-                <Text style={styles.featureDescription}>
-                  Detailed race statistics, lap times, and performance insights
-                </Text>
-              </View>
-            </View>
-          </>
         )}
       </View>
 
@@ -545,6 +481,28 @@ const SettingsScreen = () => {
         )}
       </View>
 
+      {/* Widget Instructions */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}> Instructions</Text>
+        <TouchableOpacity
+          style={styles.widgetInstructionButton}
+          onPress={handleWidgetInstructionPress}
+        >
+          <View style={styles.widgetInstructionButtonContent}>
+            <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
+            <View style={styles.widgetInstructionButtonText}>
+              <Text style={styles.widgetInstructionButtonTitle}>
+                How to Add Widgets
+              </Text>
+              <Text style={styles.widgetInstructionButtonSubtitle}>
+                Step-by-step guide with video tutorial
+              </Text>
+            </View>
+            <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {/* Contact us */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Contact us</Text>
@@ -582,28 +540,6 @@ const SettingsScreen = () => {
             <Text style={styles.contactIcon}>📷</Text>
           </TouchableOpacity>
         </View>
-      </View>
-
-      {/* Widget Instructions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}> Instructions</Text>
-        <TouchableOpacity
-          style={styles.widgetInstructionButton}
-          onPress={handleWidgetInstructionPress}
-        >
-          <View style={styles.widgetInstructionButtonContent}>
-            <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
-            <View style={styles.widgetInstructionButtonText}>
-              <Text style={styles.widgetInstructionButtonTitle}>
-                How to Add Widgets
-              </Text>
-              <Text style={styles.widgetInstructionButtonSubtitle}>
-                Step-by-step guide with video tutorial
-              </Text>
-            </View>
-            <Text style={styles.widgetInstructionButtonArrow}>→</Text>
-          </View>
-        </TouchableOpacity>
       </View>
 
       {/* Rate us */}
@@ -680,11 +616,23 @@ const SettingsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#0a0a0a',
     paddingTop: 40,
   },
   scrollContent: {
     paddingBottom: 50, // Extra padding to prevent cropping
+  },
+  settingsTitleContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 20,
+  },
+  settingsTitle: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    textAlign: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -692,7 +640,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 30,
-    backgroundColor: '#1F1F1F',
+    backgroundColor: '#1a1a1a',
     borderBottomWidth: 1,
     borderBottomColor: '#FF0000',
     shadowColor: '#000',
@@ -742,7 +690,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   section: {
-    padding: 6,
+    padding: 8,
   },
   sectionTitle: {
     color: '#FFF',
@@ -891,8 +839,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   proBadge: {
-    backgroundColor: '#FF4D4D',
-    borderColor: '#FF4D4D',
+    backgroundColor: '#4CAF50',
+    borderColor: '#45A049',
   },
   freeBadge: {
     backgroundColor: '#FF4D4D',
@@ -902,6 +850,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
   featuresContainer: {
     padding: 20,
@@ -952,8 +901,9 @@ const styles = StyleSheet.create({
   actionsContainer: {
     padding: 20,
     paddingTop: 10,
+    paddingBottom: 0,
     alignItems: 'center',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#0a0a0a',
   },
   restoreButton: {
     backgroundColor: '#2a2a2a',
@@ -1103,6 +1053,15 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  // Purchase section styles
+  purchaseSection: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 16,
+    padding: 12,
+    marginHorizontal: 12,
+    marginVertical: 4,
+    alignItems: 'center',
   },
 });
 
