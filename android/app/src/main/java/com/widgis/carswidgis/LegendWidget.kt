@@ -35,7 +35,8 @@ class LegendWidget : AppWidgetProvider() {
         }
         
         // Handle custom force update broadcasts
-        if (intent.action == "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS") {
+        if (intent.action == "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS" || 
+            intent.action == "com.widgis.carswidgis.SUBSCRIPTION_CHANGED") {
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val allWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, LegendWidget::class.java)
@@ -67,7 +68,7 @@ class LegendWidget : AppWidgetProvider() {
         android.util.Log.d("LegendWidget", "Widget $appWidgetId - isProUser: $isProUser, shouldForce: $shouldForce, timestampChanged: $timestampChanged")
         
         // Always update if subscription status has changed or if we're forcing an update
-        val shouldUpdate = shouldForce || timestampChanged || isProUser
+        val shouldUpdate = shouldForce || timestampChanged
         
         // Log update decision for debugging
         android.util.Log.d("LegendWidget", "Update decision - shouldUpdate: $shouldUpdate, isProUser: $isProUser, shouldForce: $shouldForce, timestampChanged: $timestampChanged")
@@ -83,9 +84,9 @@ class LegendWidget : AppWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         
-        // Determine if we should use small layout (no image)
-        // Small layout for widgets smaller than 350dp x 150dp
-        val isSmallLayout = minWidth < 350 || minHeight < 150
+        // Use large layout as default, switch to small layout when resized smaller
+        // Small layout for widgets smaller than 250dp x 120dp
+        val isSmallLayout = minWidth < 250 || minHeight < 120
         
         val layoutRes = if (isSmallLayout) R.layout.legend_widget_small else R.layout.legend_widget
         val views = RemoteViews(context.packageName, layoutRes)
@@ -115,7 +116,6 @@ class LegendWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.wins, wins)
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
-        views.setTextViewText(R.id.proText, "ULTRA")
         
         // Apply legend color only to career points
         try {
@@ -134,6 +134,17 @@ class LegendWidget : AppWidgetProvider() {
         if (!isSmallLayout) {
             views.setImageViewResource(R.id.legendImage, imageRes)
         }
+
+        // Set click handler to open the app
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = android.app.PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
@@ -206,7 +217,6 @@ class LegendWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
         views.setTextViewText(R.id.premiumDescription, "Unlock legendary drivers and teams with detailed statistics")
         views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
-        views.setTextViewText(R.id.proText, "ULTRA")
         
         // Set up click intent to open the app to Pro screen
         val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)

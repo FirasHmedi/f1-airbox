@@ -47,7 +47,6 @@ class MainApplication : Application(), ReactApplication {
       try {
         CentralizedFirebaseService.testFirebaseConnection(this)
       } catch (e: Exception) {
-        Log.e("MainApplication", "Failed to test Firebase connection", e)
       }
       
       // Fetch Firebase data immediately on app startup (with version checking)

@@ -3,6 +3,7 @@ package com.widgis.carswidgis
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -32,19 +33,30 @@ class QuoteWidget : AppWidgetProvider() {
         // Schedule automatic quote rotation every 1 minute
         scheduleQuoteRotation(context, appWidgetIds)
     }
+
     
     private fun updateQuoteWidget(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
+        // Check subscription status first
+        val isProUser = checkSubscriptionStatus(context)
+        
+        if (!isProUser) {
+            // Show premium prompt layout
+            showPremiumPrompt(context, appWidgetManager, appWidgetId)
+            return
+        }
+
         // Get widget size to determine which layout to use
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         
-        // Determine if we should use small layout
-        val isSmallLayout = minWidth < 350 || minHeight < 150
+        // Use large layout as default, switch to small layout when resized smaller
+        // Small layout for widgets smaller than 250dp x 120dp
+        val isSmallLayout = minWidth < 250 || minHeight < 120
         val layoutRes = if (isSmallLayout) R.layout.quote_widget_small else R.layout.quote_widget
         val views = RemoteViews(context.packageName, layoutRes)
         
@@ -63,16 +75,16 @@ class QuoteWidget : AppWidgetProvider() {
             Log.w(TAG, "No Firebase data available, using fallback quote")
         }
         
-        // Set up click intent to rotate quote
-        val rotateIntent = Intent(context, QuoteWidget::class.java).apply {
-            action = ACTION_ROTATE_QUOTE
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        }
-        val rotatePendingIntent = PendingIntent.getBroadcast(
-            context, appWidgetId, rotateIntent,
+        // Set click handler to open the app
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        views.setOnClickPendingIntent(R.id.widget_root, rotatePendingIntent)
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
@@ -136,6 +148,17 @@ class QuoteWidget : AppWidgetProvider() {
                     onUpdate(context, AppWidgetManager.getInstance(context), appWidgetIds)
                 }
             }
+            "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS",
+            "com.widgis.carswidgis.SUBSCRIPTION_CHANGED" -> {
+                // Handle subscription changes
+                val appWidgetManager = AppWidgetManager.getInstance(context)
+                val allWidgetIds = appWidgetManager.getAppWidgetIds(
+                    ComponentName(context, QuoteWidget::class.java)
+                )
+                for (appWidgetId in allWidgetIds) {
+                    updateQuoteWidget(context, appWidgetManager, appWidgetId)
+                }
+            }
         }
     }
     
@@ -160,6 +183,45 @@ class QuoteWidget : AppWidgetProvider() {
             editor.remove("quote_timer_$appWidgetId")
         }
         editor.apply()
+    }
+
+    private fun checkSubscriptionStatus(context: Context): Boolean {
+        // Check subscription status from SharedPreferences
+        // This should be set by the React Native app when subscription status changes
+        val prefs = context.getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        val isProUser = prefs.getBoolean("isProUser", false)
+        
+        // Log subscription status for debugging
+        android.util.Log.d("QuoteWidget", "Subscription status check: isProUser = $isProUser")
+        
+        return isProUser
+    }
+
+    private fun showPremiumPrompt(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int
+    ) {
+        val views = RemoteViews(context.packageName, R.layout.quote_widget_premium)
+        
+        // Set premium prompt text
+        views.setTextViewText(R.id.premiumTitle, "RACING QUOTES")
+        views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
+        views.setTextViewText(R.id.premiumDescription, "Discover inspirational quotes from racing legends and champions")
+        views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
+        
+        // Set up click intent to open the app to Pro screen
+        val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)
+        intent.putExtra("navigateTo", "Pro")
+        val pendingIntent = android.app.PendingIntent.getActivity(
+            context,
+            appWidgetId,
+            intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.upgradeButton, pendingIntent)
+        
+        appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }
 

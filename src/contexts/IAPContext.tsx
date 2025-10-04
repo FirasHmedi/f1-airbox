@@ -178,6 +178,16 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             // Also trigger immediate widget update
             await triggerImmediateWidgetUpdate();
 
+            // Additional immediate update with shorter delay
+            setTimeout(async () => {
+              await triggerImmediateWidgetUpdate();
+            }, 100);
+
+            // Final update after longer delay to ensure all widgets are updated
+            setTimeout(async () => {
+              await triggerImmediateWidgetUpdate();
+            }, 1000);
+
             // Add an additional delayed update to ensure widgets get the latest status
             setTimeout(() => {
               triggerImmediateWidgetUpdate()
@@ -411,6 +421,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           await Promise.all([
             AndroidWidgetUpdater.forceUpdateAllWidgets(),
             AndroidWidgetUpdater.sendWidgetUpdateBroadcast(),
+            AndroidWidgetUpdater.forceUpdateWidgetsOnSubscriptionChange(),
           ]);
           console.log('Immediate widget update triggered');
         }

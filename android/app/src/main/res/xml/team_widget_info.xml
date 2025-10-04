@@ -6,8 +6,10 @@
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/ferrari"
     android:description="@string/team_widget_description"
-    android:minWidth="150dp"
-    android:minHeight="80dp"
+    android:minWidth="280dp"
+    android:minHeight="140dp"
     android:maxWidth="400dp"
     android:maxHeight="250dp"
+    android:minResizeWidth="120dp"
+    android:minResizeHeight="80dp"
     android:configure="com.widgis.carswidgis.TeamWidgetConfigureActivity" />

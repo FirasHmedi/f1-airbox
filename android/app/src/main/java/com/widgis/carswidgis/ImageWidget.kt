@@ -45,15 +45,16 @@ class ImageWidget : AppWidgetProvider() {
         views.setImageViewResource(R.id.imageWidget, rotatedImage)
         
         // Set up click intent to rotate image manually
-        val rotateIntent = Intent(context, ImageWidget::class.java).apply {
-            action = ACTION_ROTATE_IMAGE
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        }
-        val rotatePendingIntent = PendingIntent.getBroadcast(
-            context, appWidgetId, rotateIntent,
+        // Set click handler to open the app
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        views.setOnClickPendingIntent(R.id.imageWidget, rotatePendingIntent)
+        views.setOnClickPendingIntent(R.id.imageWidget, pendingIntent)
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
         Log.d(TAG, "Updated image widget $appWidgetId with rotated image")

@@ -46,8 +46,8 @@
 
         <ImageView
             android:id="@+id/circuitImage"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
+            android:layout_width="120dp"
+            android:layout_height="80dp"
             android:src="@drawable/singapore"
             android:contentDescription="circuit image"
             android:scaleType="centerCrop"

@@ -1,6 +1,7 @@
 // LegendTeamWidgetCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 interface LegendTeamCardProps {
   legendTeam: {
@@ -26,13 +27,15 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
     legendTeamColor,
     legendTeamImageUrl,
   } = legendTeam;
+
+  // Get dynamic legend team image
+  const legendTeamImage =
+    WIDGET_TEAM_IMAGES[legendTeamName] || legendTeam.legendTeamImageUrl;
+
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.left}>
-        <Image
-          source={legendTeam.legendTeamImageUrl}
-          style={styles.LegendTeamImage}
-        />
+        <Image source={legendTeamImage} style={styles.LegendTeamImage} />
       </View>
       <View style={styles.right}>
         <View>
@@ -65,20 +68,25 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+      <View style={styles.proTag}>
+        <Text style={styles.proText}>PRO</Text>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#000000',
-    borderTopRightRadius: 12,
-    borderBottomRightRadius: 12,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 180,
+    height: 260,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 2,
   },
   left: {
     width: '55%',
@@ -100,12 +108,12 @@ const styles = StyleSheet.create({
   LegendTeamImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
   },
   LegendTeamName: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 25,
     fontWeight: 'bold',
     marginBottom: 1,
   },
@@ -115,7 +123,7 @@ const styles = StyleSheet.create({
   },
   CarName: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 16,
     fontWeight: 'bold',
     marginRight: 5,
   },
@@ -131,13 +139,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 21,
+    fontSize: 30,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   statLabel: {
     color: '#FFFFFF',
-    fontSize: 8,
+    fontSize: 12,
     fontWeight: '500',
   },
   achievementsRow: {
@@ -151,13 +159,13 @@ const styles = StyleSheet.create({
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   achievementLabel: {
     color: '#FFFFFF',
-    fontSize: 8,
+    fontSize: 12,
     fontWeight: '500',
   },
   proTag: {
@@ -171,7 +179,7 @@ const styles = StyleSheet.create({
   proText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 13,
+    fontSize: 18,
   },
 });
 

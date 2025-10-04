@@ -8,7 +8,7 @@
         <bitmap
             android:gravity="center"
             android:src="@mipmap/ic_launcher_foreground"
-            android:width="200dp"
-            android:height="200dp"/>
+            android:width="400dp"
+            android:height="400dp"/>
     </item>
 </layer-list>

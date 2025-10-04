@@ -22,50 +22,61 @@ class AndroidWidgetUpdaterModule(reactContext: ReactApplicationContext) : ReactC
             val appWidgetManager = AppWidgetManager.getInstance(context)
             
             // Get all widget IDs for each widget type
+            val driverWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, DriverWidget::class.java)
+            )
+            val teamWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, TeamWidget::class.java)
+            )
+            val raceScheduleWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, RaceScheduleWidget::class.java)
+            )
+            val countdownWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, CountdownWidget::class.java)
+            )
+            val quoteWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, QuoteWidget::class.java)
+            )
             val legendWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, LegendWidget::class.java)
             )
             val legendTeamWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, LegendTeamWidget::class.java)
             )
+            val imageWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, ImageWidget::class.java)
+            )
             
-            // Force update Legend widgets with multiple approaches
-            if (legendWidgetIds.isNotEmpty()) {
-                // Method 1: Direct broadcast intent
-                val intent1 = Intent(context, LegendWidget::class.java)
-                intent1.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                intent1.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, legendWidgetIds)
-                context.sendBroadcast(intent1)
-                
-                // Method 2: Request update from AppWidgetManager
-                appWidgetManager.notifyAppWidgetViewDataChanged(legendWidgetIds, android.R.id.list)
-                
-                // Method 3: Force update each widget individually
-                for (widgetId in legendWidgetIds) {
-                    val intent = Intent(context, LegendWidget::class.java)
-                    intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
-                    context.sendBroadcast(intent)
-                }
-            }
+            // Force update all widget types
+            val allWidgetTypes = listOf(
+                Pair(DriverWidget::class.java, driverWidgetIds),
+                Pair(TeamWidget::class.java, teamWidgetIds),
+                Pair(RaceScheduleWidget::class.java, raceScheduleWidgetIds),
+                Pair(CountdownWidget::class.java, countdownWidgetIds),
+                Pair(QuoteWidget::class.java, quoteWidgetIds),
+                Pair(LegendWidget::class.java, legendWidgetIds),
+                Pair(LegendTeamWidget::class.java, legendTeamWidgetIds),
+                Pair(ImageWidget::class.java, imageWidgetIds)
+            )
             
-            // Force update Legend Team widgets with multiple approaches
-            if (legendTeamWidgetIds.isNotEmpty()) {
-                // Method 1: Direct broadcast intent
-                val intent1 = Intent(context, LegendTeamWidget::class.java)
-                intent1.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                intent1.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, legendTeamWidgetIds)
-                context.sendBroadcast(intent1)
-                
-                // Method 2: Request update from AppWidgetManager
-                appWidgetManager.notifyAppWidgetViewDataChanged(legendTeamWidgetIds, android.R.id.list)
-                
-                // Method 3: Force update each widget individually
-                for (widgetId in legendTeamWidgetIds) {
-                    val intent = Intent(context, LegendTeamWidget::class.java)
-                    intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
-                    context.sendBroadcast(intent)
+            for ((widgetClass, widgetIds) in allWidgetTypes) {
+                if (widgetIds.isNotEmpty()) {
+                    // Method 1: Direct broadcast intent
+                    val intent1 = Intent(context, widgetClass)
+                    intent1.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    intent1.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                    context.sendBroadcast(intent1)
+                    
+                    // Method 2: Request update from AppWidgetManager
+                    appWidgetManager.notifyAppWidgetViewDataChanged(widgetIds, android.R.id.list)
+                    
+                    // Method 3: Force update each widget individually
+                    for (widgetId in widgetIds) {
+                        val intent = Intent(context, widgetClass)
+                        intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
+                        context.sendBroadcast(intent)
+                    }
                 }
             }
             
@@ -84,6 +95,47 @@ class AndroidWidgetUpdaterModule(reactContext: ReactApplicationContext) : ReactC
             promise.resolve(null)
         } catch (e: Exception) {
             promise.reject("BROADCAST_ERROR", e.message, e)
+        }
+    }
+    
+    @ReactMethod
+    fun forceUpdateWidgetsOnSubscriptionChange(promise: Promise) {
+        try {
+            val context = reactApplicationContext
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            
+            // Get all widget IDs for each widget type
+            val allWidgetTypes = listOf(
+                DriverWidget::class.java,
+                TeamWidget::class.java,
+                RaceScheduleWidget::class.java,
+                CountdownWidget::class.java,
+                QuoteWidget::class.java,
+                LegendWidget::class.java,
+                LegendTeamWidget::class.java,
+                ImageWidget::class.java
+            )
+            
+            for (widgetClass in allWidgetTypes) {
+                val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, widgetClass))
+                if (widgetIds.isNotEmpty()) {
+                    // Send subscription change broadcast
+                    val intent = Intent(context, widgetClass)
+                    intent.action = "com.widgis.carswidgis.SUBSCRIPTION_CHANGED"
+                    intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                    context.sendBroadcast(intent)
+                    
+                    // Also send regular update
+                    val updateIntent = Intent(context, widgetClass)
+                    updateIntent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                    context.sendBroadcast(updateIntent)
+                }
+            }
+            
+            promise.resolve(null)
+        } catch (e: Exception) {
+            promise.reject("SUBSCRIPTION_UPDATE_ERROR", e.message, e)
         }
     }
 }
