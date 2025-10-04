@@ -2,6 +2,7 @@ package com.widgis.carswidgis
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -30,6 +31,18 @@ class LegendTeamWidget : AppWidgetProvider() {
                 for (appWidgetId in appWidgetIds) {
                     updateWidget(context, appWidgetManager, appWidgetId)
                 }
+            }
+        }
+        
+        // Handle custom force update broadcasts
+        if (intent.action == "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS" || 
+            intent.action == "com.widgis.carswidgis.SUBSCRIPTION_CHANGED") {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val allWidgetIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, LegendTeamWidget::class.java)
+            )
+            for (appWidgetId in allWidgetIds) {
+                updateWidget(context, appWidgetManager, appWidgetId)
             }
         }
     }
@@ -64,7 +77,9 @@ class LegendTeamWidget : AppWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         
-        val isSmallLayout = minWidth < 350 || minHeight < 150
+        // Use large layout as default, switch to small layout when resized smaller
+        // Small layout for widgets smaller than 250dp x 120dp
+        val isSmallLayout = minWidth < 250 || minHeight < 120
         val layoutRes = if (isSmallLayout) R.layout.legend_team_widget_small else R.layout.legend_team_widget
         val views = RemoteViews(context.packageName, layoutRes)
 
@@ -89,7 +104,6 @@ class LegendTeamWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.wins, wins)
         views.setTextViewText(R.id.podiums, podiums)
         views.setTextViewText(R.id.poles, poles)
-        views.setTextViewText(R.id.proText, "ULTRA")
         
         // Apply legend team color to WDC and WCC
         try {
@@ -108,6 +122,17 @@ class LegendTeamWidget : AppWidgetProvider() {
         if (!isSmallLayout) {
             views.setImageViewResource(R.id.legendTeamImage, imageRes)
         }
+
+        // Set click handler to open the app
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = android.app.PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
@@ -164,7 +189,6 @@ class LegendTeamWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.premiumSubtitle, "Premium Feature")
         views.setTextViewText(R.id.premiumDescription, "Discover iconic F1 teams and their championship history")
         views.setTextViewText(R.id.upgradeButtonText, "UPGRADE TO PRO")
-        views.setTextViewText(R.id.proText, "ULTRA")
         
         // Set up click intent to open the app to Pro screen
         val intent = android.content.Intent(context, com.widgis.carswidgis.MainActivity::class.java)

@@ -43,9 +43,9 @@ class CountdownWidget : AppWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         
-        // Determine if we should use small layout (no image)
-        // Small layout for widgets smaller than 350dp x 150dp
-        val isSmallLayout = minWidth < 350 || minHeight < 150
+        // Use large layout as default, switch to small layout when resized smaller
+        // Small layout for widgets smaller than 250dp x 120dp
+        val isSmallLayout = minWidth < 250 || minHeight < 120
         
         val layoutRes = if (isSmallLayout) R.layout.countdown_widget_small else R.layout.countdown_widget
         val views = RemoteViews(context.packageName, layoutRes)
@@ -71,15 +71,16 @@ class CountdownWidget : AppWidgetProvider() {
         
         
         // Set up click intent to rotate countdown
-        val rotateIntent = Intent(context, CountdownWidget::class.java).apply {
-            action = ACTION_ROTATE_COUNTDOWN
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        }
-        val rotatePendingIntent = PendingIntent.getBroadcast(
-            context, appWidgetId, rotateIntent,
+        // Set click handler to open the app
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val pendingIntent = PendingIntent.getActivity(
+            context, 
+            appWidgetId, 
+            intent, 
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        views.setOnClickPendingIntent(R.id.widget_root, rotatePendingIntent)
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         
         // Only set image for large layout
         if (!isSmallLayout) {

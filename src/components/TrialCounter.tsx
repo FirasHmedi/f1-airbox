@@ -82,10 +82,23 @@ const TrialCounter: React.FC<TrialCounterProps> = ({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.label}>Pro version free trial</Text>
-      {trialStatus.isTrialActive && (
-        <Text style={styles.timeText}>{formatTimeRemaining(trialStatus)}</Text>
-      )}
+      <View style={styles.trialCard}>
+        <View style={styles.trialHeader}>
+          <Text style={styles.trialIcon}>⭐</Text>
+          <Text style={styles.label}>PRO VERSION FREE TRIAL</Text>
+        </View>
+        {trialStatus.isTrialActive && (
+          <View style={styles.timeContainer}>
+            <Text style={styles.timeText}>
+              {formatTimeRemaining(trialStatus)}
+            </Text>
+            <Text style={styles.timeLabel}>remaining</Text>
+          </View>
+        )}
+        {!trialStatus.isTrialActive && !trialStatus.hasUsedTrial && (
+          <Text style={styles.availableText}>Available now</Text>
+        )}
+      </View>
     </View>
   );
 };
@@ -95,20 +108,66 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 8,
+    paddingHorizontal: 20,
+  },
+  trialCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderWidth: 2,
+    borderColor: '#FF4D4D',
+    alignItems: 'center',
+    minWidth: 280,
+    shadowColor: '#FF4D4D',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  trialHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  trialIcon: {
+    fontSize: 20,
+    marginRight: 8,
   },
   label: {
     color: '#FF4D4D',
+    fontSize: 14,
+    fontWeight: '800',
+    textAlign: 'center',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  timeContainer: {
+    alignItems: 'center',
+  },
+  timeText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 2,
+  },
+  timeLabel: {
+    color: '#CCCCCC',
+    fontSize: 12,
+    fontWeight: '500',
+    textAlign: 'center',
+    opacity: 0.8,
+  },
+  availableText: {
+    color: '#00FF88',
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
-    marginBottom: 5,
-    opacity: 0.9,
-  },
-  timeText: {
-    color: '#FF4D4D',
-    fontSize: 16,
-    fontWeight: '700',
-    textAlign: 'center',
+    marginTop: 4,
   },
 });
 

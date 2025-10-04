@@ -69,7 +69,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
         </View>
       </View>
       <View style={styles.proTag}>
-        <Text style={styles.proText}>ULTRA</Text>
+        <Text style={styles.proText}>PRO</Text>
       </View>
     </View>
   );

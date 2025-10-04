@@ -3,6 +3,7 @@ package com.widgis.carswidgis
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.RemoteViews
 import com.widgis.carswidgis.R
@@ -22,9 +23,9 @@ class RaceScheduleWidget : AppWidgetProvider() {
             val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
             val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
 
-            // Determine if we should use small layout (no image)
-            // Small layout for widgets smaller than 350dp x 150dp
-            val isSmallLayout = minWidth < 350 || minHeight < 150
+            // Use large layout as default, switch to small layout when resized smaller
+            // Small layout for widgets smaller than 250dp x 120dp
+            val isSmallLayout = minWidth < 250 || minHeight < 120
 
             val layoutRes =
                 if (isSmallLayout) R.layout.race_schedule_widget_small else R.layout.race_schedule_widget
@@ -175,6 +176,17 @@ class RaceScheduleWidget : AppWidgetProvider() {
                 val circuitDrawable = ImageResourceUtils.getCircuitImageResource(nextRace.raceNumber)
                 views.setImageViewResource(R.id.circuitImage, circuitDrawable)
             }
+
+            // Set click handler to open the app
+            val intent = Intent(context, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            val pendingIntent = android.app.PendingIntent.getActivity(
+                context, 
+                appWidgetId, 
+                intent, 
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

@@ -17,6 +17,9 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
       <View style={styles.divider} />
 
       <Text style={styles.driverName}>— {driverName}</Text>
+      <View style={styles.proTag}>
+        <Text style={styles.proText}>PRO</Text>
+      </View>
     </View>
   );
 };
@@ -29,6 +32,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 5,
+    overflow: 'hidden',
+  },
+  proTag: {
+    position: 'absolute',
+    top: '6%', // Adjust this value to move the tag up or down
+    right: '-10%', // Adjust this value to move the tag left or right
+    backgroundColor: 'red', // Gold color
+    paddingHorizontal: 30,
+    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
+  },
+  proText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 18,
   },
   text: {
     color: '#fff',

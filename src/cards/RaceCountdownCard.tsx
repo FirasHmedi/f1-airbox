@@ -1,6 +1,6 @@
 // RaceCountdownCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 interface RaceCountdownCardProps {
   raceCountdown: {
@@ -9,7 +9,7 @@ interface RaceCountdownCardProps {
     readonly dateRange: string;
     readonly raceDay: string;
     readonly raceNumber: string;
-    readonly circuitImageUrl: string;
+    readonly circuitImageUrl: any; // Changed to any to accept require() statements
   };
   countdownData?: {
     days: string;
@@ -25,7 +25,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
   const { race, location, dateRange, raceNumber, raceDay, circuitImageUrl } =
     raceCountdown;
   return (
-    <TouchableOpacity style={styles.card}>
+    <View style={styles.card}>
       {/* Left Part (Race info) */}
       <View style={styles.left}>
         <Text style={styles.race}>{race}</Text>
@@ -67,7 +67,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
           </View>
         )}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   circuitImage: {
-    width: '70%',
-    height: 60,
+    width: 60,
+    height: 40,
   },
   raceDayContainer: {
     flexDirection: 'row',
