@@ -392,7 +392,7 @@ const HomeScreen = () => {
         >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>⭐</Text>
-            <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
+            <Text style={styles.sectionTitle}>LEGENDS</Text>
           </View>
           <View style={styles.cardSpacing}>
             <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
@@ -433,7 +433,7 @@ const HomeScreen = () => {
         >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>📸</Text>
-            <Text style={styles.sectionTitle}>F1 GALLERY</Text>
+            <Text style={styles.sectionTitle}>GALLERY</Text>
           </View>
           <View style={styles.cardSpacing}>
             <ImageCard imageData={MOCK_IMAGE_DATA} />

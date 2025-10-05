@@ -144,7 +144,7 @@ const SettingsScreen = () => {
   };
 
   const handleInstagramPress = () => {
-    Linking.openURL('https://www.instagram.com/fwidgis/');
+    Linking.openURL('https://www.instagram.com/airbox_widgets/');
     logEvent('SettingsScreen: Instagram pressed');
   };
 
@@ -199,13 +199,6 @@ const SettingsScreen = () => {
     } catch (error) {
       console.error('❌ Failed to open rate link:', error);
       recordError(error instanceof Error ? error : new Error(String(error)));
-
-      // Final fallback - show alert with manual instructions
-      Alert.alert(
-        'Rate F1 Widgi',
-        'Please search for "F1 Widgi" in the Google Play Store to rate our app!',
-        [{ text: 'OK' }]
-      );
     }
   };
 

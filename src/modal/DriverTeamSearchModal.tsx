@@ -141,7 +141,7 @@ const DriverTeamSearchModal: React.FC<DriverSearchModalProps> = ({
       </View>
       <View style={styles.driverInfo}>
         <Text style={styles.driverName}>{item.name}</Text>
-        <Text style={styles.driverTeam}>{item.car || 'F1 Car'}</Text>
+        <Text style={styles.driverTeam}>{item.car || 'Car'}</Text>
       </View>
       <View style={styles.driverPoints}>
         <Text style={styles.pointsText}>{item.points} pts</Text>
