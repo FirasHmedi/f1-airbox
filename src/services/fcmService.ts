@@ -20,9 +20,9 @@ class FCMService {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
           {
-            title: 'F1 Widgi Notifications',
+            title: 'Airbox Notifications',
             message:
-              'F1 Widgi would like to send you notifications about race updates, driver news, and app features.',
+              'Airbox would like to send you notifications about race updates, driver news, and app features.',
             buttonNeutral: 'Ask Me Later',
             buttonNegative: 'Cancel',
             buttonPositive: 'OK',
@@ -113,7 +113,7 @@ class FCMService {
       // Show alert for foreground messages
       if (remoteMessage.notification) {
         Alert.alert(
-          remoteMessage.notification.title || 'F1 Widgi',
+          remoteMessage.notification.title || 'Airbox',
           remoteMessage.notification.body || 'You have a new notification',
           [{ text: 'OK' }]
         );

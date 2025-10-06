@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large screen landscape specific strings -->
+    <string name="app_name">Airbox</string>
+    <string name="landscape_optimized">Optimized for landscape orientation</string>
+</resources>

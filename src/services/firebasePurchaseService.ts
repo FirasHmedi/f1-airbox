@@ -29,6 +29,20 @@ const FIREBASE_PATHS = {
   PURCHASES: 'purchases',
 };
 
+// Encode purchase token for Firebase path safety
+const encodePurchaseToken = (token: string): string => {
+  // Replace invalid Firebase path characters with safe alternatives
+  return token
+    .replace(/[.#$[\]|]/g, '_') // Replace invalid chars with underscore
+    .replace(/[^a-zA-Z0-9_-]/g, '_'); // Replace any other non-alphanumeric chars
+};
+
+// Decode purchase token back to original (if needed)
+const decodePurchaseToken = (encodedToken: string): string => {
+  // Note: This is a one-way encoding for safety, we store the original token in the data
+  return encodedToken;
+};
+
 // Store purchase record in Firebase
 export const storePurchaseInFirebase = async (
   purchaseToken: string,
@@ -51,10 +65,11 @@ export const storePurchaseInFirebase = async (
       ...additionalData,
     };
 
-    // Store in purchases collection
+    // Store in purchases collection (use encoded token for path safety)
+    const encodedToken = encodePurchaseToken(purchaseToken);
     const purchaseRef = ref(
       database,
-      `${FIREBASE_PATHS.PURCHASES}/${purchaseToken}`
+      `${FIREBASE_PATHS.PURCHASES}/${encodedToken}`
     );
     await set(purchaseRef, purchaseRecord);
 
@@ -73,9 +88,10 @@ export const verifyPurchaseInFirebase = async (
   try {
     console.log('🔍 Verifying purchase in Firebase...');
 
+    const encodedToken = encodePurchaseToken(purchaseToken);
     const purchaseRef = ref(
       database,
-      `${FIREBASE_PATHS.PURCHASES}/${purchaseToken}`
+      `${FIREBASE_PATHS.PURCHASES}/${encodedToken}`
     );
     const snapshot = await get(purchaseRef);
 
@@ -125,9 +141,10 @@ export const isPurchaseActiveInFirebase = async (
   purchaseToken: string
 ): Promise<boolean> => {
   try {
+    const encodedToken = encodePurchaseToken(purchaseToken);
     const purchaseRef = ref(
       database,
-      `${FIREBASE_PATHS.PURCHASES}/${purchaseToken}`
+      `${FIREBASE_PATHS.PURCHASES}/${encodedToken}`
     );
     const snapshot = await get(purchaseRef);
 
@@ -151,9 +168,10 @@ export const deactivatePurchaseInFirebase = async (
     console.log('🚫 Deactivating purchase in Firebase...');
 
     // Update purchase record
+    const encodedToken = encodePurchaseToken(purchaseToken);
     const purchaseRef = ref(
       database,
-      `${FIREBASE_PATHS.PURCHASES}/${purchaseToken}/isActive`
+      `${FIREBASE_PATHS.PURCHASES}/${encodedToken}/isActive`
     );
     await set(purchaseRef, false);
 
@@ -248,12 +266,12 @@ export const cleanupInactivePurchases = async (
     const purchases = snapshot.val() as Record<string, PurchaseRecord>;
     let cleanedCount = 0;
 
-    for (const [purchaseToken, purchase] of Object.entries(purchases)) {
+    for (const [encodedToken, purchase] of Object.entries(purchases)) {
       if (!purchase.isActive && purchase.purchaseDate < cutoffDate) {
         // Remove from purchases collection
         const purchaseRef = ref(
           database,
-          `${FIREBASE_PATHS.PURCHASES}/${purchaseToken}`
+          `${FIREBASE_PATHS.PURCHASES}/${encodedToken}`
         );
         await set(purchaseRef, null);
 

@@ -33,6 +33,7 @@ const SettingsScreen = () => {
     purchaseProVersion,
     restorePurchases,
     isLoading,
+    error,
     refreshProStatus,
     clearProData,
   } = useIAP();
@@ -272,6 +273,13 @@ const SettingsScreen = () => {
           <View style={[styles.statusBadge, styles.proBadge]}>
             <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
           </View>
+        </View>
+      )}
+
+      {/* Error Message Display */}
+      {error && (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
 
@@ -1056,6 +1064,22 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     marginVertical: 4,
     alignItems: 'center',
+  },
+  // Error display styles
+  errorContainer: {
+    backgroundColor: '#2a2a1a',
+    borderColor: '#ffcc00',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+    marginHorizontal: 20,
+    marginVertical: 8,
+  },
+  errorText: {
+    color: '#ffdd44',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
 
