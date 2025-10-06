@@ -192,7 +192,8 @@ const SettingsScreen = () => {
         console.log('🔗 Opened rate link from Firebase:', rateLink);
       } else {
         // Fallback to generic Google Play Store search
-        const fallbackUrl = 'https://play.google.com/store/search?q=f1+widgi';
+        const fallbackUrl =
+          'https://play.google.com/store/apps/details?id=com.widgis.carswidgis';
         await Linking.openURL(fallbackUrl);
         console.log('🔗 Opened fallback rate link:', fallbackUrl);
       }
