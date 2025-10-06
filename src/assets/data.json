@@ -1771,36 +1771,36 @@
       }
     ],
     "raceSchedule": {
-      "race_number": 18,
-      "track_name": "Marina Bay Street Circuit",
-      "country": "Singapore",
-      "circuit_short_name": "Singapore",
-      "event_interval": "03 - 05 OCT",
+      "race_number": 19,
+      "track_name": "Circuit of the Americas",
+      "country": "United States",
+      "circuit_short_name": "Austin",
+      "event_interval": "17 - 19 OCT",
       "practice_times": [
         {
           "session": "Practice 1",
-          "date_start": "2025-10-03T09:30:00Z",
-          "date_end": "2025-10-03T10:30:00Z"
+          "date_start": "2025-10-17T19:30:00Z",
+          "date_end": "2025-10-17T20:30:00Z"
         },
         {
           "session": "Practice 2",
-          "date_start": "2025-10-03T13:00:00Z",
-          "date_end": "2025-10-03T14:00:00Z"
+          "date_start": "2025-10-17T23:00:00Z",
+          "date_end": "2025-10-18T00:00:00Z"
         },
         {
           "session": "Practice 3",
-          "date_start": "2025-10-04T09:30:00Z",
-          "date_end": "2025-10-04T10:30:00Z"
+          "date_start": "2025-10-18T19:30:00Z",
+          "date_end": "2025-10-18T20:30:00Z"
         }
       ],
       "quali_time": {
-        "date_start": "2025-10-04T13:00:00Z",
-        "date_end": "2025-10-04T14:00:00Z"
+        "date_start": "2025-10-18T23:00:00Z",
+        "date_end": "2025-10-19T00:00:00Z"
       },
       "sprint_time": null,
       "race_time": {
-        "date_start": "2025-10-05T12:00:00Z",
-        "date_end": "2025-10-05T14:00:00Z"
+        "date_start": "2025-10-19T20:00:00Z",
+        "date_end": "2025-10-19T22:00:00Z"
       }
     }
   }
