@@ -393,40 +393,6 @@ export const getCircuitImage = (circuitShortName: string): any => {
 };
 
 // HomeScreen Mock Data
-export const MOCK_RACE_SCHEDULE = {
-  race: 'BAHRAIN',
-  location: 'SAKHIR',
-  dateRange: '03 - 05 MAR',
-  raceNumber: '06',
-  raceDay: '30 APR 03:30 AM',
-  circuitImageUrl: getCircuitImage('Singapore'),
-  sessions: [
-    {
-      date: '20',
-      day: 'FRI',
-      title: 'Practice 1',
-      time: '03:30 AM - 04:30 AM',
-    },
-    {
-      date: '20',
-      day: 'FRI',
-      title: 'Qualifying 1',
-      time: '03:30 AM - 04:30 AM',
-    },
-    {
-      date: '21',
-      day: 'SAT',
-      title: 'Practice 2',
-      time: '03:30 AM - 04:30 AM',
-    },
-    {
-      date: '21',
-      day: 'SAT',
-      title: 'Sprint',
-      time: '03:30 AM - 04:30 AM',
-    },
-  ],
-} as const;
 
 // Get Ferrari team data from data.json or use fallback
 const ferrariTeamData = dataJson.widgets?.teams?.find(

@@ -42,7 +42,6 @@ import {
   MOCK_LEGEND_DRIVER_DATA,
   MOCK_LEGEND_TEAM_DATA,
   MOCK_QUOTE_DATA,
-  MOCK_RACE_SCHEDULE,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
 
@@ -330,23 +329,19 @@ const HomeScreen = () => {
             <Text style={styles.sectionTitle}>RACE INFO</Text>
           </View>
           <View style={styles.cardSpacing}>
-            <RaceScheduleCard
-              raceSchedule={
-                raceSchedule
-                  ? transformRaceScheduleData(raceSchedule)
-                  : MOCK_RACE_SCHEDULE
-              }
-            />
+            {raceSchedule && (
+              <RaceScheduleCard
+                raceSchedule={transformRaceScheduleData(raceSchedule)}
+              />
+            )}
           </View>
           <View style={styles.cardSpacing}>
-            <RaceCountdownCard
-              raceCountdown={
-                raceSchedule
-                  ? transformRaceScheduleData(raceSchedule)
-                  : MOCK_RACE_SCHEDULE
-              }
-              countdownData={countdownData}
-            />
+            {raceSchedule && countdownData && (
+              <RaceCountdownCard
+                raceCountdown={transformRaceScheduleData(raceSchedule)}
+                countdownData={countdownData}
+              />
+            )}
           </View>
         </Animated.View>
 
