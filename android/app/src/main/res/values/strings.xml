@@ -24,5 +24,9 @@
     <!-- Widget Content -->
     <string name="quote_text">Loading quote...</string>
     <string name="quote_author">Loading author...</string>
+    
+    <!-- Large Screen Optimizations -->
+    <string name="large_screen_optimized">Optimized for large screens</string>
+    <string name="landscape_optimized">Optimized for landscape orientation</string>
 
 </resources>

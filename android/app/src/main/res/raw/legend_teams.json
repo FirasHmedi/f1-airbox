@@ -13,9 +13,9 @@
         "id": "mclaren",
         "legendTeamName": "MCLAREN",
         "nbWdc": "12",
-        "nbWcc": "9",
+        "nbWcc": "10",
         "wins": "184",
-        "podiums": "551",
+        "podiums": "552",
         "poles": "173",
         "legendTeamColor": "#F47600"
     },
@@ -34,9 +34,9 @@
         "legendTeamName": "MERCEDES",
         "nbWdc": "9",
         "nbWcc": "8",
-        "wins": "130",
-        "podiums": "306",
-        "poles": "113",
+        "wins": "131",
+        "podiums": "307",
+        "poles": "143",
         "legendTeamColor": "#00D7B6"
     },
     {
@@ -45,7 +45,7 @@
         "nbWdc": "8",
         "nbWcc": "6",
         "wins": "126",
-        "podiums": "290",
+        "podiums": "291",
         "poles": "109",
         "legendTeamColor": "#6C98FF"
     },

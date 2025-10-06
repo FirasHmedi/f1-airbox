@@ -42,7 +42,6 @@ import {
   MOCK_LEGEND_DRIVER_DATA,
   MOCK_LEGEND_TEAM_DATA,
   MOCK_QUOTE_DATA,
-  MOCK_RACE_SCHEDULE,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
 
@@ -83,6 +82,7 @@ const HomeScreen = () => {
     purchaseProVersion,
     restorePurchases,
     isLoading,
+    error,
   } = useIAP();
 
   // User preferences context
@@ -265,6 +265,13 @@ const HomeScreen = () => {
           <Text style={styles.widgetsTitle}>Widgets</Text>
         </View>
 
+        {/* Error Message Display */}
+        {error && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        )}
+
         {/* Widget Instructions Section */}
         <Animated.View
           style={[
@@ -330,23 +337,19 @@ const HomeScreen = () => {
             <Text style={styles.sectionTitle}>RACE INFO</Text>
           </View>
           <View style={styles.cardSpacing}>
-            <RaceScheduleCard
-              raceSchedule={
-                raceSchedule
-                  ? transformRaceScheduleData(raceSchedule)
-                  : MOCK_RACE_SCHEDULE
-              }
-            />
+            {raceSchedule && (
+              <RaceScheduleCard
+                raceSchedule={transformRaceScheduleData(raceSchedule)}
+              />
+            )}
           </View>
           <View style={styles.cardSpacing}>
-            <RaceCountdownCard
-              raceCountdown={
-                raceSchedule
-                  ? transformRaceScheduleData(raceSchedule)
-                  : MOCK_RACE_SCHEDULE
-              }
-              countdownData={countdownData}
-            />
+            {raceSchedule && countdownData && (
+              <RaceCountdownCard
+                raceCountdown={transformRaceScheduleData(raceSchedule)}
+                countdownData={countdownData}
+              />
+            )}
           </View>
         </Animated.View>
 
@@ -663,6 +666,22 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: '#FF4D4D',
     fontWeight: 'bold',
+  },
+  // Error display styles
+  errorContainer: {
+    backgroundColor: '#2a2a1a',
+    borderColor: '#ffcc00',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+    marginHorizontal: 20,
+    marginVertical: 8,
+  },
+  errorText: {
+    color: '#ffdd44',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
 export default HomeScreen;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large screen specific strings -->
+    <string name="app_name">Airbox</string>
+    <string name="large_screen_optimized">Optimized for large screens</string>
+</resources>

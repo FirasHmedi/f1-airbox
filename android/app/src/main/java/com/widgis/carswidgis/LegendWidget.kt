@@ -79,19 +79,57 @@ class LegendWidget : AppWidgetProvider() {
             
             // Get saved legend selection from SharedPreferences
             val prefs = context.getSharedPreferences("LegendWidgetPrefs", Context.MODE_PRIVATE)
-            val legendName = prefs.getString("legend_name_$appWidgetId", "") ?: ""
+            val legendId = prefs.getString("legend_driver_id_$appWidgetId", "") ?: ""
+            val legendFirstName = prefs.getString("legend_first_name_$appWidgetId", "") ?: ""
+            val legendLastName = prefs.getString("legend_last_name_$appWidgetId", "") ?: ""
+            val legendWdc = prefs.getString("legend_wdc_$appWidgetId", "") ?: ""
+            val legendCareerPoints = prefs.getString("legend_career_points_$appWidgetId", "") ?: ""
+            val legendWins = prefs.getString("legend_wins_$appWidgetId", "") ?: ""
+            val legendPodiums = prefs.getString("legend_podiums_$appWidgetId", "") ?: ""
+            val legendPoles = prefs.getString("legend_poles_$appWidgetId", "") ?: ""
+            val legendColor = prefs.getString("legend_color_$appWidgetId", "") ?: ""
+            val legendImageRes = prefs.getInt("legend_image_$appWidgetId", R.drawable.legend_senna)
             
-            // Find legend by name or use first available
-            val selectedLegend = if (legendName.isNotEmpty()) {
+            // Find legend by ID or use first available
+            val selectedLegend = if (legendId.isNotEmpty()) {
                 legends.find { legend -> 
-                    legend.legendLastName.equals(legendName, ignoreCase = true) 
+                    legend.id.equals(legendId, ignoreCase = true) 
                 } ?: legends.firstOrNull()
             } else {
                 legends.firstOrNull()
             }
             
-            if (selectedLegend != null) {
-                // Set legend data
+            if (legendId.isNotEmpty()) {
+                // Use saved data from SharedPreferences
+                views.setTextViewText(R.id.legendFirstName, legendFirstName)
+                views.setTextViewText(R.id.legendLastName, legendLastName)
+                views.setTextViewText(R.id.nbWdc, legendWdc)
+                views.setTextViewText(R.id.careerPoints, legendCareerPoints)
+                views.setTextViewText(R.id.wins, legendWins)
+                views.setTextViewText(R.id.podiums, legendPodiums)
+                views.setTextViewText(R.id.poles, legendPoles)
+                
+                // Set the legend image
+                if (!isSmallLayout) {
+                    views.setImageViewResource(R.id.legendImage, legendImageRes)
+                }
+                
+                // Apply legend color
+                try {
+                    val formattedColor = if (legendColor.startsWith("#")) legendColor else "#$legendColor"
+                    val color = android.graphics.Color.parseColor(formattedColor)
+                    views.setTextColor(R.id.careerPoints, color)
+                    views.setTextColor(R.id.nbWdc, color)
+                    android.util.Log.d("LegendWidget", "Applied legend color $formattedColor to $legendFirstName $legendLastName")
+                } catch (e: Exception) {
+                    android.util.Log.w("LegendWidget", "⚠️ Failed to parse legend color: $legendColor, using default")
+                    views.setTextColor(R.id.careerPoints, android.graphics.Color.parseColor("#FF0000"))
+                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
+                }
+                
+                android.util.Log.d("LegendWidget", "Using saved legend: $legendFirstName $legendLastName, Wins: $legendWins")
+            } else if (selectedLegend != null) {
+                // Fallback to data from service
                 views.setTextViewText(R.id.legendFirstName, selectedLegend.legendFirstName)
                 views.setTextViewText(R.id.legendLastName, selectedLegend.legendLastName)
                 views.setTextViewText(R.id.nbWdc, selectedLegend.nbWdc)
@@ -100,7 +138,26 @@ class LegendWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.podiums, selectedLegend.podiums)
                 views.setTextViewText(R.id.poles, selectedLegend.poles)
                 
-                android.util.Log.d("LegendWidget", "Legend: ${selectedLegend.legendFirstName} ${selectedLegend.legendLastName}, Wins: ${selectedLegend.wins}")
+                // Set the legend image
+                if (!isSmallLayout) {
+                    val imageRes = ImageResourceUtils.getLegendDriverImageResource(selectedLegend.id)
+                    views.setImageViewResource(R.id.legendImage, imageRes)
+                }
+                
+                // Apply legend color
+                try {
+                    val formattedColor = if (selectedLegend.legendColor.startsWith("#")) selectedLegend.legendColor else "#${selectedLegend.legendColor}"
+                    val color = android.graphics.Color.parseColor(formattedColor)
+                    views.setTextColor(R.id.careerPoints, color)
+                    views.setTextColor(R.id.nbWdc, color)
+                    android.util.Log.d("LegendWidget", "Applied service legend color $formattedColor to ${selectedLegend.legendFirstName} ${selectedLegend.legendLastName}")
+                } catch (e: Exception) {
+                    android.util.Log.w("LegendWidget", "⚠️ Failed to parse service legend color: ${selectedLegend.legendColor}, using default")
+                    views.setTextColor(R.id.careerPoints, android.graphics.Color.parseColor("#FF0000"))
+                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
+                }
+                
+                android.util.Log.d("LegendWidget", "Using service legend: ${selectedLegend.legendFirstName} ${selectedLegend.legendLastName}, Wins: ${selectedLegend.wins}")
             } else {
                 // Show default data if no legend found
                 views.setTextViewText(R.id.legendFirstName, "Ayrton")
@@ -110,6 +167,15 @@ class LegendWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wins, "41")
                 views.setTextViewText(R.id.podiums, "80")
                 views.setTextViewText(R.id.poles, "65")
+                
+                // Set default image
+                if (!isSmallLayout) {
+                    views.setImageViewResource(R.id.legendImage, R.drawable.legend_senna)
+                }
+                
+                // Set default color
+                views.setTextColor(R.id.careerPoints, android.graphics.Color.parseColor("#FF0000"))
+                views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
             }
 
             // Set click handler to open the app
