@@ -206,7 +206,7 @@ class UnifiedDataService private constructor(private val context: Context) {
                     // Parse sessions from practice_times, quali_time, and race_time
                     val sessions = mutableListOf<SessionData>()
                 
-                // Add practice sessions
+                // Add practice sessions (regular weekends have 3, sprint weekends have 1)
                 if (jsonObject.has("practice_times")) {
                     val practiceArray = jsonObject.getJSONArray("practice_times")
                     for (i in 0 until practiceArray.length()) {
@@ -216,6 +216,24 @@ class UnifiedDataService private constructor(private val context: Context) {
                             dateStart = convertGMTToLocal(practice.getString("date_start"))
                         ))
                     }
+                }
+                
+                // Add sprint qualifying session if available (for sprint weekends only)
+                if (jsonObject.has("sprint_quali_time")) {
+                    val sprintQuali = jsonObject.getJSONObject("sprint_quali_time")
+                    sessions.add(SessionData(
+                        title = "Sprint Qualifying",
+                        dateStart = convertGMTToLocal(sprintQuali.getString("date_start"))
+                    ))
+                }
+                
+                // Add sprint session if available (for sprint weekends only)
+                if (jsonObject.has("sprint_time") && !jsonObject.isNull("sprint_time")) {
+                    val sprint = jsonObject.getJSONObject("sprint_time")
+                    sessions.add(SessionData(
+                        title = "Sprint",
+                        dateStart = convertGMTToLocal(sprint.getString("date_start"))
+                    ))
                 }
                 
                 // Add qualifying session
@@ -268,7 +286,7 @@ class UnifiedDataService private constructor(private val context: Context) {
             // Parse sessions from practice_times, quali_time, and race_time
             val sessions = mutableListOf<SessionData>()
             
-            // Add practice sessions
+            // Add practice sessions (regular weekends have 3, sprint weekends have 1)
             if (jsonObject.has("practice_times")) {
                 val practiceArray = jsonObject.getJSONArray("practice_times")
                 for (i in 0 until practiceArray.length()) {
@@ -278,6 +296,24 @@ class UnifiedDataService private constructor(private val context: Context) {
                         dateStart = convertGMTToLocal(practice.getString("date_start"))
                     ))
                 }
+            }
+            
+            // Add sprint qualifying session if available (for sprint weekends only)
+            if (jsonObject.has("sprint_quali_time")) {
+                val sprintQuali = jsonObject.getJSONObject("sprint_quali_time")
+                sessions.add(SessionData(
+                    title = "Sprint Qualifying",
+                    dateStart = convertGMTToLocal(sprintQuali.getString("date_start"))
+                ))
+            }
+            
+            // Add sprint session if available (for sprint weekends only)
+            if (jsonObject.has("sprint_time") && !jsonObject.isNull("sprint_time")) {
+                val sprint = jsonObject.getJSONObject("sprint_time")
+                sessions.add(SessionData(
+                    title = "Sprint",
+                    dateStart = convertGMTToLocal(sprint.getString("date_start"))
+                ))
             }
             
             // Add qualifying session
@@ -617,7 +653,7 @@ class UnifiedDataService private constructor(private val context: Context) {
             // Parse sessions from backup data too
             val sessions = mutableListOf<SessionData>()
             
-            // Add practice sessions
+            // Add practice sessions (regular weekends have 3, sprint weekends have 1)
             if (jsonObject.has("practice_times")) {
                 val practiceArray = jsonObject.getJSONArray("practice_times")
                 for (i in 0 until practiceArray.length()) {
@@ -627,6 +663,24 @@ class UnifiedDataService private constructor(private val context: Context) {
                         dateStart = convertGMTToLocal(practice.getString("date_start"))
                     ))
                 }
+            }
+            
+            // Add sprint qualifying session if available (for sprint weekends only)
+            if (jsonObject.has("sprint_quali_time")) {
+                val sprintQuali = jsonObject.getJSONObject("sprint_quali_time")
+                sessions.add(SessionData(
+                    title = "Sprint Qualifying",
+                    dateStart = convertGMTToLocal(sprintQuali.getString("date_start"))
+                ))
+            }
+            
+            // Add sprint session if available (for sprint weekends only)
+            if (jsonObject.has("sprint_time") && !jsonObject.isNull("sprint_time")) {
+                val sprint = jsonObject.getJSONObject("sprint_time")
+                sessions.add(SessionData(
+                    title = "Sprint",
+                    dateStart = convertGMTToLocal(sprint.getString("date_start"))
+                ))
             }
             
             // Add qualifying session
