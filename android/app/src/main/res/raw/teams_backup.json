@@ -6,8 +6,8 @@
             4
         ],
         "name": "McLaren",
-        "podiums": 27,
-        "points": 623,
+        "podiums": 28,
+        "points": 650,
         "poles": 9,
         "position": 1,
         "team_colour": "F47600",
@@ -24,16 +24,16 @@
             12
         ],
         "name": "Mercedes",
-        "podiums": 8,
-        "points": 290,
-        "poles": 1,
+        "podiums": 9,
+        "points": 325,
+        "poles": 2,
         "position": 2,
         "team_colour": "00D7B6",
         "teammates_names": [
             "George Russell",
             "Kimi Antonelli"
         ],
-        "wins": 1
+        "wins": 2
     },
     {
         "car_name": "RB22",
@@ -42,10 +42,10 @@
             22
         ],
         "name": "Red Bull Racing",
-        "podiums": 8,
-        "points": 275,
+        "podiums": 9,
+        "points": 290,
         "poles": 4,
-        "position": 3,
+        "position": 4,
         "team_colour": "4781D7",
         "teammates_names": [
             "Max Verstappen",
@@ -61,9 +61,9 @@
         ],
         "name": "Ferrari",
         "podiums": 5,
-        "points": 286,
+        "points": 298,
         "poles": 2,
-        "position": 4,
+        "position": 3,
         "team_colour": "ED1131",
         "teammates_names": [
             "Charles Leclerc",
@@ -79,7 +79,7 @@
         ],
         "name": "Williams",
         "podiums": 0,
-        "points": 101,
+        "points": 102,
         "poles": 0,
         "position": 5,
         "team_colour": "1868DB",
@@ -97,7 +97,7 @@
         ],
         "name": "Racing Bulls",
         "podiums": 1,
-        "points": 69,
+        "points": 72,
         "poles": 0,
         "position": 6,
         "team_colour": "6C98FF",
@@ -115,7 +115,7 @@
         ],
         "name": "Aston Martin",
         "podiums": 0,
-        "points": 62,
+        "points": 68,
         "poles": 0,
         "position": 7,
         "team_colour": "229971",
@@ -151,7 +151,7 @@
         ],
         "name": "Haas",
         "podiums": 0,
-        "points": 44,
+        "points": 46,
         "poles": 0,
         "position": 9,
         "team_colour": "9C9FA2",

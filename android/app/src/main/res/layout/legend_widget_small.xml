@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:text="Ayrton"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"/>
+            android:textSize="12sp"/>
 
         <TextView
             android:id="@+id/legendLastName"
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:text="SENNA"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold"/>
     </LinearLayout>
 
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:text="3"
                 android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="2dp"/>
 
@@ -90,7 +90,7 @@
                 android:layout_height="wrap_content"
                 android:text="610"
                 android:textColor="#FF0000"
-                android:textSize="20sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="2dp"/>
 
@@ -117,7 +117,7 @@
                 android:layout_height="wrap_content"
                 android:text="41"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="2dp"/>
 
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:text="80"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="2dp"/>
 
@@ -171,7 +171,7 @@
                 android:layout_height="wrap_content"
                 android:text="65"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="2dp"/>
 

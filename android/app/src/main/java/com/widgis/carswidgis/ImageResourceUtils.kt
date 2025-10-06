@@ -89,7 +89,7 @@ object ImageResourceUtils {
             "lotus" -> R.drawable.legend_lotus
             "benetton" -> R.drawable.legend_benetton
             "renault" -> R.drawable.legend_renault
-            else -> R.drawable.legend_ferrari // Default to Ferrari
+            else -> R.drawable.legend_ferrari
         }
     }
     
