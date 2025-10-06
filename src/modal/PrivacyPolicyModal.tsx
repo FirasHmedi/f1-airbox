@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   scrollContainer: {
-    flex: 1,
+    height: 100,
   },
   scrollContent: {
     paddingHorizontal: 20,

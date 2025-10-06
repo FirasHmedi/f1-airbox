@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   content: {
-    flex: 1,
+    height: 100,
     paddingHorizontal: 20,
   },
   section: {
