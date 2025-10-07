@@ -62,7 +62,7 @@
         "name": "Ferrari",
         "podiums": 5,
         "points": 298,
-        "poles": 2,
+        "poles": 1,
         "position": 3,
         "team_colour": "ED1131",
         "teammates_names": [
@@ -78,7 +78,7 @@
             55
         ],
         "name": "Williams",
-        "podiums": 0,
+        "podiums": 1,
         "points": 102,
         "poles": 0,
         "position": 5,

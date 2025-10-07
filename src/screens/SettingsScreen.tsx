@@ -257,6 +257,9 @@ const SettingsScreen = () => {
       {/* Purchase Section for Non-Pro Users */}
       {!isProUser && (
         <View style={styles.purchaseSection}>
+          <Text style={styles.supportText}>
+            Support my app to keep it going! 😊
+          </Text>
           <ProButton
             onPress={purchaseProVersion}
             variant="home"
@@ -1064,6 +1067,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     marginVertical: 4,
     alignItems: 'center',
+  },
+  supportText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: 'center',
   },
   // Error display styles
   errorContainer: {

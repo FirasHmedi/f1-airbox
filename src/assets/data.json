@@ -5,37 +5,49 @@
         "position": 1,
         "driver": "Oscar Piastri",
         "team": "McLaren Formula 1 Team",
-        "points": 324
+        "points": 336,
+        "podiums": 14,
+        "poles": 5
       },
       {
         "position": 2,
         "driver": "Lando Norris",
         "team": "McLaren Formula 1 Team",
-        "points": 299
+        "points": 314,
+        "podiums": 14,
+        "poles": 4
       },
       {
         "position": 3,
         "driver": "Max Verstappen",
         "team": "Red Bull Racing",
-        "points": 255
+        "points": 273,
+        "podiums": 9,
+        "poles": 4
       },
       {
         "position": 4,
         "driver": "George Russell",
         "team": "Mercedes Formula 1 Team",
-        "points": 212
+        "points": 237,
+        "podiums": 8,
+        "poles": 2
       },
       {
         "position": 5,
         "driver": "Charles Leclerc",
         "team": "Scuderia Ferrari",
-        "points": 165
+        "points": 173,
+        "podiums": 5,
+        "poles": 1
       },
       {
         "position": 6,
         "driver": "Lewis Hamilton",
         "team": "Scuderia Ferrari",
-        "points": 121
+        "points": 125,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 7,
@@ -53,131 +65,177 @@
         "position": 9,
         "driver": "Isack Hadjar",
         "team": "RB F1 Team",
-        "points": 39
+        "points": 39,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 10,
         "driver": "Nico Hulkenberg",
         "team": "Sauber F1 Team",
-        "points": 37
+        "points": 37,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 11,
-        "driver": "Lance Stroll",
+        "driver": "Fernando Alonso",
         "team": "Aston Martin F1 Team",
-        "points": 32
+        "points": 36,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 12,
-        "driver": "Carlos Sainz",
-        "team": "Williams Racing",
-        "points": 31
+        "driver": "Lance Stroll",
+        "team": "Aston Martin F1 Team",
+        "points": 32,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 13,
-        "driver": "Liam Lawson",
-        "team": "RB F1 Team",
-        "points": 30
+        "driver": "Carlos Sainz",
+        "team": "Williams Racing",
+        "points": 32,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 14,
-        "driver": "Fernando Alonso",
-        "team": "Aston Martin F1 Team",
-        "points": 30
+        "driver": "Liam Lawson",
+        "team": "RB F1 Team",
+        "points": 30,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 15,
         "driver": "Esteban Ocon",
         "team": "Haas F1 Team",
-        "points": 28
+        "points": 28,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 16,
         "driver": "Pierre Gasly",
         "team": "Alpine F1 Team",
-        "points": 20
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 17,
         "driver": "Yuki Tsunoda",
         "team": "Red Bull Racing",
-        "points": 20
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 18,
         "driver": "Gabriel Bortoleto",
         "team": "Sauber F1 Team",
-        "points": 18
+        "points": 18,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 19,
         "driver": "Oliver Bearman",
         "team": "Haas F1 Team",
-        "points": 16
+        "points": 18,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 20,
         "driver": "Franco Colapinto",
         "team": "Alpine F1 Team",
-        "points": 0
+        "points": 0,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 21,
         "driver": "Jack Doohan",
         "team": "Alpine F1 Team",
-        "points": 0
+        "points": 0,
+        "podiums": 0,
+        "poles": 0
       }
     ],
     "constructors": [
       {
         "position": 1,
         "name": "McLaren Formula 1 Team",
-        "points": 623
+        "points": 650,
+        "podiums": 28,
+        "poles": 9
       },
       {
         "position": 2,
         "name": "Mercedes Formula 1 Team",
-        "points": 290
+        "points": 325,
+        "podiums": 9,
+        "poles": 2
       },
       {
         "position": 3,
         "name": "Scuderia Ferrari",
-        "points": 286
+        "points": 298,
+        "podiums": 5,
+        "poles": 1
       },
       {
         "position": 4,
         "name": "Red Bull Racing",
-        "points": 272
+        "points": 290,
+        "podiums": 9,
+        "poles": 4
       },
       {
         "position": 5,
         "name": "Williams Racing",
-        "points": 101
+        "points": 102,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 6,
         "name": "RB F1 Team",
-        "points": 72
+        "points": 72,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 7,
         "name": "Aston Martin F1 Team",
-        "points": 62
+        "points": 68,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 8,
         "name": "Sauber F1 Team",
-        "points": 55
+        "points": 55,
+        "podiums": 1,
+        "poles": 0
       },
       {
         "position": 9,
         "name": "Haas F1 Team",
-        "points": 44
+        "points": 46,
+        "podiums": 0,
+        "poles": 0
       },
       {
         "position": 10,
         "name": "Alpine F1 Team",
-        "points": 20
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
       }
     ],
     "races": [
@@ -579,7 +637,7 @@
     "drivers": [
       {
         "position": 1,
-        "points": 324,
+        "points": 336,
         "wins": 7,
         "podiums": 14,
         "poles": 5,
@@ -593,9 +651,9 @@
       },
       {
         "position": 2,
-        "points": 299,
+        "points": 314,
         "wins": 5,
-        "podiums": 13,
+        "podiums": 14,
         "poles": 4,
         "name": "Lando Norris",
         "team": "McLaren",
@@ -607,9 +665,9 @@
       },
       {
         "position": 3,
-        "points": 255,
+        "points": 273,
         "wins": 4,
-        "podiums": 8,
+        "podiums": 9,
         "poles": 4,
         "name": "Max Verstappen",
         "team": "Red Bull Racing",
@@ -621,10 +679,10 @@
       },
       {
         "position": 4,
-        "points": 212,
+        "points": 237,
         "wins": 1,
-        "podiums": 7,
-        "poles": 1,
+        "podiums": 8,
+        "poles": 2,
         "name": "George Russell",
         "team": "Mercedes",
         "driver_number": 63,
@@ -635,7 +693,7 @@
       },
       {
         "position": 5,
-        "points": 165,
+        "points": 173,
         "wins": 0,
         "podiums": 5,
         "poles": 1,
@@ -649,7 +707,7 @@
       },
       {
         "position": 6,
-        "points": 121,
+        "points": 125,
         "wins": 0,
         "podiums": 0,
         "poles": 0,
@@ -663,7 +721,7 @@
       },
       {
         "position": 7,
-        "points": 78,
+        "points": 88,
         "wins": 0,
         "podiums": 1,
         "poles": 0,
@@ -719,6 +777,20 @@
       },
       {
         "position": 11,
+        "points": 36,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "driver_number": 14,
+        "first_name": "Fernando",
+        "last_name": "Alonso",
+        "acronym": "ALO",
+        "team_colour": "229971"
+      },
+      {
+        "position": 12,
         "points": 32,
         "wins": 0,
         "podiums": 0,
@@ -732,8 +804,8 @@
         "team_colour": "229971"
       },
       {
-        "position": 12,
-        "points": 31,
+        "position": 13,
+        "points": 32,
         "wins": 0,
         "podiums": 1,
         "poles": 0,
@@ -744,20 +816,6 @@
         "last_name": "Sainz",
         "acronym": "SAI",
         "team_colour": "1868DB"
-      },
-      {
-        "position": 13,
-        "points": 30,
-        "wins": 0,
-        "podiums": 0,
-        "poles": 0,
-        "name": "Fernando Alonso",
-        "team": "Aston Martin",
-        "driver_number": 14,
-        "first_name": "Fernando",
-        "last_name": "Alonso",
-        "acronym": "ALO",
-        "team_colour": "229971"
       },
       {
         "position": 14,
@@ -831,7 +889,7 @@
       },
       {
         "position": 19,
-        "points": 16,
+        "points": 18,
         "wins": 0,
         "podiums": 0,
         "poles": 0,
@@ -875,9 +933,9 @@
     "teams": [
       {
         "position": 1,
-        "points": 623,
+        "points": 650,
         "wins": 12,
-        "podiums": 27,
+        "podiums": 28,
         "poles": 9,
         "car_name": "MCL38",
         "teammates_names": ["Oscar Piastri", "Lando Norris"],
@@ -887,10 +945,10 @@
       },
       {
         "position": 2,
-        "points": 290,
+        "points": 325,
         "wins": 1,
-        "podiums": 8,
-        "poles": 1,
+        "podiums": 9,
+        "poles": 2,
         "car_name": "W15",
         "teammates_names": ["George Russell", "Kimi Antonelli"],
         "drivers_numbers": [63, 12],
@@ -899,7 +957,7 @@
       },
       {
         "position": 3,
-        "points": 286,
+        "points": 298,
         "wins": 0,
         "podiums": 5,
         "poles": 1,
@@ -911,9 +969,9 @@
       },
       {
         "position": 4,
-        "points": 275,
+        "points": 290,
         "wins": 4,
-        "podiums": 8,
+        "podiums": 9,
         "poles": 4,
         "car_name": "RB21",
         "teammates_names": ["Max Verstappen", "Yuki Tsunoda"],
@@ -923,7 +981,7 @@
       },
       {
         "position": 5,
-        "points": 101,
+        "points": 102,
         "wins": 0,
         "podiums": 1,
         "poles": 0,
@@ -947,7 +1005,7 @@
       },
       {
         "position": 7,
-        "points": 62,
+        "points": 68,
         "wins": 0,
         "podiums": 0,
         "poles": 0,
@@ -971,7 +1029,7 @@
       },
       {
         "position": 9,
-        "points": 44,
+        "points": 46,
         "wins": 0,
         "podiums": 0,
         "poles": 0,

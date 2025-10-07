@@ -312,6 +312,7 @@ const HomeScreen = () => {
           ]}
         >
           <View style={styles.proButtonContainer}>
+            <Text style={styles.supportText}>Support my app! 😊</Text>
             <ProButton
               onPress={handleProButtonPress}
               variant="home"
@@ -557,6 +558,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 20,
     width: '100%',
+  },
+  supportText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: 'center',
   },
   section: {
     marginBottom: 20,
