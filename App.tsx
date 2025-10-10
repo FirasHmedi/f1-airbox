@@ -11,6 +11,7 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import HomeScreen from './src/screens/HomeScreen';
+import MessagingScreen from './src/screens/MessagingScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import StandingScreen from './src/screens/StandingScreen';
 
@@ -52,6 +53,8 @@ function AppContent() {
                 iconSymbol = '🏠';
               } else if (route.name === 'Standing') {
                 iconSymbol = '🏆';
+              } else if (route.name === 'Messages') {
+                iconSymbol = '💬';
               } else if (route.name === 'Settings') {
                 iconSymbol = '⚙️';
               }
@@ -66,6 +69,7 @@ function AppContent() {
         >
           <Tab.Screen name="Home" component={HomeScreen} />
           <Tab.Screen name="Standing" component={StandingScreen} />
+          <Tab.Screen name="Messages" component={MessagingScreen} />
           <Tab.Screen name="Settings" component={SettingsScreen} />
         </Tab.Navigator>
       </NavigationContainer>

@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "messages": {
+      ".read": true,
+      ".write": true,
+      ".indexOn": ["timestamp"],
+      "$messageId": {
+        ".validate": "newData.hasChildren(['userId', 'userName', 'messageText', 'timestamp', 'createdAt'])",
+        "messageText": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "userId": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "userName": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber()"
+        },
+        "createdAt": {
+          ".validate": "newData.isString()"
+        }
+      }
+    }
+  }
+}
