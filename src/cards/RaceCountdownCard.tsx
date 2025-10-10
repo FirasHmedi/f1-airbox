@@ -1,6 +1,15 @@
 // RaceCountdownCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  NativeModules,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+const { WidgetLauncher } = NativeModules;
 
 interface RaceCountdownCardProps {
   raceCountdown: {
@@ -22,52 +31,62 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
   raceCountdown,
   countdownData,
 }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openCountdownWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
+
   const { race, location, dateRange, raceNumber, raceDay, circuitImageUrl } =
     raceCountdown;
   return (
-    <View style={styles.card}>
-      {/* Left Part (Race info) */}
-      <View style={styles.left}>
-        <Text style={styles.race}>{race}</Text>
-        <Text style={styles.location}>{location}</Text>
-        <Text style={styles.dateRange}>{dateRange}</Text>
-        <Image source={circuitImageUrl} style={styles.circuitImage} />
-        <View style={styles.raceDayContainer}>
-          <View style={styles.leftRaceDay}>
-            <Text style={styles.raceNumber}>{raceNumber}</Text>
-          </View>
-          <View style={styles.rightRaceDay}>
-            <Text style={styles.raceDayText}>Race</Text>
-            <Text style={styles.raceDay}>{raceDay}</Text>
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        {/* Left Part (Race info) */}
+        <View style={styles.left}>
+          <Text style={styles.race}>{race}</Text>
+          <Text style={styles.location}>{location}</Text>
+          <Text style={styles.dateRange}>{dateRange}</Text>
+          <Image source={circuitImageUrl} style={styles.circuitImage} />
+          <View style={styles.raceDayContainer}>
+            <View style={styles.leftRaceDay}>
+              <Text style={styles.raceNumber}>{raceNumber}</Text>
+            </View>
+            <View style={styles.rightRaceDay}>
+              <Text style={styles.raceDayText}>Race</Text>
+              <Text style={styles.raceDay}>{raceDay}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Right Part (Countdown) */}
-      <View style={styles.right}>
-        {countdownData ? (
-          <>
+        {/* Right Part (Countdown) */}
+        <View style={styles.right}>
+          {countdownData ? (
+            <>
+              <View style={styles.timeContainer}>
+                <Text style={styles.timeValue}>{countdownData.days}</Text>
+                <Text style={styles.timeLabel}>Days</Text>
+              </View>
+              <View style={styles.timeContainer}>
+                <Text style={styles.timeValue}>{countdownData.hours}</Text>
+                <Text style={styles.timeLabel}>hrs</Text>
+              </View>
+              <View style={styles.timeContainer}>
+                <Text style={styles.timeValue}>{countdownData.minutes}</Text>
+                <Text style={styles.timeLabel}>mins</Text>
+              </View>
+            </>
+          ) : (
             <View style={styles.timeContainer}>
-              <Text style={styles.timeValue}>{countdownData.days}</Text>
-              <Text style={styles.timeLabel}>Days</Text>
+              <Text style={styles.timeValue}>--</Text>
+              <Text style={styles.timeLabel}>Race Finished</Text>
             </View>
-            <View style={styles.timeContainer}>
-              <Text style={styles.timeValue}>{countdownData.hours}</Text>
-              <Text style={styles.timeLabel}>hrs</Text>
-            </View>
-            <View style={styles.timeContainer}>
-              <Text style={styles.timeValue}>{countdownData.minutes}</Text>
-              <Text style={styles.timeLabel}>mins</Text>
-            </View>
-          </>
-        ) : (
-          <View style={styles.timeContainer}>
-            <Text style={styles.timeValue}>--</Text>
-            <Text style={styles.timeLabel}>Race Finished</Text>
-          </View>
-        )}
+          )}
+        </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

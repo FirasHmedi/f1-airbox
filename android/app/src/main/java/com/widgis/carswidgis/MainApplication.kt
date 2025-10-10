@@ -24,6 +24,7 @@ class MainApplication : Application(), ReactApplication {
               // add(MyReactNativePackage())
               add(AndroidSharedPreferencesPackage())
               add(AndroidWidgetUpdaterPackage())
+              add(WidgetLauncherPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

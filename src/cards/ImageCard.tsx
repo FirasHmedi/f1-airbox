@@ -1,5 +1,13 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  NativeModules,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+const { WidgetLauncher } = NativeModules;
 
 interface ImageCardProps {
   imageData: {
@@ -8,14 +16,24 @@ interface ImageCardProps {
 }
 
 const ImageCard: React.FC<ImageCardProps> = ({ imageData }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openImageWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
+
   return (
-    <View style={styles.card}>
-      <Image
-        source={imageData.imageUrl}
-        style={styles.cardImage}
-        resizeMode="cover"
-      />
-    </View>
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        <Image
+          source={imageData.imageUrl}
+          style={styles.cardImage}
+          resizeMode="cover"
+        />
+      </View>
+    </TouchableOpacity>
   );
 };
 

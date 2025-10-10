@@ -1,6 +1,15 @@
 // RaceScheduleCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  NativeModules,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+const { WidgetLauncher } = NativeModules;
 
 interface Session {
   readonly date: string;
@@ -24,6 +33,14 @@ interface RaceScheduleCardProps {
 const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
   raceSchedule,
 }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openRaceScheduleWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
+
   const {
     race,
     location,
@@ -34,42 +51,44 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
     circuitImageUrl,
   } = raceSchedule;
   return (
-    <View style={styles.card}>
-      {/* Left Part (Race info) */}
-      <View style={styles.left}>
-        <Text style={styles.race}>{race}</Text>
-        <Text style={styles.location}>{location}</Text>
-        <Text style={styles.dateRange}>{dateRange}</Text>
-        <Image source={circuitImageUrl} style={styles.circuitImage} />
-        <View style={styles.raceDayContainer}>
-          <View style={styles.leftRaceDay}>
-            <Text style={styles.raceNumber}>{raceNumber}</Text>
-          </View>
-          <View style={styles.rightRaceDay}>
-            <Text style={styles.raceDayText}>Race</Text>
-            <Text style={styles.raceDay}>{raceDay}</Text>
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        {/* Left Part (Race info) */}
+        <View style={styles.left}>
+          <Text style={styles.race}>{race}</Text>
+          <Text style={styles.location}>{location}</Text>
+          <Text style={styles.dateRange}>{dateRange}</Text>
+          <Image source={circuitImageUrl} style={styles.circuitImage} />
+          <View style={styles.raceDayContainer}>
+            <View style={styles.leftRaceDay}>
+              <Text style={styles.raceNumber}>{raceNumber}</Text>
+            </View>
+            <View style={styles.rightRaceDay}>
+              <Text style={styles.raceDayText}>Race</Text>
+              <Text style={styles.raceDay}>{raceDay}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Right Part (Sessions) */}
-      <View style={styles.right}>
-        {sessions.map((session, index) => (
-          <View key={index} style={styles.sessionRow}>
-            {/* Date + Day on left */}
-            <View style={styles.dateBox}>
-              <Text style={styles.date}>{session.date}</Text>
-              <Text style={styles.day}>{session.day}</Text>
+        {/* Right Part (Sessions) */}
+        <View style={styles.right}>
+          {sessions.map((session, index) => (
+            <View key={index} style={styles.sessionRow}>
+              {/* Date + Day on left */}
+              <View style={styles.dateBox}>
+                <Text style={styles.date}>{session.date}</Text>
+                <Text style={styles.day}>{session.day}</Text>
+              </View>
+              {/* Session title + time on right */}
+              <View style={styles.sessionInfo}>
+                <Text style={styles.sessionTitle}>{session.title}</Text>
+                <Text style={styles.time}>{session.time}</Text>
+              </View>
             </View>
-            {/* Session title + time on right */}
-            <View style={styles.sessionInfo}>
-              <Text style={styles.sessionTitle}>{session.title}</Text>
-              <Text style={styles.time}>{session.time}</Text>
-            </View>
-          </View>
-        ))}
+          ))}
+        </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

@@ -1,7 +1,16 @@
 // LegendTeamWidgetCard.tsx
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  NativeModules,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { WIDGET_TEAM_IMAGES } from '../utils/constants';
+
+const { WidgetLauncher } = NativeModules;
 
 interface LegendTeamCardProps {
   legendTeam: {
@@ -17,6 +26,14 @@ interface LegendTeamCardProps {
 }
 
 const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openLegendTeamWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
+
   const {
     legendTeamName,
     nbWdc,
@@ -33,45 +50,47 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
     WIDGET_TEAM_IMAGES[legendTeamName] || legendTeam.legendTeamImageUrl;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.left}>
-        <Image source={legendTeamImage} style={styles.LegendTeamImage} />
-      </View>
-      <View style={styles.right}>
-        <View>
-          <Text style={styles.LegendTeamName}>{legendTeamName}</Text>
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        <View style={styles.left}>
+          <Image source={legendTeamImage} style={styles.LegendTeamImage} />
         </View>
-        <View style={styles.statsRow}>
-          <View style={styles.statContainer}>
-            <Text style={styles.statValue}>{nbWdc}</Text>
-            <Text style={styles.statLabel}>WDC</Text>
+        <View style={styles.right}>
+          <View>
+            <Text style={styles.LegendTeamName}>{legendTeamName}</Text>
           </View>
-          <View style={styles.statContainer}>
-            <Text style={[styles.statValue, { color: legendTeamColor }]}>
-              {nbWcc}
-            </Text>
-            <Text style={styles.statLabel}>WCC</Text>
+          <View style={styles.statsRow}>
+            <View style={styles.statContainer}>
+              <Text style={styles.statValue}>{nbWdc}</Text>
+              <Text style={styles.statLabel}>WDC</Text>
+            </View>
+            <View style={styles.statContainer}>
+              <Text style={[styles.statValue, { color: legendTeamColor }]}>
+                {nbWcc}
+              </Text>
+              <Text style={styles.statLabel}>WCC</Text>
+            </View>
+          </View>
+          <View style={styles.achievementsRow}>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{wins}</Text>
+              <Text style={styles.achievementLabel}>Wins</Text>
+            </View>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{podiums}</Text>
+              <Text style={styles.achievementLabel}>Podiums</Text>
+            </View>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{poles}</Text>
+              <Text style={styles.achievementLabel}>Poles</Text>
+            </View>
           </View>
         </View>
-        <View style={styles.achievementsRow}>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{wins}</Text>
-            <Text style={styles.achievementLabel}>Wins</Text>
-          </View>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{podiums}</Text>
-            <Text style={styles.achievementLabel}>Podiums</Text>
-          </View>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{poles}</Text>
-            <Text style={styles.achievementLabel}>Poles</Text>
-          </View>
+        <View style={styles.proTag}>
+          <Text style={styles.proText}>PRO</Text>
         </View>
       </View>
-      <View style={styles.proTag}>
-        <Text style={styles.proText}>PRO</Text>
-      </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

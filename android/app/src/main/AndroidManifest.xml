@@ -49,6 +49,9 @@
                 android:resource="@xml/driver_widget_info" />
         </receiver>
 
+        <receiver android:name=".WidgetPinReceiver"
+            android:exported="false" />
+
         <activity android:name=".TeamWidgetConfigureActivity"
             android:exported="true"
             android:theme="@style/AppTheme">

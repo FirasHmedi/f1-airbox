@@ -1,5 +1,13 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  NativeModules,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+const { WidgetLauncher } = NativeModules;
 
 interface QuoteCardProps {
   quoteData: {
@@ -9,15 +17,25 @@ interface QuoteCardProps {
 }
 
 const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openQuoteWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
+
   const { text, driverName } = quoteData;
   return (
-    <View style={styles.card}>
-      <Text style={styles.text}>"{text}"</Text>
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        <Text style={styles.text}>"{text}"</Text>
 
-      <View style={styles.divider} />
+        <View style={styles.divider} />
 
-      <Text style={styles.driverName}>— {driverName}</Text>
-    </View>
+        <Text style={styles.driverName}>— {driverName}</Text>
+      </View>
+    </TouchableOpacity>
   );
 };
 

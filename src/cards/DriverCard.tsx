@@ -1,7 +1,17 @@
 // DriverWidgetCard.tsx
 import React from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  NativeModules,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
+
+const { WidgetLauncher } = NativeModules;
 
 interface DriverCardProps {
   driverData: {
@@ -23,6 +33,13 @@ const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
 }) => {
+  const handleCardPress = async () => {
+    try {
+      await WidgetLauncher.openDriverWidgetPicker();
+    } catch (error: any) {
+      console.error('Failed to open widget picker:', error);
+    }
+  };
   const {
     DriverName,
     DriverNumber,
@@ -51,48 +68,50 @@ const DriverCard: React.FC<DriverCardProps> = ({
     WIDGET_DRIVER_IMAGES[DriverName] || driverData.driverImageUrl;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.left}>
-        <Image source={driverImage} style={styles.DriverImage} />
+    <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
+      <View style={styles.card}>
+        <View style={styles.left}>
+          <Image source={driverImage} style={styles.DriverImage} />
+        </View>
+        <View style={styles.right}>
+          <View>
+            <Text style={styles.DriverName}>{DriverName}</Text>
+            <View style={styles.drivers}>
+              <Text style={[styles.CarName, { color: DriverColor }]}>
+                {DriverNumber}
+              </Text>
+              <Text style={styles.CarName}>{TeamName} </Text>
+            </View>
+          </View>
+          <View style={styles.statsRow}>
+            <View style={styles.statContainer}>
+              <Text style={styles.statValue}>{position}</Text>
+              <Text style={styles.statLabel}>POS</Text>
+            </View>
+            <View style={styles.statContainer}>
+              <Text style={[styles.statValue, { color: DriverColor }]}>
+                {points}
+              </Text>
+              <Text style={styles.statLabel}>PTS</Text>
+            </View>
+          </View>
+          <View style={styles.achievementsRow}>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{wins}</Text>
+              <Text style={styles.achievementLabel}>Wins</Text>
+            </View>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{podiums}</Text>
+              <Text style={styles.achievementLabel}>Podiums</Text>
+            </View>
+            <View style={styles.achievementContainer}>
+              <Text style={styles.achievementValue}>{poles}</Text>
+              <Text style={styles.achievementLabel}>Poles</Text>
+            </View>
+          </View>
+        </View>
       </View>
-      <View style={styles.right}>
-        <View>
-          <Text style={styles.DriverName}>{DriverName}</Text>
-          <View style={styles.drivers}>
-            <Text style={[styles.CarName, { color: DriverColor }]}>
-              {DriverNumber}
-            </Text>
-            <Text style={styles.CarName}>{TeamName} </Text>
-          </View>
-        </View>
-        <View style={styles.statsRow}>
-          <View style={styles.statContainer}>
-            <Text style={styles.statValue}>{position}</Text>
-            <Text style={styles.statLabel}>POS</Text>
-          </View>
-          <View style={styles.statContainer}>
-            <Text style={[styles.statValue, { color: DriverColor }]}>
-              {points}
-            </Text>
-            <Text style={styles.statLabel}>PTS</Text>
-          </View>
-        </View>
-        <View style={styles.achievementsRow}>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{wins}</Text>
-            <Text style={styles.achievementLabel}>Wins</Text>
-          </View>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{podiums}</Text>
-            <Text style={styles.achievementLabel}>Podiums</Text>
-          </View>
-          <View style={styles.achievementContainer}>
-            <Text style={styles.achievementValue}>{poles}</Text>
-            <Text style={styles.achievementLabel}>Poles</Text>
-          </View>
-        </View>
-      </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

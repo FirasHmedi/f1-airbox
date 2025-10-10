@@ -2,6 +2,7 @@ package com.widgis.carswidgis
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -34,45 +35,37 @@ class LegendWidgetConfigureActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // Set the result to CANCELED initially
         setResult(RESULT_CANCELED)
         
-        // Find the widget id from the intent
         val intent = intent
         val extras = intent.extras
-        if (extras != null) {
-            appWidgetId = extras.getInt(
-                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                AppWidgetManager.INVALID_APPWIDGET_ID
-            )
+        
+        val launchedFromApp = extras?.getBoolean("LAUNCHED_FROM_APP", false) ?: false
+        
+        if (!launchedFromApp) {
+            if (extras != null) {
+                appWidgetId = extras.getInt(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+                )
+            }
+
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                finish()
+                return
+            }
         }
 
-        // If this activity was started with an intent without an app widget ID, finish with an error
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-            finish()
-            return
-        }
-
-        // Check subscription status first
         val isProUser = checkSubscriptionStatus()
         
         if (!isProUser) {
-            // User doesn't have subscription, redirect to main app
             redirectToMainApp()
             return
         }
 
-        // User has subscription, proceed with configuration
-        // Set the layout
         setContentView(R.layout.legend_widget_configure)
-        
-        // Initialize SharedPreferences
         prefs = getSharedPreferences("LegendWidgetPrefs", Context.MODE_PRIVATE)
-
-        // Load legend drivers data
         loadLegendDriversData()
-
-        // Setup UI
         setupUI()
     }
 
@@ -111,32 +104,72 @@ class LegendWidgetConfigureActivity : Activity() {
     }
 
     private fun saveWidgetConfiguration(selectedDriver: LegendDriver) {
-        // Save the selected driver data to SharedPreferences
-        val editor = prefs.edit()
-        editor.putString("legend_driver_id_$appWidgetId", selectedDriver.id)
-        editor.putString("legend_first_name_$appWidgetId", selectedDriver.firstName)
-        editor.putString("legend_last_name_$appWidgetId", selectedDriver.lastName)
-        editor.putString("legend_wdc_$appWidgetId", selectedDriver.wdc)
-        editor.putString("legend_career_points_$appWidgetId", selectedDriver.careerPoints)
-        editor.putString("legend_wins_$appWidgetId", selectedDriver.wins)
-        editor.putString("legend_podiums_$appWidgetId", selectedDriver.podiums)
-        editor.putString("legend_poles_$appWidgetId", selectedDriver.poles)
-        editor.putString("legend_color_$appWidgetId", selectedDriver.legendColor)
-        editor.putInt("legend_image_$appWidgetId", selectedDriver.imageRes)
-        editor.apply()
-
-        // Update the widget
         val appWidgetManager = AppWidgetManager.getInstance(this)
-        LegendWidget().onUpdate(this, appWidgetManager, intArrayOf(appWidgetId))
+        val launchedFromApp = intent?.getBooleanExtra("LAUNCHED_FROM_APP", false) ?: false
+        
+        if (launchedFromApp && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                
+                val tempPrefs = getSharedPreferences("TempLegendDriverSelection", Context.MODE_PRIVATE)
+                val editor = tempPrefs.edit()
+                editor.putString("temp_legend_id", selectedDriver.id)
+                editor.putString("temp_legend_first_name", selectedDriver.firstName)
+                editor.putString("temp_legend_last_name", selectedDriver.lastName)
+                editor.putString("temp_legend_wdc", selectedDriver.wdc)
+                editor.putString("temp_legend_career_points", selectedDriver.careerPoints)
+                editor.putString("temp_legend_wins", selectedDriver.wins)
+                editor.putString("temp_legend_podiums", selectedDriver.podiums)
+                editor.putString("temp_legend_poles", selectedDriver.poles)
+                editor.putString("temp_legend_color", selectedDriver.legendColor)
+                editor.putInt("temp_legend_image", selectedDriver.imageRes)
+                editor.apply()
+                
+                Log.d("LegendWidgetConfigure", "Stored temp selection: ${selectedDriver.firstName} ${selectedDriver.lastName}")
+                
+                val callbackIntent = Intent(this, WidgetPinReceiver::class.java)
+                callbackIntent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                
+                val callbackPendingIntent = android.app.PendingIntent.getBroadcast(
+                    this,
+                    0,
+                    callbackIntent,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE
+                )
+                
+                val myProvider = ComponentName(this, LegendWidget::class.java)
+                appWidgetManager.requestPinAppWidget(myProvider, null, callbackPendingIntent)
+                
+                Toast.makeText(this, "${selectedDriver.firstName} ${selectedDriver.lastName} selected!", Toast.LENGTH_SHORT).show()
+                finish()
+            } else {
+                Toast.makeText(this, "Widget pinning not supported on this device", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        } else {
+            // Normal flow from home screen
+            val editor = prefs.edit()
+            editor.putString("legend_driver_id_$appWidgetId", selectedDriver.id)
+            editor.putString("legend_first_name_$appWidgetId", selectedDriver.firstName)
+            editor.putString("legend_last_name_$appWidgetId", selectedDriver.lastName)
+            editor.putString("legend_wdc_$appWidgetId", selectedDriver.wdc)
+            editor.putString("legend_career_points_$appWidgetId", selectedDriver.careerPoints)
+            editor.putString("legend_wins_$appWidgetId", selectedDriver.wins)
+            editor.putString("legend_podiums_$appWidgetId", selectedDriver.podiums)
+            editor.putString("legend_poles_$appWidgetId", selectedDriver.poles)
+            editor.putString("legend_color_$appWidgetId", selectedDriver.legendColor)
+            editor.putInt("legend_image_$appWidgetId", selectedDriver.imageRes)
+            editor.apply()
 
-        // Show success message
-        Toast.makeText(this, "Legend widget configured!", Toast.LENGTH_SHORT).show()
+            val appWidgetManager = AppWidgetManager.getInstance(this)
+            LegendWidget().onUpdate(this, appWidgetManager, intArrayOf(appWidgetId))
 
-        // Make sure we pass back the original appWidgetId
-        val resultValue = Intent()
-        resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        setResult(RESULT_OK, resultValue)
-        finish()
+            Toast.makeText(this, "Legend widget configured!", Toast.LENGTH_SHORT).show()
+
+            val resultValue = Intent()
+            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            setResult(RESULT_OK, resultValue)
+            finish()
+        }
     }
 
     private fun checkSubscriptionStatus(): Boolean {

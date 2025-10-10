@@ -40,7 +40,8 @@ class DriverWidget : AppWidgetProvider() {
         
         // Handle custom force update broadcasts
         if (intent.action == "com.widgis.carswidgis.FORCE_UPDATE_WIDGETS" || 
-            intent.action == "com.widgis.carswidgis.SUBSCRIPTION_CHANGED") {
+            intent.action == "com.widgis.carswidgis.SUBSCRIPTION_CHANGED" ||
+            intent.action == "com.widgis.carswidgis.PRO_ACTIVATED") {
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val allWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, DriverWidget::class.java)

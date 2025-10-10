@@ -43,7 +43,7 @@
             android:id="@+id/widget_type_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="F1 LEGENDS WIDGET"
+            android:text="PREMIUM WIDGETS"
             android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -56,7 +56,7 @@
         android:id="@+id/dialog_description"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="The F1 Legends widget is a premium feature. Upgrade to Pro to access all F1 widgets and unlock the full experience."
+        android:text="This widget is a premium feature. Upgrade to Pro to access all F1 widgets and unlock the complete experience."
         android:textColor="#CCCCCC"
         android:textSize="16sp"
         android:lineSpacingMultiplier="1.2"
@@ -72,6 +72,22 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="✓ All Driver Widgets"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✓ All Team Widgets"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="✓ All F1 Legend Widgets"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
@@ -81,6 +97,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="✓ All F1 Legend Team Widgets"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✓ No Ads"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:layout_marginBottom="4dp" />

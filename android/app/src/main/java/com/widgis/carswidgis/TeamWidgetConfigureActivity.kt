@@ -2,6 +2,7 @@ package com.widgis.carswidgis
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -39,27 +40,38 @@ class TeamWidgetConfigureActivity : Activity() {
         super.onCreate(savedInstanceState)
         
         setResult(RESULT_CANCELED)
-        setContentView(R.layout.team_widget_configure)
         
         val intent = intent
         val extras = intent.extras
-        if (extras != null) {
-            appWidgetId = extras.getInt(
-                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                AppWidgetManager.INVALID_APPWIDGET_ID
-            )
+        
+        // Check if launched from app (no widget ID yet)
+        val launchedFromApp = extras?.getBoolean("LAUNCHED_FROM_APP", false) ?: false
+        
+        if (!launchedFromApp) {
+            // Normal flow from home screen - widget ID must exist
+            if (extras != null) {
+                appWidgetId = extras.getInt(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+                )
+            }
+
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                finish()
+                return
+            }
         }
 
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-            finish()
+        val isProUser = checkSubscriptionStatus()
+        
+        if (!isProUser) {
+            redirectToMainApp()
             return
         }
 
+        setContentView(R.layout.team_widget_configure)
         prefs = getSharedPreferences("TeamWidgetPrefs", Context.MODE_PRIVATE)
-        
-        // Load teams data from JSON files
         loadTeamsData()
-        
         setupUI()
     }
 
@@ -118,29 +130,125 @@ class TeamWidgetConfigureActivity : Activity() {
     }
 
     private fun saveWidgetConfiguration(selectedTeam: Team) {
-        val editor = prefs.edit()
-        editor.putString("team_id_$appWidgetId", selectedTeam.id)
-        editor.putString("team_name_$appWidgetId", selectedTeam.name)
-        editor.putString("team_car_$appWidgetId", selectedTeam.car)
-        editor.putString("team_drivers_$appWidgetId", selectedTeam.drivers)
-        editor.putString("team_position_$appWidgetId", selectedTeam.position)
-        editor.putString("team_points_$appWidgetId", selectedTeam.points)
-        editor.putString("team_wins_$appWidgetId", selectedTeam.wins)
-        editor.putString("team_podiums_$appWidgetId", selectedTeam.podiums)
-        editor.putString("team_poles_$appWidgetId", selectedTeam.poles)
-        editor.putString("team_colour_$appWidgetId", selectedTeam.teamColour)
-        editor.putInt("team_image_$appWidgetId", selectedTeam.imageRes)
-        editor.apply()
-
         val appWidgetManager = AppWidgetManager.getInstance(this)
-        TeamWidget().onUpdate(this, appWidgetManager, intArrayOf(appWidgetId))
+        val launchedFromApp = intent?.getBooleanExtra("LAUNCHED_FROM_APP", false) ?: false
+        
+        if (launchedFromApp && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            // Launched from app - store selection temporarily, then request pin
+            if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                
+                val tempPrefs = getSharedPreferences("TempTeamSelection", Context.MODE_PRIVATE)
+                val editor = tempPrefs.edit()
+                editor.putString("temp_team_id", selectedTeam.id)
+                editor.putString("temp_team_name", selectedTeam.name)
+                editor.putString("temp_team_car", selectedTeam.car)
+                editor.putString("temp_team_drivers", selectedTeam.drivers)
+                editor.putString("temp_team_position", selectedTeam.position)
+                editor.putString("temp_team_points", selectedTeam.points)
+                editor.putString("temp_team_wins", selectedTeam.wins)
+                editor.putString("temp_team_podiums", selectedTeam.podiums)
+                editor.putString("temp_team_poles", selectedTeam.poles)
+                editor.putString("temp_team_colour", selectedTeam.teamColour)
+                editor.putInt("temp_team_image", selectedTeam.imageRes)
+                editor.apply()
+                
+                Log.d("TeamWidgetConfigure", "Stored temp selection: ${selectedTeam.name}")
+                
+                val callbackIntent = Intent(this, WidgetPinReceiver::class.java)
+                callbackIntent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                
+                val callbackPendingIntent = android.app.PendingIntent.getBroadcast(
+                    this,
+                    0,
+                    callbackIntent,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE
+                )
+                
+                val myProvider = ComponentName(this, TeamWidget::class.java)
+                appWidgetManager.requestPinAppWidget(myProvider, null, callbackPendingIntent)
+                
+                Toast.makeText(this, "${selectedTeam.name} selected!", Toast.LENGTH_SHORT).show()
+                finish()
+            } else {
+                Toast.makeText(this, "Widget pinning not supported on this device", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        } else {
+            // Normal flow from home screen
+            val editor = prefs.edit()
+            editor.putString("team_id_$appWidgetId", selectedTeam.id)
+            editor.putString("team_name_$appWidgetId", selectedTeam.name)
+            editor.putString("team_car_$appWidgetId", selectedTeam.car)
+            editor.putString("team_drivers_$appWidgetId", selectedTeam.drivers)
+            editor.putString("team_position_$appWidgetId", selectedTeam.position)
+            editor.putString("team_points_$appWidgetId", selectedTeam.points)
+            editor.putString("team_wins_$appWidgetId", selectedTeam.wins)
+            editor.putString("team_podiums_$appWidgetId", selectedTeam.podiums)
+            editor.putString("team_poles_$appWidgetId", selectedTeam.poles)
+            editor.putString("team_colour_$appWidgetId", selectedTeam.teamColour)
+            editor.putInt("team_image_$appWidgetId", selectedTeam.imageRes)
+            editor.apply()
 
-        Toast.makeText(this, "Team widget configured!", Toast.LENGTH_SHORT).show()
+            TeamWidget().onUpdate(this, appWidgetManager, intArrayOf(appWidgetId))
 
-        val resultValue = Intent()
-        resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        setResult(RESULT_OK, resultValue)
-        finish()
+            Toast.makeText(this, "Team widget configured!", Toast.LENGTH_SHORT).show()
+
+            val resultValue = Intent()
+            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            setResult(RESULT_OK, resultValue)
+            finish()
+        }
+    }
+
+    private fun checkSubscriptionStatus(): Boolean {
+        // Check subscription status from SharedPreferences
+        val prefs = getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        return prefs.getBoolean("isProUser", false)
+    }
+
+    private fun redirectToMainApp() {
+        // Show native Android dialog for subscription required
+        showSubscriptionRequiredDialog()
+    }
+
+    private fun showSubscriptionRequiredDialog() {
+        val builder = android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        
+        // Create custom layout for the dialog
+        val inflater = layoutInflater
+        val dialogView = inflater.inflate(R.layout.subscription_required_dialog, null)
+        
+        // Set custom view
+        builder.setView(dialogView)
+        
+        // Customize the dialog appearance
+        builder.setCancelable(false)
+        
+        val dialog = builder.create()
+        
+        // Set custom window properties for better styling
+        dialog.window?.let { window ->
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            window.setDimAmount(0.8f)
+        }
+        
+        // Set up custom buttons
+        dialogView.findViewById<android.widget.Button>(R.id.btn_upgrade)?.setOnClickListener {
+            // Navigate to main app settings
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            intent.putExtra("open_settings", true)
+            startActivity(intent)
+            dialog.dismiss()
+            finish()
+        }
+        
+        dialogView.findViewById<android.widget.Button>(R.id.btn_later)?.setOnClickListener {
+            dialog.dismiss()
+            finish()
+        }
+        
+        dialog.show()
     }
     
 }
