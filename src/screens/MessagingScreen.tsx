@@ -4,6 +4,7 @@
  * Features: Send messages, pagination, real-time updates, scroll to load more
  */
 
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, {
   useCallback,
@@ -33,6 +34,24 @@ import firebaseMessagingService, {
 import userService, { User } from '../services/userService';
 import { filterBadWords } from '../utils/badWordsFilter';
 
+const REACTION_ICONS = [
+  'thumb-up',
+  'favorite',
+  'sentiment-very-satisfied',
+  'sentiment-neutral',
+  'sentiment-dissatisfied',
+  'sentiment-very-dissatisfied',
+];
+
+const REACTION_COLORS = [
+  '#4CAF50',
+  '#F44336',
+  '#FF9800',
+  '#2196F3',
+  '#9C27B0',
+  '#F44336',
+];
+
 const { width } = Dimensions.get('window');
 
 const MessagingScreen: React.FC = () => {
@@ -57,69 +76,15 @@ const MessagingScreen: React.FC = () => {
   const flatListRef = useRef<FlatList>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
-  // Memoize avatar array to prevent recreation on every render
-  const avatarArray = useMemo(
+  // Memoize reaction icons array
+  const reactionIcons = useMemo(
     () => [
-      '🏎️',
-      '🏁',
-      '🏆',
-      '🥇',
-      '🏅',
-      '⚡',
-      '🔥',
-      '💨',
-      '🚗',
-      '🏃',
-      '💪',
-      '⭐',
-      '🌟',
-      '🎯',
-      '🚀',
-      '⚙️',
-      '🏎️',
-      '🏁',
-      '🏆',
-      '🥇',
-      '🏅',
-      '⚡',
-      '🔥',
-      '💨',
-      '🚗',
-      '🏃',
-      '💪',
-      '⭐',
-      '🌟',
-      '🎯',
-      '🚀',
-      '⚙️',
-      '🏎️',
-      '🏁',
-      '🏆',
-      '🥇',
-      '🏅',
-      '⚡',
-      '🔥',
-      '💨',
-      '🚗',
-      '🏃',
-      '💪',
-      '⭐',
-      '🌟',
-      '🎯',
-      '🚀',
-      '⚙️',
-      '🏎️',
-      '🏁',
-      '🏆',
-      '🥇',
-      '🏅',
-      '⚡',
-      '🔥',
-      '💨',
-      '🚗',
-      '🏃',
-      '💪',
-      '⭐',
+      'thumb-up', // 👍
+      'favorite', // ❤️
+      'sentiment-very-satisfied', // 😂
+      'sentiment-neutral', // 😮
+      'sentiment-dissatisfied', // 😢
+      'sentiment-very-dissatisfied', // 😡
     ],
     []
   );
@@ -450,18 +415,6 @@ const MessagingScreen: React.FC = () => {
         minute: '2-digit',
       });
 
-      // Get user avatar (from current user or generate from user ID)
-      const getUserAvatar = (userId: string, userName: string) => {
-        if (isOwnMessage && currentUser?.avatar) {
-          return currentUser.avatar;
-        }
-        // Generate consistent avatar based on user ID using memoized array
-        const hash = userId.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
-        return avatarArray[hash % avatarArray.length];
-      };
-
-      const userAvatar = getUserAvatar(item.userId, item.userName);
-
       return (
         <View
           style={[
@@ -469,7 +422,7 @@ const MessagingScreen: React.FC = () => {
             isOwnMessage ? styles.ownMessage : styles.otherMessage,
           ]}
         >
-          {/* Show user name with avatar for all messages in group chat */}
+          {/* Show user name for all messages in group chat */}
           <View
             style={[
               styles.userNameContainer,
@@ -478,7 +431,6 @@ const MessagingScreen: React.FC = () => {
                 : styles.otherUserNameContainer,
             ]}
           >
-            <Text style={styles.userAvatar}>{userAvatar}</Text>
             <Text
               style={[
                 styles.userName,
@@ -511,18 +463,28 @@ const MessagingScreen: React.FC = () => {
           {reactions[item.id] && Object.keys(reactions[item.id]).length > 0 && (
             <View style={styles.reactionsContainer}>
               {Object.entries(reactions[item.id]).map(
-                ([emoji, reactionList]) => (
-                  <TouchableOpacity
-                    key={emoji}
-                    style={styles.reactionButton}
-                    onPress={() => handleReaction(item.id, emoji)}
-                  >
-                    <Text style={styles.reactionEmoji}>{emoji}</Text>
-                    <Text style={styles.reactionCount}>
-                      {reactionList.length}
-                    </Text>
-                  </TouchableOpacity>
-                )
+                ([emoji, reactionList]) => {
+                  const reactionIndex = reactionIcons.indexOf(emoji);
+                  const iconName = REACTION_ICONS[reactionIndex] || 'thumb-up';
+                  const iconColor = REACTION_COLORS[reactionIndex] || '#4CAF50';
+                  return (
+                    <TouchableOpacity
+                      key={emoji}
+                      style={styles.reactionButton}
+                      onPress={() => handleReaction(item.id, emoji)}
+                    >
+                      <MaterialIcons
+                        name={iconName as any}
+                        size={16}
+                        color={iconColor}
+                        style={styles.reactionEmoji}
+                      />
+                      <Text style={styles.reactionCount}>
+                        {reactionList.length}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }
               )}
             </View>
           )}
@@ -539,15 +501,24 @@ const MessagingScreen: React.FC = () => {
           {/* Show quick reaction buttons only when long-pressed */}
           {showReactionsForMessage === item.id && (
             <View style={styles.quickReactionsContainer}>
-              {['👍', '❤️', '😂', '😮', '😢', '😡'].map(emoji => (
-                <TouchableOpacity
-                  key={emoji}
-                  style={styles.quickReactionButton}
-                  onPress={() => handleReaction(item.id, emoji)}
-                >
-                  <Text style={styles.quickReactionEmoji}>{emoji}</Text>
-                </TouchableOpacity>
-              ))}
+              {reactionIcons.map((iconName, index) => {
+                const iconName2 = REACTION_ICONS[index] || 'thumb-up';
+                const iconColor = REACTION_COLORS[index] || '#4CAF50';
+                return (
+                  <TouchableOpacity
+                    key={iconName}
+                    style={styles.quickReactionButton}
+                    onPress={() => handleReaction(item.id, iconName)}
+                  >
+                    <MaterialIcons
+                      name={iconName2 as any}
+                      size={20}
+                      color={iconColor}
+                      style={styles.quickReactionEmoji}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           )}
         </View>
@@ -555,7 +526,7 @@ const MessagingScreen: React.FC = () => {
     },
     [
       currentUser,
-      avatarArray,
+      reactionIcons,
       reactions,
       showReactionsForMessage,
       handleReaction,
@@ -646,7 +617,7 @@ const MessagingScreen: React.FC = () => {
             {isSending ? (
               <ActivityIndicator size="small" color="white" />
             ) : (
-              <Text style={styles.sendButtonIcon}>📤</Text>
+              <MaterialIcons name="send" size={20} color="white" />
             )}
           </TouchableOpacity>
         </View>
@@ -717,10 +688,6 @@ const styles = StyleSheet.create({
   },
   otherUserNameContainer: {
     justifyContent: 'flex-start',
-  },
-  userAvatar: {
-    fontSize: 16,
-    marginRight: 6,
   },
   userName: {
     fontSize: 12,

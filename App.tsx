@@ -1,7 +1,8 @@
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
-import { StatusBar, Text, View } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -48,17 +49,23 @@ function AppContent() {
               borderTopWidth: 0,
             },
             tabBarIcon: ({ color, size, focused }) => {
-              let iconSymbol = '';
+              let iconName = '';
               if (route.name === 'Home') {
-                iconSymbol = '🏠';
-              } else if (route.name === 'Standing') {
-                iconSymbol = '🏆';
+                iconName = 'home';
+              } else if (route.name === 'Info') {
+                iconName = 'info';
               } else if (route.name === 'Messages') {
-                iconSymbol = '💬';
+                iconName = 'message';
               } else if (route.name === 'Settings') {
-                iconSymbol = '⚙️';
+                iconName = 'settings';
               }
-              return <Text style={{ fontSize: 24 }}>{iconSymbol}</Text>;
+              return (
+                <MaterialIcons
+                  name={iconName as any}
+                  size={size}
+                  color={color}
+                />
+              );
             },
             tabBarActiveTintColor: '#E10600', // F1 Red
             tabBarInactiveTintColor: '#666666',
@@ -68,7 +75,7 @@ function AppContent() {
           })}
         >
           <Tab.Screen name="Home" component={HomeScreen} />
-          <Tab.Screen name="Standing" component={StandingScreen} />
+          <Tab.Screen name="Info" component={StandingScreen} />
           <Tab.Screen name="Messages" component={MessagingScreen} />
           <Tab.Screen name="Settings" component={SettingsScreen} />
         </Tab.Navigator>

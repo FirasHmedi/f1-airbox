@@ -2,32 +2,43 @@ import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import {
   fetchConstructorStandings,
   fetchDriverStandings,
   fetchRaceResults,
 } from '../api/standings';
+import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { formatPoints } from '../utils/helpers';
 import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
 
 const StandingScreen = () => {
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabType>('Drivers');
   const [teams, setTeams] = useState<TeamItem[]>(FALLBACK_TEAMS);
   const [drivers, setDrivers] = useState<DriverItem[]>(FALLBACK_DRIVERS);
   const [races, setRaces] = useState<RaceResult[]>([]);
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [filteredNews, setFilteredNews] = useState<NewsItem[]>([]);
+  const [activeNewsTab, setActiveNewsTab] = useState<
+    'All' | 'Race' | 'Driver' | 'Team' | 'Technical' | 'General'
+  >('All');
   const [loading, setLoading] = useState(false);
   const [isApiData, setIsApiData] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
   const [racesLoading, setRacesLoading] = useState(false);
+  const [newsLoading, setNewsLoading] = useState(false);
 
   useEffect(() => {
     if (hasFetched) return; // Only fetch once
@@ -106,6 +117,46 @@ const StandingScreen = () => {
     }
   }, [activeTab]);
 
+  // Fetch news when News tab is selected
+  useEffect(() => {
+    if (activeTab === 'News') {
+      fetchNews();
+    }
+  }, [activeTab]);
+
+  const fetchNews = async () => {
+    setNewsLoading(true);
+    try {
+      const newsData = await firebaseNewsService.fetchNews();
+      setNews(newsData);
+      setFilteredNews(newsData);
+    } catch (error) {
+      console.error('Error fetching news:', error);
+    } finally {
+      setNewsLoading(false);
+    }
+  };
+
+  // Filter news based on active news tab
+  const filterNewsByCategory = (category: string) => {
+    if (category === 'All') {
+      setFilteredNews(news);
+    } else {
+      const filtered = news.filter(
+        item => item.category.toLowerCase() === category.toLowerCase()
+      );
+      setFilteredNews(filtered);
+    }
+  };
+
+  // Handle news tab change
+  const handleNewsTabChange = (
+    tab: 'All' | 'Race' | 'Driver' | 'Team' | 'Technical' | 'General'
+  ) => {
+    setActiveNewsTab(tab);
+    filterNewsByCategory(tab);
+  };
+
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
     <TouchableOpacity style={styles.card}>
       <Text style={styles.rank}>#{item.id}</Text>
@@ -182,12 +233,59 @@ const StandingScreen = () => {
     </TouchableOpacity>
   );
 
+  const getCategoryColor = (category: string) => {
+    const colors = {
+      race: '#E10600', // F1 Red
+      driver: '#FFD700', // Gold
+      team: '#00BFFF', // Blue
+      technical: '#32CD32', // Green
+      general: '#9370DB', // Purple
+    };
+    return colors[category.toLowerCase() as keyof typeof colors] || '#E10600';
+  };
+
+  const renderNewsItem = ({ item }: { item: NewsItem }) => (
+    <View style={styles.newsCard}>
+      <View style={styles.newsHeader}>
+        <View
+          style={[
+            styles.newsCategory,
+            { backgroundColor: getCategoryColor(item.category) },
+          ]}
+        >
+          <Text style={styles.newsCategoryText}>
+            {item.category.toUpperCase()}
+          </Text>
+        </View>
+        <Text style={styles.newsDate}>
+          {new Date(item.publishedAt).toLocaleDateString()}
+        </Text>
+      </View>
+      <Text style={styles.newsTitle} numberOfLines={2}>
+        {item.title}
+      </Text>
+      <Text style={styles.newsContent} numberOfLines={3}>
+        {item.content}
+      </Text>
+      <View style={styles.newsFooter}>
+        <Text style={styles.newsAuthor}>By {item.author}</Text>
+        <View style={styles.newsTags}>
+          {item.tags.slice(0, 2).map((tag, index) => (
+            <View key={index} style={styles.newsTag}>
+              <Text style={styles.newsTagText}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header with Background */}
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
-          <Text style={styles.headerText}>Standings</Text>
+          <Text style={styles.headerText}>Info</Text>
         </View>
         <View style={styles.tabContainer}>
           <TouchableOpacity
@@ -229,6 +327,19 @@ const StandingScreen = () => {
               Races
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'News' && styles.activeTab]}
+            onPress={() => setActiveTab('News')}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'News' && styles.activeTabText,
+              ]}
+            >
+              News
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -257,6 +368,122 @@ const StandingScreen = () => {
           renderItem={renderDriverItem}
           contentContainerStyle={{ paddingVertical: 20 }}
         />
+      ) : activeTab === 'News' ? (
+        newsLoading ? (
+          <View style={{ padding: 24, alignItems: 'center' }}>
+            <Text style={{ color: '#fff' }}>Loading news...</Text>
+          </View>
+        ) : (
+          <View style={{ flex: 1 }}>
+            {/* News Sub-tabs */}
+            <View style={styles.newsTabContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'All' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('All')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'All' && styles.activeNewsTabText,
+                  ]}
+                >
+                  All
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'Race' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('Race')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'Race' && styles.activeNewsTabText,
+                  ]}
+                >
+                  Race
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'Driver' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('Driver')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'Driver' && styles.activeNewsTabText,
+                  ]}
+                >
+                  Driver
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'Team' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('Team')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'Team' && styles.activeNewsTabText,
+                  ]}
+                >
+                  Team
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'Technical' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('Technical')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'Technical' && styles.activeNewsTabText,
+                  ]}
+                >
+                  Technical
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.newsTab,
+                  activeNewsTab === 'General' && styles.activeNewsTab,
+                ]}
+                onPress={() => handleNewsTabChange('General')}
+              >
+                <Text
+                  style={[
+                    styles.newsTabText,
+                    activeNewsTab === 'General' && styles.activeNewsTabText,
+                  ]}
+                >
+                  General
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* News List */}
+            <FlatList
+              data={filteredNews}
+              keyExtractor={item => item.id}
+              renderItem={renderNewsItem}
+              contentContainerStyle={{ paddingVertical: 20 }}
+            />
+          </View>
+        )
       ) : (
         <FlatList
           data={races}
@@ -276,8 +503,8 @@ const styles = StyleSheet.create({
   },
   headerBackground: {
     justifyContent: 'flex-start',
-    paddingHorizontal: 40,
-    paddingTop: 20,
+    paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 8,
     backgroundColor: '#1a1a1a',
   },
@@ -292,12 +519,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#222',
     borderRadius: 25,
-    margin: 12,
+    margin: 2,
     padding: 2,
+    width: '100%',
   },
   tab: {
     flex: 1,
-    paddingVertical: 4,
+    paddingVertical: 8,
     borderRadius: 20,
     alignItems: 'center',
   },
@@ -306,12 +534,12 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: '#aaa',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   activeTabText: {
     color: '#000',
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
   card: {
     flexDirection: 'row',
@@ -453,6 +681,100 @@ const styles = StyleSheet.create({
   upcomingText: {
     color: '#888',
     fontStyle: 'italic',
+  },
+  // News styles
+  newsCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    padding: 16,
+    marginHorizontal: 20,
+    marginBottom: 12,
+  },
+  newsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  newsCategory: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  newsCategoryText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  newsDate: {
+    color: '#666',
+    fontSize: 12,
+  },
+  newsTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    lineHeight: 22,
+  },
+  newsContent: {
+    color: '#ccc',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  newsFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  newsAuthor: {
+    color: '#666',
+    fontSize: 12,
+    fontStyle: 'italic',
+  },
+  newsTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  newsTag: {
+    backgroundColor: '#333',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginLeft: 4,
+  },
+  newsTagText: {
+    color: '#fff',
+    fontSize: 10,
+  },
+  // News sub-tab styles
+  newsTabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#1a1a1a',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  newsTab: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginRight: 8,
+    borderRadius: 16,
+    backgroundColor: '#333',
+  },
+  activeNewsTab: {
+    backgroundColor: '#E10600',
+  },
+  newsTabText: {
+    color: '#ccc',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  activeNewsTabText: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
 });
 

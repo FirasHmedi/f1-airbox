@@ -17,7 +17,7 @@ export interface User {
 // Storage key for user data
 const USER_STORAGE_KEY = 'f1_widgi_user_data';
 
-// F1-themed names for random generation (max 15 chars)
+// F1-themed names for random generation (max 15 chars) - 50 names
 const F1_THEMED_NAMES = [
   'Speed Demon',
   'Pit Legend',
@@ -46,102 +46,99 @@ const F1_THEMED_NAMES = [
   'Thunder',
   'Chief',
   'Master',
-  'Rocket',
   'Titan',
-  'Rebel',
   'Pro',
-  'Warrior',
-  'Machine',
-  'Racer',
-  'Pro',
-  'Legend',
-  'Bullet',
-  'Rival',
   'King',
-  'Champion',
+  'Speed Ace',
+  'Track Hero',
+  'Pit Boss',
+  'Racing Star',
+  'Speed Demon',
+  'Track Legend',
+  'Pit Master',
+  'Racing Pro',
+  'Speed King',
+  'Track Ace',
+  'Pit Star',
+  'Racing Hero',
+  'Speed Boss',
+  'Track Pro',
+  'Pit Ace',
+  'Racing King',
+  'Speed Star',
+  'Track Boss',
+  'Pit Hero',
+  'Racing Ace',
 ];
 
-// F1 team names for additional variety (max 15 chars)
-const F1_TEAM_NAMES = [
-  'Ferrari Fan',
-  'Red Bull',
-  'Mercedes',
-  'McLaren',
-  'Alpine',
-  'Aston',
-  'AlphaTauri',
-  'Alfa Romeo',
-  'Haas Hero',
-  'Williams',
-  'Racing',
-  'Force',
-];
+// Use only F1-themed names (50 total)
+const ALL_NAMES = F1_THEMED_NAMES;
 
-// Combine all name options
-const ALL_NAMES = [...F1_THEMED_NAMES, ...F1_TEAM_NAMES];
-
-// F1-themed avatars/emojis (more variety)
-const F1_AVATARS = [
-  '🏎️',
-  '🏁',
-  '🏆',
-  '🥇',
-  '🏅',
-  '⚡',
-  '🔥',
-  '💨',
-  '🚗',
-  '🏃',
-  '💪',
-  '⭐',
-  '🌟',
-  '🎯',
-  '🚀',
-  '⚙️',
-  '🔧',
-  '🛠️',
-  '⚡',
-  '🔥',
-  '💥',
-  '🎪',
-  '🎭',
-  '🎨',
-  '🎵',
-  '🎶',
-  '🎸',
-  '🎺',
-  '🎻',
-  '🥁',
-  '🎤',
-  '🎧',
-  '🎬',
-  '🎮',
-  '🕹️',
-  '🎲',
-  '🃏',
-  '🀄',
-  '🎴',
-  '🎯',
-  '🏹',
-  '🎣',
-  '🎪',
-  '🎨',
-  '🎭',
-  '🎪',
-  '🎨',
-  '🎭',
-  '🎪',
-  '🎨',
-  '🎭',
-  '🎪',
-  '🎨',
-  '🎭',
-  '🎪',
-  '🎨',
-  '🎭',
-  '🎪',
-  '🎨',
-  '🎭',
+// F1-themed vector icon names for avatars
+const F1_AVATAR_ICON_NAMES = [
+  'sports-motorsports', // F1 car
+  'flag', // Checkered flag
+  'emoji-events', // Trophy
+  'workspace-premium', // Premium
+  'star', // Star
+  'flash-on', // Lightning
+  'local-fire-department', // Fire
+  'speed', // Speed
+  'directions-car', // Car
+  'directions-run', // Running
+  'fitness-center', // Fitness
+  'grade', // Grade
+  'auto-awesome', // Sparkle
+  'rocket-launch', // Rocket
+  'settings', // Settings
+  'build', // Build
+  'construction', // Construction
+  'sports-motorsports', // F1 car variant
+  'flag', // Flag variant
+  'emoji-events', // Trophy variant
+  'workspace-premium', // Premium variant
+  'star', // Star variant
+  'flash-on', // Lightning variant
+  'local-fire-department', // Fire variant
+  'speed', // Speed variant
+  'directions-car', // Car variant
+  'directions-run', // Running variant
+  'fitness-center', // Fitness variant
+  'grade', // Grade variant
+  'auto-awesome', // Sparkle variant
+  'rocket-launch', // Rocket variant
+  'settings', // Settings variant
+  'build', // Build variant
+  'construction', // Construction variant
+  'sports-motorsports', // F1 car dark
+  'flag', // Flag dark
+  'emoji-events', // Trophy dark
+  'workspace-premium', // Premium dark
+  'star', // Star dark
+  'flash-on', // Lightning dark
+  'local-fire-department', // Fire dark
+  'speed', // Speed dark
+  'directions-car', // Car dark
+  'directions-run', // Running dark
+  'fitness-center', // Fitness dark
+  'grade', // Grade dark
+  'auto-awesome', // Sparkle dark
+  'rocket-launch', // Rocket dark
+  'settings', // Settings dark
+  'build', // Build dark
+  'construction', // Construction dark
+  'sports-motorsports', // F1 car steel
+  'flag', // Flag steel
+  'emoji-events', // Trophy steel
+  'workspace-premium', // Premium steel
+  'star', // Star steel
+  'flash-on', // Lightning steel
+  'local-fire-department', // Fire steel
+  'speed', // Speed steel
+  'directions-car', // Car steel
+  'directions-run', // Running steel
+  'fitness-center', // Fitness steel
+  'grade', // Grade steel
 ];
 
 /**
@@ -166,10 +163,12 @@ const generateUserName = (): string => {
 };
 
 /**
- * Generate a random avatar
+ * Generate a random avatar icon name
  */
 const generateAvatar = (): string => {
-  return F1_AVATARS[Math.floor(Math.random() * F1_AVATARS.length)];
+  return F1_AVATAR_ICON_NAMES[
+    Math.floor(Math.random() * F1_AVATAR_ICON_NAMES.length)
+  ];
 };
 
 /**

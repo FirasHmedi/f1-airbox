@@ -107,7 +107,7 @@ export type RaceSchedule = {
 };
 
 // UI State Types
-export type TabType = 'Teams' | 'Drivers' | 'Races';
+export type TabType = 'Teams' | 'Drivers' | 'Races' | 'News';
 
 export type LoadingState = {
   isLoading: boolean;
