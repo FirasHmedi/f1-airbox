@@ -8,8 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.RemoteViews
-import java.text.SimpleDateFormat
-import java.util.*
 
 class NewsWidget : AppWidgetProvider() {
     
@@ -51,7 +49,7 @@ class NewsWidget : AppWidgetProvider() {
         
         if (news != null) {
             views.setTextViewText(R.id.newsTitle, news.title)
-            views.setTextViewText(R.id.newsDate, formatDate(news.date))
+            views.setTextViewText(R.id.newsDate, news.date)
             views.setTextViewText(R.id.newsContent, news.content)
             Log.d(TAG, "Updated widget with news: ${news.title}")
         } else {
@@ -74,25 +72,6 @@ class NewsWidget : AppWidgetProvider() {
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         
         appWidgetManager.updateAppWidget(appWidgetId, views)
-    }
-    
-    /**
-     * Format date string from "2025-10-11" to "October 11, 2025"
-     */
-    private fun formatDate(dateString: String): String {
-        return try {
-            val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            val outputFormat = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
-            val date = inputFormat.parse(dateString)
-            if (date != null) {
-                outputFormat.format(date)
-            } else {
-                dateString
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to format date: $dateString", e)
-            dateString
-        }
     }
     
     override fun onReceive(context: Context, intent: Intent) {
