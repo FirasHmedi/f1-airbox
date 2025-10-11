@@ -199,23 +199,44 @@ class FirebaseMessagingService {
   subscribeToAllMessageUpdates(
     callback: (updatedMessages: Message[]) => void
   ): () => void {
+    let lastMessageCount = 0;
+    let lastLatestTimestamp = 0;
+
     const listener = onValue(this.messagesRef, snapshot => {
       if (snapshot.exists()) {
         const allMessages: Message[] = [];
+        let latestTimestamp = 0;
+
         snapshot.forEach(childSnapshot => {
           const data = childSnapshot.val();
           // Skip if this is not a message object (has messageText property)
           if (data && typeof data === 'object' && data.messageText) {
-            allMessages.push({
+            const message = {
               id: childSnapshot.key!,
               ...data,
-            });
+            };
+            allMessages.push(message);
+
+            // Track the latest timestamp
+            if (message.timestamp > latestTimestamp) {
+              latestTimestamp = message.timestamp;
+            }
           }
         });
 
-        // Sort by timestamp (oldest first for display)
-        allMessages.sort((a, b) => a.timestamp - b.timestamp);
-        callback(allMessages);
+        // Only process if there are new messages or the count changed
+        const currentMessageCount = allMessages.length;
+        const hasNewMessages = latestTimestamp > lastLatestTimestamp;
+        const countChanged = currentMessageCount !== lastMessageCount;
+
+        if (hasNewMessages || countChanged) {
+          // Sort by timestamp (oldest first for display)
+          allMessages.sort((a, b) => a.timestamp - b.timestamp);
+          callback(allMessages);
+
+          lastMessageCount = currentMessageCount;
+          lastLatestTimestamp = latestTimestamp;
+        }
       }
     });
 

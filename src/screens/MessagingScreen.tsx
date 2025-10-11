@@ -5,7 +5,13 @@
  */
 
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -25,6 +31,7 @@ import firebaseMessagingService, {
   Reaction,
 } from '../services/firebaseMessagingService';
 import userService, { User } from '../services/userService';
+import { filterBadWords } from '../utils/badWordsFilter';
 
 const { width } = Dimensions.get('window');
 
@@ -49,6 +56,73 @@ const MessagingScreen: React.FC = () => {
 
   const flatListRef = useRef<FlatList>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
+
+  // Memoize avatar array to prevent recreation on every render
+  const avatarArray = useMemo(
+    () => [
+      '🏎️',
+      '🏁',
+      '🏆',
+      '🥇',
+      '🏅',
+      '⚡',
+      '🔥',
+      '💨',
+      '🚗',
+      '🏃',
+      '💪',
+      '⭐',
+      '🌟',
+      '🎯',
+      '🚀',
+      '⚙️',
+      '🏎️',
+      '🏁',
+      '🏆',
+      '🥇',
+      '🏅',
+      '⚡',
+      '🔥',
+      '💨',
+      '🚗',
+      '🏃',
+      '💪',
+      '⭐',
+      '🌟',
+      '🎯',
+      '🚀',
+      '⚙️',
+      '🏎️',
+      '🏁',
+      '🏆',
+      '🥇',
+      '🏅',
+      '⚡',
+      '🔥',
+      '💨',
+      '🚗',
+      '🏃',
+      '💪',
+      '⭐',
+      '🌟',
+      '🎯',
+      '🚀',
+      '⚙️',
+      '🏎️',
+      '🏁',
+      '🏆',
+      '🥇',
+      '🏅',
+      '⚡',
+      '🔥',
+      '💨',
+      '🚗',
+      '🏃',
+      '💪',
+      '⭐',
+    ],
+    []
+  );
 
   // Initialize user service
   const initializeUser = useCallback(async () => {
@@ -94,24 +168,12 @@ const MessagingScreen: React.FC = () => {
 
         console.log('Messages loaded, scrolling to bottom...');
 
-        // Multiple scroll attempts to ensure it reaches bottom, then hide loading
-        setTimeout(() => {
+        // Single optimized scroll attempt
+        requestAnimationFrame(() => {
           flatListRef.current?.scrollToEnd({ animated: false });
-          console.log('First scroll attempt');
-        }, 100);
-
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: false });
-          console.log('Second scroll attempt');
-        }, 300);
-
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: false });
-          console.log('Third scroll attempt');
-          // Hide loading screen after final scroll attempt
+          console.log('Scroll to bottom completed');
           setIsLoading(false);
-          console.log('Loading screen hidden');
-        }, 600);
+        });
       } else {
         // No messages, hide loading immediately
         setIsLoading(false);
@@ -152,6 +214,7 @@ const MessagingScreen: React.FC = () => {
     if (!newMessage.trim() || isSending || !currentUser) return;
 
     const messageText = newMessage.trim();
+    const filteredMessageText = filterBadWords(messageText);
     setNewMessage('');
     setIsSending(true);
 
@@ -159,7 +222,7 @@ const MessagingScreen: React.FC = () => {
       await firebaseMessagingService.sendMessage(
         currentUser.id,
         currentUser.name,
-        messageText
+        filteredMessageText
       );
 
       // Auto-scroll to end of list after sending message
@@ -340,9 +403,9 @@ const MessagingScreen: React.FC = () => {
       loadInitialMessages();
 
       // Ensure scroll to bottom when screen comes into focus
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         flatListRef.current?.scrollToEnd({ animated: false });
-      }, 1000);
+      });
     }, [initializeUser, loadInitialMessages])
   );
 
@@ -361,9 +424,10 @@ const MessagingScreen: React.FC = () => {
   useEffect(() => {
     console.log('Messages state changed:', messages.length);
     if (messages.length > 0 && !isLoading) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      }, 100);
+      // Use requestAnimationFrame for smoother scrolling
+      requestAnimationFrame(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      });
     }
   }, [messages.length, isLoading]);
 
@@ -378,131 +442,129 @@ const MessagingScreen: React.FC = () => {
   }, []);
 
   // Render individual message
-  const renderMessage = ({ item }: { item: Message }) => {
-    const isOwnMessage = item.userId === currentUser?.id;
-    const messageTime = new Date(item.timestamp).toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const renderMessage = useCallback(
+    ({ item }: { item: Message }) => {
+      const isOwnMessage = item.userId === currentUser?.id;
+      const messageTime = new Date(item.timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
 
-    // Get user avatar (from current user or generate from user ID)
-    const getUserAvatar = (userId: string, userName: string) => {
-      if (isOwnMessage && currentUser?.avatar) {
-        return currentUser.avatar;
-      }
-      // Generate consistent avatar based on user ID
-      const avatars = [
-        '🏎️',
-        '🏁',
-        '🏆',
-        '🥇',
-        '🏅',
-        '⚡',
-        '🔥',
-        '💨',
-        '🚗',
-        '🏃',
-        '💪',
-        '⭐',
-        '🌟',
-        '🎯',
-        '🚀',
-        '⚙️',
-      ];
-      const hash = userId.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
-      return avatars[hash % avatars.length];
-    };
+      // Get user avatar (from current user or generate from user ID)
+      const getUserAvatar = (userId: string, userName: string) => {
+        if (isOwnMessage && currentUser?.avatar) {
+          return currentUser.avatar;
+        }
+        // Generate consistent avatar based on user ID using memoized array
+        const hash = userId.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+        return avatarArray[hash % avatarArray.length];
+      };
 
-    const userAvatar = getUserAvatar(item.userId, item.userName);
+      const userAvatar = getUserAvatar(item.userId, item.userName);
 
-    return (
-      <View
-        style={[
-          styles.messageContainer,
-          isOwnMessage ? styles.ownMessage : styles.otherMessage,
-        ]}
-      >
-        {/* Show user name with avatar for all messages in group chat */}
+      return (
         <View
           style={[
-            styles.userNameContainer,
-            isOwnMessage
-              ? styles.ownUserNameContainer
-              : styles.otherUserNameContainer,
+            styles.messageContainer,
+            isOwnMessage ? styles.ownMessage : styles.otherMessage,
           ]}
         >
-          <Text style={styles.userAvatar}>{userAvatar}</Text>
-          <Text
+          {/* Show user name with avatar for all messages in group chat */}
+          <View
             style={[
-              styles.userName,
-              isOwnMessage ? styles.ownUserName : styles.otherUserName,
+              styles.userNameContainer,
+              isOwnMessage
+                ? styles.ownUserNameContainer
+                : styles.otherUserNameContainer,
             ]}
           >
-            {item.userName}
+            <Text style={styles.userAvatar}>{userAvatar}</Text>
+            <Text
+              style={[
+                styles.userName,
+                isOwnMessage ? styles.ownUserName : styles.otherUserName,
+              ]}
+            >
+              {item.userName}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={[
+              styles.messageBubble,
+              isOwnMessage
+                ? styles.ownMessageBubble
+                : styles.otherMessageBubble,
+            ]}
+            onLongPress={() => handleLongPress(item.id)}
+            delayLongPress={500}
+          >
+            <Text
+              style={[
+                styles.messageText,
+                isOwnMessage ? styles.ownMessageText : styles.otherMessageText,
+              ]}
+            >
+              {item.messageText}
+            </Text>
+          </TouchableOpacity>
+          {/* Show reactions only if they exist - positioned above time */}
+          {reactions[item.id] && Object.keys(reactions[item.id]).length > 0 && (
+            <View style={styles.reactionsContainer}>
+              {Object.entries(reactions[item.id]).map(
+                ([emoji, reactionList]) => (
+                  <TouchableOpacity
+                    key={emoji}
+                    style={styles.reactionButton}
+                    onPress={() => handleReaction(item.id, emoji)}
+                  >
+                    <Text style={styles.reactionEmoji}>{emoji}</Text>
+                    <Text style={styles.reactionCount}>
+                      {reactionList.length}
+                    </Text>
+                  </TouchableOpacity>
+                )
+              )}
+            </View>
+          )}
+
+          <Text
+            style={[
+              styles.messageTime,
+              isOwnMessage ? styles.ownMessageTime : styles.otherMessageTime,
+            ]}
+          >
+            {messageTime}
           </Text>
+
+          {/* Show quick reaction buttons only when long-pressed */}
+          {showReactionsForMessage === item.id && (
+            <View style={styles.quickReactionsContainer}>
+              {['👍', '❤️', '😂', '😮', '😢', '😡'].map(emoji => (
+                <TouchableOpacity
+                  key={emoji}
+                  style={styles.quickReactionButton}
+                  onPress={() => handleReaction(item.id, emoji)}
+                >
+                  <Text style={styles.quickReactionEmoji}>{emoji}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
-        <TouchableOpacity
-          style={[
-            styles.messageBubble,
-            isOwnMessage ? styles.ownMessageBubble : styles.otherMessageBubble,
-          ]}
-          onLongPress={() => handleLongPress(item.id)}
-          delayLongPress={500}
-        >
-          <Text
-            style={[
-              styles.messageText,
-              isOwnMessage ? styles.ownMessageText : styles.otherMessageText,
-            ]}
-          >
-            {item.messageText}
-          </Text>
-        </TouchableOpacity>
-        {/* Show reactions only if they exist - positioned above time */}
-        {reactions[item.id] && Object.keys(reactions[item.id]).length > 0 && (
-          <View style={styles.reactionsContainer}>
-            {Object.entries(reactions[item.id]).map(([emoji, reactionList]) => (
-              <TouchableOpacity
-                key={emoji}
-                style={styles.reactionButton}
-                onPress={() => handleReaction(item.id, emoji)}
-              >
-                <Text style={styles.reactionEmoji}>{emoji}</Text>
-                <Text style={styles.reactionCount}>{reactionList.length}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        <Text
-          style={[
-            styles.messageTime,
-            isOwnMessage ? styles.ownMessageTime : styles.otherMessageTime,
-          ]}
-        >
-          {messageTime}
-        </Text>
-
-        {/* Show quick reaction buttons only when long-pressed */}
-        {showReactionsForMessage === item.id && (
-          <View style={styles.quickReactionsContainer}>
-            {['👍', '❤️', '😂', '😮', '😢', '😡'].map(emoji => (
-              <TouchableOpacity
-                key={emoji}
-                style={styles.quickReactionButton}
-                onPress={() => handleReaction(item.id, emoji)}
-              >
-                <Text style={styles.quickReactionEmoji}>{emoji}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-      </View>
-    );
-  };
+      );
+    },
+    [
+      currentUser,
+      avatarArray,
+      reactions,
+      showReactionsForMessage,
+      handleReaction,
+      handleLongPress,
+    ]
+  );
 
   // Render loading indicator for pagination
-  const renderFooter = () => {
+  const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null;
 
     return (
@@ -511,7 +573,7 @@ const MessagingScreen: React.FC = () => {
         <Text style={styles.loadingText}>Loading more messages...</Text>
       </View>
     );
-  };
+  }, [isLoadingMore]);
 
   if (isUserLoading || isLoading) {
     return (
@@ -534,12 +596,9 @@ const MessagingScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>F1 Group Chat</Text>
+          <Text style={styles.headerTitle}>Group Chat</Text>
           <Text style={styles.headerSubtitle}>
-            {messages.length} message{messages.length !== 1 ? 's' : ''} from all
-            users
-            {currentUser &&
-              ` • You are: ${currentUser.avatar} ${currentUser.name}`}
+            {messages.length} message{messages.length !== 1 ? 's' : ''}
           </Text>
         </View>
 
@@ -552,10 +611,16 @@ const MessagingScreen: React.FC = () => {
           style={styles.messagesList}
           contentContainerStyle={styles.messagesContent}
           onScroll={handleScroll}
-          scrollEventThrottle={400}
+          scrollEventThrottle={16}
           ListFooterComponent={renderFooter}
           inverted={false}
           showsVerticalScrollIndicator={false}
+          // Performance optimizations
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          updateCellsBatchingPeriod={50}
+          initialNumToRender={20}
+          windowSize={10}
         />
 
         {/* Message Input */}
@@ -581,7 +646,7 @@ const MessagingScreen: React.FC = () => {
             {isSending ? (
               <ActivityIndicator size="small" color="white" />
             ) : (
-              <Text style={styles.sendButtonText}>Send</Text>
+              <Text style={styles.sendButtonIcon}>📤</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -750,6 +815,10 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: '600',
     fontSize: 16,
+  },
+  sendButtonIcon: {
+    fontSize: 20,
+    color: 'white',
   },
   reactionsContainer: {
     flexDirection: 'row',
