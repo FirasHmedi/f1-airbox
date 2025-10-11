@@ -1,0 +1,8 @@
+# app-ads.txt file for Airbox app
+# This file is used by AdMob to verify app ownership
+
+# Google AdMob
+google.com, pub-2567837825648976, DIRECT, f08c47fec0942fa0
+
+# Add other ad networks here as needed
+# Example format: domain, publisher_id, relationship, certification_authority_id

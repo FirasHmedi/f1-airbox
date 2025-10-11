@@ -732,5 +732,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
   },
+  // Banner ad styles
+  bannerAdContainer: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    padding: 10,
+    marginVertical: 10,
+  },
 });
 export default HomeScreen;

@@ -1,0 +1,131 @@
+/**
+ * AdMob Service
+ * Handles AdMob initialization and ad management for Airbox app
+ */
+
+import mobileAds from 'react-native-google-mobile-ads';
+
+// AdMob configuration
+const ADMOB_CONFIG = {
+  // Production App IDs
+  androidAppId: 'ca-app-pub-2567837825648976~2858014155', // Production App ID
+  iosAppId: 'ca-app-pub-3940256099942544~1458002511', // Test App ID (update when you get iOS App ID)
+
+  // Test Ad Unit IDs (replace with your actual Ad Unit IDs when ready)
+  testBannerAdUnitId: 'ca-app-pub-3940256099942544/6300978111',
+  testInterstitialAdUnitId: 'ca-app-pub-3940256099942544/1033173712',
+  testRewardedAdUnitId: 'ca-app-pub-3940256099942544/5224354917',
+};
+
+// Production Ad Unit IDs (replace with your actual Ad Unit IDs)
+const PRODUCTION_AD_UNITS = {
+  bannerAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your banner ad unit ID
+  interstitialAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your interstitial ad unit ID
+  rewardedAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your rewarded ad unit ID
+};
+
+class AdMobService {
+  private isInitialized = false;
+  private isTestMode = __DEV__; // Use test mode in development
+
+  /**
+   * Initialize AdMob
+   */
+  async initialize(): Promise<void> {
+    if (this.isInitialized) {
+      console.log('✅ AdMob already initialized');
+      return;
+    }
+
+    try {
+      console.log('🚀 Initializing AdMob...');
+
+      // Initialize AdMob
+      await mobileAds().initialize();
+
+      this.isInitialized = true;
+      console.log('✅ AdMob initialized successfully');
+
+      // Log current configuration
+      console.log('📱 AdMob Configuration:', {
+        isTestMode: this.isTestMode,
+        androidAppId: ADMOB_CONFIG.androidAppId,
+        iosAppId: ADMOB_CONFIG.iosAppId,
+        bannerAdUnitId: this.getBannerAdUnitId(),
+        interstitialAdUnitId: this.getInterstitialAdUnitId(),
+        rewardedAdUnitId: this.getRewardedAdUnitId(),
+      });
+    } catch (error) {
+      console.error('❌ Failed to initialize AdMob:', error);
+      throw new Error('Failed to initialize AdMob');
+    }
+  }
+
+  /**
+   * Get banner ad unit ID
+   */
+  getBannerAdUnitId(): string {
+    return this.isTestMode
+      ? ADMOB_CONFIG.testBannerAdUnitId
+      : PRODUCTION_AD_UNITS.bannerAdUnitId;
+  }
+
+  /**
+   * Get interstitial ad unit ID
+   */
+  getInterstitialAdUnitId(): string {
+    return this.isTestMode
+      ? ADMOB_CONFIG.testInterstitialAdUnitId
+      : PRODUCTION_AD_UNITS.interstitialAdUnitId;
+  }
+
+  /**
+   * Get rewarded ad unit ID
+   */
+  getRewardedAdUnitId(): string {
+    return this.isTestMode
+      ? ADMOB_CONFIG.testRewardedAdUnitId
+      : PRODUCTION_AD_UNITS.rewardedAdUnitId;
+  }
+
+  /**
+   * Check if AdMob is initialized
+   */
+  isReady(): boolean {
+    return this.isInitialized;
+  }
+
+  /**
+   * Check if in test mode
+   */
+  getIsTestMode(): boolean {
+    return this.isTestMode;
+  }
+
+  /**
+   * Set test mode (for debugging)
+   */
+  setTestMode(testMode: boolean): void {
+    this.isTestMode = testMode;
+    console.log('🔧 AdMob test mode set to:', testMode);
+  }
+
+  /**
+   * Get AdMob configuration
+   */
+  getConfig() {
+    return {
+      isInitialized: this.isInitialized,
+      isTestMode: this.isTestMode,
+      androidAppId: ADMOB_CONFIG.androidAppId,
+      iosAppId: ADMOB_CONFIG.iosAppId,
+      bannerAdUnitId: this.getBannerAdUnitId(),
+      interstitialAdUnitId: this.getInterstitialAdUnitId(),
+      rewardedAdUnitId: this.getRewardedAdUnitId(),
+    };
+  }
+}
+
+// Export singleton instance
+export const adMobService = new AdMobService();
+export default adMobService;

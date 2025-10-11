@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -17,6 +17,10 @@ import {
   fetchDriverStandings,
   fetchRaceResults,
 } from '../api/standings';
+import AdInterstitial, {
+  AdInterstitialRef,
+} from '../components/AdInterstitial';
+import { useAd } from '../contexts/AdContext';
 import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
@@ -25,6 +29,8 @@ import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
 
 const StandingScreen = () => {
   const insets = useSafeAreaInsets();
+  const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
+    useAd();
   const [activeTab, setActiveTab] = useState<TabType>('Drivers');
   const [teams, setTeams] = useState<TeamItem[]>(FALLBACK_TEAMS);
   const [drivers, setDrivers] = useState<DriverItem[]>(FALLBACK_DRIVERS);
@@ -39,6 +45,77 @@ const StandingScreen = () => {
   const [hasFetched, setHasFetched] = useState(false);
   const [racesLoading, setRacesLoading] = useState(false);
   const [newsLoading, setNewsLoading] = useState(false);
+
+  // Interstitial ad ref
+  const interstitialAdRef = useRef<AdInterstitialRef>(null);
+  const [hasShownInitialAd, setHasShownInitialAd] = useState(false);
+  const [previousTab, setPreviousTab] = useState<TabType | null>(null);
+  const [lastAdShown, setLastAdShown] = useState<number>(0);
+  const AD_COOLDOWN = 3000; // 3 seconds cooldown between ads
+
+  // Function to show interstitial ad
+  const showInterstitialAd = async () => {
+    const now = Date.now();
+    const timeSinceLastAd = now - lastAdShown;
+
+    console.log('🔍 showInterstitialAd called:', {
+      isAdMobReady,
+      shouldShowInterstitialAd,
+      hasRef: !!interstitialAdRef.current,
+      timeSinceLastAd,
+      cooldownRemaining: Math.max(0, AD_COOLDOWN - timeSinceLastAd),
+    });
+
+    // Check cooldown period
+    if (timeSinceLastAd < AD_COOLDOWN) {
+      console.log('⏰ Ad cooldown active, skipping ad');
+      return;
+    }
+
+    if (
+      !isAdMobReady ||
+      !shouldShowInterstitialAd ||
+      !interstitialAdRef.current
+    ) {
+      console.log('❌ Interstitial ad conditions not met');
+      return;
+    }
+
+    try {
+      console.log('🚀 Attempting to show interstitial ad...');
+      const success = await interstitialAdRef.current.showAd();
+      if (success) {
+        console.log('✅ Interstitial ad shown successfully');
+        setLastAdShown(now);
+        // Load a new ad for next time
+        interstitialAdRef.current.loadAd();
+      } else {
+        console.log('⚠️ Interstitial ad not ready to show');
+      }
+    } catch (error) {
+      console.error('❌ Failed to show interstitial ad:', error);
+    }
+  };
+
+  // Show ad when component mounts (first time entering Info page)
+  useEffect(() => {
+    console.log('🔍 Info page mount check:', {
+      isAdMobReady,
+      shouldShowInterstitialAd,
+      hasShownInitialAd,
+    });
+
+    if (isAdMobReady && shouldShowInterstitialAd && !hasShownInitialAd) {
+      console.log('🚀 Showing initial interstitial ad...');
+      // Small delay to ensure smooth transition
+      const timer = setTimeout(() => {
+        showInterstitialAd();
+        setHasShownInitialAd(true);
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isAdMobReady, shouldShowInterstitialAd, hasShownInitialAd]);
 
   useEffect(() => {
     if (hasFetched) return; // Only fetch once
@@ -116,6 +193,46 @@ const StandingScreen = () => {
       fetchRaces();
     }
   }, [activeTab]);
+
+  // Show interstitial ad when switching tabs (except for initial load)
+  useEffect(() => {
+    console.log('🔍 Tab switch check:', {
+      activeTab,
+      previousTab,
+      hasShownInitialAd,
+      isAdMobReady,
+      shouldShowInterstitialAd,
+    });
+
+    // Only show ad on tab switch if:
+    // 1. We've already shown the initial ad
+    // 2. The tab actually changed (not the initial mount)
+    // 3. AdMob is ready and interstitial ads are enabled
+    if (
+      hasShownInitialAd &&
+      previousTab !== null &&
+      previousTab !== activeTab &&
+      isAdMobReady &&
+      shouldShowInterstitialAd
+    ) {
+      console.log('🚀 Showing tab switch interstitial ad...');
+      // Small delay to ensure smooth tab transition
+      const timer = setTimeout(() => {
+        showInterstitialAd();
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+
+    // Update previous tab for next comparison
+    setPreviousTab(activeTab);
+  }, [
+    activeTab,
+    previousTab,
+    hasShownInitialAd,
+    isAdMobReady,
+    shouldShowInterstitialAd,
+  ]);
 
   // Fetch news when News tab is selected
   useEffect(() => {
@@ -492,6 +609,17 @@ const StandingScreen = () => {
           contentContainerStyle={{ paddingVertical: 20 }}
         />
       )}
+
+      {/* Interstitial Ad Component */}
+      <AdInterstitial
+        ref={interstitialAdRef}
+        onAdLoaded={() => console.log('✅ Info page interstitial ad loaded')}
+        onAdFailedToLoad={error =>
+          console.log('❌ Info page interstitial ad failed:', error)
+        }
+        onAdClosed={() => console.log('📱 Info page interstitial ad closed')}
+        onAdOpened={() => console.log('📱 Info page interstitial ad opened')}
+      />
     </SafeAreaView>
   );
 };

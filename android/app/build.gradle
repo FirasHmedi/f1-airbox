@@ -153,6 +153,9 @@ dependencies {
     
     // Firebase Realtime Database
     implementation 'com.google.firebase:firebase-database'
+    
+    // AdMob
+    implementation 'com.google.android.gms:play-services-ads:23.5.0'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
