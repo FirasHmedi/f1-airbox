@@ -629,6 +629,13 @@ export const MOCK_IMAGE_DATA = {
   imageUrl: require('../assets/imgWidgets/wall/wall1.jpg'),
 } as const;
 
+export const MOCK_NEWS_DATA = {
+  title: 'FIA Announces New Regulations',
+  date: 'October 11, 2025',
+  content:
+    'The FIA has revealed significant updates to technical regulations for the upcoming season, focusing on sustainability and improved racing dynamics.',
+} as const;
+
 // Privacy Policy Content
 export const PRIVACY_POLICY_CONTENT = {
   title: 'Airbox - Privacy Policy',

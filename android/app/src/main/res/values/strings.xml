@@ -10,6 +10,7 @@
     <string name="countdown_widget_title">7. Race Countdown</string>
     <string name="image_widget_title">8. Image</string>
     <string name="race_schedule_widget_title">6. Race Schedule</string>
+    <string name="news_widget_title">9. News</string>
     
     <!-- Widget Descriptions -->
     <string name="driver_widget_description">Live driver standings, points, and achievements</string>
@@ -20,6 +21,7 @@
     <string name="countdown_widget_description">Next race countdown timer</string>
     <string name="image_widget_description">Beautiful F1 images and wallpapers</string>
     <string name="race_schedule_widget_description">Upcoming race sessions and schedule</string>
+    <string name="news_widget_description">Latest F1 news and updates</string>
     
     <!-- Widget Content -->
     <string name="quote_text">Loading quote...</string>

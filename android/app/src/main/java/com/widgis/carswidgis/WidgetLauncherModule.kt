@@ -203,5 +203,28 @@ class WidgetLauncherModule(reactContext: ReactApplicationContext) : ReactContext
             promise.reject("ERROR", e.message, e)
         }
     }
+    
+    @ReactMethod
+    fun openNewsWidgetPicker(promise: Promise) {
+        try {
+            val context = reactApplicationContext
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                    val myProvider = ComponentName(context, NewsWidget::class.java)
+                    appWidgetManager.requestPinAppWidget(myProvider, null, null)
+                    promise.resolve("News widget picker opened")
+                } else {
+                    promise.reject("NOT_SUPPORTED", "Widget pinning not supported")
+                }
+            } else {
+                promise.reject("NOT_SUPPORTED", "Requires Android 8.0+")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("WidgetLauncher", "Error: ${e.message}", e)
+            promise.reject("ERROR", e.message, e)
+        }
+    }
 }
 

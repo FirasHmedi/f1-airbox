@@ -31,8 +31,6 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
       <View style={styles.card}>
         <Text style={styles.text}>"{text}"</Text>
 
-        <View style={styles.divider} />
-
         <Text style={styles.driverName}>— {driverName}</Text>
       </View>
     </TouchableOpacity>
@@ -57,13 +55,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22, // 28 * 0.8 = 22.4, rounded to 22
     marginBottom: 12, // 15 * 0.8 = 12
-  },
-  divider: {
-    width: '50%',
-    height: 2, // 3 * 0.8 = 2.4, rounded to 2
-    backgroundColor: 'gold',
-    marginVertical: 12, // 15 * 0.8 = 12
-    borderRadius: 2,
   },
   driverName: {
     color: 'gold',

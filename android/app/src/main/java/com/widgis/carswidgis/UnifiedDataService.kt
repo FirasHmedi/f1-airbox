@@ -192,6 +192,61 @@ class UnifiedDataService private constructor(private val context: Context) {
     }
     
     /**
+     * NEWS DATA METHODS
+     */
+    fun getNewsData(): NewsData? {
+        return try {
+            // First try to load from internal storage (fresh data)
+            val file = File(context.filesDir, "news.json")
+            if (file.exists()) {
+                val jsonString = file.readText()
+                val jsonObject = JSONObject(jsonString)
+                
+                return NewsData(
+                    title = jsonObject.getString("title"),
+                    date = jsonObject.getString("date"),
+                    content = jsonObject.getString("content")
+                )
+            }
+            
+            // Fallback to backup file in res/raw
+            Log.d(TAG, "📁 news.json not found in internal storage, using backup file")
+            val inputStream = context.resources.openRawResource(
+                context.resources.getIdentifier("news_backup", "raw", context.packageName)
+            )
+            val jsonString = inputStream.bufferedReader().use { it.readText() }
+            val jsonObject = JSONObject(jsonString)
+            
+            NewsData(
+                title = jsonObject.getString("title"),
+                date = jsonObject.getString("date"),
+                content = jsonObject.getString("content")
+            )
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to load news data")
+            getFallbackNews()
+        }
+    }
+    
+    // Save news to internal storage (called by CentralizedFirebaseService)
+    fun saveNewsToFile(news: Map<String, Any>) {
+        try {
+            val file = File(context.filesDir, "news.json")
+            val newsObject = JSONObject()
+            
+            newsObject.put("title", news["title"] ?: "")
+            newsObject.put("date", news["date"] ?: "")
+            newsObject.put("content", news["content"] ?: "")
+            
+            file.writeText(newsObject.toString())
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to save news to file")
+        }
+    }
+    
+    /**
      * RACE SCHEDULE DATA METHODS
      */
     fun getRaceScheduleData(): List<RaceData> {
@@ -750,6 +805,14 @@ class UnifiedDataService private constructor(private val context: Context) {
         }
     }
     
+    private fun getFallbackNews(): NewsData {
+        return NewsData(
+            title = "FIA Announces New Regulations",
+            date = "2025-10-11",
+            content = "The FIA has revealed significant updates to technical regulations for the upcoming season, focusing on sustainability and improved racing dynamics."
+        )
+    }
+    
     /**
      * LEGEND DRIVERS DATA METHODS
      */
@@ -917,4 +980,10 @@ data class RaceData(
 data class SessionData(
     val title: String,
     val dateStart: String
+)
+
+data class NewsData(
+    val title: String,
+    val date: String,
+    val content: String
 )

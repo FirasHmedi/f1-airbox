@@ -11,6 +11,7 @@ import { database } from '../config/firebase';
 import {
   ConstructorStanding,
   DriverStanding,
+  News,
   Quote,
   RaceResult,
   RaceSchedule,
@@ -485,6 +486,57 @@ export const fetchRaceScheduleFromFirebase =
       throw error;
     }
   };
+
+// Fetch news with version checking
+export const fetchNewsFromFirebase = async (): Promise<News | null> => {
+  try {
+    console.log('🔥 Fetching news from Firebase...');
+
+    // Initialize memory storage if empty
+    await initializeMemoryStorage();
+
+    // Get version from Firebase
+    const remoteVersion = await fetchVersionFromFirebase('widgetsVersion');
+
+    if (!remoteVersion) {
+      throw new Error('No version information found in Firebase');
+    }
+
+    // Check local version
+    const localVersion = await getFromMemoryStorage(
+      STORAGE_KEYS.WIDGETS_VERSION
+    );
+
+    if (isDataUpToDate(localVersion, remoteVersion)) {
+      console.log('✅ Local news data is up to date, using cached data');
+      const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+      return cachedData?.news || null;
+    }
+
+    // Fetch fresh data from Firebase
+    console.log('📡 Fetching fresh news data from Firebase...');
+    const data = await fetchFromFirebase('widgets');
+    const news = data?.news || null;
+
+    // Save to memory storage
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_VERSION, remoteVersion);
+    await saveToMemoryStorage(STORAGE_KEYS.WIDGETS_DATA, data);
+
+    console.log(`✅ Fetched news from Firebase`);
+    return news;
+  } catch (error) {
+    console.error('Failed to fetch news from Firebase:', error);
+
+    // Fallback to local storage if available
+    const cachedData = await getFromMemoryStorage(STORAGE_KEYS.WIDGETS_DATA);
+    if (cachedData?.news) {
+      console.log('📱 Using cached news data as fallback');
+      return cachedData.news;
+    }
+
+    throw error;
+  }
+};
 
 // Fetch widgets drivers with version checking
 export const fetchWidgetsDriversFromFirebase = async (): Promise<

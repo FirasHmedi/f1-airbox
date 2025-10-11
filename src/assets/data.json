@@ -1828,6 +1828,11 @@
         }
       }
     ],
+    "news": {
+      "title": "New Race Added",
+      "date": "2025-10-11",
+      "content": "The new race has been added to the schedule."
+    },
     "raceSchedule": {
       "race_number": 19,
       "track_name": "Circuit of the Americas",

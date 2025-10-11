@@ -240,7 +240,7 @@ class CentralizedFirebaseService : BroadcastReceiver() {
     }
     
     /**
-     * Fetch all widgets data (drivers, teams, race schedule)
+     * Fetch all widgets data (drivers, teams, race schedule, news)
      */
     private fun fetchWidgetsData(context: Context, source: String) {
         Log.d(TAG, "📡 [$source] Fetching widgets data from Firebase...")
@@ -253,6 +253,9 @@ class CentralizedFirebaseService : BroadcastReceiver() {
         
         // Fetch teams data
         fetchTeamsFromFirebase(context, source)
+        
+        // Fetch news data
+        fetchNewsFromFirebase(context, source)
     }
     
     /**
@@ -468,6 +471,70 @@ class CentralizedFirebaseService : BroadcastReceiver() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to update race schedule widgets", e)
+        }
+    }
+    
+    /**
+     * Wrapper method for news fetching
+     */
+    private fun fetchNewsFromFirebase(context: Context, source: String) {
+        val database = FirebaseDatabase.getInstance(FIREBASE_URL)
+        
+        database.reference.child("widgets").child("news").get().addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val snapshot = task.result
+                Log.d(TAG, "📊 [$source] Firebase news snapshot exists: ${snapshot.exists()}")
+
+                if (snapshot.exists()) {
+                    try {
+                        // Parse as object (news is HashMap)
+                        val newsObject = snapshot.getValue(object : com.google.firebase.database.GenericTypeIndicator<Map<String, Any>>() {})
+                        
+                        if (newsObject != null) {
+                            Log.d(TAG, "📊 [$source] Found news object with keys: ${newsObject.keys}")
+                            
+                            val dataService = UnifiedDataService.getInstance(context)
+                            dataService.saveNewsToFile(newsObject)
+                            
+                            // Update news widgets
+                            updateNewsWidgets(context)
+                            
+                            Log.d(TAG, "✅ [$source] SUCCESS: Fetched and saved news data!")
+                        } else {
+                            Log.w(TAG, "⚠️ [$source] No news object found in Firebase")
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "❌ [$source] Failed to parse news data", e)
+                    }
+                } else {
+                    Log.w(TAG, "⚠️ [$source] No news data found in Firebase")
+                }
+            } else {
+                Log.e(TAG, "❌ [$source] Failed to fetch news from Firebase", task.exception)
+            }
+        }
+    }
+    
+    /**
+     * Update all news widgets when news data changes
+     */
+    private fun updateNewsWidgets(context: Context) {
+        try {
+            val appWidgetManager = android.appwidget.AppWidgetManager.getInstance(context)
+            val provider = android.content.ComponentName(context, com.widgis.carswidgis.NewsWidget::class.java)
+            val widgetIds = appWidgetManager.getAppWidgetIds(provider)
+            
+            if (widgetIds.isNotEmpty()) {
+                val intent = android.content.Intent(context, com.widgis.carswidgis.NewsWidget::class.java)
+                intent.action = android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                intent.putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                context.sendBroadcast(intent)
+                Log.d(TAG, "🔄 Updated ${widgetIds.size} news widgets")
+            } else {
+                Log.d(TAG, "🔄 No news widgets found to update")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to update news widgets", e)
         }
     }
 }

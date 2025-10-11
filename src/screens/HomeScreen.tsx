@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { fetchNews } from '../api/news';
 import { fetchQuotes } from '../api/quotes';
 import {
   fetchRaceSchedule,
@@ -20,6 +21,7 @@ import DriverCard from '../cards/DriverCard';
 import ImageCard from '../cards/ImageCard';
 import LegendCard from '../cards/LegendCard';
 import LegendTeamCard from '../cards/LegendTeamCard';
+import NewsCard from '../cards/NewsCard';
 import ProButton from '../cards/ProButton';
 import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
@@ -29,6 +31,7 @@ import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import {
+  News,
   Quote,
   RaceSchedule,
   calculateCountdownData,
@@ -41,6 +44,7 @@ import {
   MOCK_IMAGE_DATA,
   MOCK_LEGEND_DRIVER_DATA,
   MOCK_LEGEND_TEAM_DATA,
+  MOCK_NEWS_DATA,
   MOCK_QUOTE_DATA,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
@@ -56,6 +60,8 @@ const { width } = Dimensions.get('window');
 const HomeScreen = () => {
   const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
   const [quotesLoading, setQuotesLoading] = useState(false);
+  const [news, setNews] = useState<News>(MOCK_NEWS_DATA);
+  const [newsLoading, setNewsLoading] = useState(false);
   const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
   const [countdownData, setCountdownData] = useState<{
     days: string;
@@ -143,6 +149,22 @@ const HomeScreen = () => {
     }
   };
 
+  const loadNews = async () => {
+    try {
+      setNewsLoading(true);
+      const fetchedNews = await fetchNews();
+
+      if (fetchedNews) {
+        setNews(fetchedNews);
+      }
+    } catch (error) {
+      console.error('Failed to fetch news:', error);
+      // Keep using mock data as fallback
+    } finally {
+      setNewsLoading(false);
+    }
+  };
+
   const loadRaceData = async () => {
     try {
       setRaceDataLoading(true);
@@ -217,8 +239,9 @@ const HomeScreen = () => {
   };
 
   useEffect(() => {
-    // Load quotes and race data in background without blocking UI
+    // Load quotes, news, and race data in background without blocking UI
     loadQuotes();
+    loadNews();
     loadRaceData();
   }, []); // Remove initializeIAP dependency to prevent re-runs
 
@@ -422,6 +445,25 @@ const HomeScreen = () => {
           </View>
           <View style={styles.cardSpacing}>
             <QuoteCard quoteData={quotes} />
+          </View>
+        </Animated.View>
+
+        {/* News Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }],
+            },
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>📰</Text>
+            <Text style={styles.sectionTitle}>NEWS</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <NewsCard newsData={news} />
           </View>
         </Animated.View>
 

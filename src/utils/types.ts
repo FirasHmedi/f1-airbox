@@ -59,6 +59,13 @@ export type Quote = {
   category: string;
 };
 
+// News Type
+export type News = {
+  title: string;
+  date: string;
+  content: string;
+};
+
 // Race Schedule and Countdown Types
 export type PracticeTime = {
   session: string;
