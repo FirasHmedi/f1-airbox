@@ -17,10 +17,10 @@ const ADMOB_CONFIG = {
   testRewardedAdUnitId: 'ca-app-pub-3940256099942544/5224354917',
 };
 
-// Production Ad Unit IDs (replace with your actual Ad Unit IDs)
+// Production Ad Unit IDs
 const PRODUCTION_AD_UNITS = {
-  bannerAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your banner ad unit ID
-  interstitialAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your interstitial ad unit ID
+  bannerAdUnitId: 'ca-app-pub-2567837825648976/2111908696', // Production banner ad unit ID
+  interstitialAdUnitId: 'ca-app-pub-2567837825648976/2307349819', // Production interstitial ad unit ID
   rewardedAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your rewarded ad unit ID
 };
 
