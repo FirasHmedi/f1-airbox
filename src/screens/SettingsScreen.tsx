@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
@@ -521,28 +522,28 @@ const SettingsScreen = () => {
             style={styles.contactIconButton}
             onPress={handleEmailPress}
           >
-            <Text style={styles.contactIcon}>📧</Text>
+            <MaterialIcons name="email" size={20} color="#FFFFFF" />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.contactIconButton}
             onPress={handleTikTokPress}
           >
-            <Text style={styles.contactIcon}>🎵</Text>
+            <MaterialIcons name="music-note" size={20} color="#FFFFFF" />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.contactIconButton}
             onPress={handleXPress}
           >
-            <Text style={styles.contactIcon}>🐦</Text>
+            <Text style={styles.xIcon}>X</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.contactIconButton}
             onPress={handleInstagramPress}
           >
-            <Text style={styles.contactIcon}>📷</Text>
+            <MaterialIcons name="camera-alt" size={20} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>
@@ -555,7 +556,7 @@ const SettingsScreen = () => {
             style={styles.rateUsIconButton}
             onPress={handleRateUsPress}
           >
-            <Text style={styles.rateUsIcon}>⭐</Text>
+            <MaterialIcons name="star" size={24} color="#FFD700" />
           </TouchableOpacity>
         </View>
       </View>
@@ -710,20 +711,21 @@ const styles = StyleSheet.create({
   },
   teamButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    gap: 8,
   },
   teamButton: {
     backgroundColor: '#666',
-    padding: 15,
-    borderRadius: 15,
-    width: '30%',
-    aspectRatio: 1,
+    padding: 6,
+    borderRadius: 8,
+    width: 72,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
   },
   teamNumber: {
     color: '#FFF',
-    fontSize: 24,
+    fontSize: 12,
     fontWeight: 'bold',
   },
   teamArrow: {
@@ -732,9 +734,9 @@ const styles = StyleSheet.create({
   },
   driverName: {
     color: '#FFF',
-    fontSize: 10,
+    fontSize: 6,
     textAlign: 'center',
-    marginTop: 2,
+    marginTop: 1,
   },
   teamInfo: {
     alignItems: 'center',
@@ -746,38 +748,38 @@ const styles = StyleSheet.create({
   },
   plusIcon: {
     color: '#FFF',
-    fontSize: 40,
+    fontSize: 23,
     fontWeight: 'bold',
   },
   driverLogoContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginBottom: 8,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    marginBottom: 5,
     justifyContent: 'flex-start',
     alignItems: 'center',
     padding: 0,
     overflow: 'hidden',
   },
   driverLogo: {
-    width: 40,
-    height: 120,
+    width: 22,
+    height: 65,
     resizeMode: 'stretch',
     position: 'absolute',
     top: 0,
   },
   teamLogoContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginBottom: 8,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    marginBottom: 5,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 4,
+    padding: 1,
   },
   teamLogo: {
-    width: 28,
-    height: 28,
+    width: 17,
+    height: 17,
   },
   settingsItem: {
     flexDirection: 'row',
@@ -964,18 +966,20 @@ const styles = StyleSheet.create({
   },
   contactIconButton: {
     backgroundColor: '#2a2a2a',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: '#3a3a3a',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 50,
-    minHeight: 50,
+    minWidth: 42,
+    minHeight: 42,
   },
-  contactIcon: {
-    fontSize: 24,
+  xIcon: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
   },
   // Widget instruction styles
   widgetInstructionButton: {
@@ -988,27 +992,27 @@ const styles = StyleSheet.create({
   widgetInstructionButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
+    padding: 16,
   },
   widgetInstructionButtonIcon: {
-    fontSize: 32,
-    marginRight: 15,
+    fontSize: 28,
+    marginRight: 12,
   },
   widgetInstructionButtonText: {
     flex: 1,
   },
   widgetInstructionButtonTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 4,
+    marginBottom: 3,
   },
   widgetInstructionButtonSubtitle: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#CCCCCC',
   },
   widgetInstructionButtonArrow: {
-    fontSize: 20,
+    fontSize: 18,
     color: '#FF4D4D',
     fontWeight: 'bold',
   },
@@ -1025,9 +1029,6 @@ const styles = StyleSheet.create({
   },
   rateUsIconButton: {
     padding: 4,
-  },
-  rateUsIcon: {
-    fontSize: 28,
   },
   // Legal links styles
   legalLinksContainer: {
