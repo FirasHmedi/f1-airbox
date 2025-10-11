@@ -107,38 +107,31 @@ const MessagingScreen: React.FC = () => {
     }
   }, []);
 
-  // Load initial messages (last 30 messages)
+  // Load initial messages (last 20 messages)
   const loadInitialMessages = useCallback(async () => {
     try {
       setIsLoading(true);
       console.log('Loading initial messages...');
 
-      const { messages: initialMessages, hasMore: hasMoreMessages } =
-        await firebaseMessagingService.fetchMessages(null, 30);
+      const initialMessages =
+        await firebaseMessagingService.loadInitialMessages();
 
       console.log('Fetched messages:', initialMessages.length);
 
       setMessages(initialMessages);
-      setHasMore(hasMoreMessages);
+      setHasMore(initialMessages.length === 20); // Enable pagination if we got 20 messages
 
-      // Load reactions for initial messages
+      // Reactions will be loaded via real-time listener
       if (initialMessages.length > 0) {
-        const messageIds = initialMessages.map(msg => msg.id);
-        const initialReactions =
-          await firebaseMessagingService.fetchReactionsForMessages(messageIds);
-        setReactions(initialReactions);
+        // Set timestamp of the oldest message (last in array for inverted list)
+        setLastMessageTimestamp(
+          initialMessages[initialMessages.length - 1].timestamp
+        );
 
-        // Set timestamp of the oldest message for loading more
-        setLastMessageTimestamp(initialMessages[0].timestamp);
-
-        console.log('Messages loaded, scrolling to bottom...');
-
-        // Single optimized scroll attempt
-        requestAnimationFrame(() => {
-          flatListRef.current?.scrollToEnd({ animated: false });
-          console.log('Scroll to bottom completed');
-          setIsLoading(false);
-        });
+        console.log(
+          'Messages loaded with inverted list - latest messages at top'
+        );
+        setIsLoading(false);
       } else {
         // No messages, hide loading immediately
         setIsLoading(false);
@@ -150,29 +143,49 @@ const MessagingScreen: React.FC = () => {
     }
   }, []);
 
-  // Load more messages (pagination) - load older messages
+  // Load more messages when reaching the top
   const loadMoreMessages = useCallback(async () => {
-    if (!hasMore || isLoadingMore || !lastMessageTimestamp) return;
+    if (isLoadingMore || !hasMore || !lastMessageTimestamp) {
+      return;
+    }
 
     try {
       setIsLoadingMore(true);
-      const { messages: moreMessages, hasMore: hasMoreMessages } =
-        await firebaseMessagingService.fetchMessages(lastMessageTimestamp, 30);
+      console.log('Loading more messages...');
 
-      if (moreMessages.length > 0) {
-        // Prepend older messages to the beginning of the list
-        setMessages(prev => [...moreMessages, ...prev]);
-        setLastMessageTimestamp(moreMessages[0].timestamp);
+      // Load older messages (20 more)
+      const olderMessages = await firebaseMessagingService.loadOlderMessages(
+        lastMessageTimestamp,
+        20
+      );
+
+      if (olderMessages.length > 0) {
+        console.log('Loaded older messages:', olderMessages.length);
+
+        // Append older messages to the end of the list (appears at top when inverted)
+        setMessages(prev => [...prev, ...olderMessages]);
+
+        // Update timestamp to the oldest message (last in the array)
+        setLastMessageTimestamp(
+          olderMessages[olderMessages.length - 1].timestamp
+        );
+
+        // If we got less than 20 messages, we've reached the end
+        if (olderMessages.length < 20) {
+          setHasMore(false);
+        }
+      } else {
+        setHasMore(false);
       }
-
-      setHasMore(hasMoreMessages);
+      // Show loader for 1 second
+      setTimeout(() => {
+        setIsLoadingMore(false);
+      }, 1000);
     } catch (error) {
       console.error('Error loading more messages:', error);
-      Alert.alert('Error', 'Failed to load more messages.');
-    } finally {
       setIsLoadingMore(false);
     }
-  }, [hasMore, isLoadingMore, lastMessageTimestamp]);
+  }, [isLoadingMore, hasMore, lastMessageTimestamp]);
 
   // Send a new message
   const sendMessage = useCallback(async () => {
@@ -190,10 +203,7 @@ const MessagingScreen: React.FC = () => {
         filteredMessageText
       );
 
-      // Auto-scroll to end of list after sending message
-      requestAnimationFrame(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      });
+      // No auto-scroll after sending message
     } catch (error) {
       console.error('Error sending message:', error);
       Alert.alert('Error', 'Failed to send message. Please try again.');
@@ -302,48 +312,9 @@ const MessagingScreen: React.FC = () => {
     const messagesUnsubscribe =
       firebaseMessagingService.subscribeToAllMessageUpdates(allMessages => {
         console.log('Real-time messages received:', allMessages.length);
-        setMessages(prev => {
-          // Remove duplicates by using a Map with message ID as key
-          const messageMap = new Map();
 
-          // Add all messages to map (newer messages will overwrite older ones with same ID)
-          allMessages.forEach(message => {
-            messageMap.set(message.id, message);
-          });
-
-          // Convert back to array
-          const uniqueMessages = Array.from(messageMap.values());
-
-          // Check if we have new messages (messages newer than the newest in current list)
-          const prevIds = new Set(prev.map(m => m.id));
-          const newMessages = uniqueMessages.filter(m => !prevIds.has(m.id));
-
-          // Check if any new messages are newer than our current newest message
-          const hasNewMessages = newMessages.some(newMsg => {
-            const newestPrev =
-              prev.length > 0 ? Math.max(...prev.map(p => p.timestamp)) : 0;
-            return newMsg.timestamp > newestPrev;
-          });
-
-          console.log(
-            'New messages detected:',
-            newMessages.length,
-            'Has new:',
-            hasNewMessages
-          );
-
-          // Only auto-scroll if we have genuinely new messages (not just loaded older ones)
-          if (hasNewMessages) {
-            console.log('Auto-scrolling to new message');
-            // Use requestAnimationFrame to ensure DOM is updated
-            requestAnimationFrame(() => {
-              flatListRef.current?.scrollToEnd({ animated: true });
-            });
-          }
-
-          // Return unique messages
-          return uniqueMessages;
-        });
+        // Just update messages without any auto-scrolling
+        setMessages(allMessages);
       });
 
     // Set up reactions listener
@@ -367,10 +338,7 @@ const MessagingScreen: React.FC = () => {
       initializeUser();
       loadInitialMessages();
 
-      // Ensure scroll to bottom when screen comes into focus
-      requestAnimationFrame(() => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      });
+      // No auto-scroll when screen comes into focus
     }, [initializeUser, loadInitialMessages])
   );
 
@@ -386,15 +354,7 @@ const MessagingScreen: React.FC = () => {
   }, [setupRealtimeListener]);
 
   // Scroll to bottom when messages change (for new messages) - only if not loading
-  useEffect(() => {
-    console.log('Messages state changed:', messages.length);
-    if (messages.length > 0 && !isLoading) {
-      // Use requestAnimationFrame for smoother scrolling
-      requestAnimationFrame(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      });
-    }
-  }, [messages.length, isLoading]);
+  // No auto-scroll effects - user controls scroll position
 
   // Cleanup on unmount
   useEffect(() => {
@@ -410,10 +370,6 @@ const MessagingScreen: React.FC = () => {
   const renderMessage = useCallback(
     ({ item }: { item: Message }) => {
       const isOwnMessage = item.userId === currentUser?.id;
-      const messageTime = new Date(item.timestamp).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
 
       return (
         <View
@@ -489,15 +445,6 @@ const MessagingScreen: React.FC = () => {
             </View>
           )}
 
-          <Text
-            style={[
-              styles.messageTime,
-              isOwnMessage ? styles.ownMessageTime : styles.otherMessageTime,
-            ]}
-          >
-            {messageTime}
-          </Text>
-
           {/* Show quick reaction buttons only when long-pressed */}
           {showReactionsForMessage === item.id && (
             <View style={styles.quickReactionsContainer}>
@@ -546,6 +493,17 @@ const MessagingScreen: React.FC = () => {
     );
   }, [isLoadingMore]);
 
+  // Render header with loading indicator for top pagination
+  const renderHeader = useCallback(() => {
+    if (!isLoadingMore) return null;
+
+    return (
+      <View style={styles.loadingHeader}>
+        <ActivityIndicator size="small" color="#E10600" />
+      </View>
+    );
+  }, [isLoadingMore]);
+
   if (isUserLoading || isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -568,9 +526,6 @@ const MessagingScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Group Chat</Text>
-          <Text style={styles.headerSubtitle}>
-            {messages.length} message{messages.length !== 1 ? 's' : ''}
-          </Text>
         </View>
 
         {/* Messages List */}
@@ -583,8 +538,11 @@ const MessagingScreen: React.FC = () => {
           contentContainerStyle={styles.messagesContent}
           onScroll={handleScroll}
           scrollEventThrottle={16}
-          ListFooterComponent={renderFooter}
-          inverted={false}
+          ListFooterComponent={renderHeader}
+          ListHeaderComponent={renderFooter}
+          onEndReached={loadMoreMessages}
+          onEndReachedThreshold={0.1}
+          inverted={true}
           showsVerticalScrollIndicator={false}
           // Performance optimizations
           removeClippedSubviews={true}
@@ -723,19 +681,13 @@ const styles = StyleSheet.create({
   otherMessageText: {
     color: 'white',
   },
-  messageTime: {
-    fontSize: 10,
-    marginTop: 4,
-  },
-  ownMessageTime: {
-    color: '#999',
-    textAlign: 'right',
-  },
-  otherMessageTime: {
-    color: '#999',
-    textAlign: 'left',
-  },
   loadingFooter: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  loadingHeader: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

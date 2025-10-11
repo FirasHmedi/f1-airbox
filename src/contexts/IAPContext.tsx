@@ -277,10 +277,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             throw new Error('Failed to store purchase data');
           }
         } else {
-          throw new Error('No purchase token received');
+          // No purchase token received - silently return
+          return;
         }
       } else {
-        throw new Error('No purchase data received');
+        // No purchase data received - silently return
+        return;
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';

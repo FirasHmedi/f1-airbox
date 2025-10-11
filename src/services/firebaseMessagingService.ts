@@ -194,63 +194,6 @@ class FirebaseMessagingService {
   }
 
   /**
-   * Subscribe to all message updates (including reactions)
-   */
-  subscribeToAllMessageUpdates(
-    callback: (updatedMessages: Message[]) => void
-  ): () => void {
-    let lastMessageCount = 0;
-    let lastLatestTimestamp = 0;
-
-    const listener = onValue(this.messagesRef, snapshot => {
-      if (snapshot.exists()) {
-        const allMessages: Message[] = [];
-        let latestTimestamp = 0;
-
-        snapshot.forEach(childSnapshot => {
-          const data = childSnapshot.val();
-          // Skip if this is not a message object (has messageText property)
-          if (data && typeof data === 'object' && data.messageText) {
-            const message = {
-              id: childSnapshot.key!,
-              ...data,
-            };
-            allMessages.push(message);
-
-            // Track the latest timestamp
-            if (message.timestamp > latestTimestamp) {
-              latestTimestamp = message.timestamp;
-            }
-          }
-        });
-
-        // Only process if there are new messages or the count changed
-        const currentMessageCount = allMessages.length;
-        const hasNewMessages = latestTimestamp > lastLatestTimestamp;
-        const countChanged = currentMessageCount !== lastMessageCount;
-
-        if (hasNewMessages || countChanged) {
-          // Sort by timestamp (oldest first for display)
-          allMessages.sort((a, b) => a.timestamp - b.timestamp);
-          callback(allMessages);
-
-          lastMessageCount = currentMessageCount;
-          lastLatestTimestamp = latestTimestamp;
-        }
-      }
-    });
-
-    const listenerId = `allMessageUpdates_${Date.now()}`;
-    this.listeners[listenerId] = listener;
-
-    // Return unsubscribe function
-    return () => {
-      off(this.messagesRef, 'value', listener);
-      delete this.listeners[listenerId];
-    };
-  }
-
-  /**
    * Listen for all messages (for initial load)
    */
   subscribeToAllMessages(callback: (messages: Message[]) => void): () => void {
@@ -284,52 +227,6 @@ class FirebaseMessagingService {
       off(this.messagesRef, 'value', listener);
       delete this.listeners[listenerId];
     };
-  }
-
-  /**
-   * Clean up all listeners
-   */
-  cleanup(): void {
-    Object.values(this.listeners).forEach(listener => {
-      if (typeof listener === 'function') {
-        listener();
-      }
-    });
-    this.listeners = {};
-  }
-
-  /**
-   * Add or remove reaction to a message
-   */
-  async toggleReaction(
-    messageId: string,
-    emoji: string,
-    userId: string,
-    userName: string
-  ): Promise<void> {
-    try {
-      const reactionKey = `${messageId}_${emoji}_${userId}`;
-      const reactionRef = ref(database, `reactions/${reactionKey}`);
-      const reactionSnapshot = await get(reactionRef);
-
-      if (reactionSnapshot.exists()) {
-        // Remove reaction
-        await set(reactionRef, null);
-      } else {
-        // Add reaction
-        const newReaction: Reaction = {
-          emoji,
-          userId,
-          userName,
-          timestamp: Date.now(),
-          messageId,
-        };
-        await set(reactionRef, newReaction);
-      }
-    } catch (error) {
-      console.error('Error toggling reaction:', error);
-      throw new Error('Failed to toggle reaction');
-    }
   }
 
   /**
@@ -371,6 +268,176 @@ class FirebaseMessagingService {
   /**
    * Subscribe to reactions updates
    */
+
+  /**
+   * Get message count for pagination info
+   */
+  async getMessageCount(): Promise<number> {
+    try {
+      const snapshot = await get(this.messagesRef);
+      return snapshot.exists() ? snapshot.size : 0;
+    } catch (error) {
+      console.error('Error getting message count:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Subscribe to all message updates (real-time)
+   */
+  subscribeToAllMessageUpdates(
+    callback: (messages: Message[]) => void
+  ): () => void {
+    const listener = onValue(this.messagesRef, snapshot => {
+      if (snapshot.exists()) {
+        const messages: Message[] = [];
+        snapshot.forEach(childSnapshot => {
+          const data = childSnapshot.val();
+          if (data && typeof data === 'object' && data.messageText) {
+            messages.push({
+              id: childSnapshot.key!,
+              ...data,
+            });
+          }
+        });
+        // Sort by timestamp (newest first) for inverted list
+        messages.sort((a, b) => b.timestamp - a.timestamp);
+        const latestMessages = messages.slice(0, 20);
+        callback(latestMessages);
+      } else {
+        callback([]);
+      }
+    });
+
+    return () => off(this.messagesRef, 'value', listener);
+  }
+
+  /**
+   * Load initial messages (latest 20)
+   */
+  async loadInitialMessages(): Promise<Message[]> {
+    try {
+      const snapshot = await get(this.messagesRef);
+      if (snapshot.exists()) {
+        const messages: Message[] = [];
+        snapshot.forEach(childSnapshot => {
+          const data = childSnapshot.val();
+          if (data && typeof data === 'object' && data.messageText) {
+            messages.push({
+              id: childSnapshot.key!,
+              ...data,
+            });
+          }
+        });
+        // Sort by timestamp (newest first) for inverted list
+        messages.sort((a, b) => b.timestamp - a.timestamp);
+        return messages.slice(0, 20);
+      }
+      return [];
+    } catch (error) {
+      console.error('Error loading initial messages:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Load older messages (for pagination)
+   */
+  async loadOlderMessages(
+    beforeTimestamp: number,
+    limit: number = 20
+  ): Promise<Message[]> {
+    try {
+      const snapshot = await get(this.messagesRef);
+      if (snapshot.exists()) {
+        const messages: Message[] = [];
+        snapshot.forEach(childSnapshot => {
+          const data = childSnapshot.val();
+          if (data && typeof data === 'object' && data.messageText) {
+            messages.push({
+              id: childSnapshot.key!,
+              ...data,
+            });
+          }
+        });
+
+        // Sort by timestamp (newest first) for inverted list
+        messages.sort((a, b) => b.timestamp - a.timestamp);
+
+        // Get messages older than beforeTimestamp
+        const olderMessages = messages.filter(
+          msg => msg.timestamp < beforeTimestamp
+        );
+
+        // Return the most recent older messages (up to limit)
+        return olderMessages.slice(0, limit);
+      }
+      return [];
+    } catch (error) {
+      console.error('Error loading older messages:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Toggle reaction on a message
+   */
+  async toggleReaction(
+    messageId: string,
+    emoji: string,
+    userId: string,
+    userName: string
+  ): Promise<void> {
+    try {
+      const reactionRef = ref(database, `reactions/${messageId}/${emoji}`);
+      const snapshot = await get(reactionRef);
+
+      if (snapshot.exists()) {
+        const reactions = snapshot.val();
+        const userReactionIndex = reactions.findIndex(
+          (r: any) => r.userId === userId
+        );
+
+        if (userReactionIndex >= 0) {
+          // Remove reaction
+          reactions.splice(userReactionIndex, 1);
+          if (reactions.length === 0) {
+            await set(reactionRef, null);
+          } else {
+            await set(reactionRef, reactions);
+          }
+        } else {
+          // Add reaction
+          const newReaction = {
+            emoji,
+            userId,
+            userName,
+            timestamp: Date.now(),
+            messageId,
+          };
+          reactions.push(newReaction);
+          await set(reactionRef, reactions);
+        }
+      } else {
+        // Create new reaction
+        const newReaction = {
+          emoji,
+          userId,
+          userName,
+          timestamp: Date.now(),
+          messageId,
+        };
+        await set(reactionRef, [newReaction]);
+      }
+    } catch (error) {
+      console.error('Error toggling reaction:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Subscribe to reactions updates
+   */
   subscribeToReactions(
     callback: (reactions: {
       [messageId: string]: { [emoji: string]: Reaction[] };
@@ -382,18 +449,21 @@ class FirebaseMessagingService {
           [messageId: string]: { [emoji: string]: Reaction[] };
         } = {};
 
-        snapshot.forEach(childSnapshot => {
-          const reaction = childSnapshot.val();
-          if (reaction && reaction.messageId) {
-            if (!reactionsByMessage[reaction.messageId]) {
-              reactionsByMessage[reaction.messageId] = {};
+        snapshot.forEach(messageSnapshot => {
+          const messageId = messageSnapshot.key!;
+          const messageReactions: { [emoji: string]: Reaction[] } = {};
+
+          messageSnapshot.forEach(emojiSnapshot => {
+            const emoji = emojiSnapshot.key!;
+            const reactions = emojiSnapshot.val();
+
+            if (Array.isArray(reactions)) {
+              messageReactions[emoji] = reactions;
             }
-            if (!reactionsByMessage[reaction.messageId][reaction.emoji]) {
-              reactionsByMessage[reaction.messageId][reaction.emoji] = [];
-            }
-            reactionsByMessage[reaction.messageId][reaction.emoji].push(
-              reaction
-            );
+          });
+
+          if (Object.keys(messageReactions).length > 0) {
+            reactionsByMessage[messageId] = messageReactions;
           }
         });
 
@@ -413,16 +483,15 @@ class FirebaseMessagingService {
   }
 
   /**
-   * Get message count for pagination info
+   * Cleanup all listeners
    */
-  async getMessageCount(): Promise<number> {
-    try {
-      const snapshot = await get(this.messagesRef);
-      return snapshot.exists() ? snapshot.size : 0;
-    } catch (error) {
-      console.error('Error getting message count:', error);
-      return 0;
-    }
+  cleanup(): void {
+    Object.values(this.listeners).forEach(unsubscribe => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    });
+    this.listeners = {};
   }
 }
 

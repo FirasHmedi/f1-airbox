@@ -127,7 +127,7 @@ const HomeScreen = () => {
     setShowInstructionsModal(true);
   };
 
-  const loadQuotes = async () => {
+  const loadQuotes = useCallback(async () => {
     try {
       setQuotesLoading(true);
       const fetchedQuotes: Quote[] = await fetchQuotes();
@@ -147,9 +147,9 @@ const HomeScreen = () => {
     } finally {
       setQuotesLoading(false);
     }
-  };
+  }, []);
 
-  const loadNews = async () => {
+  const loadNews = useCallback(async () => {
     try {
       setNewsLoading(true);
       const fetchedNews = await fetchNews();
@@ -163,9 +163,9 @@ const HomeScreen = () => {
     } finally {
       setNewsLoading(false);
     }
-  };
+  }, []);
 
-  const loadRaceData = async () => {
+  const loadRaceData = useCallback(async () => {
     try {
       setRaceDataLoading(true);
       setDriverDataLoading(true);
@@ -236,14 +236,14 @@ const HomeScreen = () => {
     } finally {
       setRaceDataLoading(false);
     }
-  };
+  }, [userSelections]);
 
   useEffect(() => {
     // Load quotes, news, and race data in background without blocking UI
     loadQuotes();
     loadNews();
     loadRaceData();
-  }, []); // Remove initializeIAP dependency to prevent re-runs
+  }, [loadQuotes, loadNews, loadRaceData]); // Add dependencies to prevent warnings
 
   // Reload race data when user selections change
   useEffect(() => {

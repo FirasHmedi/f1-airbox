@@ -6,7 +6,7 @@ F1 Widgi is a React Native app that provides F1 widgets with a premium "Pro" ver
 
 ### Key Features
 
-- ✅ **In-App Purchases**: One-time purchase for Pro version ($1.99)
+- ✅ **In-App Purchases**: One-time purchase for Pro version ($3.99)
 - ✅ **Secure Storage**: Encrypted local storage
 - ✅ **Firebase Integration**: Cloud backup and analytics
 - ✅ **Cross-Device Support**: Purchase restoration across devices
@@ -16,7 +16,7 @@ F1 Widgi is a React Native app that provides F1 widgets with a premium "Pro" ver
 ### Google Play Console
 
 1. Create in-app product with ID: `pro_version`
-2. Set price to $1.99 USD
+2. Set price to $3.99 USD
 3. Publish the product
 
 ### Firebase

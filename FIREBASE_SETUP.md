@@ -26,6 +26,6 @@ Add `price` field to Realtime Database root:
 
 ```json
 {
-  "price": 1.99
+  "price": 3.99
 }
 ```

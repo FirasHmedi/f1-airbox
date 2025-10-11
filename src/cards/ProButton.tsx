@@ -24,7 +24,7 @@ const ProButton: React.FC<ProButtonProps> = ({
   showRestoreButton = false,
 }) => {
   const { isProUser } = useIAP();
-  const [price, setPrice] = useState<number>(1.99);
+  const [price, setPrice] = useState<number>(3.99);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -34,7 +34,7 @@ const ProButton: React.FC<ProButtonProps> = ({
         setPrice(currentPrice);
       } catch (error) {
         console.error('Error fetching price:', error);
-        // Keep default price of 1.99
+        // Keep default price of 3.99
       }
     };
 

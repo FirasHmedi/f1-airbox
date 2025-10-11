@@ -53,7 +53,7 @@ const SettingsScreen = () => {
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
   const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
     useState(false);
-  const [price, setPrice] = useState<number>(1.99);
+  const [price, setPrice] = useState<number>(3.99);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -63,7 +63,7 @@ const SettingsScreen = () => {
         setPrice(currentPrice);
       } catch (error) {
         console.error('Error fetching price:', error);
-        // Keep default price of 1.99
+        // Keep default price of 3.99
       }
     };
 

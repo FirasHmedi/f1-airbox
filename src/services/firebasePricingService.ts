@@ -2,7 +2,7 @@ import { child, get, ref } from 'firebase/database';
 import { database } from '../config/firebase';
 import { logEvent, recordError } from '../utils/crashlytics';
 
-const DEFAULT_PRICE = 1.99;
+const DEFAULT_PRICE = 3.99;
 
 export interface PricingData {
   price: number;
