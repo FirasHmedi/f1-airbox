@@ -34,4 +34,45 @@ jest.mock('@react-navigation/bottom-tabs', () => {
 });
 
 // Mock vector icons (native module)
-jest.mock('react-native-vector-icons/Ionicons', () => 'Icon');
+jest.mock('@react-native-vector-icons/material-icons', () => ({
+  MaterialIcons: 'MaterialIcons',
+}));
+
+// Mock Google Mobile Ads
+jest.mock('react-native-google-mobile-ads', () => ({
+  BannerAdSize: {
+    BANNER: 'BANNER',
+    LARGE_BANNER: 'LARGE_BANNER',
+    MEDIUM_RECTANGLE: 'MEDIUM_RECTANGLE',
+    FULL_BANNER: 'FULL_BANNER',
+    LEADERBOARD: 'LEADERBOARD',
+    ADAPTIVE_BANNER: 'ADAPTIVE_BANNER',
+  },
+  AdEventType: {
+    LOADED: 'loaded',
+    ERROR: 'error',
+    OPENED: 'opened',
+    CLOSED: 'closed',
+  },
+  InterstitialAd: {
+    createForAdRequest: jest.fn(() => ({
+      addAdEventListener: jest.fn(),
+      load: jest.fn(),
+      show: jest.fn(),
+    })),
+  },
+  RewardedAd: {
+    createForAdRequest: jest.fn(() => ({
+      addAdEventListener: jest.fn(),
+      load: jest.fn(),
+      show: jest.fn(),
+    })),
+  },
+  RewardedAdEventType: {
+    LOADED: 'loaded',
+    EARNED_REWARD: 'earned_reward',
+  },
+  MobileAds: {
+    initialize: jest.fn(),
+  },
+}));
