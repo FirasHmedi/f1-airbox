@@ -33,10 +33,19 @@ interface DriverCardProps {
 const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
+  onPremiumRequired,
 }) => {
   const { isProUser } = useIAP();
 
   const handleCardPress = async () => {
+    if (!isProUser) {
+      // Show premium modal instead of opening widget picker
+      if (onPremiumRequired) {
+        onPremiumRequired();
+      }
+      return;
+    }
+
     try {
       await WidgetLauncher.openDriverWidgetPicker();
     } catch (error: any) {

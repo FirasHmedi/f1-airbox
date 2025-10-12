@@ -22,13 +22,13 @@ import ImageCard from '../cards/ImageCard';
 import LegendCard from '../cards/LegendCard';
 import LegendTeamCard from '../cards/LegendTeamCard';
 import NewsCard from '../cards/NewsCard';
-import ProButton from '../cards/ProButton';
 import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
+import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import {
   News,
@@ -76,6 +76,7 @@ const HomeScreen = () => {
   const [driverDataLoading, setDriverDataLoading] = useState(false);
   const [teamDataLoading, setTeamDataLoading] = useState(false);
   const [showInstructionsModal, setShowInstructionsModal] = useState(false);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
   const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
@@ -107,20 +108,19 @@ const HomeScreen = () => {
     refreshProStatus();
   }, [refreshProStatus]);
 
-  const handleProButtonPress = async () => {
-    try {
-      await purchaseProVersion();
-    } catch (error) {
-      console.error('Purchase failed:', error);
-    }
-  };
+  // Show premium modal on app startup for non-subscribers
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!isProUser && !isLoading) {
+        setShowPremiumModal(true);
+      }
+    }, 2000); // Show modal after 2 seconds
 
-  const handleRestorePress = async () => {
-    try {
-      await restorePurchases();
-    } catch (error) {
-      console.error('Restore failed:', error);
-    }
+    return () => clearTimeout(timer);
+  }, [isProUser, isLoading]);
+
+  const handlePremiumRequired = () => {
+    setShowPremiumModal(true);
   };
 
   const handleWidgetInstructionPress = () => {
@@ -285,8 +285,17 @@ const HomeScreen = () => {
       >
         {/* Widgets Title at the top */}
         <View style={styles.widgetsTitleContainer}>
-          <Text style={styles.widgetsTitle}>Widgets</Text>
+          <Text style={styles.widgetsTitle}>AirBox</Text>
         </View>
+
+        {/* PRO Status Badge */}
+        {isProUser && (
+          <View style={styles.proStatusContainer}>
+            <View style={styles.proStatusBadge}>
+              <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
+            </View>
+          </View>
+        )}
 
         {/* Error Message Display */}
         {error && (
@@ -294,6 +303,23 @@ const HomeScreen = () => {
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
+
+        {/* Welcome Message */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateX: slideAnim }],
+            },
+          ]}
+        >
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeText}>
+              Here's our best selection of widgets
+            </Text>
+          </View>
+        </Animated.View>
 
         {/* Widget Instructions Section */}
         <Animated.View
@@ -322,28 +348,6 @@ const HomeScreen = () => {
               <Text style={styles.widgetInstructionButtonArrow}>→</Text>
             </View>
           </TouchableOpacity>
-        </Animated.View>
-
-        {/* Unlock and Restore Buttons */}
-        <Animated.View
-          style={[
-            styles.section,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
-          <View style={styles.proButtonContainer}>
-            <Text style={styles.supportText}>Support my app! 😊</Text>
-            <ProButton
-              onPress={handleProButtonPress}
-              variant="home"
-              isLoading={isLoading}
-              onRestorePress={handleRestorePress}
-              showRestoreButton={!isProUser}
-            />
-          </View>
         </Animated.View>
 
         {/* Race Information Section */}
@@ -392,16 +396,25 @@ const HomeScreen = () => {
             <Text style={styles.sectionTitle}>SEASON</Text>
           </View>
           <View style={styles.cardSpacing}>
-            <TeamCard teamData={teamData} isLoading={teamDataLoading} />
+            <TeamCard
+              teamData={teamData}
+              isLoading={teamDataLoading}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
           <View style={styles.cardSpacing}>
-            <DriverCard driverData={driverData} isLoading={driverDataLoading} />
+            <DriverCard
+              driverData={driverData}
+              isLoading={driverDataLoading}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
           {driver2Data && (
             <View style={styles.cardSpacing}>
               <DriverCard
                 driverData={driver2Data}
                 isLoading={driverDataLoading}
+                onPremiumRequired={handlePremiumRequired}
               />
             </View>
           )}
@@ -422,10 +435,16 @@ const HomeScreen = () => {
             <Text style={styles.sectionTitle}>LEGENDS</Text>
           </View>
           <View style={styles.cardSpacing}>
-            <LegendCard legendDriver={MOCK_LEGEND_DRIVER_DATA} />
+            <LegendCard
+              legendDriver={MOCK_LEGEND_DRIVER_DATA}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
           <View style={styles.cardSpacing}>
-            <LegendTeamCard legendTeam={MOCK_LEGEND_TEAM_DATA} />
+            <LegendTeamCard
+              legendTeam={MOCK_LEGEND_TEAM_DATA}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
         </Animated.View>
 
@@ -494,6 +513,12 @@ const HomeScreen = () => {
       <WidgetInstructionModal
         visible={showInstructionsModal}
         onClose={() => setShowInstructionsModal(false)}
+      />
+
+      {/* Premium Subscription Modal */}
+      <PremiumSubscriptionModal
+        visible={showPremiumModal}
+        onClose={() => setShowPremiumModal(false)}
       />
     </View>
   );
@@ -595,16 +620,35 @@ const styles = StyleSheet.create({
     marginHorizontal: 15,
     opacity: 0.8,
   },
-  proButtonContainer: {
+  welcomeContainer: {
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 20,
-    width: '100%',
+    paddingVertical: 5,
+    paddingHorizontal: 20,
   },
-  supportText: {
+  welcomeText: {
     color: '#CCCCCC',
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  proStatusContainer: {
+    alignItems: 'center',
+    marginTop: 15,
+    marginBottom: 10,
+  },
+  proStatusBadge: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#45A049',
+  },
+  proStatusText: {
+    color: '#FFFFFF',
     fontSize: 14,
-    marginBottom: 8,
+    fontWeight: 'bold',
     textAlign: 'center',
   },
   section: {
@@ -662,8 +706,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
   },
   footer: {
     height: 40,
@@ -672,7 +714,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 20,
-    marginBottom: 30,
+    marginBottom: 10,
   },
   widgetsTitle: {
     color: '#FFFFFF',

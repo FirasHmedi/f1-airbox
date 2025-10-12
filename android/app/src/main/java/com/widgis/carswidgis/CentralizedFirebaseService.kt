@@ -8,6 +8,9 @@ import com.google.firebase.database.FirebaseDatabase
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 
 /**
@@ -480,26 +483,46 @@ class CentralizedFirebaseService : BroadcastReceiver() {
     private fun fetchNewsFromFirebase(context: Context, source: String) {
         val database = FirebaseDatabase.getInstance(FIREBASE_URL)
         
-        database.reference.child("widgets").child("news").get().addOnCompleteListener { task ->
+        database.reference.child("news").get().addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val snapshot = task.result
                 Log.d(TAG, "📊 [$source] Firebase news snapshot exists: ${snapshot.exists()}")
 
                 if (snapshot.exists()) {
                     try {
-                        // Parse as object (news is HashMap)
-                        val newsObject = snapshot.getValue(object : com.google.firebase.database.GenericTypeIndicator<Map<String, Any>>() {})
+                        // Parse as object (news is HashMap with keys as news IDs)
+                        val newsObject = snapshot.getValue(object : com.google.firebase.database.GenericTypeIndicator<Map<String, Map<String, Any>>>() {})
                         
-                        if (newsObject != null) {
-                            Log.d(TAG, "📊 [$source] Found news object with keys: ${newsObject.keys}")
+                        if (newsObject != null && newsObject.isNotEmpty()) {
+                            Log.d(TAG, "📊 [$source] Found ${newsObject.size} news items")
                             
+                            // Convert to list of NewsData
                             val dataService = UnifiedDataService.getInstance(context)
-                            dataService.saveNewsToFile(newsObject)
+                            val newsList = mutableListOf<NewsData>()
+                            
+                            for ((key, newsItem) in newsObject) {
+                                val title = newsItem["title"] as? String ?: ""
+                                if (title.isEmpty()) continue
+                                
+                                val publishedAt = newsItem["publishedAt"] as? String ?: newsItem["date"] as? String ?: ""
+                                val formattedDate = formatNewsDate(publishedAt)
+                                val author = newsItem["author"] as? String ?: "F1 News Team"
+                                val content = newsItem["content"] as? String ?: ""
+                                
+                                newsList.add(NewsData(
+                                    title = title,
+                                    date = formattedDate,
+                                    author = author,
+                                    content = content
+                                ))
+                            }
+                            
+                            dataService.saveNewsToFile(newsList)
                             
                             // Update news widgets
                             updateNewsWidgets(context)
                             
-                            Log.d(TAG, "✅ [$source] SUCCESS: Fetched and saved news data!")
+                            Log.d(TAG, "✅ [$source] SUCCESS: Fetched and saved ${newsList.size} news items!")
                         } else {
                             Log.w(TAG, "⚠️ [$source] No news object found in Firebase")
                         }
@@ -512,6 +535,28 @@ class CentralizedFirebaseService : BroadcastReceiver() {
             } else {
                 Log.e(TAG, "❌ [$source] Failed to fetch news from Firebase", task.exception)
             }
+        }
+    }
+    
+    /**
+     * Format ISO timestamp to readable date string
+     */
+    private fun formatNewsDate(isoDate: String): String {
+        if (isoDate.isEmpty()) return ""
+        
+        return try {
+            // Parse ISO date format "2025-10-11T16:30:00Z"
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+            sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+            val date = sdf.parse(isoDate)
+            
+            // Format to readable date like "October 11, 2025"
+            val outputFormat = java.text.SimpleDateFormat("MMMM dd, yyyy", java.util.Locale.US)
+            date?.let { outputFormat.format(it) } ?: isoDate
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse date: $isoDate", e)
+            // If it's already formatted, return as is
+            isoDate
         }
     }
     

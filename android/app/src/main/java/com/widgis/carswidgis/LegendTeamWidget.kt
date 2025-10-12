@@ -78,55 +78,19 @@ class LegendTeamWidget : AppWidgetProvider() {
             
             // Get saved team selection from SharedPreferences
             val prefs = context.getSharedPreferences("LegendTeamWidgetPrefs", Context.MODE_PRIVATE)
-            val teamId = prefs.getString("legend_team_id_$appWidgetId", "") ?: ""
-            val teamName = prefs.getString("legend_team_name_$appWidgetId", "") ?: ""
-            val teamWdc = prefs.getString("legend_team_wdc_$appWidgetId", "") ?: ""
-            val teamWcc = prefs.getString("legend_team_wcc_$appWidgetId", "") ?: ""
-            val teamWins = prefs.getString("legend_team_wins_$appWidgetId", "") ?: ""
-            val teamPodiums = prefs.getString("legend_team_podiums_$appWidgetId", "") ?: ""
-            val teamPoles = prefs.getString("legend_team_poles_$appWidgetId", "") ?: ""
-            val teamColor = prefs.getString("legend_team_color_$appWidgetId", "") ?: ""
-            val teamImageRes = prefs.getInt("legend_team_image_$appWidgetId", R.drawable.legend_ferrari)
+            val teamName = prefs.getString("team_name_$appWidgetId", "") ?: ""
             
-            // Find team by ID or use first available
-            val selectedTeam = if (teamId.isNotEmpty()) {
+            // Find team by name or use first available
+            val selectedTeam = if (teamName.isNotEmpty()) {
                 legendTeams.find { team -> 
-                    team.id.equals(teamId, ignoreCase = true) 
+                    team.legendTeamName.equals(teamName, ignoreCase = true) 
                 } ?: legendTeams.firstOrNull()
             } else {
                 legendTeams.firstOrNull()
             }
             
-            if (teamId.isNotEmpty()) {
-                // Use saved data from SharedPreferences
-                views.setTextViewText(R.id.legendTeamName, teamName)
-                views.setTextViewText(R.id.nbWdc, teamWdc)
-                views.setTextViewText(R.id.nbWcc, teamWcc)
-                views.setTextViewText(R.id.wins, teamWins)
-                views.setTextViewText(R.id.podiums, teamPodiums)
-                views.setTextViewText(R.id.poles, teamPoles)
-                
-                // Set the team image
-                if (!isSmallLayout) {
-                    views.setImageViewResource(R.id.legendTeamImage, teamImageRes)
-                }
-                
-                // Apply team color
-                try {
-                    val formattedColor = if (teamColor.startsWith("#")) teamColor else "#$teamColor"
-                    val color = android.graphics.Color.parseColor(formattedColor)
-                    views.setTextColor(R.id.nbWcc, color)
-                    views.setTextColor(R.id.nbWdc, color)
-                    android.util.Log.d("LegendTeamWidget", "Applied saved team color $formattedColor to $teamName")
-                } catch (e: Exception) {
-                    android.util.Log.w("LegendTeamWidget", "⚠️ Failed to parse saved team color: $teamColor, using default")
-                    views.setTextColor(R.id.nbWcc, android.graphics.Color.parseColor("#FF0000"))
-                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
-                }
-                
-                android.util.Log.d("LegendTeamWidget", "Using saved team: $teamName, WDC: $teamWdc, WCC: $teamWcc")
-            } else if (selectedTeam != null) {
-                // Fallback to data from service
+            if (selectedTeam != null) {
+                // Set team data
                 views.setTextViewText(R.id.legendTeamName, selectedTeam.legendTeamName)
                 views.setTextViewText(R.id.nbWdc, selectedTeam.nbWdc)
                 views.setTextViewText(R.id.nbWcc, selectedTeam.nbWcc)
@@ -134,26 +98,7 @@ class LegendTeamWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.podiums, selectedTeam.podiums)
                 views.setTextViewText(R.id.poles, selectedTeam.poles)
                 
-                // Set the team image
-                if (!isSmallLayout) {
-                    val imageRes = ImageResourceUtils.getLegendTeamImageResource(selectedTeam.id)
-                    views.setImageViewResource(R.id.legendTeamImage, imageRes)
-                }
-                
-                // Apply team color
-                try {
-                    val formattedColor = if (selectedTeam.legendTeamColor.startsWith("#")) selectedTeam.legendTeamColor else "#${selectedTeam.legendTeamColor}"
-                    val color = android.graphics.Color.parseColor(formattedColor)
-                    views.setTextColor(R.id.nbWcc, color)
-                    views.setTextColor(R.id.nbWdc, color)
-                    android.util.Log.d("LegendTeamWidget", "Applied service team color $formattedColor to ${selectedTeam.legendTeamName}")
-                } catch (e: Exception) {
-                    android.util.Log.w("LegendTeamWidget", "⚠️ Failed to parse service team color: ${selectedTeam.legendTeamColor}, using default")
-                    views.setTextColor(R.id.nbWcc, android.graphics.Color.parseColor("#FF0000"))
-                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
-                }
-                
-                android.util.Log.d("LegendTeamWidget", "Using service team: ${selectedTeam.legendTeamName}, WDC: ${selectedTeam.nbWdc}, WCC: ${selectedTeam.nbWcc}")
+                android.util.Log.d("LegendTeamWidget", "Team: ${selectedTeam.legendTeamName}, WDC: ${selectedTeam.nbWdc}, WCC: ${selectedTeam.nbWcc}")
             } else {
                 // Show default data if no team found
                 views.setTextViewText(R.id.legendTeamName, "FERRARI")
@@ -162,15 +107,6 @@ class LegendTeamWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wins, "243")
                 views.setTextViewText(R.id.podiums, "800+")
                 views.setTextViewText(R.id.poles, "243")
-                
-                // Set default image
-                if (!isSmallLayout) {
-                    views.setImageViewResource(R.id.legendTeamImage, R.drawable.legend_ferrari)
-                }
-                
-                // Set default color
-                views.setTextColor(R.id.nbWcc, android.graphics.Color.parseColor("#FF0000"))
-                views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FF0000"))
             }
 
             // Set click handler to open the app

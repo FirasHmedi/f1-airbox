@@ -33,12 +33,26 @@ interface TeamCardProps {
     readonly teamImageUrl: any; // Changed to any to accept require() statements
   };
   isLoading?: boolean;
+  onPremiumRequired?: () => void;
 }
 
-const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
+
+const TeamCard: React.FC<TeamCardProps> = ({
+  teamData,
+  isLoading = false,
+  onPremiumRequired,
+}) => {
   const { isProUser } = useIAP();
 
   const handleCardPress = async () => {
+    if (!isProUser) {
+      // Show premium modal instead of opening widget picker
+      if (onPremiumRequired) {
+        onPremiumRequired();
+      }
+      return;
+    }
+
     try {
       await WidgetLauncher.openTeamWidgetPicker();
     } catch (error: any) {

@@ -13,6 +13,8 @@ class NewsWidget : AppWidgetProvider() {
     
     companion object {
         private const val TAG = "NewsWidget"
+        private const val ACTION_UPDATE_NEWS = "com.widgis.carswidgis.UPDATE_NEWS"
+        private const val ACTION_ROTATE_NEWS = "com.widgis.carswidgis.ROTATE_NEWS"
     }
     
     override fun onUpdate(
@@ -25,6 +27,9 @@ class NewsWidget : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             updateNewsWidget(context, appWidgetManager, appWidgetId)
         }
+        
+        // Schedule automatic news rotation every 1 minute
+        scheduleNewsRotation(context, appWidgetIds)
     }
     
     private fun updateNewsWidget(
@@ -43,22 +48,14 @@ class NewsWidget : AppWidgetProvider() {
         val layoutRes = if (isSmallLayout) R.layout.news_widget_small else R.layout.news_widget
         val views = RemoteViews(context.packageName, layoutRes)
         
-        // Get news data from data service
+        // Get random news from data service
         val dataService = UnifiedDataService.getInstance(context)
-        val news = dataService.getNewsData()
+        val news = dataService.getRandomNews()
         
-        if (news != null) {
-            views.setTextViewText(R.id.newsTitle, news.title)
-            views.setTextViewText(R.id.newsDate, news.date)
-            views.setTextViewText(R.id.newsContent, news.content)
-            Log.d(TAG, "Updated widget with news: ${news.title}")
-        } else {
-            // Fallback to default news if no data
-            views.setTextViewText(R.id.newsTitle, "FIA Announces New Regulations")
-            views.setTextViewText(R.id.newsDate, "October 11, 2025")
-            views.setTextViewText(R.id.newsContent, "The FIA has revealed significant updates to technical regulations for the upcoming season.")
-            Log.w(TAG, "No news data available, using fallback")
-        }
+        views.setTextViewText(R.id.newsTitle, news.title)
+        views.setTextViewText(R.id.newsAuthor, news.author.uppercase())
+        views.setTextViewText(R.id.newsDate, news.date)
+        Log.d(TAG, "Updated widget with news: ${news.title}")
         
         // Set click handler to open the app
         val intent = Intent(context, MainActivity::class.java)
@@ -74,10 +71,58 @@ class NewsWidget : AppWidgetProvider() {
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
     
+    private fun scheduleNewsRotation(context: Context, appWidgetIds: IntArray) {
+        Log.d(TAG, "🔄 Scheduling news rotation for ${appWidgetIds.size} widgets")
+        
+        // Use AlarmManager for reliable rotation even when app is closed
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+        
+        // Schedule news rotation every 1 minute
+        val rotationIntent = Intent(context, NewsWidget::class.java).apply {
+            action = ACTION_ROTATE_NEWS
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
+        }
+        
+        val rotationPendingIntent = android.app.PendingIntent.getBroadcast(
+            context, 
+            appWidgetIds.hashCode(), 
+            rotationIntent, 
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        alarmManager.setRepeating(
+            android.app.AlarmManager.RTC_WAKEUP,
+            System.currentTimeMillis() + 60000, // Start after 1 minute
+            60000, // Repeat every 1 minute
+            rotationPendingIntent
+        )
+        
+        Log.d(TAG, "✅ News rotation scheduled every 1 minute")
+    }
+    
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         
         when (intent.action) {
+            ACTION_ROTATE_NEWS -> {
+                val appWidgetIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
+                if (appWidgetIds != null && appWidgetIds.isNotEmpty()) {
+                    Log.d(TAG, "🔄 Rotating news for ${appWidgetIds.size} widgets")
+                    val appWidgetManager = AppWidgetManager.getInstance(context)
+                    for (appWidgetId in appWidgetIds) {
+                        updateNewsWidget(context, appWidgetManager, appWidgetId)
+                    }
+                    Log.d(TAG, "✅ Rotated news for ${appWidgetIds.size} widgets")
+                } else {
+                    // Handle single widget rotation (manual tap)
+                    val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+                    if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                        val appWidgetManager = AppWidgetManager.getInstance(context)
+                        updateNewsWidget(context, appWidgetManager, appWidgetId)
+                        Log.d(TAG, "Manually rotated news for widget $appWidgetId")
+                    }
+                }
+            }
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
                 // Handle manual updates
                 val appWidgetIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
@@ -113,6 +158,14 @@ class NewsWidget : AppWidgetProvider() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         Log.d(TAG, "Deleted ${appWidgetIds.size} news widgets")
+        
+        // Clean up any timers if needed
+        val prefs = context.getSharedPreferences("widget_timers", Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        for (appWidgetId in appWidgetIds) {
+            editor.remove("news_timer_$appWidgetId")
+        }
+        editor.apply()
     }
 }
 

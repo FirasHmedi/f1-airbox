@@ -3,50 +3,63 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#000000"
+    android:background="@drawable/glass_background"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
 
-    <!-- Header Section -->
-    <LinearLayout
+    <!-- Title -->
+    <TextView
+        android:id="@+id/newsTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginBottom="12dp">
+        android:text="News Title"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:lineSpacingExtra="3dp"
+        android:layout_marginBottom="14dp"/>
 
-        <!-- News Title -->
-        <TextView
-            android:id="@+id/newsTitle"
-            android:layout_width="match_parent"
+    <!-- Metadata Section -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- Author Badge -->
+        <LinearLayout
+            android:id="@+id/authorBadge"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="News Title"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"/>
+            android:layout_alignParentStart="true"
+            android:background="@drawable/author_badge_background"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
-        <!-- News Date -->
+            <TextView
+                android:id="@+id/newsAuthor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="F1 NEWS TEAM"
+                android:textColor="#FFD700"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"/>
+        </LinearLayout>
+
+        <!-- Date -->
         <TextView
             android:id="@+id/newsDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
             android:text="October 11, 2025"
             android:textColor="#FF4D4D"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             android:letterSpacing="0.02"/>
-    </LinearLayout>
-
-
-    <!-- News Content -->
-    <TextView
-        android:id="@+id/newsContent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="News content will appear here..."
-        android:textColor="#CCCCCC"
-        android:textSize="14sp"
-        android:lineHeight="20dp"
-        android:letterSpacing="0.01"/>
+    </RelativeLayout>
 </LinearLayout>
-

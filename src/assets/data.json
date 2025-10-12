@@ -481,6 +481,199 @@
       }
     ]
   },
+  "news": {
+    "-ObJAGshNGy4CBqO0u7S": {
+      "author": "F1 News Team",
+      "category": "race",
+      "content": "Max Verstappen has clinched his fifth consecutive Formula 1 World Championship with a dominant victory at the Japanese Grand Prix. The Red Bull driver becomes only the second driver in history to achieve five consecutive titles, joining Michael Schumacher in the record books.",
+      "publishedAt": "2025-10-11T16:30:00Z",
+      "tags": ["Verstappen", "Championship", "Red Bull", "Japan GP", "Record"],
+      "title": "Verstappen Secures Fifth Consecutive World Championship"
+    },
+    "-ObJAGtIPHsrv634TFzc": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Ferrari has secured the Constructors Championship for the first time since 2008, with Lewis Hamilton and Charles Leclerc delivering exceptional performances throughout the season. The Italian team has finally ended Red Bull's dominance in the team standings.",
+      "publishedAt": "2025-10-10T14:15:00Z",
+      "tags": [
+        "Ferrari",
+        "Constructors",
+        "Hamilton",
+        "Leclerc",
+        "Championship"
+      ],
+      "title": "Hamilton and Leclerc Lead Ferrari to Constructors Championship"
+    },
+    "-ObJAGtsJF9xriWFHY7S": {
+      "author": "F1 News Team",
+      "category": "driver",
+      "content": "Lando Norris has secured second place in the Drivers Championship, marking his best-ever finish in Formula 1. The McLaren driver has been consistently competitive throughout the season, securing multiple race wins and podium finishes.",
+      "publishedAt": "2025-10-09T12:45:00Z",
+      "tags": [
+        "Norris",
+        "Championship",
+        "McLaren",
+        "Runner-Up",
+        "Breakthrough"
+      ],
+      "title": "Norris Claims First World Championship Runner-Up"
+    },
+    "-ObJAGuT48zmiyRGmvVU": {
+      "author": "Technical Reporter",
+      "category": "technical",
+      "content": "The new 2026 Formula 1 regulations have delivered on their promise of closer racing and more sustainable technology. The smaller, lighter cars with advanced hybrid systems have created more exciting wheel-to-wheel battles throughout the grid.",
+      "publishedAt": "2025-10-08T10:30:00Z",
+      "tags": ["2026", "Regulations", "Success", "Racing", "Hybrid"],
+      "title": "2026 F1 Regulations Show Promise in First Season"
+    },
+    "-ObJAGv37w5E0cgEB7xj": {
+      "author": "F1 News Team",
+      "category": "race",
+      "content": "Oscar Piastri claimed his first victory of the season at the Singapore Grand Prix after a dramatic race that saw multiple safety car periods. The McLaren driver held off a charging Max Verstappen in the final laps to secure a memorable win.",
+      "publishedAt": "2025-10-07T18:20:00Z",
+      "tags": ["Piastri", "Singapore", "McLaren", "Victory", "First Win"],
+      "title": "Piastri Wins Singapore Grand Prix in Dramatic Fashion"
+    },
+    "-ObJAGveO9O4Y42Lfv7H": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Aston Martin has officially opened their new state-of-the-art factory in Silverstone, featuring the most advanced wind tunnel facilities in Formula 1. The new facility represents a major investment in the team's future competitiveness.",
+      "publishedAt": "2025-10-06T15:10:00Z",
+      "tags": [
+        "Aston Martin",
+        "Factory",
+        "Silverstone",
+        "Wind Tunnel",
+        "Opening"
+      ],
+      "title": "Aston Martin Silverstone Factory Officially Opens"
+    },
+    "-ObJAGwFavIRXkcGCazx": {
+      "author": "F1 News Team",
+      "category": "driver",
+      "content": "George Russell secured pole position for the Japanese Grand Prix with a stunning lap in qualifying. The Mercedes driver edged out Max Verstappen by just 0.015 seconds, setting up an exciting race at Suzuka.",
+      "publishedAt": "2025-10-05T17:45:00Z",
+      "tags": ["Russell", "Pole Position", "Japan", "Mercedes", "Qualifying"],
+      "title": "Russell Takes Pole Position at Japanese Grand Prix"
+    },
+    "-ObJAGwpJuZs-c6IfT4J": {
+      "author": "F1 News Team",
+      "category": "general",
+      "content": "Formula 1 has announced an expanded sprint race calendar for the 2026 season, with 12 venues confirmed including new additions like Silverstone, Monaco, and the new Madrid circuit. The sprint format continues to evolve and gain popularity among fans.",
+      "publishedAt": "2025-10-04T13:25:00Z",
+      "tags": ["Sprint Race", "2026", "Calendar", "Expansion", "Madrid"],
+      "title": "F1 Announces Expanded Sprint Race Calendar for 2026"
+    },
+    "-ObJAGxL2rkJPFfJkpb2": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Red Bull Racing has extended their partnership with Oracle through 2030, marking one of the longest-running technical partnerships in Formula 1. The collaboration continues to provide cutting-edge data analytics and performance optimization solutions.",
+      "publishedAt": "2025-10-03T11:40:00Z",
+      "tags": ["Red Bull", "Oracle", "Partnership", "2030", "Extension"],
+      "title": "Red Bull Racing Extends Oracle Partnership Through 2030"
+    },
+    "-ObJAGxs7C5WkCc6sNRd": {
+      "author": "Technical Reporter",
+      "category": "technical",
+      "content": "Pirelli has unveiled revolutionary tire technology for the 2026 season, featuring self-healing compounds and adaptive grip systems. The new tires promise to deliver consistent performance across all weather conditions while reducing environmental impact.",
+      "publishedAt": "2025-10-02T09:15:00Z",
+      "tags": ["Pirelli", "Tires", "2026", "Technology", "Innovation"],
+      "title": "Pirelli Introduces Revolutionary Tire Technology for 2026"
+    },
+    "-ObJAGyStg_-xtXcXukV": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Alpine has confirmed their driver lineup for the 2026 season, with Jack Doohan and Ollie Bearman set to race for the French team. The young driver pairing represents Alpine's commitment to developing future Formula 1 talent.",
+      "publishedAt": "2025-10-01T16:50:00Z",
+      "tags": ["Alpine", "Doohan", "Bearman", "2026", "Young Drivers"],
+      "title": "Alpine Confirms Doohan and Bearman for 2026 Season"
+    },
+    "-ObJAGz2QjunYkEJvLf5": {
+      "author": "Safety Committee",
+      "category": "general",
+      "content": "The FIA has implemented advanced AI-powered safety systems for Formula 1, including predictive crash avoidance and real-time track condition monitoring. These systems have already prevented several potential accidents during the season.",
+      "publishedAt": "2025-09-30T14:20:00Z",
+      "tags": ["AI", "Safety", "FIA", "Technology", "Innovation"],
+      "title": "F1 Implements Advanced AI Safety Systems"
+    },
+    "-ObJAGzZ5ezF1uV27EDN": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Williams Racing has announced the appointment of a new Team Principal to lead the team's resurgence. The new leadership brings extensive experience from championship-winning teams and a clear vision for Williams' future success.",
+      "publishedAt": "2025-09-29T12:35:00Z",
+      "tags": [
+        "Williams",
+        "Team Principal",
+        "Leadership",
+        "Resurgence",
+        "Future"
+      ],
+      "title": "Williams Racing Appoints New Team Principal"
+    },
+    "-ObJAH-4iC_M-3VTFEER": {
+      "author": "F1 News Team",
+      "category": "driver",
+      "content": "Charles Leclerc set a new lap record at Suzuka during free practice, demonstrating the impressive pace of the Ferrari SF-26. The Monegasque driver's time was over two seconds faster than the previous record, showcasing the team's technical progress.",
+      "publishedAt": "2025-09-28T15:30:00Z",
+      "tags": ["Leclerc", "Suzuka", "Lap Record", "Ferrari", "SF-26"],
+      "title": "Leclerc Breaks Suzuka Lap Record in Practice"
+    },
+    "-ObJAH-b2wS9p2MgIIvu": {
+      "author": "Sustainability Team",
+      "category": "general",
+      "content": "Formula 1 has achieved carbon neutrality ahead of its 2030 target, thanks to comprehensive sustainability initiatives including renewable energy usage, carbon offset programs, and sustainable fuel development. The sport now leads in environmental responsibility.",
+      "publishedAt": "2025-09-27T10:45:00Z",
+      "tags": [
+        "Carbon Neutrality",
+        "Achievement",
+        "Sustainability",
+        "Environment",
+        "2030"
+      ],
+      "title": "F1 Achieves Carbon Neutrality Ahead of 2030 Target"
+    },
+    "-ObJAH0CCOT01XAKgPHl": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "Haas F1 Team has secured a major title sponsor for the 2026 season, bringing significant financial backing to the American team. The partnership will enable Haas to invest heavily in new facilities and personnel to improve their competitive position.",
+      "publishedAt": "2025-09-26T14:10:00Z",
+      "tags": ["Haas", "Title Sponsor", "2026", "Partnership", "Investment"],
+      "title": "Haas F1 Team Secures Major Title Sponsor for 2026"
+    },
+    "-ObJAH0nfIm4EDzIarsL": {
+      "author": "F1 News Team",
+      "category": "general",
+      "content": "The F1 Academy series has produced its first female Formula 1 driver, marking a historic milestone in motorsport. The graduate will join a Formula 1 team for the 2026 season, breaking new ground for diversity in the sport.",
+      "publishedAt": "2025-09-25T16:25:00Z",
+      "tags": ["F1 Academy", "Female Driver", "Historic", "Diversity", "2026"],
+      "title": "F1 Academy Produces First Female F1 Driver"
+    },
+    "-ObJAH1OzDZvaxBqaEzk": {
+      "author": "Technical Reporter",
+      "category": "technical",
+      "content": "Mercedes' major technical restructure has delivered significant results, with the team returning to race-winning form. The new technical direction has addressed previous issues and positioned Mercedes as a serious championship contender once again.",
+      "publishedAt": "2025-09-24T13:40:00Z",
+      "tags": ["Mercedes", "Restructure", "Success", "Technical", "Recovery"],
+      "title": "Mercedes Technical Restructure Delivers Results"
+    },
+    "-ObJAH5SQX3R8ssMyM90": {
+      "author": "F1 News Team",
+      "category": "general",
+      "content": "The inaugural Madrid Grand Prix has been hailed as a major success, with the new circuit delivering exciting racing and excellent fan experience. The event has been confirmed to return to the calendar for 2026 and beyond.",
+      "publishedAt": "2025-09-23T11:55:00Z",
+      "tags": ["Madrid", "Grand Prix", "Debut", "Success", "Circuit"],
+      "title": "Madrid Grand Prix Debuts Successfully"
+    },
+    "-ObJAH62wfQ4tvV9xbPZ": {
+      "author": "F1 News Team",
+      "category": "team",
+      "content": "AlphaTauri has officially rebranded as Racing Bulls for the 2026 season, reflecting their renewed commitment to Formula 1. The team will continue to develop young talent while competing at the highest level of motorsport under their new identity.",
+      "publishedAt": "2025-09-22T15:15:00Z",
+      "tags": ["Racing Bulls", "Rebrand", "2026", "Identity", "Future"],
+      "title": "AlphaTauri Rebrands as Racing Bulls for 2026"
+    }
+  },
+  "newsVersion": "v1",
   "quotes": [
     {
       "driver": "Ayrton Senna",
@@ -631,6 +824,7 @@
     }
   ],
   "quotesVersion": "v1",
+  "newsVersion": "v1",
   "standingsVersion": "v1",
   "widgetsVersion": "v1",
   "widgets": {
@@ -1828,11 +2022,6 @@
         }
       }
     ],
-    "news": {
-      "title": "New Race Added",
-      "date": "2025-10-11",
-      "content": "The new race has been added to the schedule."
-    },
     "raceSchedule": {
       "race_number": 19,
       "track_name": "Circuit of the Americas",
