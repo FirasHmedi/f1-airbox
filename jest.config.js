@@ -12,6 +12,7 @@ module.exports = {
     '^firebase/(.*)$': '<rootDir>/__mocks__/firebase.js',
     '^@firebase/(.*)$': '<rootDir>/__mocks__/firebase.js',
     '^@react-native-firebase/app$': '<rootDir>/__mocks__/firebase.js',
+    '^@react-native-firebase/analytics$': '<rootDir>/__mocks__/firebase.js',
     '^@react-native-firebase/crashlytics$':
       '<rootDir>/__mocks__/@react-native-firebase/crashlytics.js',
     '^@react-native-firebase/messaging$': '<rootDir>/__mocks__/firebase.js',

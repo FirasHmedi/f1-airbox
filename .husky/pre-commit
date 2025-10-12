@@ -1,2 +1,5 @@
+# Run tests first
+npm test
+
 # Run lint-staged to format and lint staged files
 npx lint-staged

@@ -74,6 +74,16 @@ export const messaging = jest.fn(() => ({
   },
 }));
 
+// Mock React Native Firebase Analytics
+export const analytics = jest.fn(() => ({
+  logEvent: jest.fn(() => Promise.resolve()),
+  logScreenView: jest.fn(() => Promise.resolve()),
+  setUserId: jest.fn(() => Promise.resolve()),
+  setUserProperties: jest.fn(() => Promise.resolve()),
+  setAnalyticsCollectionEnabled: jest.fn(() => Promise.resolve()),
+  resetAnalyticsData: jest.fn(() => Promise.resolve()),
+}));
+
 // Default export for Firebase
 export default {
   database,
@@ -96,4 +106,5 @@ export default {
   onSnapshot,
   crashlytics: crashlyticsMock,
   messaging,
+  analytics,
 };
