@@ -18,10 +18,45 @@ import HomeScreen from './src/screens/HomeScreen';
 import MessagingScreen from './src/screens/MessagingScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import StandingScreen from './src/screens/StandingScreen';
+import { ensureAnalyticsEnabled, logScreenView } from './src/utils/analytics';
 
 const Tab = createBottomTabNavigator();
 
+// Screen wrapper components for analytics tracking
+const HomeScreenWrapper = () => {
+  React.useEffect(() => {
+    logScreenView('Home');
+  }, []);
+  return <HomeScreen />;
+};
+
+const MessagingScreenWrapper = () => {
+  React.useEffect(() => {
+    logScreenView('Messages');
+  }, []);
+  return <MessagingScreen />;
+};
+
+const StandingScreenWrapper = () => {
+  React.useEffect(() => {
+    logScreenView('Info');
+  }, []);
+  return <StandingScreen />;
+};
+
+const SettingsScreenWrapper = () => {
+  React.useEffect(() => {
+    logScreenView('Settings');
+  }, []);
+  return <SettingsScreen />;
+};
+
 function App() {
+  // Ensure analytics is always enabled when app starts
+  React.useEffect(() => {
+    ensureAnalyticsEnabled();
+  }, []);
+
   return (
     <ErrorBoundary>
       <SafeAreaProvider testID="app-root">
@@ -83,10 +118,10 @@ function AppContent() {
             unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
           })}
         >
-          <Tab.Screen name="Home" component={HomeScreen} />
-          <Tab.Screen name="Messages" component={MessagingScreen} />
-          <Tab.Screen name="Info" component={StandingScreen} />
-          <Tab.Screen name="Settings" component={SettingsScreen} />
+          <Tab.Screen name="Home" component={HomeScreenWrapper} />
+          <Tab.Screen name="Messages" component={MessagingScreenWrapper} />
+          <Tab.Screen name="Info" component={StandingScreenWrapper} />
+          <Tab.Screen name="Settings" component={SettingsScreenWrapper} />
         </Tab.Navigator>
       </NavigationContainer>
 

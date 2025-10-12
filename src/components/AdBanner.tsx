@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { adMobService } from '../services/adMobService';
+import { logAdInteraction } from '../utils/analytics';
 
 interface AdBannerProps {
   size?: BannerAdSize;
@@ -38,12 +39,14 @@ const AdBanner: React.FC<AdBannerProps> = ({
   const handleAdLoaded = () => {
     console.log('✅ Banner ad loaded successfully');
     setIsAdLoaded(true);
+    logAdInteraction('banner', 'loaded');
     onAdLoaded?.();
   };
 
   const handleAdFailedToLoad = (error: any) => {
     console.error('❌ Banner ad failed to load:', error);
     setIsAdLoaded(false);
+    logAdInteraction('banner', 'failed_to_load');
     onAdFailedToLoad?.(error);
   };
 

@@ -246,376 +246,385 @@ const SettingsScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-    >
-      {/* Settings Title */}
-      <View style={styles.settingsTitleContainer}>
-        <Text style={styles.settingsTitle}>Settings</Text>
-      </View>
-
-      {/* Purchase Section for Non-Pro Users */}
-      {!isProUser && (
-        <View style={styles.purchaseSection}>
-          <Text style={styles.supportText}>
-            Support my app to keep it going! 😊
-          </Text>
-          <ProButton
-            onPress={purchaseProVersion}
-            variant="home"
-            isLoading={isLoading}
-            onRestorePress={restorePurchases}
-            showRestoreButton={!isProUser}
-          />
-        </View>
-      )}
-
-      {/* Pro Status Section for Pro Users */}
-      {isProUser && (
-        <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, styles.proBadge]}>
-            <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
-          </View>
-        </View>
-      )}
-
-      {/* Error Message Display */}
-      {error && (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
-
-      {/* Action Buttons */}
-      <View style={styles.actionsContainer}>
-        {/* Test Button - Only in development */}
-        {__DEV__ && (
-          <TouchableOpacity
-            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
-            onPress={handleTestGetPro}
-            disabled={isLoading}
-          >
-            <Text style={styles.clearButtonText}>Test Get Pro</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Clear Pro Data Button - Only in development */}
-        {__DEV__ && (
-          <TouchableOpacity
-            style={[styles.clearButton, isLoading && styles.buttonDisabled]}
-            onPress={handleClearProData}
-            disabled={isLoading}
-          >
-            <Text style={styles.clearButtonText}>Clear Pro Data</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* IAP Debug Card - Only in development */}
-      {__DEV__ && (
-        <View style={styles.debugContainer}>
-          <TouchableOpacity style={styles.sectionHeader} onPress={toggleDebug}>
-            <Text style={styles.sectionTitle}>Debug Information</Text>
-            <Text style={styles.expandIcon}>{isDebugExpanded ? '▼' : '▶'}</Text>
-          </TouchableOpacity>
-
-          {isDebugExpanded && <IAPDebugCard />}
-        </View>
-      )}
-
-      {/* Preferences */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Preferences</Text>
-        <Text style={styles.sectionDescription}>
-          Tap anytime to change your favorite driver or team on your dashboard.
-        </Text>
-        <View style={styles.teamButtons}>
-          {/* Driver 1 */}
-          <TouchableOpacity
-            style={[
-              styles.teamButton,
-              {
-                backgroundColor: userSelections.driver1
-                  ? TEAM_COLORS[userSelections.driver1.team] || '#666'
-                  : '#666',
-              },
-            ]}
-            onPress={() => handleOpenDriverModal('driver1')}
-          >
-            {userSelections.driver1 ? (
-              <>
-                <View
-                  style={[
-                    styles.driverLogoContainer,
-                    {
-                      backgroundColor: '#FFFFFF',
-                    },
-                  ]}
-                >
-                  <Image
-                    source={
-                      DRIVER_LOGOS[userSelections.driver1.name] ||
-                      DRIVER_LOGOS['Max Verstappen']
-                    }
-                    style={styles.driverLogo}
-                    resizeMode="stretch"
-                  />
-                </View>
-                <Text style={styles.teamNumber}>
-                  #{userSelections.driver1.id}
-                </Text>
-                <Text style={styles.driverName}>
-                  {userSelections.driver1.name}
-                </Text>
-              </>
-            ) : (
-              <View style={styles.plusButtonContainer}>
-                <Text style={styles.plusIcon}>+</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-
-          {/* Driver 2 */}
-          <TouchableOpacity
-            style={[
-              styles.teamButton,
-              {
-                backgroundColor: userSelections.driver2
-                  ? TEAM_COLORS[userSelections.driver2.team] || '#666'
-                  : '#666',
-              },
-            ]}
-            onPress={() => handleOpenDriverModal('driver2')}
-          >
-            {userSelections.driver2 ? (
-              <>
-                <View
-                  style={[
-                    styles.driverLogoContainer,
-                    {
-                      backgroundColor: '#FFFFFF',
-                    },
-                  ]}
-                >
-                  <Image
-                    source={
-                      DRIVER_LOGOS[userSelections.driver2.name] ||
-                      DRIVER_LOGOS['Max Verstappen']
-                    }
-                    style={styles.driverLogo}
-                    resizeMode="stretch"
-                  />
-                </View>
-                <Text style={styles.teamNumber}>
-                  #{userSelections.driver2.id}
-                </Text>
-                <Text style={styles.driverName}>
-                  {userSelections.driver2.name}
-                </Text>
-              </>
-            ) : (
-              <View style={styles.plusButtonContainer}>
-                <Text style={styles.plusIcon}>+</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-
-          {/* Team */}
-          <TouchableOpacity
-            style={[
-              styles.teamButton,
-              {
-                backgroundColor: userSelections.team
-                  ? TEAM_COLORS[userSelections.team.name] || '#666'
-                  : '#666',
-              },
-            ]}
-            onPress={handleOpenTeamModal}
-          >
-            {userSelections.team ? (
-              <>
-                <View
-                  style={[
-                    styles.teamLogoContainer,
-                    {
-                      backgroundColor: '#FFFFFF',
-                    },
-                  ]}
-                >
-                  <Image
-                    source={
-                      TEAM_LOGOS[userSelections.team.name] || TEAM_LOGOS.McLaren
-                    }
-                    style={styles.teamLogo}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.teamInfo}>
-                  {userSelections.team.car && (
-                    <Text style={styles.teamNumber}>
-                      {userSelections.team.car}
-                    </Text>
-                  )}
-                  <Text style={styles.driverName}>
-                    {userSelections.team.name}
-                  </Text>
-                </View>
-              </>
-            ) : (
-              <View style={styles.plusButtonContainer}>
-                <Text style={styles.plusIcon}>+</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+    <View style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Settings Title */}
+        <View style={styles.settingsTitleContainer}>
+          <Text style={styles.settingsTitle}>Settings</Text>
         </View>
 
-        {/* Clear Preferences Button - Only in development */}
-        {__DEV__ && (
-          <TouchableOpacity
-            style={[
-              styles.clearPreferencesButton,
-              isLoading && styles.buttonDisabled,
-            ]}
-            onPress={handleClearPreferences}
-            disabled={isLoading}
-          >
-            <Text style={styles.clearPreferencesButtonText}>
-              Clear Preferences
+        {/* Purchase Section for Non-Pro Users */}
+        {!isProUser && (
+          <View style={styles.purchaseSection}>
+            <Text style={styles.supportText}>
+              Support my app to keep it going! 😊
             </Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Widget Instructions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}> Instructions</Text>
-        <TouchableOpacity
-          style={styles.widgetInstructionButton}
-          onPress={handleWidgetInstructionPress}
-        >
-          <View style={styles.widgetInstructionButtonContent}>
-            <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
-            <View style={styles.widgetInstructionButtonText}>
-              <Text style={styles.widgetInstructionButtonTitle}>
-                How to Add Widgets
-              </Text>
-              <Text style={styles.widgetInstructionButtonSubtitle}>
-                Step-by-step guide with video tutorial
-              </Text>
-            </View>
-            <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+            <ProButton
+              onPress={purchaseProVersion}
+              variant="home"
+              isLoading={isLoading}
+              onRestorePress={restorePurchases}
+              showRestoreButton={!isProUser}
+            />
           </View>
-        </TouchableOpacity>
-      </View>
+        )}
 
-      {/* Contact us */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Contact us</Text>
-        <Text style={styles.sectionDescription}>
-          Reach out to us through any of these channels
-        </Text>
+        {/* Pro Status Section for Pro Users */}
+        {isProUser && (
+          <View style={styles.statusContainer}>
+            <View style={[styles.statusBadge, styles.proBadge]}>
+              <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
+            </View>
+          </View>
+        )}
 
-        {/* Contact Icons */}
-        <View style={styles.contactIconsContainer}>
+        {/* Error Message Display */}
+        {error && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        )}
+
+        {/* Action Buttons */}
+        <View style={styles.actionsContainer}>
+          {/* Test Button - Only in development */}
+          {__DEV__ && (
+            <TouchableOpacity
+              style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+              onPress={handleTestGetPro}
+              disabled={isLoading}
+            >
+              <Text style={styles.clearButtonText}>Test Get Pro</Text>
+            </TouchableOpacity>
+          )}
+
+          {/* Clear Pro Data Button - Only in development */}
+          {__DEV__ && (
+            <TouchableOpacity
+              style={[styles.clearButton, isLoading && styles.buttonDisabled]}
+              onPress={handleClearProData}
+              disabled={isLoading}
+            >
+              <Text style={styles.clearButtonText}>Clear Pro Data</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* IAP Debug Card - Only in development */}
+        {__DEV__ && (
+          <View style={styles.debugContainer}>
+            <TouchableOpacity
+              style={styles.sectionHeader}
+              onPress={toggleDebug}
+            >
+              <Text style={styles.sectionTitle}>Debug Information</Text>
+              <Text style={styles.expandIcon}>
+                {isDebugExpanded ? '▼' : '▶'}
+              </Text>
+            </TouchableOpacity>
+
+            {isDebugExpanded && <IAPDebugCard />}
+          </View>
+        )}
+
+        {/* Preferences */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Preferences</Text>
+          <Text style={styles.sectionDescription}>
+            Tap anytime to change your favorite driver or team on your
+            dashboard.
+          </Text>
+          <View style={styles.teamButtons}>
+            {/* Driver 1 */}
+            <TouchableOpacity
+              style={[
+                styles.teamButton,
+                {
+                  backgroundColor: userSelections.driver1
+                    ? TEAM_COLORS[userSelections.driver1.team] || '#666'
+                    : '#666',
+                },
+              ]}
+              onPress={() => handleOpenDriverModal('driver1')}
+            >
+              {userSelections.driver1 ? (
+                <>
+                  <View
+                    style={[
+                      styles.driverLogoContainer,
+                      {
+                        backgroundColor: '#FFFFFF',
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={
+                        DRIVER_LOGOS[userSelections.driver1.name] ||
+                        DRIVER_LOGOS['Max Verstappen']
+                      }
+                      style={styles.driverLogo}
+                      resizeMode="stretch"
+                    />
+                  </View>
+                  <Text style={styles.teamNumber}>
+                    #{userSelections.driver1.id}
+                  </Text>
+                  <Text style={styles.driverName}>
+                    {userSelections.driver1.name}
+                  </Text>
+                </>
+              ) : (
+                <View style={styles.plusButtonContainer}>
+                  <Text style={styles.plusIcon}>+</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            {/* Driver 2 */}
+            <TouchableOpacity
+              style={[
+                styles.teamButton,
+                {
+                  backgroundColor: userSelections.driver2
+                    ? TEAM_COLORS[userSelections.driver2.team] || '#666'
+                    : '#666',
+                },
+              ]}
+              onPress={() => handleOpenDriverModal('driver2')}
+            >
+              {userSelections.driver2 ? (
+                <>
+                  <View
+                    style={[
+                      styles.driverLogoContainer,
+                      {
+                        backgroundColor: '#FFFFFF',
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={
+                        DRIVER_LOGOS[userSelections.driver2.name] ||
+                        DRIVER_LOGOS['Max Verstappen']
+                      }
+                      style={styles.driverLogo}
+                      resizeMode="stretch"
+                    />
+                  </View>
+                  <Text style={styles.teamNumber}>
+                    #{userSelections.driver2.id}
+                  </Text>
+                  <Text style={styles.driverName}>
+                    {userSelections.driver2.name}
+                  </Text>
+                </>
+              ) : (
+                <View style={styles.plusButtonContainer}>
+                  <Text style={styles.plusIcon}>+</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            {/* Team */}
+            <TouchableOpacity
+              style={[
+                styles.teamButton,
+                {
+                  backgroundColor: userSelections.team
+                    ? TEAM_COLORS[userSelections.team.name] || '#666'
+                    : '#666',
+                },
+              ]}
+              onPress={handleOpenTeamModal}
+            >
+              {userSelections.team ? (
+                <>
+                  <View
+                    style={[
+                      styles.teamLogoContainer,
+                      {
+                        backgroundColor: '#FFFFFF',
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={
+                        TEAM_LOGOS[userSelections.team.name] ||
+                        TEAM_LOGOS.McLaren
+                      }
+                      style={styles.teamLogo}
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <View style={styles.teamInfo}>
+                    {userSelections.team.car && (
+                      <Text style={styles.teamNumber}>
+                        {userSelections.team.car}
+                      </Text>
+                    )}
+                    <Text style={styles.driverName}>
+                      {userSelections.team.name}
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <View style={styles.plusButtonContainer}>
+                  <Text style={styles.plusIcon}>+</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Clear Preferences Button - Only in development */}
+          {__DEV__ && (
+            <TouchableOpacity
+              style={[
+                styles.clearPreferencesButton,
+                isLoading && styles.buttonDisabled,
+              ]}
+              onPress={handleClearPreferences}
+              disabled={isLoading}
+            >
+              <Text style={styles.clearPreferencesButtonText}>
+                Clear Preferences
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Widget Instructions */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}> Instructions</Text>
           <TouchableOpacity
-            style={styles.contactIconButton}
-            onPress={handleEmailPress}
+            style={styles.widgetInstructionButton}
+            onPress={handleWidgetInstructionPress}
           >
-            <MaterialIcons name="email" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.contactIconButton}
-            onPress={handleTikTokPress}
-          >
-            <MaterialIcons name="music-note" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.contactIconButton}
-            onPress={handleXPress}
-          >
-            <Text style={styles.xIcon}>X</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.contactIconButton}
-            onPress={handleInstagramPress}
-          >
-            <MaterialIcons name="camera-alt" size={20} color="#FFFFFF" />
+            <View style={styles.widgetInstructionButtonContent}>
+              <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
+              <View style={styles.widgetInstructionButtonText}>
+                <Text style={styles.widgetInstructionButtonTitle}>
+                  How to Add Widgets
+                </Text>
+                <Text style={styles.widgetInstructionButtonSubtitle}>
+                  Step-by-step guide with video tutorial
+                </Text>
+              </View>
+              <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+            </View>
           </TouchableOpacity>
         </View>
-      </View>
 
-      {/* Rate us */}
-      <View style={styles.section}>
-        <View style={styles.rateUsHeader}>
-          <Text style={styles.rateUsTitle}>Rate us</Text>
-          <TouchableOpacity
-            style={styles.rateUsIconButton}
-            onPress={handleRateUsPress}
-          >
-            <MaterialIcons name="star" size={24} color="#FFD700" />
-          </TouchableOpacity>
+        {/* Contact us */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Contact us</Text>
+          <Text style={styles.sectionDescription}>
+            Reach out to us through any of these channels
+          </Text>
+
+          {/* Contact Icons */}
+          <View style={styles.contactIconsContainer}>
+            <TouchableOpacity
+              style={styles.contactIconButton}
+              onPress={handleEmailPress}
+            >
+              <MaterialIcons name="email" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.contactIconButton}
+              onPress={handleTikTokPress}
+            >
+              <MaterialIcons name="music-note" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.contactIconButton}
+              onPress={handleXPress}
+            >
+              <Text style={styles.xIcon}>X</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.contactIconButton}
+              onPress={handleInstagramPress}
+            >
+              <MaterialIcons name="camera-alt" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      {/* Legal Links */}
-      <View style={styles.section}>
-        <View style={styles.legalLinksContainer}>
-          <TouchableOpacity onPress={handleTermsPress}>
-            <Text style={styles.legalLinkText}>Terms of Use</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={handlePrivacyPress}>
-            <Text style={styles.legalLinkText}>Privacy Policy</Text>
-          </TouchableOpacity>
+        {/* Rate us */}
+        <View style={styles.section}>
+          <View style={styles.rateUsHeader}>
+            <Text style={styles.rateUsTitle}>Rate us</Text>
+            <TouchableOpacity
+              style={styles.rateUsIconButton}
+              onPress={handleRateUsPress}
+            >
+              <MaterialIcons name="star" size={24} color="#FFD700" />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      {/* Driver/Team Search Modal */}
-      <DriverTeamSearchModal
-        visible={isModalVisible}
-        onClose={handleCloseModal}
-        onSelectDriver={handleSelectDriver}
-        onSelectTeam={handleSelectTeam}
-        selectedDriver={
-          modalMode === 'drivers'
-            ? currentDriverSlot === 'driver1'
-              ? userSelections.driver1
-              : userSelections.driver2
-            : undefined
-        }
-        selectedTeam={modalMode === 'teams' ? userSelections.team : undefined}
-        mode={modalMode}
-        otherSelectedDriver={
-          modalMode === 'drivers'
-            ? currentDriverSlot === 'driver1'
-              ? userSelections.driver2
-              : userSelections.driver1
-            : undefined
-        }
-      />
+        {/* Legal Links */}
+        <View style={styles.section}>
+          <View style={styles.legalLinksContainer}>
+            <TouchableOpacity onPress={handleTermsPress}>
+              <Text style={styles.legalLinkText}>Terms of Use</Text>
+            </TouchableOpacity>
 
-      {/* Terms of Use Modal */}
-      <TermsOfUseModal
-        visible={isTermsModalVisible}
-        onClose={handleCloseTermsModal}
-      />
+            <TouchableOpacity onPress={handlePrivacyPress}>
+              <Text style={styles.legalLinkText}>Privacy Policy</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
-      {/* Privacy Policy Modal */}
-      <PrivacyPolicyModal
-        visible={isPrivacyModalVisible}
-        onClose={handleClosePrivacyModal}
-      />
+        {/* Driver/Team Search Modal */}
+        <DriverTeamSearchModal
+          visible={isModalVisible}
+          onClose={handleCloseModal}
+          onSelectDriver={handleSelectDriver}
+          onSelectTeam={handleSelectTeam}
+          selectedDriver={
+            modalMode === 'drivers'
+              ? currentDriverSlot === 'driver1'
+                ? userSelections.driver1
+                : userSelections.driver2
+              : undefined
+          }
+          selectedTeam={modalMode === 'teams' ? userSelections.team : undefined}
+          mode={modalMode}
+          otherSelectedDriver={
+            modalMode === 'drivers'
+              ? currentDriverSlot === 'driver1'
+                ? userSelections.driver2
+                : userSelections.driver1
+              : undefined
+          }
+        />
 
-      {/* Widget Instruction Modal */}
-      <WidgetInstructionModal
-        visible={isWidgetInstructionModalVisible}
-        onClose={handleCloseWidgetInstructionModal}
-      />
-    </ScrollView>
+        {/* Terms of Use Modal */}
+        <TermsOfUseModal
+          visible={isTermsModalVisible}
+          onClose={handleCloseTermsModal}
+        />
+
+        {/* Privacy Policy Modal */}
+        <PrivacyPolicyModal
+          visible={isPrivacyModalVisible}
+          onClose={handleClosePrivacyModal}
+        />
+
+        {/* Widget Instruction Modal */}
+        <WidgetInstructionModal
+          visible={isWidgetInstructionModalVisible}
+          onClose={handleCloseWidgetInstructionModal}
+        />
+      </ScrollView>
+    </View>
   );
 };
 
@@ -624,6 +633,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0a0a0a',
     paddingTop: 40,
+  },
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
     paddingBottom: 50, // Extra padding to prevent cropping

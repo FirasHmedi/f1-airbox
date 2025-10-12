@@ -27,6 +27,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import GoProButton from '../components/GoProButton';
+import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseMessagingService, {
   Message,
   Reaction,
@@ -72,6 +74,7 @@ const MessagingScreen: React.FC = () => {
   const [showReactionsForMessage, setShowReactionsForMessage] = useState<
     string | null
   >(null);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   const flatListRef = useRef<FlatList>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
@@ -526,6 +529,9 @@ const MessagingScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Group Chat</Text>
+          <View style={styles.goProButtonContainer}>
+            <GoProButton onPress={() => setShowPremiumModal(true)} />
+          </View>
         </View>
 
         {/* Messages List */}
@@ -580,6 +586,12 @@ const MessagingScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      {/* Premium Subscription Modal */}
+      <PremiumSubscriptionModal
+        visible={showPremiumModal}
+        onClose={() => setShowPremiumModal(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -599,10 +611,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#333',
     backgroundColor: '#111',
+    position: 'relative',
+  },
+  goProButtonContainer: {
+    position: 'absolute',
+    right: 20,
+    top: 10,
   },
   headerTitle: {
     fontSize: 20,

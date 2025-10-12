@@ -8,6 +8,7 @@ import { DriverItem, UserSelections } from './types';
 
 const STORAGE_KEYS = {
   USER_SELECTIONS: 'user_selections',
+  GO_PRO_MODAL_SHOWN: 'go_pro_modal_shown',
 } as const;
 
 export const saveUserSelections = async (
@@ -40,6 +41,24 @@ export const clearUserSelections = async (): Promise<void> => {
     await AsyncStorage.removeItem(STORAGE_KEYS.USER_SELECTIONS);
   } catch (error) {
     console.error('Failed to clear user selections:', error);
+  }
+};
+
+export const setGoProModalShown = async (): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.GO_PRO_MODAL_SHOWN, 'true');
+  } catch (error) {
+    console.error('Failed to save Go Pro modal shown state:', error);
+  }
+};
+
+export const getGoProModalShown = async (): Promise<boolean> => {
+  try {
+    const shown = await AsyncStorage.getItem(STORAGE_KEYS.GO_PRO_MODAL_SHOWN);
+    return shown === 'true';
+  } catch (error) {
+    console.error('Failed to get Go Pro modal shown state:', error);
+    return false;
   }
 };
 

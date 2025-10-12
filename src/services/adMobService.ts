@@ -65,18 +65,34 @@ class AdMobService {
    * Get banner ad unit ID
    */
   getBannerAdUnitId(): string {
-    return this.isTestMode
+    const adUnitId = this.isTestMode
       ? ADMOB_CONFIG.testBannerAdUnitId
       : PRODUCTION_AD_UNITS.bannerAdUnitId;
+
+    console.log('🎯 Banner Ad Unit ID:', {
+      isTestMode: this.isTestMode,
+      __DEV__: __DEV__,
+      adUnitId: adUnitId,
+    });
+
+    return adUnitId;
   }
 
   /**
    * Get interstitial ad unit ID
    */
   getInterstitialAdUnitId(): string {
-    return this.isTestMode
+    const adUnitId = this.isTestMode
       ? ADMOB_CONFIG.testInterstitialAdUnitId
       : PRODUCTION_AD_UNITS.interstitialAdUnitId;
+
+    console.log('🎯 Interstitial Ad Unit ID:', {
+      isTestMode: this.isTestMode,
+      __DEV__: __DEV__,
+      adUnitId: adUnitId,
+    });
+
+    return adUnitId;
   }
 
   /**
@@ -108,6 +124,14 @@ class AdMobService {
   setTestMode(testMode: boolean): void {
     this.isTestMode = testMode;
     console.log('🔧 AdMob test mode set to:', testMode);
+  }
+
+  /**
+   * Force production mode (for testing production ads in debug)
+   */
+  forceProductionMode(): void {
+    this.isTestMode = false;
+    console.log('🚀 AdMob forced to production mode');
   }
 
   /**

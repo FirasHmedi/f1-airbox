@@ -5,6 +5,7 @@ import {
   getCurrentPrice,
   getFormattedPrice,
 } from '../services/firebasePricingService';
+import { logPremiumAction } from '../utils/analytics';
 
 interface ProButtonProps {
   onPress?: () => void;
@@ -42,6 +43,7 @@ const ProButton: React.FC<ProButtonProps> = ({
   }, []);
 
   const handlePress = useCallback(() => {
+    logPremiumAction('pro_button_clicked', true);
     if (onPress) {
       onPress();
     }
@@ -73,8 +75,8 @@ const ProButton: React.FC<ProButtonProps> = ({
           {isLoading
             ? 'Processing...'
             : isProVariant
-            ? `GET PRO - ${getFormattedPrice(price)}`
-            : `GET PRO - ${getFormattedPrice(price)}`}
+            ? `Go PRO - ${getFormattedPrice(price)}`
+            : `Go PRO - ${getFormattedPrice(price)}`}
         </Text>
       </TouchableOpacity>
 

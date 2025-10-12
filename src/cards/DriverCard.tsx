@@ -28,6 +28,7 @@ interface DriverCardProps {
     readonly driverImageUrl: any; // Changed to any to accept require() statements
   };
   isLoading?: boolean;
+  onPremiumRequired?: () => void;
 }
 
 const DriverCard: React.FC<DriverCardProps> = ({

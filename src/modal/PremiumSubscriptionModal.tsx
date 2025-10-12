@@ -91,13 +91,6 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
             ))}
           </View>
 
-          {/* Device Image */}
-          <Image
-            source={require('../assets/img/device.jpg')}
-            style={styles.deviceImage}
-            resizeMode="contain"
-          />
-
           {/* Purchase Button */}
           <TouchableOpacity
             style={[styles.purchaseButton, isLoading && styles.buttonDisabled]}
@@ -108,9 +101,16 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
             <Text style={styles.purchaseButtonText}>
               {isLoading
                 ? 'Processing...'
-                : `GET PRO - ${getFormattedPrice(price)}`}
+                : `Go PRO - ${getFormattedPrice(price)}`}
             </Text>
           </TouchableOpacity>
+
+          {/* Device Image */}
+          <Image
+            source={require('../assets/img/device.jpg')}
+            style={styles.deviceImage}
+            resizeMode="contain"
+          />
         </ScrollView>
       </View>
     </Modal>

@@ -26,6 +26,7 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import GoProButton from '../components/GoProButton';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
@@ -39,6 +40,7 @@ import {
   transformWidgetsDriverData,
   transformWidgetsTeamData,
 } from '../utils';
+import { logWidgetInteraction } from '../utils/analytics';
 import {
   MOCK_DRIVER_DATA,
   MOCK_IMAGE_DATA,
@@ -124,6 +126,7 @@ const HomeScreen = () => {
   };
 
   const handleWidgetInstructionPress = () => {
+    logWidgetInteraction('widget_instructions', 'opened');
     setShowInstructionsModal(true);
   };
 
@@ -278,16 +281,22 @@ const HomeScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
+
+      {/* Header with Go Pro Button */}
+      <View style={styles.headerBackground}>
+        <View style={styles.headerContent}>
+          <Text style={styles.headerText}>AirBox</Text>
+          <View style={styles.goProButtonContainer}>
+            <GoProButton onPress={() => setShowPremiumModal(true)} />
+          </View>
+        </View>
+      </View>
+
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Widgets Title at the top */}
-        <View style={styles.widgetsTitleContainer}>
-          <Text style={styles.widgetsTitle}>AirBox</Text>
-        </View>
-
         {/* PRO Status Badge */}
         {isProUser && (
           <View style={styles.proStatusContainer}>
@@ -340,9 +349,6 @@ const HomeScreen = () => {
               <View style={styles.widgetInstructionButtonText}>
                 <Text style={styles.widgetInstructionButtonTitle}>
                   How to Add Widgets
-                </Text>
-                <Text style={styles.widgetInstructionButtonSubtitle}>
-                  Step-by-step guide with video tutorial
                 </Text>
               </View>
               <Text style={styles.widgetInstructionButtonArrow}>→</Text>
@@ -622,6 +628,7 @@ const styles = StyleSheet.create({
   },
   welcomeContainer: {
     alignItems: 'center',
+    marginTop: 4,
     paddingVertical: 5,
     paddingHorizontal: 20,
   },
@@ -652,29 +659,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    marginBottom: 20,
+    marginBottom: 12,
     paddingHorizontal: 15,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-    backgroundColor: '#1a1a1a',
-    paddingVertical: 8,
-    paddingHorizontal: 15,
-    borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#FF4D4D',
+    marginBottom: 12,
   },
   sectionEmoji: {
-    fontSize: 28,
-    marginRight: 15,
+    fontSize: 24,
+    marginRight: 10,
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
-    letterSpacing: 1.5,
     flex: 1,
   },
   sectionLine: {
@@ -706,9 +706,36 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#019DB1',
+    borderWidth: 1,
+    borderColor: '#666666',
   },
   footer: {
     height: 40,
+  },
+  // Header styles
+  headerBackground: {
+    justifyContent: 'flex-start',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 8,
+    backgroundColor: '#1a1a1a',
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  headerText: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
+  },
+  goProButtonContainer: {
+    position: 'absolute',
+    right: 20,
+    top: 6,
   },
   widgetsTitleContainer: {
     alignItems: 'center',
@@ -729,29 +756,26 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#3a3a3a',
-    marginTop: 15,
+    marginTop: 10,
+    marginBottom: 10,
   },
   widgetInstructionButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
+    padding: 6,
   },
   widgetInstructionButtonIcon: {
-    fontSize: 32,
-    marginRight: 15,
+    fontSize: 24,
+    marginRight: 10,
   },
   widgetInstructionButtonText: {
     flex: 1,
   },
   widgetInstructionButtonTitle: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 4,
-  },
-  widgetInstructionButtonSubtitle: {
-    fontSize: 14,
-    color: '#CCCCCC',
+    marginBottom: 0,
   },
   widgetInstructionButtonArrow: {
     fontSize: 20,

@@ -11,6 +11,8 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import GoProButton from '../components/GoProButton';
+import { logTabSwitch } from '../utils/analytics';
 
 import {
   fetchConstructorStandings,
@@ -22,6 +24,7 @@ import AdInterstitial, {
 } from '../components/AdInterstitial';
 import { useAd } from '../contexts/AdContext';
 import { useIAP } from '../contexts/IAPContext';
+import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
@@ -47,6 +50,7 @@ const StandingScreen = () => {
   const [hasFetched, setHasFetched] = useState(false);
   const [racesLoading, setRacesLoading] = useState(false);
   const [newsLoading, setNewsLoading] = useState(false);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
@@ -287,6 +291,8 @@ const StandingScreen = () => {
   ) => {
     setActiveNewsTab(tab);
     filterNewsByCategory(tab);
+    // Log tab switch for news sub-tabs
+    logTabSwitch('Info_News', tab);
   };
 
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
@@ -414,11 +420,17 @@ const StandingScreen = () => {
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
           <Text style={styles.headerText}>Info</Text>
+          <View style={styles.goProButtonContainer}>
+            <GoProButton onPress={() => setShowPremiumModal(true)} />
+          </View>
         </View>
         <View style={styles.tabContainer}>
           <TouchableOpacity
             style={[styles.tab, activeTab === 'Drivers' && styles.activeTab]}
-            onPress={() => setActiveTab('Drivers')}
+            onPress={() => {
+              setActiveTab('Drivers');
+              logTabSwitch('Info', 'Drivers');
+            }}
           >
             <Text
               style={[
@@ -431,7 +443,10 @@ const StandingScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === 'Teams' && styles.activeTab]}
-            onPress={() => setActiveTab('Teams')}
+            onPress={() => {
+              setActiveTab('Teams');
+              logTabSwitch('Info', 'Teams');
+            }}
           >
             <Text
               style={[
@@ -444,7 +459,10 @@ const StandingScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === 'Races' && styles.activeTab]}
-            onPress={() => setActiveTab('Races')}
+            onPress={() => {
+              setActiveTab('Races');
+              logTabSwitch('Info', 'Races');
+            }}
           >
             <Text
               style={[
@@ -457,7 +475,10 @@ const StandingScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === 'News' && styles.activeTab]}
-            onPress={() => setActiveTab('News')}
+            onPress={() => {
+              setActiveTab('News');
+              logTabSwitch('Info', 'News');
+            }}
           >
             <Text
               style={[
@@ -631,6 +652,12 @@ const StandingScreen = () => {
         onAdClosed={() => console.log('📱 Info page interstitial ad closed')}
         onAdOpened={() => console.log('📱 Info page interstitial ad opened')}
       />
+
+      {/* Premium Subscription Modal */}
+      <PremiumSubscriptionModal
+        visible={showPremiumModal}
+        onClose={() => setShowPremiumModal(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -647,7 +674,17 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     backgroundColor: '#1a1a1a',
   },
-  headerContent: {},
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  goProButtonContainer: {
+    position: 'absolute',
+    right: 20,
+    top: 6,
+  },
   headerText: {
     fontSize: 22,
     fontWeight: 'bold',
@@ -660,6 +697,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     margin: 2,
     padding: 2,
+    marginTop: 24,
     width: '100%',
   },
   tab: {
