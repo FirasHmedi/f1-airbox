@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
     marginBottom: 25,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#019DB1',
   },
   footer: {
     height: 40,
