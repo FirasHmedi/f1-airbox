@@ -13,6 +13,7 @@ import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.google.firebase.FirebaseApp
+import com.google.android.gms.ads.MobileAds
 
 class MainApplication : Application(), ReactApplication {
 
@@ -42,6 +43,10 @@ class MainApplication : Application(), ReactApplication {
     try {
       super.onCreate()
       FirebaseApp.initializeApp(this)
+      
+      // Initialize Google Mobile Ads
+      MobileAds.initialize(this) {}
+      
       loadReactNative(this)
       
       // Test Firebase connection first

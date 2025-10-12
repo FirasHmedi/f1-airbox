@@ -21,6 +21,7 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from '../components/AdInterstitial';
 import { useAd } from '../contexts/AdContext';
+import { useIAP } from '../contexts/IAPContext';
 import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
@@ -31,6 +32,7 @@ const StandingScreen = () => {
   const insets = useSafeAreaInsets();
   const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
     useAd();
+  const { isProUser } = useIAP();
   const [activeTab, setActiveTab] = useState<TabType>('Drivers');
   const [teams, setTeams] = useState<TeamItem[]>(FALLBACK_TEAMS);
   const [drivers, setDrivers] = useState<DriverItem[]>(FALLBACK_DRIVERS);
@@ -75,9 +77,15 @@ const StandingScreen = () => {
     if (
       !isAdMobReady ||
       !shouldShowInterstitialAd ||
-      !interstitialAdRef.current
+      !interstitialAdRef.current ||
+      isProUser
     ) {
-      console.log('❌ Interstitial ad conditions not met');
+      console.log('❌ Interstitial ad conditions not met', {
+        isAdMobReady,
+        shouldShowInterstitialAd,
+        hasRef: !!interstitialAdRef.current,
+        isProUser,
+      });
       return;
     }
 
@@ -105,7 +113,12 @@ const StandingScreen = () => {
       hasShownInitialAd,
     });
 
-    if (isAdMobReady && shouldShowInterstitialAd && !hasShownInitialAd) {
+    if (
+      isAdMobReady &&
+      shouldShowInterstitialAd &&
+      !hasShownInitialAd &&
+      !isProUser
+    ) {
       console.log('🚀 Showing initial interstitial ad...');
       // Small delay to ensure smooth transition
       const timer = setTimeout(() => {
@@ -115,7 +128,7 @@ const StandingScreen = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [isAdMobReady, shouldShowInterstitialAd, hasShownInitialAd]);
+  }, [isAdMobReady, shouldShowInterstitialAd, hasShownInitialAd, isProUser]);
 
   useEffect(() => {
     if (hasFetched) return; // Only fetch once
@@ -213,7 +226,8 @@ const StandingScreen = () => {
       previousTab !== null &&
       previousTab !== activeTab &&
       isAdMobReady &&
-      shouldShowInterstitialAd
+      shouldShowInterstitialAd &&
+      !isProUser
     ) {
       console.log('🚀 Showing tab switch interstitial ad...');
       // Small delay to ensure smooth tab transition
@@ -232,6 +246,7 @@ const StandingScreen = () => {
     hasShownInitialAd,
     isAdMobReady,
     shouldShowInterstitialAd,
+    isProUser,
   ]);
 
   // Fetch news when News tab is selected

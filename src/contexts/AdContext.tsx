@@ -11,16 +11,15 @@ import React, {
   useState,
 } from 'react';
 import { adMobService } from '../services/adMobService';
+import { useIAP } from './IAPContext';
 
 interface AdContextType {
   isAdMobReady: boolean;
   isTestMode: boolean;
   showBannerAd: boolean;
   showInterstitialAd: boolean;
-  showRewardedAd: boolean;
   setShowBannerAd: (show: boolean) => void;
   setShowInterstitialAd: (show: boolean) => void;
-  setShowRewardedAd: (show: boolean) => void;
   adConfig: any;
 }
 
@@ -31,16 +30,29 @@ interface AdProviderProps {
 }
 
 export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
+  const { isProUser } = useIAP();
   const [isAdMobReady, setIsAdMobReady] = useState(false);
   const [isTestMode, setIsTestMode] = useState(true);
   const [showBannerAd, setShowBannerAd] = useState(true);
   const [showInterstitialAd, setShowInterstitialAd] = useState(true);
-  const [showRewardedAd, setShowRewardedAd] = useState(true);
   const [adConfig, setAdConfig] = useState<any>(null);
 
   useEffect(() => {
     initializeAdMob();
   }, []);
+
+  // Update ad visibility based on pro status
+  useEffect(() => {
+    if (isProUser) {
+      console.log('🚫 Pro user detected - disabling all ads');
+      setShowBannerAd(false);
+      setShowInterstitialAd(false);
+    } else {
+      console.log('👤 Free user - enabling ads');
+      setShowBannerAd(true);
+      setShowInterstitialAd(true);
+    }
+  }, [isProUser]);
 
   const initializeAdMob = async () => {
     try {
@@ -49,11 +61,6 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
       setIsAdMobReady(true);
       setIsTestMode(adMobService.getIsTestMode());
       setAdConfig(adMobService.getConfig());
-      console.log('✅ AdMob context initialized:', {
-        isAdMobReady: true,
-        isTestMode: adMobService.getIsTestMode(),
-        showInterstitialAd: true,
-      });
     } catch (error) {
       console.error('❌ Failed to initialize AdMob context:', error);
     }
@@ -64,10 +71,8 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     isTestMode,
     showBannerAd,
     showInterstitialAd,
-    showRewardedAd,
     setShowBannerAd,
     setShowInterstitialAd,
-    setShowRewardedAd,
     adConfig,
   };
 
