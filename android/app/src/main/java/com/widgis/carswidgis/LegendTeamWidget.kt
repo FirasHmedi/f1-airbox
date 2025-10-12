@@ -78,7 +78,7 @@ class LegendTeamWidget : AppWidgetProvider() {
             
             // Get saved team selection from SharedPreferences
             val prefs = context.getSharedPreferences("LegendTeamWidgetPrefs", Context.MODE_PRIVATE)
-            val teamName = prefs.getString("team_name_$appWidgetId", "") ?: ""
+            val teamName = prefs.getString("legend_team_name_$appWidgetId", "") ?: ""
             
             // Find team by name or use first available
             val selectedTeam = if (teamName.isNotEmpty()) {
@@ -98,7 +98,25 @@ class LegendTeamWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.podiums, selectedTeam.podiums)
                 views.setTextViewText(R.id.poles, selectedTeam.poles)
                 
-                android.util.Log.d("LegendTeamWidget", "Team: ${selectedTeam.legendTeamName}, WDC: ${selectedTeam.nbWdc}, WCC: ${selectedTeam.nbWcc}")
+                // Set legend team image
+                val imageResId = prefs.getInt("legend_team_image_$appWidgetId", ImageResourceUtils.getLegendTeamImageResource(selectedTeam.id))
+                views.setImageViewResource(R.id.legendTeamImage, imageResId)
+                
+                // Set legend team color on nbWdc and nbWcc TextViews
+                val legendTeamColor = prefs.getString("legend_team_color_$appWidgetId", selectedTeam.legendTeamColor) ?: selectedTeam.legendTeamColor
+                try {
+                    // Parse hex color directly (e.g., "#ED1131")
+                    val colorInt = android.graphics.Color.parseColor(legendTeamColor)
+                    views.setTextColor(R.id.nbWdc, colorInt)
+                    views.setTextColor(R.id.nbWcc, colorInt)
+                } catch (e: Exception) {
+                    android.util.Log.e("LegendTeamWidget", "Failed to parse color: $legendTeamColor", e)
+                    // Default to Ferrari red if parsing fails
+                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#ED1131"))
+                    views.setTextColor(R.id.nbWcc, android.graphics.Color.parseColor("#ED1131"))
+                }
+                
+                android.util.Log.d("LegendTeamWidget", "Team: ${selectedTeam.legendTeamName}, Image: $imageResId, Color: $legendTeamColor")
             } else {
                 // Show default data if no team found
                 views.setTextViewText(R.id.legendTeamName, "FERRARI")
@@ -107,6 +125,10 @@ class LegendTeamWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wins, "243")
                 views.setTextViewText(R.id.podiums, "800+")
                 views.setTextViewText(R.id.poles, "243")
+                // Set default Ferrari image and Ferrari red color (#ED1131 from JSON)
+                views.setImageViewResource(R.id.legendTeamImage, R.drawable.legend_ferrari)
+                views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#ED1131"))
+                views.setTextColor(R.id.nbWcc, android.graphics.Color.parseColor("#ED1131"))
             }
 
             // Set click handler to open the app

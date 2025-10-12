@@ -79,7 +79,7 @@ class LegendWidget : AppWidgetProvider() {
             
             // Get saved legend selection from SharedPreferences
             val prefs = context.getSharedPreferences("LegendWidgetPrefs", Context.MODE_PRIVATE)
-            val legendName = prefs.getString("legend_name_$appWidgetId", "") ?: ""
+            val legendName = prefs.getString("legend_last_name_$appWidgetId", "") ?: ""
             
             // Find legend by name or use first available
             val selectedLegend = if (legendName.isNotEmpty()) {
@@ -100,7 +100,25 @@ class LegendWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.podiums, selectedLegend.podiums)
                 views.setTextViewText(R.id.poles, selectedLegend.poles)
                 
-                android.util.Log.d("LegendWidget", "Legend: ${selectedLegend.legendFirstName} ${selectedLegend.legendLastName}, Wins: ${selectedLegend.wins}")
+                // Set legend image
+                val imageResId = prefs.getInt("legend_image_$appWidgetId", ImageResourceUtils.getLegendDriverImageResource(selectedLegend.id))
+                views.setImageViewResource(R.id.legendImage, imageResId)
+                
+                // Set legend color on nbWdc and careerPoints TextViews
+                val legendColor = prefs.getString("legend_color_$appWidgetId", selectedLegend.legendColor) ?: selectedLegend.legendColor
+                try {
+                    // Parse hex color directly (e.g., "#FFFF00")
+                    val colorInt = android.graphics.Color.parseColor(legendColor)
+                    views.setTextColor(R.id.nbWdc, colorInt)
+                    views.setTextColor(R.id.careerPoints, colorInt)
+                } catch (e: Exception) {
+                    android.util.Log.e("LegendWidget", "Failed to parse color: $legendColor", e)
+                    // Default to yellow if parsing fails
+                    views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FFFF00"))
+                    views.setTextColor(R.id.careerPoints, android.graphics.Color.parseColor("#FFFF00"))
+                }
+                
+                android.util.Log.d("LegendWidget", "Legend: ${selectedLegend.legendFirstName} ${selectedLegend.legendLastName}, Image: $imageResId, Color: $legendColor")
             } else {
                 // Show default data if no legend found
                 views.setTextViewText(R.id.legendFirstName, "Ayrton")
@@ -110,6 +128,10 @@ class LegendWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wins, "41")
                 views.setTextViewText(R.id.podiums, "80")
                 views.setTextViewText(R.id.poles, "65")
+                // Set default Senna image and yellow color (#FFFF00 from JSON)
+                views.setImageViewResource(R.id.legendImage, R.drawable.legend_senna)
+                views.setTextColor(R.id.nbWdc, android.graphics.Color.parseColor("#FFFF00"))
+                views.setTextColor(R.id.careerPoints, android.graphics.Color.parseColor("#FFFF00"))
             }
 
             // Set click handler to open the app
