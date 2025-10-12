@@ -29,6 +29,9 @@ class UnifiedDataService private constructor(private val context: Context) {
     // Cache for quotes
     private var cachedQuotes: List<Quote>? = null
     
+    // Cache for news
+    private var cachedNews: List<NewsData>? = null
+    
     /**
      * DRIVERS DATA METHODS
      */
@@ -194,19 +197,73 @@ class UnifiedDataService private constructor(private val context: Context) {
     /**
      * NEWS DATA METHODS
      */
+    fun getRandomNews(): NewsData {
+        val newsList = getAllNews()
+        return if (newsList.isNotEmpty()) {
+            val randomNews = newsList.random()
+            Log.d(TAG, "🎯 Selected news: '${randomNews.title}'")
+            randomNews
+        } else {
+            val randomNews = getFallbackNewsList().random()
+            Log.d(TAG, "🎯 Selected fallback news: '${randomNews.title}'")
+            randomNews
+        }
+    }
+    
+    private fun getAllNews(): List<NewsData> {
+        // Return cached news if available
+        if (cachedNews != null) {
+            return cachedNews!!
+        }
+        
+        // Load news from file
+        val news = loadNewsFromFile()
+        
+        // Cache the result
+        cachedNews = news
+        
+        return news
+    }
+    
     fun getNewsData(): NewsData? {
+        val newsList = getAllNews()
+        return if (newsList.isNotEmpty()) {
+            newsList.random()
+        } else {
+            getFallbackNews()
+        }
+    }
+    
+    // Load news from internal storage or Android resource files
+    private fun loadNewsFromFile(): List<NewsData> {
         return try {
             // First try to load from internal storage (fresh data)
-            val file = File(context.filesDir, "news.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                val jsonObject = JSONObject(jsonString)
+            val localFile = File(context.filesDir, "news.json")
+            if (localFile.exists()) {
+                val jsonString = localFile.readText()
+                val newsArray = JSONArray(jsonString)
                 
-                return NewsData(
-                    title = jsonObject.getString("title"),
-                    date = jsonObject.getString("date"),
-                    content = jsonObject.getString("content")
-                )
+                val newsList = mutableListOf<NewsData>()
+                for (i in 0 until newsArray.length()) {
+                    val newsObject = newsArray.getJSONObject(i)
+                    
+                    // Get date from either 'date' or 'publishedAt' field
+                    val dateStr = newsObject.optString("date", "")
+                    val publishedAt = newsObject.optString("publishedAt", "")
+                    val finalDate = if (dateStr.isNotEmpty()) dateStr else formatPublishedDate(publishedAt)
+                    
+                    val news = NewsData(
+                        title = newsObject.optString("title", ""),
+                        date = finalDate,
+                        author = newsObject.optString("author", "F1 News Team"),
+                        content = newsObject.optString("content", "")
+                    )
+                    if (news.title.isNotEmpty()) {
+                        newsList.add(news)
+                    }
+                }
+                
+                return newsList
             }
             
             // Fallback to backup file in res/raw
@@ -215,31 +272,72 @@ class UnifiedDataService private constructor(private val context: Context) {
                 context.resources.getIdentifier("news_backup", "raw", context.packageName)
             )
             val jsonString = inputStream.bufferedReader().use { it.readText() }
-            val jsonObject = JSONObject(jsonString)
+            val newsArray = JSONArray(jsonString)
             
-            NewsData(
-                title = jsonObject.getString("title"),
-                date = jsonObject.getString("date"),
-                content = jsonObject.getString("content")
-            )
+            val newsList = mutableListOf<NewsData>()
+            for (i in 0 until newsArray.length()) {
+                val newsObject = newsArray.getJSONObject(i)
+                
+                // Get date from either 'date' or 'publishedAt' field
+                val dateStr = newsObject.optString("date", "")
+                val publishedAt = newsObject.optString("publishedAt", "")
+                val finalDate = if (dateStr.isNotEmpty()) dateStr else formatPublishedDate(publishedAt)
+                
+                val news = NewsData(
+                    title = newsObject.optString("title", ""),
+                    date = finalDate,
+                    author = newsObject.optString("author", "F1 News Team"),
+                    content = newsObject.optString("content", "")
+                )
+                if (news.title.isNotEmpty()) {
+                    newsList.add(news)
+                }
+            }
+            
+            newsList
             
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Failed to load news data")
-            getFallbackNews()
+            Log.e(TAG, "❌ Failed to load news from files")
+            emptyList()
+        }
+    }
+    
+    // Format publishedAt timestamp to readable date
+    private fun formatPublishedDate(publishedAt: String): String {
+        if (publishedAt.isEmpty()) return ""
+        
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+            sdf.timeZone = TimeZone.getTimeZone("UTC")
+            val date = sdf.parse(publishedAt)
+            
+            val outputFormat = SimpleDateFormat("MMMM dd, yyyy", Locale.US)
+            date?.let { outputFormat.format(it) } ?: publishedAt
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse publishedAt: $publishedAt", e)
+            publishedAt
         }
     }
     
     // Save news to internal storage (called by CentralizedFirebaseService)
-    fun saveNewsToFile(news: Map<String, Any>) {
+    fun saveNewsToFile(newsList: List<NewsData>) {
         try {
             val file = File(context.filesDir, "news.json")
-            val newsObject = JSONObject()
+            val newsArray = JSONArray()
             
-            newsObject.put("title", news["title"] ?: "")
-            newsObject.put("date", news["date"] ?: "")
-            newsObject.put("content", news["content"] ?: "")
+            for (news in newsList) {
+                val newsObject = JSONObject()
+                newsObject.put("title", news.title)
+                newsObject.put("date", news.date)
+                newsObject.put("author", news.author)
+                newsObject.put("content", news.content)
+                newsArray.put(newsObject)
+            }
             
-            file.writeText(newsObject.toString())
+            file.writeText(newsArray.toString())
+            
+            // Clear cache to force reload from file
+            cachedNews = null
             
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to save news to file")
@@ -809,7 +907,31 @@ class UnifiedDataService private constructor(private val context: Context) {
         return NewsData(
             title = "FIA Announces New Regulations",
             date = "2025-10-11",
-            content = "The FIA has revealed significant updates to technical regulations for the upcoming season, focusing on sustainability and improved racing dynamics."
+            author = "F1 News Team",
+            content = "The FIA has revealed significant updates to technical regulations for the upcoming season."
+        )
+    }
+    
+    private fun getFallbackNewsList(): List<NewsData> {
+        return listOf(
+            NewsData(
+                title = "FIA Announces New Regulations",
+                date = "October 11, 2025",
+                author = "F1 News Team",
+                content = "The FIA has revealed significant updates to technical regulations for the upcoming season."
+            ),
+            NewsData(
+                title = "Season Review: A Historic Championship",
+                date = "October 10, 2025",
+                author = "F1 News Team",
+                content = "Looking back at one of the most competitive seasons in Formula 1 history."
+            ),
+            NewsData(
+                title = "Driver Market Moves",
+                date = "October 9, 2025",
+                author = "F1 Insider",
+                content = "Latest updates on driver transfers and contract negotiations for the upcoming season."
+            )
         )
     }
     
@@ -985,5 +1107,6 @@ data class SessionData(
 data class NewsData(
     val title: String,
     val date: String,
+    val author: String,
     val content: String
 )

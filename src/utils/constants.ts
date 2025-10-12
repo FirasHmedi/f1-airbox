@@ -632,6 +632,7 @@ export const MOCK_IMAGE_DATA = {
 export const MOCK_NEWS_DATA = {
   title: 'FIA Announces New Regulations',
   date: 'October 11, 2025',
+  author: 'F1 News Team',
   content:
     'The FIA has revealed significant updates to technical regulations for the upcoming season, focusing on sustainability and improved racing dynamics.',
 } as const;

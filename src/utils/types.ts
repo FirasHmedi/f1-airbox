@@ -63,6 +63,7 @@ export type Quote = {
 export type News = {
   title: string;
   date: string;
+  author: string;
   content: string;
 };
 

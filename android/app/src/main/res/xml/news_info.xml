@@ -11,6 +11,6 @@
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/prev_quote"
+    android:previewImage="@drawable/prev_news"
     android:description="@string/news_widget_description" />
 

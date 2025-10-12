@@ -3,43 +3,55 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#000000"
+    android:background="@drawable/glass_background"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="12dp">
 
-    <!-- News Title (Compact) -->
+    <!-- Title -->
     <TextView
         android:id="@+id/newsTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="News Title"
         android:textColor="#FFFFFF"
-        android:textSize="12sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:maxLines="2"
         android:ellipsize="end"
-        android:layout_marginBottom="4dp"/>
+        android:lineSpacingExtra="2dp"
+        android:layout_marginBottom="8dp"/>
 
-    <!-- News Date (Compact) -->
-    <TextView
-        android:id="@+id/newsDate"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="October 11, 2025"
-        android:textColor="#FF4D4D"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="4dp"/>
-
-    <!-- News Content (Compact) -->
-    <TextView
-        android:id="@+id/newsContent"
+    <!-- Metadata Row -->
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="News content..."
-        android:textColor="#CCCCCC"
-        android:textSize="10sp"
-        android:maxLines="2"
-        android:ellipsize="end"/>
-</LinearLayout>
+        android:layout_height="wrap_content">
 
+        <!-- Author Badge -->
+        <TextView
+            android:id="@+id/newsAuthor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:text="F1 TEAM"
+            android:textColor="#FFD700"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:background="@drawable/author_badge_background"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"/>
+
+        <!-- Date -->
+        <TextView
+            android:id="@+id/newsDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:text="Oct 11, 2025"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+    </RelativeLayout>
+</LinearLayout>

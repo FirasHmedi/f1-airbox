@@ -73,8 +73,8 @@ const ProButton: React.FC<ProButtonProps> = ({
           {isLoading
             ? 'Processing...'
             : isProVariant
-            ? `Get Pro - ${getFormattedPrice(price)}`
-            : `Unlock All Widgets + No Ads`}
+            ? `GET PRO - ${getFormattedPrice(price)}`
+            : `GET PRO - ${getFormattedPrice(price)}`}
         </Text>
       </TouchableOpacity>
 

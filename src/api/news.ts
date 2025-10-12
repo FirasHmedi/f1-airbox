@@ -9,14 +9,16 @@ import { News } from '../utils/types';
 export async function fetchNews(): Promise<News | null> {
   try {
     console.log('📰 Fetching news from Firebase...');
-    const news = await fetchNewsFromFirebase();
+    const newsArray = await fetchNewsFromFirebase();
 
-    if (!news) {
+    if (!newsArray || newsArray.length === 0) {
       throw new Error('No news found');
     }
 
-    console.log(`✅ Successfully fetched news: ${news.title}`);
-    return news;
+    // Get a random news item from the array
+    const randomNews = newsArray[Math.floor(Math.random() * newsArray.length)];
+    console.log(`✅ Successfully fetched news: ${randomNews.title}`);
+    return randomNews;
   } catch (error) {
     console.error('Failed to fetch news from Firebase:', error);
     throw error;

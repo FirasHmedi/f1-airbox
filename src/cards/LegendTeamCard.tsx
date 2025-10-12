@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useIAP } from '../contexts/IAPContext';
 import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -23,10 +24,24 @@ interface LegendTeamCardProps {
     readonly legendTeamColor: string;
     readonly legendTeamImageUrl: any; // Changed to any to accept require() statements
   };
+  onPremiumRequired?: () => void;
 }
 
-const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
+const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
+  legendTeam,
+  onPremiumRequired,
+}) => {
+  const { isProUser } = useIAP();
+
   const handleCardPress = async () => {
+    if (!isProUser) {
+      // Show premium modal instead of opening widget picker
+      if (onPremiumRequired) {
+        onPremiumRequired();
+      }
+      return;
+    }
+
     try {
       await WidgetLauncher.openLegendTeamWidgetPicker();
     } catch (error: any) {
@@ -86,9 +101,12 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({ legendTeam }) => {
             </View>
           </View>
         </View>
-        <View style={styles.proTag}>
-          <Text style={styles.proText}>PRO</Text>
-        </View>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -191,9 +209,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '6%', // Adjust this value to move the tag up or down
     right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: 'red', // Gold color
+    backgroundColor: '#FF4D4D',
     paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
+    zIndex: 10,
   },
   proText: {
     color: '#fff',

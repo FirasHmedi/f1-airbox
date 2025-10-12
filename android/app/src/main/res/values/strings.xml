@@ -8,9 +8,9 @@
     <string name="legend_team_widget_title">5. Legend Team</string>
     <string name="quote_widget_title">3. Quote</string>
     <string name="countdown_widget_title">7. Race Countdown</string>
-    <string name="image_widget_title">8. Image</string>
+    <string name="image_widget_title">9. Image</string>
     <string name="race_schedule_widget_title">6. Race Schedule</string>
-    <string name="news_widget_title">9. News</string>
+    <string name="news_widget_title">8. News</string>
     
     <!-- Widget Descriptions -->
     <string name="driver_widget_description">Live driver standings, points, and achievements</string>
