@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -393,12 +393,8 @@ const StandingScreen = () => {
           {new Date(item.publishedAt).toLocaleDateString()}
         </Text>
       </View>
-      <Text style={styles.newsTitle} numberOfLines={2}>
-        {item.title}
-      </Text>
-      <Text style={styles.newsContent} numberOfLines={3}>
-        {item.content}
-      </Text>
+      <Text style={styles.newsTitle}>{item.title}</Text>
+      <Text style={styles.newsContent}>{item.content}</Text>
       <View style={styles.newsFooter}>
         <Text style={styles.newsAuthor}>By {item.author}</Text>
         <View style={styles.newsTags}>
