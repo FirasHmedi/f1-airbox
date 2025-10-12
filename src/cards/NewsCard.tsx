@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useIAP } from '../contexts/IAPContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -18,6 +19,8 @@ interface NewsCardProps {
 }
 
 const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
+  const { isProUser } = useIAP();
+
   const handleCardPress = async () => {
     try {
       await WidgetLauncher.openNewsWidgetPicker();
@@ -30,6 +33,13 @@ const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
       <View style={styles.card}>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
+
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
@@ -73,6 +83,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     letterSpacing: 0.3,
+  },
+  proTag: {
+    position: 'absolute',
+    top: '6%', // Adjust this value to move the tag up or down
+    right: '-10%', // Adjust this value to move the tag left or right
+    backgroundColor: 'red', // Red color
+    paddingHorizontal: 40,
+    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
+  },
+  proText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
   },
 });
 

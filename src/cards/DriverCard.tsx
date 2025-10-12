@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useIAP } from '../contexts/IAPContext';
 import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -33,6 +34,8 @@ const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
 }) => {
+  const { isProUser } = useIAP();
+
   const handleCardPress = async () => {
     try {
       await WidgetLauncher.openDriverWidgetPicker();
@@ -70,6 +73,13 @@ const DriverCard: React.FC<DriverCardProps> = ({
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
       <View style={styles.card}>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
+
         <View style={styles.left}>
           <Image source={driverImage} style={styles.DriverImage} />
         </View>
@@ -221,6 +231,20 @@ const styles = StyleSheet.create({
     fontSize: 13, // 16 * 0.8 = 12.8, rounded to 13
     fontWeight: '500',
     marginTop: 10,
+  },
+  proTag: {
+    position: 'absolute',
+    top: '6%', // Adjust this value to move the tag up or down
+    right: '-10%', // Adjust this value to move the tag left or right
+    backgroundColor: 'red', // Red color
+    paddingHorizontal: 40,
+    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
+    zIndex: 10,
+  },
+  proText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
   },
 });
 
