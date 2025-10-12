@@ -36,7 +36,6 @@ interface TeamCardProps {
   onPremiumRequired?: () => void;
 }
 
-
 const TeamCard: React.FC<TeamCardProps> = ({
   teamData,
   isLoading = false,
@@ -255,7 +254,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '6%', // Adjust this value to move the tag up or down
     right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: 'red', // Red color
+    backgroundColor: '#FF4D4D', // Red color
     paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
     zIndex: 10,

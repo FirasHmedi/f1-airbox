@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   date: {
-    color: '#FF4D4D',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.5,

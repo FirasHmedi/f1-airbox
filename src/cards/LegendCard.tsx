@@ -105,9 +105,12 @@ const LegendCard: React.FC<LegendCardProps> = ({
             </View>
           </View>
         </View>
-        <View style={styles.proTag}>
-          <Text style={styles.proText}>PRO</Text>
-        </View>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -218,6 +221,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF4D4D',
     paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
+    zIndex: 10,
   },
   proText: {
     color: '#fff',

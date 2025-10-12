@@ -50,7 +50,7 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:text="Oct 11, 2025"
-            android:textColor="#FF4D4D"
+            android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold"/>
     </RelativeLayout>
