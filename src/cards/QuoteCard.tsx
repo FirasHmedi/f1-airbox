@@ -56,8 +56,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   driverName: {
-    color: '#E0E0E0',
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
