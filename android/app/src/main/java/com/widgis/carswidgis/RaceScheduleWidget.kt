@@ -213,17 +213,21 @@ class RaceScheduleWidget : AppWidgetProvider() {
 
     private fun extractDayFromISO(isoString: String): String {
         return try {
-            // Extract day of week from ISO string
-            val date = java.time.LocalDate.parse(isoString.substring(0, 10))
-            val dayOfWeek = date.dayOfWeek
+            // Extract day of week from ISO string using SimpleDateFormat for API 24+ compatibility
+            val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val date = dateFormat.parse(isoString.substring(0, 10)) ?: return "FRI"
+            val calendar = java.util.Calendar.getInstance()
+            calendar.time = date
+            val dayOfWeek = calendar.get(java.util.Calendar.DAY_OF_WEEK)
             when (dayOfWeek) {
-                java.time.DayOfWeek.MONDAY -> "MON"
-                java.time.DayOfWeek.TUESDAY -> "TUE"
-                java.time.DayOfWeek.WEDNESDAY -> "WED"
-                java.time.DayOfWeek.THURSDAY -> "THU"
-                java.time.DayOfWeek.FRIDAY -> "FRI"
-                java.time.DayOfWeek.SATURDAY -> "SAT"
-                java.time.DayOfWeek.SUNDAY -> "SUN"
+                java.util.Calendar.MONDAY -> "MON"
+                java.util.Calendar.TUESDAY -> "TUE"
+                java.util.Calendar.WEDNESDAY -> "WED"
+                java.util.Calendar.THURSDAY -> "THU"
+                java.util.Calendar.FRIDAY -> "FRI"
+                java.util.Calendar.SATURDAY -> "SAT"
+                java.util.Calendar.SUNDAY -> "SUN"
+                else -> "FRI"
             }
         } catch (e: Exception) {
             "FRI"
