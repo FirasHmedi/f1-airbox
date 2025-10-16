@@ -13,7 +13,7 @@
       android:roundIcon="@mipmap/ic_launcher_round"
       android:allowBackup="false"
       android:theme="@style/Theme.MyApp.Splash"
-      android:usesCleartextTraffic="false"
+      android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
       
       <!-- AdMob App ID -->
