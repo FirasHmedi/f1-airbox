@@ -14,6 +14,7 @@ import { AdProvider, useAd } from './src/contexts/AdContext';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
+import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import MessagingScreen from './src/screens/MessagingScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -49,6 +50,13 @@ const SettingsScreenWrapper = () => {
     logScreenView('Settings');
   }, []);
   return <SettingsScreen />;
+};
+
+const GamesScreenWrapper = () => {
+  React.useEffect(() => {
+    logScreenView('Games');
+  }, []);
+  return <GamesScreen />;
 };
 
 function App() {
@@ -96,6 +104,8 @@ function AppContent() {
               let iconName = '';
               if (route.name === 'Home') {
                 iconName = 'home';
+              } else if (route.name === 'Games') {
+                iconName = 'sports-esports';
               } else if (route.name === 'Info') {
                 iconName = 'info';
               } else if (route.name === 'Messages') {
@@ -119,6 +129,7 @@ function AppContent() {
           })}
         >
           <Tab.Screen name="Home" component={HomeScreenWrapper} />
+          <Tab.Screen name="Games" component={GamesScreenWrapper} />
           <Tab.Screen name="Messages" component={MessagingScreenWrapper} />
           <Tab.Screen name="Info" component={StandingScreenWrapper} />
           <Tab.Screen name="Settings" component={SettingsScreenWrapper} />

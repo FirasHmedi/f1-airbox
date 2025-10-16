@@ -1,0 +1,442 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  getGlobalBestTime,
+  updateGlobalBestTime,
+} from '../services/f1StartGameService';
+
+const STORAGE_KEY = 'f1_start_game_best_time';
+
+// Light sequence timing (similar to real F1)
+const LIGHT_DELAY = 1000; // 1 second between each light
+const LIGHTS_OUT_MIN_DELAY = 500; // Min delay after all lights are on
+const LIGHTS_OUT_MAX_DELAY = 3000; // Max delay after all lights are on
+
+type GameState = 'idle' | 'countdown' | 'go' | 'too_early' | 'result';
+
+const F1StartGameCard: React.FC = () => {
+  const [gameState, setGameState] = useState<GameState>('idle');
+  const [activeLights, setActiveLights] = useState(0);
+  const [reactionTime, setReactionTime] = useState<number | null>(null);
+  const [personalBest, setPersonalBest] = useState<number | null>(null);
+  const [globalBest, setGlobalBest] = useState<number | null>(null);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+
+  const startTimeRef = useRef<number>(0);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lightsOutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Animated values for lights
+  const lightAnimations = useRef([
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+  ]).current;
+
+  // Load personal best on mount
+  useEffect(() => {
+    loadPersonalBest();
+    loadGlobalBest();
+  }, []);
+
+  const loadPersonalBest = async () => {
+    try {
+      const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
+      if (storedBest) {
+        setPersonalBest(parseFloat(storedBest));
+      }
+    } catch (error) {
+      console.error('Failed to load personal best:', error);
+    }
+  };
+
+  const loadGlobalBest = async () => {
+    try {
+      setIsLoadingGlobal(true);
+      const best = await getGlobalBestTime();
+      setGlobalBest(best);
+    } catch (error) {
+      console.error('Failed to load global best:', error);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  };
+
+  const savePersonalBest = async (time: number) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, time.toString());
+      setPersonalBest(time);
+    } catch (error) {
+      console.error('Failed to save personal best:', error);
+    }
+  };
+
+  const updateGlobalBest = async (time: number) => {
+    try {
+      const success = await updateGlobalBestTime(time);
+      if (success) {
+        setGlobalBest(time);
+      }
+    } catch (error) {
+      console.error('Failed to update global best:', error);
+    }
+  };
+
+  const clearTimeouts = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (lightsOutTimeoutRef.current) {
+      clearTimeout(lightsOutTimeoutRef.current);
+      lightsOutTimeoutRef.current = null;
+    }
+  };
+
+  const resetLights = () => {
+    lightAnimations.forEach(anim => anim.setValue(0));
+    setActiveLights(0);
+  };
+
+  const animateLight = (index: number) => {
+    Animated.timing(lightAnimations[index], {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const startCountdown = useCallback(() => {
+    setGameState('countdown');
+    resetLights();
+
+    let lightIndex = 0;
+
+    const showNextLight = () => {
+      if (lightIndex < 5) {
+        // Turn on both top and bottom lights together
+        animateLight(lightIndex); // Top light
+        animateLight(lightIndex + 5); // Bottom light
+        setActiveLights((lightIndex + 1) * 2); // Count both lights
+        lightIndex++;
+        timeoutRef.current = setTimeout(showNextLight, LIGHT_DELAY);
+      } else {
+        // All lights are on, now wait random time before lights out
+        const randomDelay =
+          LIGHTS_OUT_MIN_DELAY +
+          Math.random() * (LIGHTS_OUT_MAX_DELAY - LIGHTS_OUT_MIN_DELAY);
+
+        lightsOutTimeoutRef.current = setTimeout(() => {
+          lightsOut();
+        }, randomDelay);
+      }
+    };
+
+    showNextLight();
+  }, []);
+
+  const lightsOut = () => {
+    resetLights();
+    setActiveLights(0);
+    setGameState('go');
+    startTimeRef.current = Date.now();
+  };
+
+  const handlePress = useCallback(() => {
+    switch (gameState) {
+      case 'idle':
+        startCountdown();
+        break;
+
+      case 'countdown':
+        // User clicked too early!
+        clearTimeouts();
+        resetLights();
+        setGameState('too_early');
+        setTimeout(() => setGameState('idle'), 2000);
+        break;
+
+      case 'go':
+        // Calculate reaction time
+        const endTime = Date.now();
+        const reaction = endTime - startTimeRef.current;
+        setReactionTime(reaction);
+        setGameState('result');
+
+        // Check if it's a new personal best
+        if (!personalBest || reaction < personalBest) {
+          savePersonalBest(reaction);
+        }
+
+        // Check if it's a new global best
+        if (!globalBest || reaction < globalBest) {
+          updateGlobalBest(reaction);
+        }
+
+        // Reset after 3 seconds
+        setTimeout(() => {
+          setGameState('idle');
+          setReactionTime(null);
+        }, 3000);
+        break;
+
+      case 'too_early':
+      case 'result':
+        // Do nothing, wait for auto-reset
+        break;
+    }
+  }, [gameState, personalBest, globalBest, startCountdown]);
+
+  const renderLights = () => {
+    return (
+      <View style={styles.lightsContainer}>
+        {/* Top row - 5 lights */}
+        <View style={styles.lightsRow}>
+          {[0, 1, 2, 3, 4].map(index => (
+            <Animated.View
+              key={index}
+              style={[
+                styles.lightBox,
+                {
+                  backgroundColor: lightAnimations[index].interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF0000'],
+                  }),
+                },
+              ]}
+            />
+          ))}
+        </View>
+        {/* Bottom row - 5 lights */}
+        <View style={styles.lightsRow}>
+          {[5, 6, 7, 8, 9].map(index => (
+            <Animated.View
+              key={index}
+              style={[
+                styles.lightBox,
+                {
+                  backgroundColor: lightAnimations[index].interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF0000'],
+                  }),
+                },
+              ]}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  };
+
+  const getDisplayText = () => {
+    switch (gameState) {
+      case 'idle':
+        return 'TAP TO START';
+      case 'countdown':
+        return 'WAIT FOR LIGHTS OUT...';
+      case 'go':
+        return 'GO! GO! GO!';
+      case 'too_early':
+        return 'TOO EARLY!';
+      case 'result':
+        return `${reactionTime}ms`;
+      default:
+        return '';
+    }
+  };
+
+  const getSubText = () => {
+    if (gameState === 'result') {
+      if (!personalBest || (reactionTime && reactionTime < personalBest)) {
+        return '🏆 NEW PERSONAL BEST!';
+      }
+      if (!globalBest || (reactionTime && reactionTime < globalBest)) {
+        return '🌍 NEW GLOBAL RECORD!';
+      }
+
+      // Time-based feedback
+      if (reactionTime && reactionTime < 300) {
+        return 'Good reaction!';
+      } else if (reactionTime && reactionTime <= 400) {
+        return 'Medium reaction';
+      } else {
+        return 'Bad reaction';
+      }
+    }
+    return '';
+  };
+
+  return (
+    <TouchableOpacity
+      onPress={handlePress}
+      activeOpacity={0.9}
+      style={styles.cardContainer}
+    >
+      <View style={styles.card}>
+        {/* Title */}
+        <View style={styles.header}>
+          <Text style={styles.title}>🏁 F1 START REACTION</Text>
+        </View>
+
+        {/* Lights */}
+        {renderLights()}
+
+        {/* Main Display */}
+        <View style={styles.mainDisplay}>
+          <Text
+            style={[
+              styles.displayText,
+              gameState === 'go' && styles.goText,
+              gameState === 'too_early' && styles.errorText,
+              gameState === 'result' && styles.resultText,
+            ]}
+          >
+            {getDisplayText()}
+          </Text>
+          {gameState === 'result' && (
+            <Text style={styles.subText}>{getSubText()}</Text>
+          )}
+        </View>
+
+        {/* Stats */}
+        <View style={styles.statsContainer}>
+          <View style={styles.stat}>
+            <Text style={styles.statLabel}>Your Best</Text>
+            <Text style={styles.statValue}>
+              {personalBest ? `${personalBest}ms` : '---'}
+            </Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.stat}>
+            <Text style={styles.statLabel}>Global Best</Text>
+            <Text style={styles.statValue}>
+              {isLoadingGlobal ? '...' : globalBest ? `${globalBest}ms` : '---'}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  cardContainer: {
+    marginVertical: 8,
+  },
+  card: {
+    backgroundColor: '#000000',
+    borderRadius: 16,
+    padding: 20,
+    minHeight: 240,
+    borderWidth: 2,
+    borderColor: '#FF1801',
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  lightsContainer: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+    gap: 8,
+  },
+  lightsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  lightBox: {
+    width: 50,
+    height: 50,
+    borderRadius: 25, // Make it perfectly round
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  mainDisplay: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 80,
+    marginBottom: 20,
+  },
+  displayText: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    letterSpacing: 1.2,
+  },
+  goText: {
+    color: '#00FF00',
+    fontSize: 32,
+  },
+  errorText: {
+    color: '#FF1801',
+    fontSize: 28,
+  },
+  resultText: {
+    color: '#FFD700',
+    fontSize: 42,
+    fontWeight: '900',
+  },
+  subText: {
+    color: '#FFD700',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  stat: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statLabel: {
+    color: '#AAAAAA',
+    fontSize: 12,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  statValue: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  divider: {
+    width: 1,
+    height: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+});
+
+export default F1StartGameCard;

@@ -9,6 +9,7 @@ import { DriverItem, UserSelections } from './types';
 const STORAGE_KEYS = {
   USER_SELECTIONS: 'user_selections',
   GO_PRO_MODAL_SHOWN: 'go_pro_modal_shown',
+  F1_START_GAME_BEST: 'f1_start_game_best_time',
 } as const;
 
 export const saveUserSelections = async (
