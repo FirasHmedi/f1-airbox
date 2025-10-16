@@ -3,11 +3,9 @@ import {
   Image,
   NativeModules,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useIAP } from '../contexts/IAPContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -18,8 +16,6 @@ interface ImageCardProps {
 }
 
 const ImageCard: React.FC<ImageCardProps> = ({ imageData }) => {
-  const { isProUser } = useIAP();
-
   const handleCardPress = async () => {
     try {
       await WidgetLauncher.openImageWidgetPicker();
@@ -31,13 +27,6 @@ const ImageCard: React.FC<ImageCardProps> = ({ imageData }) => {
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
       <View style={styles.card}>
-        {/* Pro Banner */}
-        {!isProUser && (
-          <View style={styles.proTag}>
-            <Text style={styles.proText}>PRO</Text>
-          </View>
-        )}
-
         <Image
           source={imageData.imageUrl}
           style={styles.cardImage}
@@ -59,20 +48,6 @@ const styles = StyleSheet.create({
   cardImage: {
     width: '100%',
     height: '100%',
-  },
-  proTag: {
-    position: 'absolute',
-    top: '6%', // Adjust this value to move the tag up or down
-    right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: 'red', // Red color
-    paddingHorizontal: 40,
-    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
-    zIndex: 10,
-  },
-  proText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
   },
 });
 
