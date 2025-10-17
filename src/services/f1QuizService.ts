@@ -1,68 +1,78 @@
 /**
  * F1 Quiz Service
- * Manages the global best score for the F1 Quiz Challenge
+ * Manages user attempts for the F1 Quiz Challenge
  */
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
+import { getUserId } from './userIdService';
 
-// Firebase path for the quiz game (using existing root games structure)
-const FIREBASE_PATH = 'games/bestQuiz';
+// Firebase path for the quiz game
+const USERS_PATH = 'games/quiz/users';
 
 /**
- * Get the current global best quiz score
- * @returns The best score, or null if no record exists
+ * Save a quiz attempt to the user's history
+ * @param score The quiz score (X/10)
+ * @param totalQuestions The total number of questions (always 10)
+ * @returns True if the attempt was saved successfully
  */
-export const getGlobalBestScore = async (): Promise<number | null> => {
+export const saveQuizAttempt = async (
+  score: number,
+  totalQuestions: number = 10
+): Promise<boolean> => {
   try {
-    console.log('🧠 Fetching global best quiz score from Firebase...');
+    console.log(`🧠 Saving quiz attempt: ${score}/${totalQuestions}`);
 
-    const bestScoreRef = ref(database, FIREBASE_PATH);
-    const snapshot = await get(bestScoreRef);
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
 
     if (snapshot.exists()) {
-      const bestScore = snapshot.val() as number;
-      console.log(`✅ Global best quiz score: ${bestScore}`);
-      return bestScore;
-    } else {
-      console.log('ℹ️ No global best quiz score found');
-      return null;
+      attempts = snapshot.val() || [];
     }
+
+    // Add new attempt to array
+    const newAttempt = {
+      score: score,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    console.log(
+      `✅ Quiz attempt saved for user ${userId}: ${score}/${totalQuestions} (attempt #${attempts.length})`
+    );
+    return true;
   } catch (error) {
-    console.error('❌ Failed to get global best quiz score:', error);
-    return null;
+    console.error('❌ Failed to save quiz attempt:', error);
+    return false;
   }
 };
 
 /**
- * Update the global best quiz score if the new score is better
- * @param score The quiz score
- * @returns True if the global record was updated, false otherwise
+ * Get all quiz attempts for the current user
+ * @returns Array of attempts or null if failed
  */
-export const updateGlobalBestScore = async (
-  score: number
-): Promise<boolean> => {
+export const getUserQuizAttempts = async (): Promise<any[] | null> => {
   try {
-    console.log(`🧠 Attempting to update global best quiz score: ${score}`);
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+    const snapshot = await get(userAttemptsRef);
 
-    // First, get the current best score
-    const currentBest = await getGlobalBestScore();
-
-    // Only update if this score is better than the current best (or if no best exists)
-    if (currentBest === null || score > currentBest) {
-      const bestScoreRef = ref(database, FIREBASE_PATH);
-      await set(bestScoreRef, score);
-
-      console.log(`🎉 NEW GLOBAL QUIZ RECORD! Updated to ${score}`);
-      return true;
-    } else {
-      console.log(
-        `ℹ️ Score ${score} is not better than current best ${currentBest}`
-      );
-      return false;
+    if (snapshot.exists()) {
+      const attempts = snapshot.val() || [];
+      // Sort by timestamp (newest first)
+      return attempts.sort((a: any, b: any) => b.timestamp - a.timestamp);
     }
+    return [];
   } catch (error) {
-    console.error('❌ Failed to update global best quiz score:', error);
-    return false;
+    console.error('❌ Failed to get user quiz attempts:', error);
+    return null;
   }
 };
