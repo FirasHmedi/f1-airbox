@@ -27,7 +27,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
   onClose,
 }) => {
   const { purchaseProVersion, restorePurchases, isLoading } = useIAP();
-  const [price, setPrice] = useState<number>(3.99);
+  const [price, setPrice] = useState<number>(1.99);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -37,7 +37,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
         setPrice(currentPrice);
       } catch (error) {
         console.error('Error fetching price:', error);
-        // Keep default price of 3.99
+        // Keep default price of 1.99
       }
     };
 
