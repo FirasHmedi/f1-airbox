@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useIAP } from '../contexts/IAPContext';
 import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -34,19 +33,8 @@ interface DriverCardProps {
 const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
-  onPremiumRequired,
 }) => {
-  const { isProUser } = useIAP();
-
   const handleCardPress = async () => {
-    if (!isProUser) {
-      // Show premium modal instead of opening widget picker
-      if (onPremiumRequired) {
-        onPremiumRequired();
-      }
-      return;
-    }
-
     try {
       await WidgetLauncher.openDriverWidgetPicker();
     } catch (error: any) {
@@ -63,7 +51,6 @@ const DriverCard: React.FC<DriverCardProps> = ({
     podiums,
     poles,
     DriverColor,
-    driverImageUrl,
   } = driverData;
   if (isLoading) {
     return (
@@ -83,13 +70,6 @@ const DriverCard: React.FC<DriverCardProps> = ({
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
       <View style={styles.card}>
-        {/* Pro Banner */}
-        {!isProUser && (
-          <View style={styles.proTag}>
-            <Text style={styles.proText}>PRO</Text>
-          </View>
-        )}
-
         <View style={styles.left}>
           <Image source={driverImage} style={styles.DriverImage} />
         </View>
@@ -142,7 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 208, // 260 * 0.8 = 208
+    height: 177, // 208 * 0.85 = 177 (reduced by 15%)
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#2a2a2a',
@@ -151,15 +131,15 @@ const styles = StyleSheet.create({
   left: {
     width: '55%',
     flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    justifyContent: 'center',
     height: '100%',
   },
   right: {
     width: '50%',
     flexDirection: 'column',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     height: '100%',
     paddingRight: 30,
     paddingBottom: 10,
@@ -191,7 +171,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '60%',
-    marginBottom: 15,
+    marginBottom: 8,
   },
   statContainer: {
     alignItems: 'flex-start',
@@ -241,20 +221,6 @@ const styles = StyleSheet.create({
     fontSize: 13, // 16 * 0.8 = 12.8, rounded to 13
     fontWeight: '500',
     marginTop: 10,
-  },
-  proTag: {
-    position: 'absolute',
-    top: '6%', // Adjust this value to move the tag up or down
-    right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: '#FF4D4D', // Red color
-    paddingHorizontal: 40,
-    transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
-    zIndex: 10,
-  },
-  proText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 14, // 18 * 0.8 = 14.4, rounded to 14
   },
 });
 

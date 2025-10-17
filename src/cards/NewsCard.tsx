@@ -44,18 +44,17 @@ const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'transparent',
+    backgroundColor: '#2980b9',
     borderRadius: 20,
-    padding: 20,
-    minHeight: 100,
+    padding: 16,
     justifyContent: 'center',
   },
   title: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
+    lineHeight: 25,
     marginBottom: 10,
-    letterSpacing: 0.5,
   },
   metadata: {
     flexDirection: 'row',

@@ -57,7 +57,6 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
     podiums,
     poles,
     legendTeamColor,
-    legendTeamImageUrl,
   } = legendTeam;
 
   // Get dynamic legend team image
@@ -119,7 +118,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 208, // 260 * 0.8 = 208
+    height: 150, // 177 * 0.85 = 150 (reduced by additional 15%)
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#2a2a2a',
@@ -128,8 +127,8 @@ const styles = StyleSheet.create({
   left: {
     width: '55%',
     flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    justifyContent: 'center',
     height: '100%',
   },
   right: {
@@ -138,9 +137,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
-    paddingRight: 30,
-    paddingBottom: 10,
-    paddingLeft: 10,
+    paddingRight: 20,
+    paddingBottom: 5,
+    paddingLeft: 8,
   },
   LegendTeamImage: {
     width: '100%',
@@ -150,7 +149,7 @@ const styles = StyleSheet.create({
   },
   LegendTeamName: {
     color: '#FFFFFF',
-    fontSize: 20, // 25 * 0.8 = 20
+    fontSize: 18, // Reduced from 20
     fontWeight: 'bold',
     marginBottom: 1,
   },
@@ -167,18 +166,18 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: '60%',
-    marginBottom: 15,
+    width: '70%',
+    marginBottom: 8,
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd: 15,
+    marginEnd: 8,
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 24, // 30 * 0.8 = 24
+    fontSize: 20, // Reduced from 24
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   statLabel: {
     color: '#FFFFFF',
@@ -187,18 +186,19 @@ const styles = StyleSheet.create({
   },
   achievementsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     width: '100%',
   },
   achievementContainer: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
+    marginRight: 20,
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 16, // 20 * 0.8 = 16
+    fontSize: 14, // Reduced from 16
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   achievementLabel: {
     color: '#FFFFFF',
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '6%', // Adjust this value to move the tag up or down
     right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#c0392b',
     paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
     zIndex: 10,

@@ -59,7 +59,6 @@ const LegendCard: React.FC<LegendCardProps> = ({
     podiums,
     poles,
     legendColor,
-    legendImageUrl,
   } = legendDriver;
 
   // Get dynamic legend driver image
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 208, // 260 * 0.8 = 208
+    height: 177, // 208 * 0.85 = 177 (reduced by 15%)
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#2a2a2a',
@@ -132,8 +131,8 @@ const styles = StyleSheet.create({
   left: {
     width: '55%',
     flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    justifyContent: 'center',
     height: '100%',
   },
   right: {
@@ -218,7 +217,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '6%', // Adjust this value to move the tag up or down
     right: '-10%', // Adjust this value to move the tag left or right
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#c0392b',
     paddingHorizontal: 40,
     transform: [{ rotate: '45deg' }], // Rotate the tag by 45 degrees
     zIndex: 10,

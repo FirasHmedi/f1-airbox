@@ -3,6 +3,7 @@ import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1QuizCard from '../cards/F1QuizCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
+import ScreenBannerAd from '../components/ScreenBannerAd';
 
 const GamesScreen: React.FC = () => {
   return (
@@ -75,6 +76,9 @@ const GamesScreen: React.FC = () => {
         {/* Footer Spacing */}
         <View style={styles.footer} />
       </ScrollView>
+
+      {/* Banner Ad */}
+      <ScreenBannerAd screenName="Games" />
     </View>
   );
 };

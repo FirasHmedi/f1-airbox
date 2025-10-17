@@ -37,7 +37,7 @@ const GoProButton: React.FC<GoProButtonProps> = ({ onPress, style }) => {
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,

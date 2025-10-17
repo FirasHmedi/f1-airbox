@@ -26,7 +26,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { isProUser, purchaseProVersion, isLoading } = useIAP();
+  const { purchaseProVersion, restorePurchases, isLoading } = useIAP();
   const [price, setPrice] = useState<number>(3.99);
 
   // Fetch dynamic pricing on component mount
@@ -50,6 +50,15 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
       onClose();
     } catch (error) {
       console.error('Purchase failed:', error);
+    }
+  };
+
+  const handleRestore = async () => {
+    try {
+      await restorePurchases();
+      onClose();
+    } catch (error) {
+      console.error('Restore failed:', error);
     }
   };
 
@@ -102,6 +111,18 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
               {isLoading
                 ? 'Processing...'
                 : `Go PRO - ${getFormattedPrice(price)}`}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Restore Purchase Link */}
+          <TouchableOpacity
+            style={styles.restoreLink}
+            onPress={handleRestore}
+            disabled={isLoading}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.restoreLinkText}>
+              {isLoading ? 'Processing...' : 'Restore Purchase'}
             </Text>
           </TouchableOpacity>
 
@@ -187,6 +208,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  restoreLink: {
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingVertical: 8,
+  },
   buttonDisabled: {
     opacity: 0.6,
   },
@@ -194,6 +220,12 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  restoreLinkText: {
+    color: '#FF4D4D',
+    fontSize: 14,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
   },
   pricingText: {
     color: '#999',

@@ -17,12 +17,12 @@ interface AdBannerProps {
 }
 
 const AdBanner: React.FC<AdBannerProps> = ({
-  size = BannerAdSize.ADAPTIVE_BANNER,
+  size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
   style,
   onAdLoaded,
   onAdFailedToLoad,
 }) => {
-  const [isAdLoaded, setIsAdLoaded] = useState(false);
+  const [, setIsAdLoaded] = useState(false);
   const [adUnitId, setAdUnitId] = useState('');
 
   useEffect(() => {

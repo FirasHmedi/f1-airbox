@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
+import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
@@ -29,6 +30,8 @@ import { DriverItem, TeamItem } from '../utils/types';
 // Use React Native's built-in __DEV__ flag
 
 const SettingsScreen = () => {
+  const navigation = useNavigation();
+
   const {
     isProUser,
     purchaseProVersion,
@@ -48,13 +51,12 @@ const SettingsScreen = () => {
   const [currentDriverSlot, setCurrentDriverSlot] = useState<
     'driver1' | 'driver2'
   >('driver1');
-  const [isFeaturesExpanded, setIsFeaturesExpanded] = useState(false);
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
   const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
     useState(false);
-  const [price, setPrice] = useState<number>(3.99);
+  const [, setPrice] = useState<number>(3.99);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -62,8 +64,8 @@ const SettingsScreen = () => {
       try {
         const currentPrice = await getCurrentPrice();
         setPrice(currentPrice);
-      } catch (error) {
-        console.error('Error fetching price:', error);
+      } catch (fetchError) {
+        console.error('Error fetching price:', fetchError);
         // Keep default price of 3.99
       }
     };
@@ -121,9 +123,11 @@ const SettingsScreen = () => {
       await clearUserSelections();
       // Show success feedback
       Alert.alert('Success', 'Preferences cleared successfully!');
-    } catch (error) {
-      console.error('Failed to clear preferences:', error);
-      recordError(error instanceof Error ? error : new Error(String(error)));
+    } catch (clearError) {
+      console.error('Failed to clear preferences:', clearError);
+      recordError(
+        clearError instanceof Error ? clearError : new Error(String(clearError))
+      );
       logEvent('SettingsScreen: Clear preferences failed');
       Alert.alert('Error', 'Failed to clear preferences. Please try again.');
     }
@@ -199,9 +203,11 @@ const SettingsScreen = () => {
         await Linking.openURL(fallbackUrl);
         console.log('🔗 Opened fallback rate link:', fallbackUrl);
       }
-    } catch (error) {
-      console.error('❌ Failed to open rate link:', error);
-      recordError(error instanceof Error ? error : new Error(String(error)));
+    } catch (rateError) {
+      console.error('❌ Failed to open rate link:', rateError);
+      recordError(
+        rateError instanceof Error ? rateError : new Error(String(rateError))
+      );
     }
   };
 
@@ -212,9 +218,11 @@ const SettingsScreen = () => {
       logEvent('SettingsScreen: Test purchase pressed');
       await simulatePurchase(`test_purchase_${Date.now()}`);
       await refreshProStatus();
-    } catch (error) {
-      console.error('Test purchase failed:', error);
-      recordError(error instanceof Error ? error : new Error(String(error)));
+    } catch (testError) {
+      console.error('Test purchase failed:', testError);
+      recordError(
+        testError instanceof Error ? testError : new Error(String(testError))
+      );
       logEvent('SettingsScreen: Test purchase failed');
     }
   };
@@ -229,24 +237,31 @@ const SettingsScreen = () => {
       console.log('SettingsScreen: Pro status refreshed after clear');
 
       Alert.alert('Success', 'Pro data cleared successfully!');
-    } catch (error) {
-      console.error('Failed to clear pro data:', error);
-      recordError(error instanceof Error ? error : new Error(String(error)));
+    } catch (clearError) {
+      console.error('Failed to clear pro data:', clearError);
+      recordError(
+        clearError instanceof Error ? clearError : new Error(String(clearError))
+      );
       logEvent('SettingsScreen: Clear pro data failed');
       Alert.alert('Error', 'Failed to clear pro data. Please try again.');
     }
-  };
-
-  const toggleFeatures = () => {
-    setIsFeaturesExpanded(!isFeaturesExpanded);
   };
 
   const toggleDebug = () => {
     setIsDebugExpanded(!isDebugExpanded);
   };
 
+  const handleClosePress = () => {
+    navigation.goBack();
+  };
+
   return (
     <View style={styles.container}>
+      {/* Close Button */}
+      <TouchableOpacity style={styles.closeButton} onPress={handleClosePress}>
+        <MaterialIcons name="close" size={32} color="#FFFFFF" />
+      </TouchableOpacity>
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -512,7 +527,12 @@ const SettingsScreen = () => {
                   Step-by-step guide with video tutorial
                 </Text>
               </View>
-              <Text style={styles.widgetInstructionButtonArrow}>→</Text>
+              <MaterialIcons
+                name="chevron-right"
+                size={32}
+                color="#FF4D4D"
+                style={styles.widgetInstructionButtonArrow}
+              />
             </View>
           </TouchableOpacity>
         </View>
@@ -624,6 +644,9 @@ const SettingsScreen = () => {
           onClose={handleCloseWidgetInstructionModal}
         />
       </ScrollView>
+
+      {/* Banner Ad */}
+      <ScreenBannerAd screenName="Settings" />
     </View>
   );
 };
@@ -633,6 +656,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0a0a0a',
     paddingTop: 40,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 50,
+    left: 20,
+    zIndex: 1000,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollView: {
     flex: 1,
@@ -1024,9 +1059,11 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
   },
   widgetInstructionButtonArrow: {
-    fontSize: 18,
-    color: '#FF4D4D',
-    fontWeight: 'bold',
+    shadowColor: 'rgba(0, 0, 0, 0.3)',
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 2,
+    elevation: 3,
   },
   // Rate us styles
   rateUsHeader: {

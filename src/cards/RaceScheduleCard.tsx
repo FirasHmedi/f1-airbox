@@ -96,11 +96,11 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
     borderRadius: 12,
-    padding: 12,
+    padding: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 180,
+    height: 140,
     // split into left & right
   },
   left: {
@@ -119,22 +119,22 @@ const styles = StyleSheet.create({
   },
   race: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: 'bold',
   },
   location: {
     color: '#FF4D4D',
-    fontSize: 10,
-    marginBottom: 4,
+    fontSize: 8,
+    marginBottom: 2,
   },
   dateRange: {
     color: '#AAAAAA',
-    fontSize: 10,
-    marginBottom: 12,
+    fontSize: 8,
+    marginBottom: 8,
   },
   circuitImage: {
-    width: 60,
-    height: 40,
+    width: 45,
+    height: 30,
   },
   raceDayContainer: {
     flexDirection: 'row',
@@ -149,17 +149,17 @@ const styles = StyleSheet.create({
   },
   raceNumber: {
     color: '#AAAAAA',
-    fontSize: 21,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   raceDayText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: 'bold',
   },
   raceDay: {
     color: '#CCCCCC',
-    fontSize: 7,
+    fontSize: 6,
     fontWeight: 'bold',
   },
   sessionRow: {
@@ -173,12 +173,12 @@ const styles = StyleSheet.create({
   },
   date: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 10,
     fontWeight: 'bold',
   },
   day: {
     color: '#CCCCCC',
-    fontSize: 7,
+    fontSize: 6,
   },
   sessionInfo: {
     width: '70%',
@@ -186,12 +186,12 @@ const styles = StyleSheet.create({
   },
   sessionTitle: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 10,
     fontWeight: 'bold',
   },
   time: {
     color: '#CCCCCC',
-    fontSize: 7,
+    fontSize: 6,
   },
 });
 

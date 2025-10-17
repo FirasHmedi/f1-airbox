@@ -1,16 +1,12 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 import React from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
-import { BannerAdSize } from 'react-native-google-mobile-ads';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import AdBanner from './src/components/AdBanner';
+import { StatusBar, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
-import { AdProvider, useAd } from './src/contexts/AdContext';
+import { AdProvider } from './src/contexts/AdContext';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
@@ -22,6 +18,7 @@ import StandingScreen from './src/screens/StandingScreen';
 import { ensureAnalyticsEnabled, logScreenView } from './src/utils/analytics';
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
 // Screen wrapper components for analytics tracking
 const HomeScreenWrapper = () => {
@@ -59,6 +56,16 @@ const GamesScreenWrapper = () => {
   return <GamesScreen />;
 };
 
+// Home Stack Navigator that includes Settings
+const HomeStack = () => {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="HomeMain" component={HomeScreenWrapper} />
+      <Stack.Screen name="Settings" component={SettingsScreenWrapper} />
+    </Stack.Navigator>
+  );
+};
+
 function App() {
   // Ensure analytics is always enabled when app starts
   React.useEffect(() => {
@@ -84,9 +91,6 @@ function App() {
 }
 
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const { isAdMobReady, showBannerAd } = useAd();
-
   return (
     <View testID="app-root" style={{ flex: 1 }}>
       <NavigationContainer>
@@ -100,7 +104,7 @@ function AppContent() {
               paddingBottom: 0,
               paddingTop: 0,
             },
-            tabBarIcon: ({ color, size, focused }) => {
+            tabBarIcon: ({ color }) => {
               let iconName = '';
               if (route.name === 'Home') {
                 iconName = 'home';
@@ -110,9 +114,8 @@ function AppContent() {
                 iconName = 'info';
               } else if (route.name === 'Messages') {
                 iconName = 'message';
-              } else if (route.name === 'Settings') {
-                iconName = 'settings';
               }
+              // Settings icon removed since it's not shown in tab bar
               return (
                 <MaterialIcons
                   name={iconName as any}
@@ -128,46 +131,14 @@ function AppContent() {
             unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
           })}
         >
-          <Tab.Screen name="Home" component={HomeScreenWrapper} />
+          <Tab.Screen name="Home" component={HomeStack} />
           <Tab.Screen name="Games" component={GamesScreenWrapper} />
           <Tab.Screen name="Messages" component={MessagingScreenWrapper} />
           <Tab.Screen name="Info" component={StandingScreenWrapper} />
-          <Tab.Screen name="Settings" component={SettingsScreenWrapper} />
         </Tab.Navigator>
       </NavigationContainer>
-
-      {/* Banner Ad Below Tabs */}
-      {isAdMobReady && showBannerAd && (
-        <View style={styles.bannerAdContainer}>
-          <AdBanner
-            size={BannerAdSize.ADAPTIVE_BANNER}
-            style={styles.bannerAd}
-            onAdLoaded={() => console.log('✅ App banner ad loaded')}
-            onAdFailedToLoad={error =>
-              console.log('❌ App banner ad failed:', error)
-            }
-          />
-        </View>
-      )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  bannerAdContainer: {
-    backgroundColor: '#1a1a1a',
-    borderTopWidth: 1,
-    borderTopColor: '#2a2a2a',
-    borderBottomWidth: 1,
-    borderBottomColor: '#2a2a2a',
-    paddingVertical: 4, // Reduced padding
-    paddingHorizontal: 10,
-    transform: [{ scaleY: 0.8 }], // 20% smaller height
-  },
-  bannerAd: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 export default App;

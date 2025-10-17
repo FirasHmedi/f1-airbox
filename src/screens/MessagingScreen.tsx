@@ -28,6 +28,7 @@ import {
   View,
 } from 'react-native';
 import GoProButton from '../components/GoProButton';
+import ScreenBannerAd from '../components/ScreenBannerAd';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseMessagingService, {
   Message,
@@ -75,6 +76,8 @@ const MessagingScreen: React.FC = () => {
     string | null
   >(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [usernameInput, setUsernameInput] = useState('');
+  const [isUsernameSet, setIsUsernameSet] = useState(false);
 
   const flatListRef = useRef<FlatList>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
@@ -98,7 +101,19 @@ const MessagingScreen: React.FC = () => {
       setIsUserLoading(true);
       const user = await userService.initialize();
       setCurrentUser(user);
-      console.log('👤 User initialized:', user.name);
+      setUsernameInput(user.name); // Set current username in input
+
+      // Check if user has a custom username or random one
+      // If it's a random username (contains numbers at the end), show input
+      const hasRandomUsername = /\d+$/.test(user.name);
+      setIsUsernameSet(!hasRandomUsername);
+
+      console.log(
+        '👤 User initialized:',
+        user.name,
+        'Username set:',
+        !hasRandomUsername
+      );
     } catch (error) {
       console.error('Error initializing user:', error);
       Alert.alert(
@@ -109,6 +124,41 @@ const MessagingScreen: React.FC = () => {
       setIsUserLoading(false);
     }
   }, []);
+
+  // Username handling functions
+  const handleUsernameSet = async () => {
+    if (!usernameInput.trim() || !currentUser) return;
+
+    try {
+      const updatedUser = await userService.updateUserName(
+        usernameInput.trim()
+      );
+      setCurrentUser(updatedUser);
+      setIsUsernameSet(true);
+      setNewMessage(''); // Clear any message input
+      console.log('✅ Username set:', updatedUser.name);
+    } catch (error) {
+      console.error('❌ Failed to set username:', error);
+      Alert.alert('Error', 'Failed to set username. Please try again.');
+    }
+  };
+
+  const handleUseRandomUsername = async () => {
+    try {
+      const newUser = await userService.generateNewUser();
+      setCurrentUser(newUser);
+      setUsernameInput(newUser.name);
+      setIsUsernameSet(true);
+      setNewMessage(''); // Clear any message input
+      console.log('🎲 Random username used:', newUser.name);
+    } catch (error) {
+      console.error('❌ Failed to generate random username:', error);
+      Alert.alert(
+        'Error',
+        'Failed to generate random username. Please try again.'
+      );
+    }
+  };
 
   // Load initial messages (last 20 messages)
   const loadInitialMessages = useCallback(async () => {
@@ -291,7 +341,7 @@ const MessagingScreen: React.FC = () => {
   // Handle scroll to hide reactions and load more messages
   const handleScroll = useCallback(
     ({ nativeEvent }: any) => {
-      const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+      const { contentOffset } = nativeEvent;
       const isNearTop = contentOffset.y <= 100;
 
       // Hide reactions when scrolling
@@ -528,7 +578,7 @@ const MessagingScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Group Chat</Text>
+          <Text style={styles.headerTitle}>Chat</Text>
           <View style={styles.goProButtonContainer}>
             <GoProButton onPress={() => setShowPremiumModal(true)} />
           </View>
@@ -558,32 +608,71 @@ const MessagingScreen: React.FC = () => {
           windowSize={10}
         />
 
-        {/* Message Input */}
+        {/* Username Input or Message Input */}
         <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.textInput}
-            value={newMessage}
-            onChangeText={setNewMessage}
-            placeholder="Type your message..."
-            placeholderTextColor="#666"
-            multiline
-            maxLength={500}
-            editable={!isSending}
-          />
-          <TouchableOpacity
-            style={[
-              styles.sendButton,
-              (!newMessage.trim() || isSending) && styles.sendButtonDisabled,
-            ]}
-            onPress={sendMessage}
-            disabled={!newMessage.trim() || isSending}
-          >
-            {isSending ? (
-              <ActivityIndicator size="small" color="white" />
-            ) : (
-              <MaterialIcons name="send" size={20} color="white" />
-            )}
-          </TouchableOpacity>
+          {!isUsernameSet ? (
+            // Username Input
+            <>
+              <TextInput
+                style={styles.textInput}
+                value={usernameInput}
+                onChangeText={setUsernameInput}
+                placeholder="Choose your username..."
+                placeholderTextColor="#666"
+                maxLength={15}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <View style={styles.usernameButtons}>
+                <TouchableOpacity
+                  style={[styles.usernameButton, styles.randomButton]}
+                  onPress={handleUseRandomUsername}
+                >
+                  <Text style={styles.randomButtonText}>Random</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.usernameButton,
+                    styles.setButton,
+                    !usernameInput.trim() && styles.setButtonDisabled,
+                  ]}
+                  onPress={handleUsernameSet}
+                  disabled={!usernameInput.trim()}
+                >
+                  <Text style={styles.setButtonText}>Set</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : (
+            // Message Input
+            <>
+              <TextInput
+                style={styles.textInput}
+                value={newMessage}
+                onChangeText={setNewMessage}
+                placeholder="Type your message..."
+                placeholderTextColor="#666"
+                multiline
+                maxLength={500}
+                editable={!isSending}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.sendButton,
+                  (!newMessage.trim() || isSending) &&
+                    styles.sendButtonDisabled,
+                ]}
+                onPress={sendMessage}
+                disabled={!newMessage.trim() || isSending}
+              >
+                {isSending ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <MaterialIcons name="send" size={20} color="white" />
+                )}
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </KeyboardAvoidingView>
 
@@ -592,6 +681,9 @@ const MessagingScreen: React.FC = () => {
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
+
+      {/* Banner Ad */}
+      <ScreenBannerAd screenName="Messaging" />
     </SafeAreaView>
   );
 };
@@ -721,7 +813,7 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    padding: 16,
+    padding: 12,
     backgroundColor: '#111',
     borderTopWidth: 1,
     borderTopColor: '#333',
@@ -731,9 +823,9 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: '#333',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     color: 'white',
     fontSize: 16,
     maxHeight: 100,
@@ -741,9 +833,9 @@ const styles = StyleSheet.create({
   },
   sendButton: {
     backgroundColor: '#E10600',
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: 8,
     marginLeft: 12,
     minWidth: 60,
     alignItems: 'center',
@@ -759,6 +851,38 @@ const styles = StyleSheet.create({
   sendButtonIcon: {
     fontSize: 20,
     color: 'white',
+  },
+  // Username input styles
+  usernameButtons: {
+    flexDirection: 'row',
+    marginLeft: 12,
+    gap: 8,
+  },
+  usernameButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    minWidth: 60,
+    alignItems: 'center',
+  },
+  randomButton: {
+    backgroundColor: '#666',
+  },
+  setButton: {
+    backgroundColor: '#E10600',
+  },
+  setButtonDisabled: {
+    backgroundColor: '#666',
+  },
+  randomButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  setButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
   },
   reactionsContainer: {
     flexDirection: 'row',

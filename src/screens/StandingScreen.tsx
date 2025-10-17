@@ -12,6 +12,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import GoProButton from '../components/GoProButton';
+import ScreenBannerAd from '../components/ScreenBannerAd';
 import { logTabSwitch } from '../utils/analytics';
 
 import {
@@ -658,6 +659,9 @@ const StandingScreen = () => {
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
+
+      {/* Banner Ad */}
+      <ScreenBannerAd screenName="Info" />
     </SafeAreaView>
   );
 };

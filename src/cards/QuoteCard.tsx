@@ -38,18 +38,17 @@ const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'transparent',
+    backgroundColor: '#2980b9',
     borderRadius: 20,
-    padding: 20,
+    padding: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 5,
     overflow: 'hidden',
-    minHeight: 120,
   },
   text: {
     color: '#fff',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
     lineHeight: 28,
