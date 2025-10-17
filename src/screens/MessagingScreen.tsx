@@ -593,10 +593,8 @@ const MessagingScreen: React.FC = () => {
           contentContainerStyle={styles.messagesContent}
           onScroll={handleScroll}
           scrollEventThrottle={16}
-          ListFooterComponent={renderHeader}
-          ListHeaderComponent={renderFooter}
-          onEndReached={loadMoreMessages}
-          onEndReachedThreshold={0.1}
+          ListFooterComponent={renderFooter}
+          ListHeaderComponent={renderHeader}
           inverted={true}
           showsVerticalScrollIndicator={false}
           // Performance optimizations
