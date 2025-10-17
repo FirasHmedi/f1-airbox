@@ -394,49 +394,49 @@ export const getCircuitImage = (circuitShortName: string): any => {
 
 // HomeScreen Mock Data
 
-// Get Ferrari team data from data.json or use fallback
-const ferrariTeamData = dataJson.widgets?.teams?.find(
-  (team: any) => team.name === 'Ferrari' || team.name === 'Scuderia Ferrari'
+// Get Williams Racing team data from data.json or use fallback
+const williamsTeamData = dataJson.widgets?.teams?.find(
+  (team: any) => team.name === 'Williams'
 );
 
-export const MOCK_TEAM_DATA = ferrariTeamData
+export const MOCK_TEAM_DATA = williamsTeamData
   ? {
-      teamName: ferrariTeamData.name,
-      teamCar: ferrariTeamData.car_name || 'SF-25',
-      drivers: ferrariTeamData.teammates_names?.map((name: string) => ({
+      teamName: williamsTeamData.name,
+      teamCar: williamsTeamData.car_name || 'FW47',
+      drivers: williamsTeamData.teammates_names?.map((name: string) => ({
         name: name,
         code: name
           .split(' ')
           .map(n => n[0])
           .join(''),
       })) || [
-        { name: 'Charles Leclerc', code: 'LEC' },
-        { name: 'Lewis Hamilton', code: 'HAM' },
+        { name: 'Carlos Sainz', code: 'SAI' },
+        { name: 'Alexander Albon', code: 'ALB' },
       ],
-      position: ferrariTeamData.position?.toString().padStart(2, '0') || '03',
-      points: ferrariTeamData.points?.toString() || '286',
-      wins: ferrariTeamData.wins?.toString() || '0',
-      podiums: ferrariTeamData.podiums?.toString() || '5',
-      poles: ferrariTeamData.poles?.toString() || '1',
-      teamColor: ferrariTeamData.team_colour
-        ? `#${ferrariTeamData.team_colour}`
-        : 'red',
-      teamImageUrl: require('../assets/img/sf250.jpg'),
+      position: williamsTeamData.position?.toString().padStart(2, '0') || '05',
+      points: williamsTeamData.points?.toString() || '102',
+      wins: williamsTeamData.wins?.toString() || '0',
+      podiums: williamsTeamData.podiums?.toString() || '1',
+      poles: williamsTeamData.poles?.toString() || '0',
+      teamColor: williamsTeamData.team_colour
+        ? `#${williamsTeamData.team_colour}`
+        : '#1868DB',
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'),
     }
   : ({
-      teamName: 'Ferrari',
-      teamCar: 'SF-25',
+      teamName: 'Williams',
+      teamCar: 'FW47',
       drivers: [
-        { name: 'Charles Leclerc', code: 'LEC' },
-        { name: 'Lewis Hamilton', code: 'HAM' },
+        { name: 'Carlos Sainz', code: 'SAI' },
+        { name: 'Alexander Albon', code: 'ALB' },
       ],
-      position: '03',
-      points: '286',
+      position: '05',
+      points: '102',
       wins: '0',
-      podiums: '5',
-      poles: '1',
-      teamColor: 'red',
-      teamImageUrl: require('../assets/img/sf250.jpg'),
+      podiums: '1',
+      poles: '0',
+      teamColor: '#1868DB',
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'),
     } as const);
 
 // Get Charles Leclerc driver data from data.json or use fallback
@@ -460,16 +460,16 @@ export const MOCK_DRIVER_DATA = leclercDriverData
       driverImageUrl: require('../assets/img/alex-albon.jpg'),
     }
   : ({
-      DriverName: 'ALB',
-      DriverNumber: '23',
-      TeamName: 'Williams',
-      position: '03',
-      points: '286',
+      DriverName: 'Charles Leclerc',
+      DriverNumber: '16',
+      TeamName: 'Scuderia Ferrari',
+      position: '05',
+      points: '173',
       wins: '0',
       podiums: '5',
       poles: '1',
-      DriverColor: '#0066CA',
-      driverImageUrl: require('../assets/img/alex-albon.jpg'),
+      DriverColor: '#DC143C',
+      driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'),
     } as const);
 
 export const MOCK_LEGEND_DRIVER_DATA = {

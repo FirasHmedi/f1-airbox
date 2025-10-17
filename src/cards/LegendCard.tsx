@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 177, // 208 * 0.85 = 177 (reduced by 15%)
+    height: 150, // Match team card height
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#2a2a2a',
@@ -134,6 +134,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
+    overflow: 'hidden',
+    position: 'relative',
   },
   right: {
     width: '50%',
@@ -141,15 +143,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     height: '100%',
-    paddingRight: 30,
-    paddingBottom: 10,
-    paddingLeft: 10,
+    paddingRight: 20,
+    paddingBottom: 5,
+    paddingLeft: 8,
   },
   LegendImage: {
     width: '100%',
-    height: '100%',
+    height: 200,
     borderTopLeftRadius: 18,
     borderBottomLeftRadius: 18,
+    resizeMode: 'cover',
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   LegendFirstName: {
     color: '#FFFFFF',
@@ -158,9 +164,9 @@ const styles = StyleSheet.create({
   },
   LegendLastName: {
     color: '#FFFFFF',
-    fontSize: 20, // 25 * 0.8 = 20
+    fontSize: 18, // Reduced from 20 to match team card
     fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   Legends: {
     flexDirection: 'row',
@@ -175,18 +181,18 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: '60%',
-    marginBottom: 15,
+    width: '70%',
+    marginBottom: 8,
   },
   statContainer: {
     alignItems: 'flex-start',
-    marginEnd: 15,
+    marginEnd: 8,
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 24, // 30 * 0.8 = 24
+    fontSize: 20, // Reduced from 24 to match team card
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   statLabel: {
     color: '#FFFFFF',
@@ -195,18 +201,19 @@ const styles = StyleSheet.create({
   },
   achievementsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     width: '100%',
   },
   achievementContainer: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
+    marginRight: 20,
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 16, // 20 * 0.8 = 16
+    fontSize: 16, // Already matches team card
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   achievementLabel: {
     color: '#FFFFFF',

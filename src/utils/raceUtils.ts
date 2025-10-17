@@ -160,7 +160,7 @@ export const transformWidgetsDriverData = (
     }
   }
 
-  // Fallback to Ferrari drivers (Charles Leclerc and Lewis Hamilton)
+  // Fallback to Charles Leclerc (Ferrari driver)
   const ferrariDrivers =
     teamLookup.Ferrari || teamLookup['Scuderia Ferrari'] || [];
 
@@ -178,8 +178,8 @@ export const transformWidgetsDriverData = (
       poles: firstDriver.poles?.toString() || '0',
       DriverColor: firstDriver.team_colour
         ? `#${firstDriver.team_colour}`
-        : '#ED1131',
-      driverImageUrl: require('../assets/img/alex-albon.jpg'), // Default image
+        : '#DC143C',
+      driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'), // Charles Leclerc image
     };
   }
 
@@ -194,8 +194,8 @@ export const transformWidgetsDriverData = (
     wins: leclerc.wins?.toString() || '0',
     podiums: leclerc.podiums?.toString() || '0',
     poles: leclerc.poles?.toString() || '0',
-    DriverColor: leclerc.team_colour ? `#${leclerc.team_colour}` : '#ED1131',
-    driverImageUrl: require('../assets/img/alex-albon.jpg'), // Default image
+    DriverColor: leclerc.team_colour ? `#${leclerc.team_colour}` : '#DC143C',
+    driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'), // Charles Leclerc image
   };
 };
 
@@ -252,23 +252,23 @@ export const transformWidgetsTeamData = (
     targetTeam = teamLookup[selectedTeam.name];
   }
 
-  // Fallback to Ferrari team if no selection or team not found
+  // Fallback to Williams team if no selection or team not found
   if (!targetTeam) {
-    targetTeam = teamLookup.Ferrari || teamLookup['Scuderia Ferrari'];
+    targetTeam = teamLookup.Williams || teamLookup['Williams Racing'];
   }
 
   if (!targetTeam) {
-    // Fallback to first team if Ferrari not found
+    // Fallback to first team if Williams not found
     const firstTeam = teams[0];
     return {
       teamName: firstTeam.name,
-      teamCar: firstTeam.car_name || 'SF-25', // Use car name from data
+      teamCar: firstTeam.car_name || 'FW47', // Use car name from data
       drivers: firstTeam.teammates_names?.map((name: string) => ({
         name: name,
         code: getDriverCode(name, driverLookup), // Use driver lookup for O(1) access
       })) || [
-        { name: 'Charles Leclerc', code: 'LEC' },
-        { name: 'Lewis Hamilton', code: 'HAM' },
+        { name: 'Carlos Sainz', code: 'SAI' },
+        { name: 'Alexander Albon', code: 'ALB' },
       ],
       position: firstTeam.position.toString().padStart(2, '0'),
       points: firstTeam.points.toString(),
@@ -277,20 +277,20 @@ export const transformWidgetsTeamData = (
       poles: firstTeam.poles?.toString() || '0',
       teamColor: firstTeam.team_colour
         ? `#${firstTeam.team_colour}`
-        : '#ED1131',
-      teamImageUrl: require('../assets/img/ferrari.jpg'), // Ferrari image
+        : '#1868DB',
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'), // Williams image
     };
   }
 
   return {
     teamName: targetTeam.name,
-    teamCar: targetTeam.car_name || 'SF-25', // Use car name from data
+    teamCar: targetTeam.car_name || 'FW47', // Use car name from data
     drivers: targetTeam.teammates_names?.map((name: string) => ({
       name: name,
       code: getDriverCode(name, driverLookup), // Use driver lookup for O(1) access
     })) || [
-      { name: 'Charles Leclerc', code: 'LEC' },
-      { name: 'Lewis Hamilton', code: 'HAM' },
+      { name: 'Carlos Sainz', code: 'SAI' },
+      { name: 'Alexander Albon', code: 'ALB' },
     ],
     position: targetTeam.position.toString().padStart(2, '0'),
     points: targetTeam.points.toString(),
@@ -299,7 +299,7 @@ export const transformWidgetsTeamData = (
     poles: targetTeam.poles?.toString() || '0',
     teamColor: targetTeam.team_colour
       ? `#${targetTeam.team_colour}`
-      : '#ED1131',
-    teamImageUrl: require('../assets/img/ferrari.jpg'), // Ferrari image
+      : '#1868DB',
+    teamImageUrl: require('../assets/imgWidgets/teams/williams.png'), // Williams image
   };
 };

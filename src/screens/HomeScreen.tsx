@@ -71,10 +71,7 @@ const HomeScreen = () => {
   const [driverData, setDriverData] = useState<any>(MOCK_DRIVER_DATA);
   const [driver2Data, setDriver2Data] = useState<any>(null); // Second driver data (optional)
   const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
-  const [, setRaceDataLoading] = useState(false);
   const [, setRaceDataError] = useState<string | null>(null);
-  const [driverDataLoading, setDriverDataLoading] = useState(false);
-  const [teamDataLoading, setTeamDataLoading] = useState(false);
   const [showInstructionsModal, setShowInstructionsModal] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
@@ -159,9 +156,6 @@ const HomeScreen = () => {
 
   const loadRaceData = useCallback(async () => {
     try {
-      setRaceDataLoading(true);
-      setDriverDataLoading(true);
-      setTeamDataLoading(true);
       setRaceDataError(null);
 
       const [scheduleData, driversData, teamsData] = await Promise.all([
@@ -177,6 +171,7 @@ const HomeScreen = () => {
         setCountdownData(countdown);
       }
 
+      // Only update driver data if we have valid data and user selections have changed
       if (driversData && driversData.length > 0) {
         console.log('🏎️ Drivers data received:', driversData.length, 'drivers');
         const transformedDriverData = transformWidgetsDriverData(
@@ -199,12 +194,9 @@ const HomeScreen = () => {
         } else {
           setDriver2Data(null);
         }
-        setDriverDataLoading(false);
-      } else {
-        console.log('⚠️ No drivers data received, keeping mock data');
-        setDriverDataLoading(false);
       }
 
+      // Only update team data if we have valid data and user selections have changed
       if (teamsData && teamsData.length > 0) {
         console.log('🏎️ Teams data received:', teamsData.length, 'teams');
         const transformedTeamData = transformWidgetsTeamData(
@@ -214,19 +206,11 @@ const HomeScreen = () => {
         );
         console.log('🏎️ Transformed team data:', transformedTeamData);
         setTeamData(transformedTeamData);
-        setTeamDataLoading(false);
-      } else {
-        console.log('⚠️ No teams data received, keeping mock data');
-        setTeamDataLoading(false);
       }
     } catch (fetchError) {
       console.error('Failed to fetch race data:', fetchError);
       setRaceDataError('Failed to load race data');
-      setDriverDataLoading(false);
-      setTeamDataLoading(false);
       // Keep using mock data as fallback
-    } finally {
-      setRaceDataLoading(false);
     }
   }, [userSelections]);
 
@@ -311,6 +295,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -345,6 +330,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -360,6 +346,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -389,6 +376,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -396,16 +384,15 @@ const HomeScreen = () => {
           ]}
         >
           <View style={styles.cardSpacing}>
-            <TeamCard teamData={teamData} isLoading={teamDataLoading} />
+            <TeamCard teamData={teamData} />
           </View>
-          <View style={styles.cardSpacing}>
-            <DriverCard driverData={driverData} isLoading={driverDataLoading} />
+          <View style={driver2Data ? styles.cardSpacing : {}}>
+            <DriverCard driverData={driverData} />
           </View>
           {driver2Data && (
-            <View style={styles.cardSpacing}>
+            <View>
               <DriverCard
                 driverData={driver2Data}
-                isLoading={driverDataLoading}
                 onPremiumRequired={handlePremiumRequired}
               />
             </View>
@@ -416,6 +403,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -428,7 +416,7 @@ const HomeScreen = () => {
               onPremiumRequired={handlePremiumRequired}
             />
           </View>
-          <View style={styles.cardSpacing}>
+          <View>
             <LegendTeamCard
               legendTeam={MOCK_LEGEND_TEAM_DATA}
               onPremiumRequired={handlePremiumRequired}
@@ -440,13 +428,14 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
             },
           ]}
         >
-          <View style={styles.cardSpacing}>
+          <View>
             <QuoteCard quoteData={quotes} />
           </View>
         </Animated.View>
@@ -455,13 +444,14 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
             },
           ]}
         >
-          <View style={styles.cardSpacing}>
+          <View>
             <NewsCard newsData={news} />
           </View>
         </Animated.View>
@@ -470,13 +460,14 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
             },
           ]}
         >
-          <View style={styles.cardSpacing}>
+          <View>
             <ImageCard imageData={MOCK_IMAGE_DATA} />
           </View>
         </Animated.View>
@@ -485,6 +476,7 @@ const HomeScreen = () => {
         <Animated.View
           style={[
             styles.section,
+            styles.sectionSpacing,
             {
               opacity: fadeAnim,
               transform: [{ translateX: slideAnim }],
@@ -635,8 +627,8 @@ const styles = StyleSheet.create({
   },
   welcomeText: {
     color: '#CCCCCC',
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 18,
+    fontWeight: 'bold',
     textAlign: 'center',
     lineHeight: 24,
   },
@@ -660,8 +652,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    marginBottom: 12,
     paddingHorizontal: 15,
+  },
+  sectionSpacing: {
+    marginBottom: 25,
   },
   sectionLine: {
     flex: 1,
@@ -693,7 +687,6 @@ const styles = StyleSheet.create({
   raceCardsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 25,
   },
   raceCardWrapper: {
     width: '48%',
