@@ -66,9 +66,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
       .toLocaleDateString('en-US', { weekday: 'short' })
       .toUpperCase(),
     title: practice.session,
-    time: `${formatTime(practice.date_start)} - ${formatTime(
-      practice.date_end
-    )}`,
+    time: formatTime(practice.date_start),
   }));
 
   // Add qualifying session
@@ -79,9 +77,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
         .toLocaleDateString('en-US', { weekday: 'short' })
         .toUpperCase(),
       title: 'Qualifying',
-      time: `${formatTime(apiData.quali_time.date_start)} - ${formatTime(
-        apiData.quali_time.date_end
-      )}`,
+      time: formatTime(apiData.quali_time.date_start),
     });
   }
 
@@ -93,9 +89,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
         .toLocaleDateString('en-US', { weekday: 'short' })
         .toUpperCase(),
       title: 'Sprint',
-      time: `${formatTime(apiData.sprint_time.date_start)} - ${formatTime(
-        apiData.sprint_time.date_end
-      )}`,
+      time: formatTime(apiData.sprint_time.date_start),
     });
   }
 

@@ -195,23 +195,23 @@ const styles = StyleSheet.create({
   },
   achievementsRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     width: '100%',
+    marginTop: 8,
   },
   achievementContainer: {
     alignItems: 'flex-start',
-    justifyContent: 'center',
-    marginRight: 20,
+    flex: 1,
   },
   achievementValue: {
     color: '#FFFFFF',
-    fontSize: 16, // Reduced from 20
+    fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 1,
   },
   achievementLabel: {
     color: '#FFFFFF',
-    fontSize: 10, // 12 * 0.8 = 9.6, rounded to 10
+    fontSize: 9,
     fontWeight: '500',
   },
   loadingCard: {
