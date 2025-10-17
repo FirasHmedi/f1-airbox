@@ -12,6 +12,7 @@ export interface User {
   name: string;
   createdAt: string;
   avatar?: string;
+  hasSetUsername?: boolean; // Track if user has explicitly set their username
 }
 
 // Storage key for user data
@@ -284,6 +285,7 @@ class UserService {
     try {
       console.log('🔄 Generating new random user...');
       const newUser = createRandomUser();
+      newUser.hasSetUsername = true; // Mark that user has explicitly chosen this username
       await saveUserToStorage(newUser);
       this.currentUser = newUser;
       return newUser;
@@ -305,6 +307,7 @@ class UserService {
       const updatedUser: User = {
         ...this.currentUser,
         name: newName.trim(),
+        hasSetUsername: true, // Mark that user has explicitly set their username
       };
 
       await saveUserToStorage(updatedUser);
