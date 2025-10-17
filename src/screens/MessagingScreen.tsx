@@ -577,7 +577,7 @@ const MessagingScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Chat</Text>
+          <Text style={styles.headerTitle}>Group Chat</Text>
           <View style={styles.goProButtonContainer}>
             <GoProButton onPress={() => setShowPremiumModal(true)} />
           </View>
