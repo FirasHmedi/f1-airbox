@@ -10,7 +10,9 @@ import { getDatabase } from 'firebase/database';
 const firebaseConfig = {
   apiKey: 'AIzaSyCqxmDiLQeh9UJSX2c7E9OmpLz_9uOGFS8',
   authDomain: 'widgis.firebaseapp.com',
-  databaseURL: 'https://widgis-default-rtdb.europe-west1.firebasedatabase.app/',
+  databaseURL: __DEV__
+    ? 'https://widgis-test.europe-west1.firebasedatabase.app/' // Test database for development
+    : 'https://widgis-default-rtdb.europe-west1.firebasedatabase.app/', // Production database
   projectId: 'widgis',
   storageBucket: 'widgis.firebasestorage.app',
   messagingSenderId: '924390121565',
@@ -19,6 +21,14 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
+// Log which database is being used in development
+if (__DEV__) {
+  console.log(
+    '🔧 Development mode: Using test database at',
+    firebaseConfig.databaseURL
+  );
+}
 
 // Initialize Realtime Database and get a reference to the service
 export const database = getDatabase(app);
