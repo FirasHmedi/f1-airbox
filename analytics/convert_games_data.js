@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 const fs = require('fs');
+const { initializeApp } = require('firebase/app');
+const { getDatabase, ref, get } = require('firebase/database');
 
 // Array of random names for new user IDs (all unique)
 const randomNames = [
@@ -483,6 +485,50 @@ const userPlayCountsMap = new Map();
 // Variable to track current game type during processing
 let currentGameType = null;
 
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: 'AIzaSyCqxmDiLQeh9UJSX2c7E9OmpLz_9uOGFS8',
+  authDomain: 'widgis.firebaseapp.com',
+  databaseURL: 'https://widgis-default-rtdb.europe-west1.firebasedatabase.app/',
+  projectId: 'widgis',
+  storageBucket: 'widgis.firebasestorage.app',
+  messagingSenderId: '924390121565',
+  appId: '1:924390121565:android:173522519dd732e36eadb4',
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+// Function to load games data from Firebase
+async function loadGamesFromFirebase() {
+  try {
+    console.log('Loading games data from Firebase Realtime Database...');
+    const gamesRef = ref(database, 'games');
+
+    // Add timeout to prevent hanging
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(
+        () => reject(new Error('Firebase request timeout after 30 seconds')),
+        30000
+      );
+    });
+
+    const snapshotPromise = get(gamesRef);
+    const snapshot = await Promise.race([snapshotPromise, timeoutPromise]);
+
+    if (snapshot.exists()) {
+      console.log('Games data loaded successfully from Firebase');
+      return snapshot.val();
+    } else {
+      throw new Error('No games data found in Firebase');
+    }
+  } catch (error) {
+    console.error('Error loading data from Firebase:', error.message);
+    throw error;
+  }
+}
+
 // Load known mappings directly
 function loadExistingMappings() {
   // Known mappings from previous conversions
@@ -494,7 +540,7 @@ function loadExistingMappings() {
     rfUTZKxV: 'Frankie',
     sGLOZfmc: 'Gray',
     IJVqQNbx: 'Aziz',
-    '9U5urGyV': 'Jamie',
+    '9U5urGyV': 'F-emulator',
     F4zzYg9M: 'Uma',
     iE4PSzqp: 'Ellis',
     GHXGOUMG: 'Minnie',
@@ -621,10 +667,7 @@ function processGameData(data, gameType = null) {
   return data;
 }
 
-function main() {
-  const inputFile =
-    '/Users/firashmedi/f1-widgi/analytics/widgis-default-rtdb-games-export.json';
-
+async function main() {
   // Generate date suffix for filename (day, hour, minute)
   const now = new Date();
   const day = String(now.getDate()).padStart(2, '0');
@@ -637,11 +680,8 @@ function main() {
     // Load existing mappings first
     loadExistingMappings();
 
-    // Read the JSON file
-    const rawData = fs.readFileSync(inputFile, 'utf8');
-    const gameData = JSON.parse(rawData);
-
-    console.log('Original data loaded successfully');
+    // Load games data from Firebase
+    const gameData = await loadGamesFromFirebase();
 
     // Process the data to convert timestamps and user IDs
     const convertedData = {};
@@ -666,7 +706,7 @@ function main() {
       }
     }
 
-    // Add global user summary
+    // Add global user summary after processing all games
     const allUserNames = Array.from(idToNameMap.values());
 
     // Create userLatestDates sorted by date (most recent first) with play counts
@@ -697,22 +737,38 @@ function main() {
       };
     }
 
-    convertedData.globalUserSummary = {
-      totalUniqueUsers: allUserNames.length,
-      allUsers: allUserNames.sort(),
-      userLatestDates: userLatestDates,
+    // Calculate total plays for each game
+    const gameTotals = {};
+    for (const [gameType, gameData] of Object.entries(convertedData)) {
+      if (gameData.totalPlays !== undefined) {
+        gameTotals[gameType] = gameData.totalPlays;
+      }
+    }
+
+    // Create new object with summary first
+    const finalData = {
+      summary: {
+        totalUniqueUsers: allUserNames.length,
+        allUsers: allUserNames.sort(),
+        userLatestDates: userLatestDates,
+        gameTotals: gameTotals,
+      },
     };
+
+    // Add all game data after globalUserSummary
+    for (const [key, value] of Object.entries(convertedData)) {
+      finalData[key] = value;
+    }
+
+    // Replace convertedData with finalData
+    Object.assign(convertedData, finalData);
 
     console.log(
       'Timestamps removed, dates converted to readable format, and user IDs converted to names'
     );
 
     // Write to a new file
-    fs.writeFileSync(
-      outputFile,
-      JSON.stringify(convertedData, null, 2),
-      'utf8'
-    );
+    fs.writeFileSync(outputFile, JSON.stringify(finalData, null, 2), 'utf8');
 
     console.log(`Converted data saved to ${outputFile}`);
 
@@ -722,10 +778,14 @@ function main() {
       console.log(`${id} -> ${name}`);
     }
 
-    // Show global user summary
-    console.log('\nGlobal User Summary:');
+    // Show summary
+    console.log('\nSummary:');
     console.log(`Total unique users: ${allUserNames.length}`);
     console.log(`All users: ${allUserNames.sort().join(', ')}`);
+    console.log('\nGame Totals:');
+    for (const [gameType, totalPlays] of Object.entries(gameTotals)) {
+      console.log(`${gameType}: ${totalPlays} total plays`);
+    }
     console.log('\nUser Play Dates and Play Counts:');
     for (const userName of allUserNames.sort()) {
       const latestDate = userLatestDateMap.get(userName) || 'No data';
@@ -766,17 +826,52 @@ function main() {
     console.log(`Year: ${sampleDateObj.getFullYear()}`);
     console.log(`Month: ${sampleDateObj.getMonth() + 1}`);
     console.log(`Day: ${sampleDateObj.getDate()}`);
+
+    console.log('\nConversion completed successfully!');
+    process.exit(0);
   } catch (error) {
     if (error.code === 'ENOENT') {
-      console.error(`Error: File ${inputFile} not found`);
+      console.error(`Error: File not found - ${error.message}`);
     } else if (error instanceof SyntaxError) {
       console.error(`Error: Invalid JSON format - ${error.message}`);
+    } else if (error.code === 'auth/network-request-failed') {
+      console.error(
+        `Error: Firebase network request failed - ${error.message}`
+      );
+    } else if (error.code === 'auth/permission-denied') {
+      console.error(`Error: Firebase permission denied - ${error.message}`);
     } else {
       console.error(`Error: ${error.message}`);
     }
+    process.exit(1);
   }
 }
 
 if (require.main === module) {
-  main();
+  // Handle process termination gracefully
+  process.on('SIGINT', () => {
+    console.log('\nScript interrupted by user');
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', () => {
+    console.log('\nScript terminated');
+    process.exit(0);
+  });
+
+  // Handle uncaught exceptions
+  process.on('uncaughtException', error => {
+    console.error('Uncaught Exception:', error.message);
+    process.exit(1);
+  });
+
+  process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+    process.exit(1);
+  });
+
+  main().catch(error => {
+    console.error('Script failed:', error.message);
+    process.exit(1);
+  });
 }
