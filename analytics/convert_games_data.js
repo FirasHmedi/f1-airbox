@@ -474,6 +474,9 @@ const idToNameMap = new Map();
 // Map to store user's latest play date
 const userLatestDateMap = new Map();
 
+// Map to store user's initial play date
+const userInitialDateMap = new Map();
+
 // Map to store user's total play counts per game
 const userPlayCountsMap = new Map();
 
@@ -573,12 +576,20 @@ function processGameData(data, gameType = null) {
               const userCounts = userPlayCountsMap.get(userName);
               userCounts[gameType] = playCount;
 
-              // Track latest play date
+              // Track latest and initial play dates
               for (const entry of processedUserData) {
                 if (entry.date) {
                   const currentLatest = userLatestDateMap.get(userName);
+                  const currentInitial = userInitialDateMap.get(userName);
+
+                  // Update latest date
                   if (!currentLatest || entry.date > currentLatest) {
                     userLatestDateMap.set(userName, entry.date);
+                  }
+
+                  // Update initial date (earliest date)
+                  if (!currentInitial || entry.date < currentInitial) {
+                    userInitialDateMap.set(userName, entry.date);
                   }
                 }
               }
@@ -654,7 +665,8 @@ function main() {
     const sortedUsersByDate = allUserNames
       .map(userName => ({
         name: userName,
-        date: userLatestDateMap.get(userName) || 'No data',
+        latestDate: userLatestDateMap.get(userName) || 'No data',
+        initialDate: userInitialDateMap.get(userName) || 'No data',
         playCounts: userPlayCountsMap.get(userName) || {},
         totalPlays: Object.values(userPlayCountsMap.get(userName) || {}).reduce(
           (sum, count) => sum + count,
@@ -662,15 +674,16 @@ function main() {
         ),
       }))
       .sort((a, b) => {
-        if (a.date === 'No data') return 1;
-        if (b.date === 'No data') return -1;
-        return b.date.localeCompare(a.date); // Most recent first
+        if (a.latestDate === 'No data') return 1;
+        if (b.latestDate === 'No data') return -1;
+        return b.latestDate.localeCompare(a.latestDate); // Most recent first
       });
 
     const userLatestDates = {};
     for (const user of sortedUsersByDate) {
       userLatestDates[user.name] = {
-        latestDate: user.date,
+        latestDate: user.latestDate,
+        initialDate: user.initialDate,
         playCounts: user.playCounts,
         totalPlays: user.totalPlays,
       };
@@ -705,15 +718,18 @@ function main() {
     console.log('\nGlobal User Summary:');
     console.log(`Total unique users: ${allUserNames.length}`);
     console.log(`All users: ${allUserNames.sort().join(', ')}`);
-    console.log('\nUser Latest Play Dates and Play Counts:');
+    console.log('\nUser Play Dates and Play Counts:');
     for (const userName of allUserNames.sort()) {
       const latestDate = userLatestDateMap.get(userName) || 'No data';
+      const initialDate = userInitialDateMap.get(userName) || 'No data';
       const playCounts = userPlayCountsMap.get(userName) || {};
       const totalPlays = Object.values(playCounts).reduce(
         (sum, count) => sum + count,
         0
       );
-      console.log(`${userName}: ${latestDate} (Total: ${totalPlays} plays)`);
+      console.log(
+        `${userName}: Latest: ${latestDate}, Initial: ${initialDate} (Total: ${totalPlays} plays)`
+      );
       for (const [gameType, count] of Object.entries(playCounts)) {
         console.log(`  ${gameType}: ${count} plays`);
       }
