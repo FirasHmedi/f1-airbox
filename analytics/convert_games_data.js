@@ -552,6 +552,10 @@ function loadExistingMappings() {
     tKvRqaPr: 'Lindsay',
     A6XxxaC4: 'Martha',
     lNodpOzA: 'Autumn',
+    gDrDkTXP: 'Susan',
+    j7pqsXp7: 'Indigo',
+    x3XNgK4S: 'Lois',
+    U0DmWNJn: 'Margaret',
   };
 
   // Load the known mappings
@@ -564,20 +568,29 @@ function loadExistingMappings() {
 
 function generateRandomName(id) {
   if (!idToNameMap.has(id)) {
-    // Generate a random name for this ID
-    const randomIndex = Math.floor(Math.random() * randomNames.length);
-    const baseName = randomNames[randomIndex];
+    // Get all existing names (both from knownMappings and already generated)
+    const existingNames = new Set(Array.from(idToNameMap.values()));
 
-    // Add a number suffix if we've used this name before
-    let name = baseName;
-    let counter = 1;
-    while (Array.from(idToNameMap.values()).includes(name)) {
-      name = `${baseName}${counter}`;
-      counter++;
-    }
+    // Find a name that doesn't exist in knownMappings or already generated
+    let name;
+    let attempts = 0;
+    do {
+      const randomIndex = Math.floor(Math.random() * randomNames.length);
+      const baseName = randomNames[randomIndex];
+
+      // Add a number suffix if we've used this name before
+      name = baseName;
+      let counter = 1;
+      while (existingNames.has(name)) {
+        name = `${baseName}${counter}`;
+        counter++;
+      }
+      attempts++;
+    } while (existingNames.has(name) && attempts < 100);
 
     idToNameMap.set(id, name);
     console.log(`Generated new name for ID ${id}: ${name}`);
+    console.log(`Add this mapping to knownMappings: ${id}: '${name}',`);
   }
   return idToNameMap.get(id);
 }
