@@ -668,13 +668,13 @@ function processGameData(data, gameType = null) {
 }
 
 async function main() {
-  // Generate date suffix for filename (day, hour, minute)
+  // Generate date and time for filename
   const now = new Date();
   const day = String(now.getDate()).padStart(2, '0');
   const hour = String(now.getHours()).padStart(2, '0');
   const minute = String(now.getMinutes()).padStart(2, '0');
-  const dateString = `${day}-${hour}-${minute}`;
-  const outputFile = `/Users/firashmedi/f1-widgi/analytics/widgis-default-rtdb-games-export-converted-${dateString}.json`;
+  const dateTimeString = `${day}-${hour}-${minute}`;
+  const outputFile = `/Users/firashmedi/f1-widgi/analytics/game-data-${dateTimeString}.json`;
 
   try {
     // Load existing mappings first
