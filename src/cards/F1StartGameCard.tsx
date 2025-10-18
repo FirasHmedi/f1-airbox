@@ -33,6 +33,7 @@ const F1StartGameCard: React.FC = () => {
   const startTimeRef = useRef<number>(0);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lightsOutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const resetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Animated values for lights
   const lightAnimations = useRef([
@@ -52,6 +53,16 @@ const F1StartGameCard: React.FC = () => {
   useEffect(() => {
     loadPersonalBest();
     loadGlobalBest();
+  }, []);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (resetTimeoutRef.current) {
+        clearTimeout(resetTimeoutRef.current);
+        resetTimeoutRef.current = null;
+      }
+    };
   }, []);
 
   const loadPersonalBest = async () => {
@@ -122,6 +133,12 @@ const F1StartGameCard: React.FC = () => {
   };
 
   const startCountdown = useCallback(() => {
+    // Clear any existing reset timeout
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
+    }
+
     setGameState('countdown');
     resetLights();
 
@@ -160,6 +177,7 @@ const F1StartGameCard: React.FC = () => {
   const handlePress = useCallback(() => {
     switch (gameState) {
       case 'idle':
+      case 'result':
         startCountdown();
         break;
 
@@ -191,15 +209,20 @@ const F1StartGameCard: React.FC = () => {
         // Save attempt to Firebase
         saveReactionAttempt(reaction);
 
-        // Reset after 3 seconds
-        setTimeout(() => {
+        // Clear any existing reset timeout
+        if (resetTimeoutRef.current) {
+          clearTimeout(resetTimeoutRef.current);
+        }
+
+        // Reset after 5 seconds
+        resetTimeoutRef.current = setTimeout(() => {
           setGameState('idle');
           setReactionTime(null);
-        }, 3000);
+          resetTimeoutRef.current = null;
+        }, 5000);
         break;
 
       case 'too_early':
-      case 'result':
         // Do nothing, wait for auto-reset
         break;
     }
@@ -291,28 +314,50 @@ const F1StartGameCard: React.FC = () => {
       style={styles.cardContainer}
     >
       <View style={styles.card}>
-        {/* Title */}
-        <View style={styles.header}>
-          <Text style={styles.title}>🏁 F1 START REACTION</Text>
-        </View>
-
         {/* Lights */}
         {renderLights()}
 
         {/* Main Display */}
         <View style={styles.mainDisplay}>
-          <Text
-            style={[
-              styles.displayText,
-              gameState === 'go' && styles.goText,
-              gameState === 'too_early' && styles.errorText,
-              gameState === 'result' && styles.resultText,
-            ]}
-          >
-            {getDisplayText()}
-          </Text>
-          {gameState === 'result' && (
-            <Text style={styles.subText}>{getSubText()}</Text>
+          {gameState === 'idle' ? (
+            <View style={styles.idleContainer}>
+              <Text style={styles.idleTitle}>React to the Lights</Text>
+              <Text style={styles.idleDescription}>
+                Click as fast as you can when the lights go out!
+              </Text>
+              <TouchableOpacity
+                style={styles.idleStartButton}
+                onPress={startCountdown}
+              >
+                <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                <Text style={styles.idleStartButtonIcon}>▶</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <Text
+                style={[
+                  styles.displayText,
+                  gameState === 'go' && styles.goText,
+                  gameState === 'too_early' && styles.errorText,
+                  gameState === 'result' && styles.resultText,
+                ]}
+              >
+                {getDisplayText()}
+              </Text>
+              {gameState === 'result' && (
+                <>
+                  <Text style={styles.subText}>{getSubText()}</Text>
+                  <TouchableOpacity
+                    style={styles.restartButton}
+                    onPress={startCountdown}
+                  >
+                    <Text style={styles.restartButtonText}>START AGAIN</Text>
+                    <Text style={styles.restartButtonIcon}>🔄</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </>
           )}
         </View>
 
@@ -353,7 +398,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     borderRadius: 16,
     padding: 20,
-    minHeight: 240,
+    minHeight: 340,
     borderWidth: 2,
     borderColor: '#FF1801',
   },
@@ -390,7 +435,7 @@ const styles = StyleSheet.create({
   mainDisplay: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 80,
+    minHeight: 100,
     marginBottom: 20,
   },
   displayText: {
@@ -418,7 +463,90 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
+    marginBottom: 15,
     textAlign: 'center',
+  },
+  restartButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FF1801',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    width: '100%',
+    gap: 8,
+    shadowColor: '#FF1801',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  restartButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  restartButtonIcon: {
+    color: '#FFFFFF',
+    fontSize: 16,
+  },
+  // Idle State Styles
+  idleContainer: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
+  idleTitle: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 12,
+    letterSpacing: 0.5,
+  },
+  idleDescription: {
+    color: '#CCCCCC',
+    fontSize: 13,
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 18,
+    paddingHorizontal: 10,
+  },
+  idleStartButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FF1801',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 30,
+    width: '100%',
+    gap: 10,
+    shadowColor: '#FF1801',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  idleStartButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  idleStartButtonIcon: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   statsContainer: {
     flexDirection: 'row',

@@ -483,8 +483,17 @@ const F1QuizCard: React.FC = () => {
   const [quizQuestions, setQuizQuestions] = useState(getRandomQuestions());
   const [timeLeft, setTimeLeft] = useState(120); // 120 seconds = 2 minutes
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   const startQuiz = useCallback(() => {
+    // Clear any existing reset timeout
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
+    }
+
     const newQuestions = getRandomQuestions();
     setQuizQuestions(newQuestions);
     setGameState('playing');
@@ -501,9 +510,15 @@ const F1QuizCard: React.FC = () => {
     // Save quiz attempt to Firebase
     saveQuizAttempt(score, quizQuestions.length);
 
+    // Clear any existing reset timeout
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
+    }
+
     // Reset after 10 seconds (optional auto-reset, user can also click restart button)
-    setTimeout(() => {
+    resetTimeoutRef.current = setTimeout(() => {
       setGameState('idle');
+      resetTimeoutRef.current = null;
     }, 10000);
   }, [score, quizQuestions.length]);
 
@@ -581,6 +596,16 @@ const F1QuizCard: React.FC = () => {
     }
   }, [timeLeft, gameState, endQuiz]);
 
+  // Cleanup reset timeout on unmount
+  React.useEffect(() => {
+    return () => {
+      if (resetTimeoutRef.current) {
+        clearTimeout(resetTimeoutRef.current);
+        resetTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
@@ -644,9 +669,6 @@ const F1QuizCard: React.FC = () => {
           {gameState === 'idle' ? (
             // Enhanced Idle State
             <View style={styles.idleContainer}>
-              <View style={styles.idleIconContainer}>
-                <Text style={styles.idleIconLarge}>🏎️</Text>
-              </View>
               <Text style={styles.idleTitle}>Test Your F1 Knowledge</Text>
               <Text style={styles.idleDescription}>
                 Answer 10 questions about Formula 1 racing and prove you're a
@@ -744,7 +766,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     borderRadius: 16,
     padding: 20,
-    minHeight: 360,
+    minHeight: 340,
     borderWidth: 2,
     borderColor: '#00FF00',
   },
@@ -847,6 +869,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 30,
+    width: '100%',
     gap: 10,
     shadowColor: '#00FF00',
     shadowOffset: {
@@ -858,12 +881,13 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   restartButtonText: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
   restartButtonIcon: {
+    color: '#FFFFFF',
     fontSize: 18,
   },
   // Idle State Styles
@@ -873,34 +897,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
   },
-  idleIconContainer: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 50,
-    width: 100,
-    height: 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-    borderWidth: 3,
-    borderColor: '#00FF00',
-    shadowColor: '#00FF00',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  idleIconLarge: {
-    fontSize: 50,
-  },
   idleTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 15,
     letterSpacing: 0.5,
   },
   idleDescription: {
@@ -967,13 +969,13 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   idleStartButtonText: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
   idleStartButtonIcon: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
