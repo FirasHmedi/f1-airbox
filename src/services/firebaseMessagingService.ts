@@ -22,6 +22,7 @@ export interface Message {
   userId: string;
   userName: string;
   messageText: string;
+  text: string; // Alias for messageText for compatibility
   timestamp: number;
   createdAt: string;
   reactions?: { [emoji: string]: Reaction[] };
@@ -38,6 +39,7 @@ export interface MessagePagination {
 class FirebaseMessagingService {
   private messagesRef = ref(database, 'messages');
   private reactionsRef = ref(database, 'reactions');
+  private usersRef = ref(database, 'users');
   private listeners: { [key: string]: any } = {};
 
   /**
@@ -49,6 +51,9 @@ class FirebaseMessagingService {
     messageText: string
   ): Promise<Message> {
     try {
+      // Create or update user in users collection
+      await this.createOrUpdateUser(userId, userName);
+
       const newMessageRef = push(this.messagesRef);
       const messageData = {
         userId,
@@ -63,6 +68,7 @@ class FirebaseMessagingService {
       return {
         id: newMessageRef.key!,
         ...messageData,
+        text: messageData.messageText, // Add text property for compatibility
       };
     } catch (error) {
       console.error('Error sending message:', error);
@@ -93,6 +99,7 @@ class FirebaseMessagingService {
           messages.push({
             id: childSnapshot.key!,
             ...data,
+            text: data.messageText, // Add text property for compatibility
           });
         }
       });
@@ -480,6 +487,181 @@ class FirebaseMessagingService {
       off(this.reactionsRef, 'value', listener);
       delete this.listeners[listenerId];
     };
+  }
+
+  /**
+   * Get the latest message from the database
+   */
+  async getLatestMessage(): Promise<Message | null> {
+    try {
+      const snapshot = await get(this.messagesRef);
+
+      if (snapshot.exists()) {
+        const messages: Message[] = [];
+        snapshot.forEach(messageSnapshot => {
+          const messageData = messageSnapshot.val();
+          messages.push({
+            id: messageSnapshot.key!,
+            userId: messageData.userId,
+            userName: messageData.userName,
+            messageText: messageData.messageText,
+            text: messageData.messageText, // Add text property for compatibility
+            timestamp: messageData.timestamp,
+            createdAt: messageData.createdAt,
+          });
+        });
+
+        // Sort by timestamp descending and return the latest
+        messages.sort((a, b) => b.timestamp - a.timestamp);
+        return messages.length > 0 ? messages[0] : null;
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error getting latest message:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get the number of unique users who have sent messages
+   */
+  async getUserCount(): Promise<number> {
+    try {
+      const snapshot = await get(this.messagesRef);
+
+      if (snapshot.exists()) {
+        const uniqueUserIds = new Set<string>();
+        snapshot.forEach(messageSnapshot => {
+          const messageData = messageSnapshot.val();
+          if (messageData && messageData.userId) {
+            uniqueUserIds.add(messageData.userId);
+          }
+        });
+        return uniqueUserIds.size;
+      }
+
+      return 0;
+    } catch (error) {
+      console.error('Error getting user count:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Generate a 6-character random ID
+   */
+  private generateUserId(): string {
+    const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 6; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
+
+  /**
+   * Create or update a user in the database
+   */
+  async createOrUpdateUser(userId: string, userName: string): Promise<void> {
+    try {
+      const userData = {
+        id: userId,
+        userName: userName,
+        createdAt: Date.now(),
+        lastSeen: Date.now(),
+      };
+
+      await set(ref(database, `users/${userId}`), userData);
+    } catch (error) {
+      console.error('Error creating/updating user:', error);
+      throw new Error('Failed to create/update user');
+    }
+  }
+
+  /**
+   * Get user information by ID
+   */
+  async getUserById(userId: string): Promise<{
+    id: string;
+    userName: string;
+    createdAt: number;
+    lastSeen: number;
+  } | null> {
+    try {
+      const snapshot = await get(ref(database, `users/${userId}`));
+
+      if (snapshot.exists()) {
+        return snapshot.val();
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error getting user by ID:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get all users from the database
+   */
+  async getAllUsers(): Promise<{
+    [userId: string]: {
+      id: string;
+      userName: string;
+      createdAt: number;
+      lastSeen: number;
+    };
+  }> {
+    try {
+      const snapshot = await get(this.usersRef);
+
+      if (snapshot.exists()) {
+        return snapshot.val();
+      }
+
+      return {};
+    } catch (error) {
+      console.error('Error getting all users:', error);
+      return {};
+    }
+  }
+
+  /**
+   * Update user's last seen timestamp
+   */
+  async updateUserLastSeen(userId: string): Promise<void> {
+    try {
+      await set(ref(database, `users/${userId}/lastSeen`), Date.now());
+    } catch (error) {
+      console.error('Error updating user last seen:', error);
+    }
+  }
+
+  /**
+   * Generate a new user ID and create user
+   */
+  async createNewUser(userName: string): Promise<string> {
+    try {
+      let userId: string;
+      let isUnique = false;
+
+      // Generate unique ID (check if it already exists)
+      while (!isUnique) {
+        userId = this.generateUserId();
+        const existingUser = await this.getUserById(userId);
+        if (!existingUser) {
+          isUnique = true;
+        }
+      }
+
+      await this.createOrUpdateUser(userId!, userName);
+      return userId!;
+    } catch (error) {
+      console.error('Error creating new user:', error);
+      throw new Error('Failed to create new user');
+    }
   }
 
   /**

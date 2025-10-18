@@ -29,13 +29,14 @@ import {
 } from 'react-native';
 import GoProButton from '../components/GoProButton';
 import ScreenBannerAd from '../components/ScreenBannerAd';
+import { useAnalytics } from '../contexts/AnalyticsContext';
+import { useUser } from '../contexts/UserContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseMessagingService, {
   Message,
   Reaction,
 } from '../services/firebaseMessagingService';
-import userService, { User } from '../services/userService';
-import { filterBadWords } from '../utils/badWordsFilter';
+import userService from '../services/userService';
 
 const REACTION_ICONS = [
   'thumb-up',
@@ -57,7 +58,14 @@ const REACTION_COLORS = [
 
 const { width } = Dimensions.get('window');
 
-const MessagingScreen: React.FC = () => {
+export interface MessagingScreenProps {
+  onBackToDiscussions?: () => void;
+}
+
+const MessagingScreen: React.FC<MessagingScreenProps> = ({
+  onBackToDiscussions,
+}) => {
+  const analytics = useAnalytics();
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<{
     [messageId: string]: { [emoji: string]: Reaction[] };
@@ -70,7 +78,6 @@ const MessagingScreen: React.FC = () => {
   const [lastMessageTimestamp, setLastMessageTimestamp] = useState<
     number | null
   >(null);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isUserLoading, setIsUserLoading] = useState(true);
   const [showReactionsForMessage, setShowReactionsForMessage] = useState<
     string | null
@@ -100,7 +107,6 @@ const MessagingScreen: React.FC = () => {
     try {
       setIsUserLoading(true);
       const user = await userService.initialize();
-      setCurrentUser(user);
       setUsernameInput(user.name); // Set current username in input
 
       // Check if user has explicitly set their username
@@ -132,7 +138,6 @@ const MessagingScreen: React.FC = () => {
       const updatedUser = await userService.updateUserName(
         usernameInput.trim()
       );
-      setCurrentUser(updatedUser);
       setIsUsernameSet(true);
       setNewMessage(''); // Clear any message input
       console.log('✅ Username set:', updatedUser.name);
@@ -145,7 +150,6 @@ const MessagingScreen: React.FC = () => {
   const handleUseRandomUsername = async () => {
     try {
       const newUser = await userService.generateNewUser();
-      setCurrentUser(newUser);
       setUsernameInput(newUser.name);
       setIsUsernameSet(true);
       setNewMessage(''); // Clear any message input
@@ -244,7 +248,6 @@ const MessagingScreen: React.FC = () => {
     if (!newMessage.trim() || isSending || !currentUser) return;
 
     const messageText = newMessage.trim();
-    const filteredMessageText = filterBadWords(messageText);
     setNewMessage('');
     setIsSending(true);
 
@@ -252,8 +255,14 @@ const MessagingScreen: React.FC = () => {
       await firebaseMessagingService.sendMessage(
         currentUser.id,
         currentUser.name,
-        filteredMessageText
+        messageText
       );
+
+      // Track message sent event
+      analytics.logCustomEvent('message_sent', {
+        message_length: messageText.length,
+        user_id: currentUser.id,
+      });
 
       // No auto-scroll after sending message
     } catch (error) {
@@ -269,6 +278,13 @@ const MessagingScreen: React.FC = () => {
   const handleReaction = useCallback(
     (messageId: string, emoji: string) => {
       if (!currentUser) return;
+
+      // Track reaction event
+      analytics.logCustomEvent('message_reaction', {
+        message_id: messageId,
+        emoji: emoji,
+        user_id: currentUser.id,
+      });
 
       // Hide reaction menu immediately
       setShowReactionsForMessage(null);
@@ -383,6 +399,15 @@ const MessagingScreen: React.FC = () => {
       reactionsUnsubscribe();
     };
   }, []);
+
+  // Track screen view when component mounts
+  const { currentUser } = useUser();
+  useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Messaging screen viewed');
+      analytics.logScreenView('Messaging');
+    }
+  }, [analytics, currentUser]);
 
   // Initialize user and load messages when screen comes into focus
   useFocusEffect(
@@ -577,8 +602,18 @@ const MessagingScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Group Chat</Text>
-          <View style={styles.goProButtonContainer}>
+          <View style={styles.headerLeft}>
+            {onBackToDiscussions && (
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={onBackToDiscussions}
+              >
+                <MaterialIcons name="arrow-back" size={24} color="#fff" />
+              </TouchableOpacity>
+            )}
+            <Text style={styles.headerTitle}>General Chat</Text>
+          </View>
+          <View style={styles.headerRight}>
             <GoProButton onPress={() => setShowPremiumModal(true)} />
           </View>
         </View>
@@ -702,23 +737,32 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#333',
     backgroundColor: '#111',
-    position: 'relative',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  backButton: {
+    marginRight: 12,
+    padding: 4,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   goProButtonContainer: {
-    position: 'absolute',
-    right: 20,
-    top: 10,
+    // Go Pro button on the right
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#E10600',
-    textAlign: 'center',
   },
   headerSubtitle: {
     fontSize: 14,

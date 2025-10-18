@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -36,8 +37,11 @@ interface TeamCardProps {
 }
 
 const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('team', 'home');
       await WidgetLauncher.openTeamWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

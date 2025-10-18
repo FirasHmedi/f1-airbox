@@ -1,8 +1,7 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Animated,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -74,8 +73,6 @@ const HomeScreen = () => {
   const [, setRaceDataError] = useState<string | null>(null);
   const [showInstructionsModal, setShowInstructionsModal] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const fadeAnim = useRef(new Animated.Value(0.8)).current; // Start with higher opacity
-  const slideAnim = useRef(new Animated.Value(20)).current; // Start with smaller offset
   const navigation = useNavigation();
 
   // Initialize IAP service
@@ -117,8 +114,8 @@ const HomeScreen = () => {
   };
 
   const handleChatPress = () => {
-    // Navigate to Messages screen in the tab navigator
-    navigation.navigate('Messages' as never);
+    // Navigate to Info screen and then to Messages tab
+    navigation.navigate('Info' as never);
   };
 
   const loadQuotes = useCallback(async () => {
@@ -240,31 +237,23 @@ const HomeScreen = () => {
     setCountdownData(countdown);
   }, [raceSchedule]);
 
-  useEffect(() => {
-    // Faster, lighter animations
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
 
-      {/* Header with Go Pro, Chat and Settings Buttons */}
+      {/* Header with PRO Status, Go Pro, Chat and Settings Buttons */}
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
-          <View style={styles.goProButtonContainer}>
-            <GoProButton onPress={() => setShowPremiumModal(true)} />
+          <View style={styles.headerLeftSection}>
+            {/* PRO Status Badge */}
+            {isProUser && (
+              <View style={styles.proStatusBadge}>
+                <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
+              </View>
+            )}
+            <View style={styles.goProButtonContainer}>
+              <GoProButton onPress={() => setShowPremiumModal(true)} />
+            </View>
           </View>
           <View style={styles.headerRightButtons}>
             <TouchableOpacity
@@ -291,15 +280,6 @@ const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* PRO Status Badge */}
-        {isProUser && (
-          <View style={styles.proStatusContainer}>
-            <View style={styles.proStatusBadge}>
-              <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
-            </View>
-          </View>
-        )}
-
         {/* Error Message Display */}
         {error && (
           <View style={styles.errorContainer}>
@@ -307,17 +287,11 @@ const HomeScreen = () => {
           </View>
         )}
 
-        {/* Try Mini-games Button */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        {/* Play Mini games Section */}
+        <View style={[styles.section, styles.sectionSpacing]}>
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeText}>Play Mini games</Text>
+          </View>
           <TouchableOpacity
             style={styles.miniGamesButton}
             onPress={handleMiniGamesPress}
@@ -340,35 +314,17 @@ const HomeScreen = () => {
               />
             </View>
           </TouchableOpacity>
-        </Animated.View>
+        </View>
 
         {/* Welcome Message */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.welcomeContainer}>
             <Text style={styles.welcomeText}>Top widgets</Text>
           </View>
-        </Animated.View>
+        </View>
 
         {/* Race Information Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.raceCardsContainer}>
             <View style={styles.raceCardWrapper}>
               {raceSchedule && (
@@ -386,19 +342,10 @@ const HomeScreen = () => {
               )}
             </View>
           </View>
-        </Animated.View>
+        </View>
 
         {/* Season Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} />
           </View>
@@ -413,19 +360,10 @@ const HomeScreen = () => {
               />
             </View>
           )}
-        </Animated.View>
+        </View>
 
         {/* Legends Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.cardSpacing}>
             <LegendCard
               legendDriver={MOCK_LEGEND_DRIVER_DATA}
@@ -438,67 +376,31 @@ const HomeScreen = () => {
               onPremiumRequired={handlePremiumRequired}
             />
           </View>
-        </Animated.View>
+        </View>
 
         {/* Inspiration Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View>
             <QuoteCard quoteData={quotes} />
           </View>
-        </Animated.View>
+        </View>
 
         {/* News Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View>
             <NewsCard newsData={news} />
           </View>
-        </Animated.View>
+        </View>
 
         {/* Media Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <View>
             <ImageCard imageData={MOCK_IMAGE_DATA} />
           </View>
-        </Animated.View>
+        </View>
 
         {/* Widget Instructions Section */}
-        <Animated.View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateX: slideAnim }],
-            },
-          ]}
-        >
+        <View style={[styles.section, styles.sectionSpacing]}>
           <TouchableOpacity
             style={styles.widgetInstructionButton}
             onPress={handleWidgetInstructionPress}
@@ -518,7 +420,7 @@ const HomeScreen = () => {
               />
             </View>
           </TouchableOpacity>
-        </Animated.View>
+        </View>
 
         {/* Footer Spacing */}
         <View style={styles.footer} />
@@ -646,22 +548,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
   },
-  proStatusContainer: {
-    alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 10,
-  },
   proStatusBadge: {
     backgroundColor: '#4CAF50',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#45A049',
   },
   proStatusText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: 'bold',
     textAlign: 'center',
   },
@@ -723,8 +620,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8,
   },
+  headerLeftSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
   goProButtonContainer: {
-    // Go Pro button on the far left
+    marginLeft: 10,
   },
   headerRightButtons: {
     flexDirection: 'row',

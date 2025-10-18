@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -16,8 +17,11 @@ interface ImageCardProps {
 }
 
 const ImageCard: React.FC<ImageCardProps> = ({ imageData }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('image', 'home');
       await WidgetLauncher.openImageWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);
