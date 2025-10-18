@@ -1,0 +1,690 @@
+#!/usr/bin/env node
+const fs = require('fs');
+
+// Array of random names for new user IDs (all unique)
+const randomNames = [
+  'Aaron',
+  'Abby',
+  'Abigail',
+  'Adam',
+  'Adelaide',
+  'Adeline',
+  'Adrian',
+  'Adriana',
+  'Agatha',
+  'Agnes',
+  'Alan',
+  'Albert',
+  'Alejandra',
+  'Alex',
+  'Alexa',
+  'Alexandra',
+  'Alexis',
+  'Alfreda',
+  'Alicia',
+  'Alina',
+  'Allison',
+  'Alma',
+  'Altagracia',
+  'Amanda',
+  'Amber',
+  'Amelia',
+  'Amparo',
+  'Amy',
+  'Ana',
+  'Anastasia',
+  'Andrea',
+  'Andrew',
+  'Angela',
+  'Angelica',
+  'Angelina',
+  'Anita',
+  'Ann',
+  'Anna',
+  'Anne',
+  'Annette',
+  'Annie',
+  'Antoinette',
+  'Antonia',
+  'Araceli',
+  'Arlene',
+  'Arline',
+  'Ashley',
+  'Audrey',
+  'Aurelia',
+  'Aurora',
+  'Austin',
+  'Autumn',
+  'Bailey',
+  'Barbara',
+  'Beatrice',
+  'Belinda',
+  'Benjamin',
+  'Bertha',
+  'Bessie',
+  'Beth',
+  'Betty',
+  'Beverly',
+  'Blake',
+  'Blanche',
+  'Bonnie',
+  'Brandon',
+  'Brenda',
+  'Bridget',
+  'Brittany',
+  'Brooke',
+  'Bruce',
+  'Camille',
+  'Candace',
+  'Candice',
+  'Carla',
+  'Carl',
+  'Carmen',
+  'Carol',
+  'Caroline',
+  'Carolyn',
+  'Carrie',
+  'Casey',
+  'Cassandra',
+  'Catherine',
+  'Cathy',
+  'Cecilia',
+  'Cecile',
+  'Celia',
+  'Charles',
+  'Charlene',
+  'Charlotte',
+  'Cheryl',
+  'Christopher',
+  'Christina',
+  'Christine',
+  'Cindy',
+  'Claire',
+  'Clara',
+  'Claudia',
+  'Cody',
+  'Cole',
+  'Colin',
+  'Colleen',
+  'Conner',
+  'Connie',
+  'Constance',
+  'Cora',
+  'Courtney',
+  'Crystal',
+  'Curtis',
+  'Cynthia',
+  'Daisy',
+  'Dakota',
+  'Dana',
+  'Danielle',
+  'Darlene',
+  'Dawn',
+  'Debbie',
+  'Deborah',
+  'Debra',
+  'Delores',
+  'Dennis',
+  'Denise',
+  'Diana',
+  'Diane',
+  'Dianne',
+  'Dolores',
+  'Donald',
+  'Donna',
+  'Dora',
+  'Doris',
+  'Dorothy',
+  'Douglas',
+  'Drew',
+  'Dylan',
+  'Edith',
+  'Edna',
+  'Edward',
+  'Eileen',
+  'Elaine',
+  'Elisa',
+  'Elizabeth',
+  'Ella',
+  'Ellen',
+  'Ellis',
+  'Elsie',
+  'Emily',
+  'Emma',
+  'Emery',
+  'Enid',
+  'Erica',
+  'Erika',
+  'Erin',
+  'Esther',
+  'Ethel',
+  'Eugene',
+  'Eva',
+  'Evelyn',
+  'Faith',
+  'Fannie',
+  'Faye',
+  'Felicia',
+  'Felix',
+  'Finley',
+  'Fiona',
+  'Florence',
+  'Frances',
+  'Francine',
+  'Frank',
+  'Frankie',
+  'Fred',
+  'Gabriel',
+  'Gabrielle',
+  'Gail',
+  'Gary',
+  'Gayle',
+  'Genevieve',
+  'George',
+  'Georgia',
+  'Gerald',
+  'Geraldine',
+  'Gertrude',
+  'Gina',
+  'Gladys',
+  'Glenn',
+  'Gloria',
+  'Grace',
+  'Gray',
+  'Gregory',
+  'Gwendolyn',
+  'Hannah',
+  'Harold',
+  'Harper',
+  'Harriet',
+  'Hazel',
+  'Heather',
+  'Helen',
+  'Helena',
+  'Henry',
+  'Henrietta',
+  'Hilda',
+  'Holly',
+  'Howard',
+  'Ida',
+  'Ilene',
+  'Indigo',
+  'Irene',
+  'Irma',
+  'Isabel',
+  'Isabella',
+  'Jack',
+  'Jackie',
+  'Jacqueline',
+  'Jacob',
+  'James',
+  'Jane',
+  'Janet',
+  'Janice',
+  'Jason',
+  'Jean',
+  'Jeanette',
+  'Jeanne',
+  'Jeannette',
+  'Jeffrey',
+  'Jennifer',
+  'Jenny',
+  'Jeremy',
+  'Jessica',
+  'Jessie',
+  'Jill',
+  'Joan',
+  'Joann',
+  'Joanne',
+  'Jodi',
+  'Jody',
+  'John',
+  'Jonathan',
+  'Jordan',
+  'Jose',
+  'Joseph',
+  'Josephine',
+  'Joshua',
+  'Joy',
+  'Joyce',
+  'Juan',
+  'Juanita',
+  'Judith',
+  'Judy',
+  'Julia',
+  'Julie',
+  'June',
+  'Justin',
+  'Kai',
+  'Karen',
+  'Katherine',
+  'Kathleen',
+  'Kathryn',
+  'Kathy',
+  'Katie',
+  'Kay',
+  'Keith',
+  'Kelly',
+  'Kenneth',
+  'Kevin',
+  'Kim',
+  'Kimberly',
+  'Kristen',
+  'Kristin',
+  'Kristina',
+  'Kristine',
+  'Kyle',
+  'Lane',
+  'Larry',
+  'Laura',
+  'Lauren',
+  'Laurie',
+  'Lawrence',
+  'Leah',
+  'Lee',
+  'Leigh',
+  'Lena',
+  'Lenora',
+  'Leslie',
+  'Lillian',
+  'Lillie',
+  'Linda',
+  'Lindsay',
+  'Lindsey',
+  'Lisa',
+  'Lois',
+  'Loretta',
+  'Lori',
+  'Lorraine',
+  'Louis',
+  'Louise',
+  'Lucas',
+  'Lucille',
+  'Luis',
+  'Luke',
+  'Lucy',
+  'Lydia',
+  'Lynn',
+  'Lynne',
+  'Mabel',
+  'Madeline',
+  'Mae',
+  'Marcia',
+  'Margaret',
+  'Margarita',
+  'Margie',
+  'Maria',
+  'Marian',
+  'Marie',
+  'Marilyn',
+  'Marion',
+  'Marjorie',
+  'Marlene',
+  'Mark',
+  'Martha',
+  'Mary',
+  'Maryann',
+  'Mason',
+  'Mattie',
+  'Maureen',
+  'Maxine',
+  'Megan',
+  'Melanie',
+  'Melinda',
+  'Melissa',
+  'Michael',
+  'Michelle',
+  'Millie',
+  'Minnie',
+  'Miriam',
+  'Molly',
+  'Monica',
+  'Morgan',
+  'Myra',
+  'Myrna',
+  'Nancy',
+  'Natalie',
+  'Natasha',
+  'Nathan',
+  'Nellie',
+  'Nicholas',
+  'Nicole',
+  'Nina',
+  'Noah',
+  'Norma',
+  'Nova',
+  'Oliver',
+  'Owen',
+  'Pamela',
+  'Patricia',
+  'Patty',
+  'Patrick',
+  'Paul',
+  'Paula',
+  'Pauline',
+  'Pearl',
+  'Peggy',
+  'Penny',
+  'Peter',
+  'Philip',
+  'Phoenix',
+  'Phyllis',
+  'Parker',
+  'Quinn',
+  'Rachel',
+  'Ralph',
+  'Randy',
+  'Raymond',
+  'Rebecca',
+  'Regina',
+  'Renee',
+  'Rhonda',
+  'Richard',
+  'Rita',
+  'River',
+  'Robert',
+  'Roberta',
+  'Robin',
+  'Roger',
+  'Ronald',
+  'Rosa',
+  'Rose',
+  'Rosemary',
+  'Roxanne',
+  'Roy',
+  'Ruby',
+  'Ruth',
+  'Ryan',
+  'Sage',
+  'Sally',
+  'Samantha',
+  'Samuel',
+  'Sandra',
+  'Sara',
+  'Sarah',
+  'Scott',
+  'Sean',
+  'Shannon',
+  'Sharon',
+  'Sheila',
+  'Shelley',
+  'Sherry',
+  'Shirley',
+  'Skyler',
+  'Sonia',
+  'Stacy',
+  'Stella',
+  'Stephanie',
+  'Stephen',
+  'Steven',
+  'Sue',
+  'Susan',
+  'Suzanne',
+  'Sylvia',
+  'Tammy',
+  'Tara',
+  'Tatum',
+  'Taylor',
+  'Teresa',
+  'Terri',
+  'Terry',
+  'Thelma',
+  'Theresa',
+  'Thomas',
+  'Timothy',
+  'Tina',
+  'Toni',
+  'Tonya',
+  'Tracy',
+  'Tyler',
+  'Uma',
+  'Valerie',
+  'Vale',
+  'Vanessa',
+  'Vera',
+  'Vicki',
+  'Vickie',
+  'Victoria',
+  'Viola',
+  'Violet',
+  'Virginia',
+  'Vivian',
+  'Wanda',
+  'Walter',
+  'Wayne',
+  'Wendy',
+  'Wilma',
+  'William',
+  'Willow',
+  'Wren',
+  'Xander',
+  'Ximena',
+  'Yara',
+  'Yolanda',
+  'Yuki',
+  'Yvonne',
+  'Zachary',
+  'Zion',
+  'Zoe',
+];
+
+// Map to store ID to name mappings
+const idToNameMap = new Map();
+
+// Map to store user's latest play date
+const userLatestDateMap = new Map();
+
+// Load known mappings directly
+function loadExistingMappings() {
+  // Known mappings from previous conversions
+  const knownMappings = {
+    KUwh5lvr: 'Casey',
+    Tcehyf4r: 'Finley',
+    XE49Rnc7: 'Tatum',
+    mM27IqQW: 'Taylor',
+    rfUTZKxV: 'Frankie',
+    sGLOZfmc: 'Gray',
+    IJVqQNbx: 'Aziz',
+    '9U5urGyV': 'Jamie',
+    F4zzYg9M: 'Uma',
+    iE4PSzqp: 'Ellis',
+  };
+
+  // Load the known mappings
+  for (const [id, name] of Object.entries(knownMappings)) {
+    idToNameMap.set(id, name);
+  }
+
+  console.log('Loaded known ID to name mappings');
+}
+
+function generateRandomName(id) {
+  if (!idToNameMap.has(id)) {
+    // Generate a random name for this ID
+    const randomIndex = Math.floor(Math.random() * randomNames.length);
+    const baseName = randomNames[randomIndex];
+
+    // Add a number suffix if we've used this name before
+    let name = baseName;
+    let counter = 1;
+    while (Array.from(idToNameMap.values()).includes(name)) {
+      name = `${baseName}${counter}`;
+      counter++;
+    }
+
+    idToNameMap.set(id, name);
+  }
+  return idToNameMap.get(id);
+}
+
+function convertTimestampToDate(timestamp) {
+  // The timestamps appear to be in milliseconds since epoch
+  // Create date object directly from the timestamp
+  const date = new Date(timestamp);
+
+  // Add 2 hours to the time
+  const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+
+  // Format as DD HH:MM (removing year, month, seconds, and milliseconds)
+  const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
+  const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
+  const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
+
+  return `${day} ${hours}:${minutes}`;
+}
+
+function processGameData(data) {
+  if (typeof data === 'object' && data !== null) {
+    if (Array.isArray(data)) {
+      return data.map(item => processGameData(item));
+    } else {
+      const result = {};
+      for (const [key, value] of Object.entries(data)) {
+        if (key === 'timestamp' && typeof value === 'number') {
+          // Convert timestamp to date and store only in date field
+          // Remove the original timestamp field
+          result.date = convertTimestampToDate(value);
+        } else if (key === 'users' && typeof value === 'object') {
+          // Convert user IDs to names in the users object
+          const usersWithNames = {};
+          for (const [userId, userData] of Object.entries(value)) {
+            const userName = generateRandomName(userId);
+            const processedUserData = processGameData(userData);
+            usersWithNames[userName] = processedUserData;
+
+            // Track latest play date for this user
+            if (Array.isArray(processedUserData)) {
+              for (const entry of processedUserData) {
+                if (entry.date) {
+                  const currentLatest = userLatestDateMap.get(userName);
+                  if (!currentLatest || entry.date > currentLatest) {
+                    userLatestDateMap.set(userName, entry.date);
+                  }
+                }
+              }
+            }
+          }
+          result[key] = usersWithNames;
+
+          // Add user summary for this game
+          const userNames = Object.keys(usersWithNames);
+          result.userSummary = {
+            userCount: userNames.length,
+            users: userNames,
+          };
+        } else {
+          result[key] = processGameData(value);
+        }
+      }
+      return result;
+    }
+  }
+  return data;
+}
+
+function main() {
+  const inputFile =
+    '/Users/firashmedi/AIRBOX/widgis-default-rtdb-games-export.json';
+
+  // Generate date suffix for filename (day, hour, minute)
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const hour = String(now.getHours()).padStart(2, '0');
+  const minute = String(now.getMinutes()).padStart(2, '0');
+  const dateString = `${day}-${hour}-${minute}`;
+  const outputFile = `/Users/firashmedi/AIRBOX/widgis-default-rtdb-games-export-converted-${dateString}.json`;
+
+  try {
+    // Load existing mappings first
+    loadExistingMappings();
+
+    // Read the JSON file
+    const rawData = fs.readFileSync(inputFile, 'utf8');
+    const gameData = JSON.parse(rawData);
+
+    console.log('Original data loaded successfully');
+
+    // Process the data to convert timestamps and user IDs
+    const convertedData = processGameData(gameData);
+
+    // Add global user summary
+    const allUserNames = Array.from(idToNameMap.values());
+
+    // Create userLatestDates sorted by date (most recent first)
+    const sortedUsersByDate = allUserNames
+      .map(userName => ({
+        name: userName,
+        date: userLatestDateMap.get(userName) || 'No data',
+      }))
+      .sort((a, b) => {
+        if (a.date === 'No data') return 1;
+        if (b.date === 'No data') return -1;
+        return b.date.localeCompare(a.date); // Most recent first
+      });
+
+    const userLatestDates = {};
+    for (const user of sortedUsersByDate) {
+      userLatestDates[user.name] = user.date;
+    }
+
+    convertedData.globalUserSummary = {
+      totalUniqueUsers: allUserNames.length,
+      allUsers: allUserNames.sort(),
+      userLatestDates: userLatestDates,
+    };
+
+    console.log(
+      'Timestamps removed, dates converted to readable format, and user IDs converted to names'
+    );
+
+    // Write to a new file
+    fs.writeFileSync(
+      outputFile,
+      JSON.stringify(convertedData, null, 2),
+      'utf8'
+    );
+
+    console.log(`Converted data saved to ${outputFile}`);
+
+    // Show ID to name mappings
+    console.log('\nUser ID to Name Mappings:');
+    for (const [id, name] of idToNameMap.entries()) {
+      console.log(`${id} -> ${name}`);
+    }
+
+    // Show global user summary
+    console.log('\nGlobal User Summary:');
+    console.log(`Total unique users: ${allUserNames.length}`);
+    console.log(`All users: ${allUserNames.sort().join(', ')}`);
+    console.log('\nUser Latest Play Dates:');
+    for (const userName of allUserNames.sort()) {
+      const latestDate = userLatestDateMap.get(userName) || 'No data';
+      console.log(`${userName}: ${latestDate}`);
+    }
+
+    // Show a sample of the conversion
+    console.log('\nSample conversion:');
+    const sampleTimestamp = 1760773202868;
+    const sampleDate = convertTimestampToDate(sampleTimestamp);
+    console.log(`Timestamp: ${sampleTimestamp}`);
+    console.log(`Converted to date: ${sampleDate}`);
+
+    // Show what year this actually is
+    const sampleDateObj = new Date(sampleTimestamp);
+    console.log(`Year: ${sampleDateObj.getFullYear()}`);
+    console.log(`Month: ${sampleDateObj.getMonth() + 1}`);
+    console.log(`Day: ${sampleDateObj.getDate()}`);
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      console.error(`Error: File ${inputFile} not found`);
+    } else if (error instanceof SyntaxError) {
+      console.error(`Error: Invalid JSON format - ${error.message}`);
+    } else {
+      console.error(`Error: ${error.message}`);
+    }
+  }
+}
+
+if (require.main === module) {
+  main();
+}
