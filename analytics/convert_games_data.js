@@ -551,6 +551,7 @@ function loadExistingMappings() {
     hyWJ8Py5: 'Judith',
     tKvRqaPr: 'Lindsay',
     A6XxxaC4: 'Martha',
+    lNodpOzA: 'Autumn',
   };
 
   // Load the known mappings
@@ -576,6 +577,7 @@ function generateRandomName(id) {
     }
 
     idToNameMap.set(id, name);
+    console.log(`Generated new name for ID ${id}: ${name}`);
   }
   return idToNameMap.get(id);
 }
