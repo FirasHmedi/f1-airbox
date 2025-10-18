@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -17,8 +18,11 @@ interface QuoteCardProps {
 }
 
 const QuoteCard: React.FC<QuoteCardProps> = ({ quoteData }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('quote', 'home');
       await WidgetLauncher.openQuoteWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

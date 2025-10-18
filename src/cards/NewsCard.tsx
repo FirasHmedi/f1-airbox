@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -18,8 +19,11 @@ interface NewsCardProps {
 }
 
 const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('news', 'home');
       await WidgetLauncher.openNewsWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

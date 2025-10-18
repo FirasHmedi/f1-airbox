@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -34,8 +35,11 @@ const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
 }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('driver', 'home');
       await WidgetLauncher.openDriverWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

@@ -7,61 +7,117 @@ import { StatusBar, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { AdProvider } from './src/contexts/AdContext';
+import {
+  AnalyticsProvider,
+  useAnalytics,
+} from './src/contexts/AnalyticsContext';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
+import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
-import MessagingScreen from './src/screens/MessagingScreen';
+import HubsScreen from './src/screens/HubsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import StandingScreen from './src/screens/StandingScreen';
-import { ensureAnalyticsEnabled, logScreenView } from './src/utils/analytics';
+import { ensureAnalyticsEnabled } from './src/utils/analytics';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
 // Screen wrapper components for analytics tracking
-const HomeScreenWrapper = () => {
+const HomeScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
   React.useEffect(() => {
-    logScreenView('Home');
-  }, []);
+    if (currentUser) {
+      console.log('📊 Analytics: Home screen viewed');
+      analytics.logScreenView('Home');
+    }
+  }, [analytics, currentUser]);
+
   return <HomeScreen />;
 };
 
-const MessagingScreenWrapper = () => {
+const HubsScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
   React.useEffect(() => {
-    logScreenView('Messages');
-  }, []);
-  return <MessagingScreen />;
+    if (currentUser) {
+      console.log('📊 Analytics: Info screen viewed');
+      analytics.logScreenView('Info');
+    }
+  }, [analytics, currentUser]);
+
+  return <HubsScreen />;
 };
 
-const StandingScreenWrapper = () => {
+const SettingsScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
   React.useEffect(() => {
-    logScreenView('Info');
-  }, []);
-  return <StandingScreen />;
-};
+    if (currentUser) {
+      console.log('📊 Analytics: Settings screen viewed');
+      analytics.logScreenView('Settings');
+    }
+  }, [analytics, currentUser]);
 
-const SettingsScreenWrapper = () => {
-  React.useEffect(() => {
-    logScreenView('Settings');
-  }, []);
   return <SettingsScreen />;
 };
 
-const GamesScreenWrapper = () => {
+const GamesScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
   React.useEffect(() => {
-    logScreenView('Games');
-  }, []);
+    if (currentUser) {
+      console.log('📊 Analytics: Games screen viewed');
+      analytics.logScreenView('Games');
+    }
+  }, [analytics, currentUser]);
+
   return <GamesScreen />;
 };
 
 // Home Stack Navigator that includes Settings
-const HomeStack = () => {
+const HomeStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="HomeMain" component={HomeScreenWrapper} />
-      <Stack.Screen name="Settings" component={SettingsScreenWrapper} />
+      <Stack.Screen
+        name="HomeMain"
+        component={() => (
+          <HomeScreenWrapper analytics={analytics} currentUser={currentUser} />
+        )}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={() => (
+          <SettingsScreenWrapper
+            analytics={analytics}
+            currentUser={currentUser}
+          />
+        )}
+      />
     </Stack.Navigator>
   );
 };
@@ -76,21 +132,28 @@ function App() {
     <ErrorBoundary>
       <SafeAreaProvider testID="app-root">
         <StatusBar barStyle={'dark-content'} />
-        <IAPProvider>
-          <NotificationProvider>
-            <UserPreferencesProvider>
-              <AdProvider>
-                <AppContent />
-              </AdProvider>
-            </UserPreferencesProvider>
-          </NotificationProvider>
-        </IAPProvider>
+        <UserProvider>
+          <IAPProvider>
+            <NotificationProvider>
+              <UserPreferencesProvider>
+                <AdProvider>
+                  <AnalyticsProvider>
+                    <AppContent />
+                  </AnalyticsProvider>
+                </AdProvider>
+              </UserPreferencesProvider>
+            </NotificationProvider>
+          </IAPProvider>
+        </UserProvider>
       </SafeAreaProvider>
     </ErrorBoundary>
   );
 }
 
 function AppContent() {
+  const analytics = useAnalytics();
+  const { currentUser } = useUser();
+
   return (
     <View testID="app-root" style={{ flex: 1 }}>
       <NavigationContainer>
@@ -111,9 +174,7 @@ function AppContent() {
               } else if (route.name === 'Games') {
                 iconName = 'sports-esports';
               } else if (route.name === 'Info') {
-                iconName = 'emoji-events';
-              } else if (route.name === 'Messages') {
-                iconName = 'message';
+                iconName = 'public';
               }
               // Settings icon removed since it's not shown in tab bar
               return (
@@ -130,11 +191,38 @@ function AppContent() {
             lazy: true, // Enable lazy loading for better performance
             unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
           })}
+          screenListeners={{
+            tabPress: e => {
+              const routeName = e.target?.split('-')[0];
+              console.log('📊 Analytics: Tab pressed -', routeName);
+              analytics.logTabSwitch('Main', routeName || 'Unknown');
+            },
+          }}
         >
-          <Tab.Screen name="Home" component={HomeStack} />
-          <Tab.Screen name="Games" component={GamesScreenWrapper} />
-          <Tab.Screen name="Messages" component={MessagingScreenWrapper} />
-          <Tab.Screen name="Info" component={StandingScreenWrapper} />
+          <Tab.Screen
+            name="Home"
+            component={() => (
+              <HomeStack analytics={analytics} currentUser={currentUser} />
+            )}
+          />
+          <Tab.Screen
+            name="Games"
+            component={() => (
+              <GamesScreenWrapper
+                analytics={analytics}
+                currentUser={currentUser}
+              />
+            )}
+          />
+          <Tab.Screen
+            name="Info"
+            component={() => (
+              <HubsScreenWrapper
+                analytics={analytics}
+                currentUser={currentUser}
+              />
+            )}
+          />
         </Tab.Navigator>
       </NavigationContainer>
     </View>

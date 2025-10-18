@@ -4,6 +4,8 @@
  */
 
 import analytics from '@react-native-firebase/analytics';
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
 
 // Initialize analytics and ensure it's always enabled
 const initializeAnalytics = async () => {
@@ -21,29 +23,58 @@ initializeAnalytics();
 // Screen tracking events
 export const logScreenView = async (
   screenName: string,
-  screenClass?: string
+  screenClass?: string,
+  user?: { id: string; name: string } | null
 ) => {
   try {
+    console.log(`📊 Analytics: logScreenView called - ${screenName}`);
     await analytics().logScreenView({
       screen_name: screenName,
       screen_class: screenClass || screenName,
     });
-    console.log(`📊 Analytics: Screen view logged - ${screenName}`);
+
+    // Also log to Firebase Realtime Database if user is provided
+    if (user && user.id) {
+      await logScreenViewToDatabase(screenName, 'screen_view', user);
+    } else {
+      console.log('📊 Analytics: No user provided for database logging');
+    }
+    console.log(
+      `✅ Analytics: Screen view logged successfully - ${screenName}`
+    );
   } catch (error) {
     console.error('❌ Analytics: Failed to log screen view:', error);
   }
 };
 
 // Tab switching events
-export const logTabSwitch = async (screenName: string, tabName: string) => {
+export const logTabSwitch = async (
+  screenName: string,
+  tabName: string,
+  user?: { id: string; name: string } | null
+) => {
   try {
+    console.log(
+      `📊 Analytics: logTabSwitch called - ${screenName} -> ${tabName}`
+    );
     await analytics().logEvent('tab_switch', {
       screen_name: screenName,
       tab_name: tabName,
       timestamp: Date.now(),
     });
+
+    // Also log to Firebase Realtime Database if user is provided
+    if (user && user.id) {
+      await logScreenViewToDatabase(
+        `${screenName}_${tabName}`,
+        'tab_switch',
+        user
+      );
+    } else {
+      console.log('📊 Analytics: No user provided for database logging');
+    }
     console.log(
-      `📊 Analytics: Tab switch logged - ${screenName} -> ${tabName}`
+      `✅ Analytics: Tab switch logged successfully - ${screenName} -> ${tabName}`
     );
   } catch (error) {
     console.error('❌ Analytics: Failed to log tab switch:', error);
@@ -82,6 +113,39 @@ export const logWidgetInteraction = async (
     );
   } catch (error) {
     console.error('❌ Analytics: Failed to log widget interaction:', error);
+  }
+};
+
+// Widget click tracking for analytics database
+export const logWidgetClick = async (
+  widgetType: string,
+  page: string,
+  user?: { id: string; name: string } | null
+) => {
+  try {
+    if (!user) {
+      return;
+    }
+
+    // Log to Firebase Analytics
+    await analytics().logEvent('widget_click', {
+      widget_type: widgetType,
+      page: page,
+      timestamp: Date.now(),
+    });
+
+    // Log to Firebase Realtime Database with random key
+    const uniqueKey = generateUniqueKey();
+    const eventRef = ref(database, `analytics/${user.id}/${uniqueKey}`);
+
+    const newEvent: AnalyticsEvent = {
+      screenName: `widget_${widgetType}_${page}`,
+      dateTime: formatDateTime(),
+    };
+
+    await set(eventRef, newEvent);
+  } catch (error) {
+    console.error('❌ Analytics: Failed to log widget click:', error);
   }
 };
 
@@ -160,5 +224,107 @@ export const ensureAnalyticsEnabled = async () => {
     console.log('📊 Analytics: Ensured analytics is always enabled');
   } catch (error) {
     console.error('❌ Analytics: Failed to ensure analytics enabled:', error);
+  }
+};
+
+// Firebase Realtime Database Analytics
+interface AnalyticsEvent {
+  screenName: string;
+  dateTime: string;
+}
+
+interface UserAnalytics {
+  [userId: string]: AnalyticsEvent[];
+}
+
+// Generate unique key using React Native compatible random string
+const generateUniqueKey = (): string => {
+  try {
+    return Math.random().toString(36).substring(2, 7);
+  } catch (error) {
+    console.warn('📊 Analytics: Random generation failed, using timestamp');
+    return Date.now().toString(36).substring(2, 7);
+  }
+};
+
+// Format dateTime to show only month, day, hour, minute, second (no year, no milliseconds)
+const formatDateTime = (): string => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  return `${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
+// Log screen view/tab switch to Firebase Realtime Database
+const logScreenViewToDatabase = async (
+  screenName: string,
+  eventType: 'screen_view' | 'tab_switch',
+  user: { id: string; name: string } | null
+) => {
+  try {
+    if (!user || !user.id) {
+      console.log('📊 Analytics: Skipping database log - no user');
+      return;
+    }
+
+    const uniqueKey = generateUniqueKey();
+    const eventRef = ref(database, `analytics/${user.id}/${uniqueKey}`);
+
+    const newEvent: AnalyticsEvent = {
+      screenName: screenName,
+      dateTime: formatDateTime(),
+    };
+
+    await set(eventRef, newEvent);
+    console.log(`📊 Analytics: Database log successful - ${screenName}`);
+  } catch (error) {
+    console.error('❌ Analytics: Failed to log to database:', error);
+  }
+};
+
+// Get analytics data for a specific user
+export const getUserAnalytics = async (userId: string) => {
+  try {
+    const userAnalyticsRef = ref(database, `analytics/${userId}`);
+    const snapshot = await get(userAnalyticsRef);
+
+    if (snapshot.exists()) {
+      const eventsData = snapshot.val();
+      // Convert object with random keys to array of events
+      return Object.values(eventsData) as AnalyticsEvent[];
+    }
+    return [];
+  } catch (error) {
+    console.error('❌ Analytics: Failed to get user analytics:', error);
+    return [];
+  }
+};
+
+// Get all analytics data
+export const getAllAnalytics = async () => {
+  try {
+    const analyticsRef = ref(database, 'analytics');
+    const snapshot = await get(analyticsRef);
+
+    if (snapshot.exists()) {
+      const allData = snapshot.val();
+      const result: UserAnalytics = {};
+
+      // Convert each user's events from object with random keys to array
+      Object.keys(allData).forEach(userId => {
+        const userEvents = allData[userId];
+        result[userId] = Object.values(userEvents) as AnalyticsEvent[];
+      });
+
+      return result;
+    }
+    return {};
+  } catch (error) {
+    console.error('❌ Analytics: Failed to get all analytics:', error);
+    return {};
   }
 };

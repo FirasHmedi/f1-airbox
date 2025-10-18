@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useIAP } from '../contexts/IAPContext';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 import { WIDGET_TEAM_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -32,6 +33,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
   onPremiumRequired,
 }) => {
   const { isProUser } = useIAP();
+  const analytics = useAnalytics();
 
   const handleCardPress = async () => {
     if (!isProUser) {
@@ -43,6 +45,7 @@ const LegendTeamCard: React.FC<LegendTeamCardProps> = ({
     }
 
     try {
+      await analytics.logWidgetClick('legend_team', 'home');
       await WidgetLauncher.openLegendTeamWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -31,8 +32,11 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
   raceCountdown,
   countdownData,
 }) => {
+  const analytics = useAnalytics();
+
   const handleCardPress = async () => {
     try {
+      await analytics.logWidgetClick('countdown', 'home');
       await WidgetLauncher.openCountdownWidgetPicker();
     } catch (error: any) {
       console.error('Failed to open widget picker:', error);

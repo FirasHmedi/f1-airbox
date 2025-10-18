@@ -11,9 +11,12 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import Dropdown, { DropdownOption } from '../components/Dropdown';
 import GoProButton from '../components/GoProButton';
 import ScreenBannerAd from '../components/ScreenBannerAd';
-import { logTabSwitch } from '../utils/analytics';
+import { useAnalytics } from '../contexts/AnalyticsContext';
+import DiscussionsListScreen from './DiscussionsListScreen';
+import MessagingScreen from './MessagingScreen';
 
 import {
   fetchConstructorStandings,
@@ -25,6 +28,7 @@ import AdInterstitial, {
 } from '../components/AdInterstitial';
 import { useAd } from '../contexts/AdContext';
 import { useIAP } from '../contexts/IAPContext';
+// Removed useUser import - now receiving currentUser as prop
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
@@ -32,20 +36,39 @@ import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { formatPoints } from '../utils/helpers';
 import { DriverItem, RaceResult, TabType, TeamItem } from '../utils/types';
 
-const StandingScreen = () => {
+const HubsScreen = () => {
   const insets = useSafeAreaInsets();
   const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
     useAd();
   const { isProUser } = useIAP();
-  const [activeTab, setActiveTab] = useState<TabType>('Drivers');
+  const analytics = useAnalytics();
+
+  // Main tabs: Community, Standings, and News
+  const [activeMainTab, setActiveMainTab] = useState<
+    'Community' | 'Standings' | 'News'
+  >('Community');
+
+  // Community navigation state
+  const [showDiscussionsList, setShowDiscussionsList] = useState(true);
+  const [selectedDiscussionId, setSelectedDiscussionId] = useState<
+    string | null
+  >(null);
+
+  // Standings dropdown options
+  const [activeStandingsTab, setActiveStandingsTab] =
+    useState<TabType>('Drivers');
   const [teams, setTeams] = useState<TeamItem[]>(FALLBACK_TEAMS);
   const [drivers, setDrivers] = useState<DriverItem[]>(FALLBACK_DRIVERS);
   const [races, setRaces] = useState<RaceResult[]>([]);
+
+  // News state
   const [news, setNews] = useState<NewsItem[]>([]);
   const [filteredNews, setFilteredNews] = useState<NewsItem[]>([]);
   const [activeNewsTab, setActiveNewsTab] = useState<
     'All' | 'Race' | 'Driver' | 'Team' | 'Technical' | 'General'
   >('All');
+
+  // Loading states
   const [loading, setLoading] = useState(false);
   const [isApiData, setIsApiData] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
@@ -59,6 +82,13 @@ const StandingScreen = () => {
   const [previousTab, setPreviousTab] = useState<TabType | null>(null);
   const [lastAdShown, setLastAdShown] = useState<number>(0);
   const AD_COOLDOWN = 3000; // 3 seconds cooldown between ads
+
+  // Dropdown options for standings
+  const standingsOptions: DropdownOption[] = [
+    { label: 'Drivers', value: 'Drivers' },
+    { label: 'Teams', value: 'Teams' },
+    { label: 'Races', value: 'Races' },
+  ];
 
   // Function to show interstitial ad
   const showInterstitialAd = async () => {
@@ -207,15 +237,15 @@ const StandingScreen = () => {
 
   // Fetch races when Races tab is selected
   useEffect(() => {
-    if (activeTab === 'Races') {
+    if (activeStandingsTab === 'Races') {
       fetchRaces();
     }
-  }, [activeTab]);
+  }, [activeStandingsTab]);
 
   // Show interstitial ad when switching tabs (except for initial load)
   useEffect(() => {
     console.log('🔍 Tab switch check:', {
-      activeTab,
+      activeStandingsTab,
       previousTab,
       hasShownInitialAd,
       isAdMobReady,
@@ -229,7 +259,7 @@ const StandingScreen = () => {
     if (
       hasShownInitialAd &&
       previousTab !== null &&
-      previousTab !== activeTab &&
+      previousTab !== activeStandingsTab &&
       isAdMobReady &&
       shouldShowInterstitialAd &&
       !isProUser
@@ -244,9 +274,9 @@ const StandingScreen = () => {
     }
 
     // Update previous tab for next comparison
-    setPreviousTab(activeTab);
+    setPreviousTab(activeStandingsTab);
   }, [
-    activeTab,
+    activeStandingsTab,
     previousTab,
     hasShownInitialAd,
     isAdMobReady,
@@ -254,12 +284,12 @@ const StandingScreen = () => {
     isProUser,
   ]);
 
-  // Fetch news when News tab is selected
+  // Fetch news when News main tab is selected
   useEffect(() => {
-    if (activeTab === 'News') {
+    if (activeMainTab === 'News') {
       fetchNews();
     }
-  }, [activeTab]);
+  }, [activeMainTab]);
 
   const fetchNews = async () => {
     setNewsLoading(true);
@@ -293,7 +323,7 @@ const StandingScreen = () => {
     setActiveNewsTab(tab);
     filterNewsByCategory(tab);
     // Log tab switch for news sub-tabs
-    logTabSwitch('Info_News', tab);
+    analytics.logTabSwitch('Info_News', tab);
   };
 
   const renderTeamItem = ({ item }: { item: TeamItem }) => (
@@ -419,228 +449,247 @@ const StandingScreen = () => {
     <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header with Background */}
       <View style={styles.headerBackground}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerText}>Info</Text>
-          <View style={styles.goProButtonContainer}>
-            <GoProButton onPress={() => setShowPremiumModal(true)} />
-          </View>
-        </View>
         <View style={styles.tabContainer}>
           <TouchableOpacity
-            style={[styles.tab, activeTab === 'Drivers' && styles.activeTab]}
+            style={[
+              styles.tab,
+              activeMainTab === 'Community' && styles.activeTab,
+            ]}
             onPress={() => {
-              setActiveTab('Drivers');
-              logTabSwitch('Info', 'Drivers');
+              setActiveMainTab('Community');
+              analytics.logTabSwitch('Info', 'Community');
             }}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === 'Drivers' && styles.activeTabText,
+                activeMainTab === 'Community' && styles.activeTabText,
               ]}
             >
-              Drivers
+              Community
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.tab, activeTab === 'Teams' && styles.activeTab]}
+            style={[
+              styles.tab,
+              activeMainTab === 'Standings' && styles.activeTab,
+            ]}
             onPress={() => {
-              setActiveTab('Teams');
-              logTabSwitch('Info', 'Teams');
+              setActiveMainTab('Standings');
+              analytics.logTabSwitch('Info', 'Standings');
             }}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === 'Teams' && styles.activeTabText,
+                activeMainTab === 'Standings' && styles.activeTabText,
               ]}
             >
-              Teams
+              Standings
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.tab, activeTab === 'Races' && styles.activeTab]}
+            style={[styles.tab, activeMainTab === 'News' && styles.activeTab]}
             onPress={() => {
-              setActiveTab('Races');
-              logTabSwitch('Info', 'Races');
+              setActiveMainTab('News');
+              analytics.logTabSwitch('Info', 'News');
             }}
           >
             <Text
               style={[
                 styles.tabText,
-                activeTab === 'Races' && styles.activeTabText,
-              ]}
-            >
-              Races
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'News' && styles.activeTab]}
-            onPress={() => {
-              setActiveTab('News');
-              logTabSwitch('Info', 'News');
-            }}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'News' && styles.activeTabText,
+                activeMainTab === 'News' && styles.activeTabText,
               ]}
             >
               News
             </Text>
           </TouchableOpacity>
         </View>
+        <View style={styles.goProButtonContainer}>
+          <GoProButton onPress={() => setShowPremiumModal(true)} />
+        </View>
       </View>
 
-      {/* Tabs */}
-
-      {/* List */}
-      {loading ? (
-        <View style={{ padding: 24 }}>
-          <Text style={{ color: '#fff' }}>Loading standings…</Text>
-        </View>
-      ) : activeTab === 'Races' && racesLoading ? (
-        <View style={{ padding: 24 }}>
-          <Text style={{ color: '#fff' }}>Loading race results…</Text>
-        </View>
-      ) : activeTab === 'Teams' ? (
-        <FlatList
-          data={teams}
-          keyExtractor={item => item.id}
-          renderItem={renderTeamItem}
-          contentContainerStyle={{ paddingVertical: 20 }}
-        />
-      ) : activeTab === 'Drivers' ? (
-        <FlatList
-          data={drivers}
-          keyExtractor={item => item.id}
-          renderItem={renderDriverItem}
-          contentContainerStyle={{ paddingVertical: 20 }}
-        />
-      ) : activeTab === 'News' ? (
-        newsLoading ? (
-          <View style={{ padding: 24, alignItems: 'center' }}>
-            <Text style={{ color: '#fff' }}>Loading news...</Text>
-          </View>
+      {/* Content */}
+      {activeMainTab === 'Community' ? (
+        /* Community Tab */
+        showDiscussionsList ? (
+          <DiscussionsListScreen
+            onDiscussionSelect={(discussionId: string) => {
+              setSelectedDiscussionId(discussionId);
+              setShowDiscussionsList(false);
+            }}
+          />
         ) : (
-          <View style={{ flex: 1 }}>
-            {/* News Sub-tabs */}
-            <View style={styles.newsTabContainer}>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'All' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('All')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'All' && styles.activeNewsTabText,
-                  ]}
-                >
-                  All
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'Race' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('Race')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'Race' && styles.activeNewsTabText,
-                  ]}
-                >
-                  Race
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'Driver' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('Driver')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'Driver' && styles.activeNewsTabText,
-                  ]}
-                >
-                  Driver
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'Team' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('Team')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'Team' && styles.activeNewsTabText,
-                  ]}
-                >
-                  Team
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'Technical' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('Technical')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'Technical' && styles.activeNewsTabText,
-                  ]}
-                >
-                  Technical
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.newsTab,
-                  activeNewsTab === 'General' && styles.activeNewsTab,
-                ]}
-                onPress={() => handleNewsTabChange('General')}
-              >
-                <Text
-                  style={[
-                    styles.newsTabText,
-                    activeNewsTab === 'General' && styles.activeNewsTabText,
-                  ]}
-                >
-                  General
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* News List */}
-            <FlatList
-              data={filteredNews}
-              keyExtractor={item => item.id}
-              renderItem={renderNewsItem}
-              contentContainerStyle={{ paddingVertical: 20 }}
+          <MessagingScreen
+            onBackToDiscussions={() => {
+              setShowDiscussionsList(true);
+              setSelectedDiscussionId(null);
+            }}
+          />
+        )
+      ) : activeMainTab === 'Standings' ? (
+        <View style={styles.standingsContainer}>
+          {/* Dropdown for Standings */}
+          <View style={styles.dropdownContainer}>
+            <Dropdown
+              options={standingsOptions}
+              selectedValue={activeStandingsTab}
+              onValueChange={value => {
+                setActiveStandingsTab(value as TabType);
+                analytics.logTabSwitch('Info_Standings', value);
+              }}
+              placeholder="Select standings type"
             />
           </View>
-        )
+
+          {/* Standings Content */}
+          {loading ? (
+            <View style={{ padding: 24 }}>
+              <Text style={{ color: '#fff' }}>Loading standings…</Text>
+            </View>
+          ) : activeStandingsTab === 'Races' && racesLoading ? (
+            <View style={{ padding: 24 }}>
+              <Text style={{ color: '#fff' }}>Loading race results…</Text>
+            </View>
+          ) : activeStandingsTab === 'Teams' ? (
+            <FlatList
+              data={teams}
+              keyExtractor={item => item.id}
+              renderItem={renderTeamItem}
+              contentContainerStyle={{ paddingVertical: 20 }}
+            />
+          ) : activeStandingsTab === 'Drivers' ? (
+            <FlatList
+              data={drivers}
+              keyExtractor={item => item.id}
+              renderItem={renderDriverItem}
+              contentContainerStyle={{ paddingVertical: 20 }}
+            />
+          ) : (
+            <FlatList
+              data={races}
+              keyExtractor={item => item.id}
+              renderItem={renderRaceItem}
+              contentContainerStyle={{ paddingVertical: 20 }}
+            />
+          )}
+        </View>
+      ) : /* News Tab */
+      newsLoading ? (
+        <View style={{ padding: 24, alignItems: 'center' }}>
+          <Text style={{ color: '#fff' }}>Loading news...</Text>
+        </View>
       ) : (
-        <FlatList
-          data={races}
-          keyExtractor={item => item.id}
-          renderItem={renderRaceItem}
-          contentContainerStyle={{ paddingVertical: 20 }}
-        />
+        <View style={{ flex: 1 }}>
+          {/* News Sub-tabs */}
+          <View style={styles.newsTabContainer}>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'All' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('All')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'All' && styles.activeNewsTabText,
+                ]}
+              >
+                All
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'Race' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('Race')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'Race' && styles.activeNewsTabText,
+                ]}
+              >
+                Race
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'Driver' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('Driver')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'Driver' && styles.activeNewsTabText,
+                ]}
+              >
+                Driver
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'Team' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('Team')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'Team' && styles.activeNewsTabText,
+                ]}
+              >
+                Team
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'Technical' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('Technical')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'Technical' && styles.activeNewsTabText,
+                ]}
+              >
+                Technical
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.newsTab,
+                activeNewsTab === 'General' && styles.activeNewsTab,
+              ]}
+              onPress={() => handleNewsTabChange('General')}
+            >
+              <Text
+                style={[
+                  styles.newsTabText,
+                  activeNewsTab === 'General' && styles.activeNewsTabText,
+                ]}
+              >
+                General
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* News List */}
+          <FlatList
+            data={filteredNews}
+            keyExtractor={item => item.id}
+            renderItem={renderNewsItem}
+            contentContainerStyle={{ paddingVertical: 20 }}
+          />
+        </View>
       )}
 
       {/* Interstitial Ad Component */}
@@ -672,22 +721,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   headerBackground: {
-    justifyContent: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingBottom: 8,
     backgroundColor: '#1a1a1a',
   },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
   goProButtonContainer: {
-    position: 'absolute',
-    right: 20,
-    top: 6,
+    // Go Pro button on the right
   },
   headerText: {
     fontSize: 22,
@@ -701,14 +744,14 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     margin: 2,
     padding: 2,
-    marginTop: 24,
-    width: '100%',
+    alignSelf: 'center',
   },
   tab: {
     flex: 1,
     paddingVertical: 8,
     borderRadius: 20,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   activeTab: {
     backgroundColor: '#fff',
@@ -957,6 +1000,17 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
   },
+  // New styles for dropdown and standings container
+  standingsContainer: {
+    flex: 1,
+  },
+  dropdownContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: '#1a1a1a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
 });
 
-export default StandingScreen;
+export default HubsScreen;
