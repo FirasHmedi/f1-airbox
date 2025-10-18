@@ -8,8 +8,9 @@ import {
   View,
 } from 'react-native';
 import {
-  getGlobalBestTime,
-  updateGlobalBestTime,
+  getGlobalBestPitStopTime,
+  savePitStopAttempt,
+  updateGlobalBestPitStopTime,
 } from '../services/f1PitStopService';
 
 const STORAGE_KEY = 'f1_pitstop_best_time';
@@ -59,7 +60,7 @@ const F1PitStopCard: React.FC = () => {
   const loadGlobalBest = async () => {
     try {
       setIsLoadingGlobal(true);
-      const best = await getGlobalBestTime();
+      const best = await getGlobalBestPitStopTime();
       setGlobalBest(best);
     } catch (error) {
       console.error('Failed to load global best:', error);
@@ -79,7 +80,7 @@ const F1PitStopCard: React.FC = () => {
 
   const updateGlobalBest = async (time: number) => {
     try {
-      const success = await updateGlobalBestTime(time);
+      const success = await updateGlobalBestPitStopTime(time);
       if (success) {
         setGlobalBest(time);
       }
@@ -148,6 +149,9 @@ const F1PitStopCard: React.FC = () => {
         if (!globalBest || totalTime < globalBest) {
           updateGlobalBest(totalTime);
         }
+
+        // Save attempt to Firebase
+        savePitStopAttempt(totalTime);
 
         // Reset after 3 seconds
         setTimeout(() => {
@@ -338,6 +342,14 @@ const F1PitStopCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     marginVertical: 8,
+    shadowColor: '#FFD700',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   card: {
     backgroundColor: '#000000',

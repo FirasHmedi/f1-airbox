@@ -48,7 +48,6 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
         <View style={styles.left}>
           <Text style={styles.race}>{race}</Text>
           <Text style={styles.location}>{location}</Text>
-          <Text style={styles.dateRange}>{dateRange}</Text>
           <Image source={circuitImageUrl} style={styles.circuitImage} />
           <View style={styles.raceDayContainer}>
             <View style={styles.leftRaceDay}>
@@ -163,7 +162,7 @@ const styles = StyleSheet.create({
 
   timeContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'flex-end',
     marginBottom: 8,
   },

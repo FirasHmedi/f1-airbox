@@ -116,6 +116,11 @@ const HomeScreen = () => {
     navigation.navigate('Games' as never);
   };
 
+  const handleChatPress = () => {
+    // Navigate to Messages screen in the tab navigator
+    navigation.navigate('Messages' as never);
+  };
+
   const loadQuotes = useCallback(async () => {
     try {
       setQuotesLoading(true);
@@ -255,18 +260,29 @@ const HomeScreen = () => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
 
-      {/* Header with Go Pro and Settings Buttons */}
+      {/* Header with Go Pro, Chat and Settings Buttons */}
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
           <View style={styles.goProButtonContainer}>
             <GoProButton onPress={() => setShowPremiumModal(true)} />
           </View>
-          <TouchableOpacity
-            style={styles.settingsButton}
-            onPress={handleSettingsPress}
-          >
-            <MaterialIcons name="settings" size={24} color="#FFFFFF" />
-          </TouchableOpacity>
+          <View style={styles.headerRightButtons}>
+            <TouchableOpacity
+              style={styles.chatButton}
+              onPress={handleChatPress}
+            >
+              <View style={styles.chatIconContainer}>
+                <MaterialIcons name="chat" size={24} color="#FFFFFF" />
+                <View style={styles.notificationBadge} />
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.settingsButton}
+              onPress={handleSettingsPress}
+            >
+              <MaterialIcons name="settings" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
@@ -338,7 +354,7 @@ const HomeScreen = () => {
           ]}
         >
           <View style={styles.welcomeContainer}>
-            <Text style={styles.welcomeText}>Best selection of widgets</Text>
+            <Text style={styles.welcomeText}>Top widgets</Text>
           </View>
         </Animated.View>
 
@@ -622,8 +638,6 @@ const styles = StyleSheet.create({
   welcomeContainer: {
     alignItems: 'center',
     marginTop: 4,
-    paddingVertical: 5,
-    paddingHorizontal: 20,
   },
   welcomeText: {
     color: '#CCCCCC',
@@ -655,7 +669,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   sectionSpacing: {
-    marginBottom: 25,
+    marginBottom: 20,
   },
   sectionLine: {
     flex: 1,
@@ -711,6 +725,30 @@ const styles = StyleSheet.create({
   },
   goProButtonContainer: {
     // Go Pro button on the far left
+  },
+  headerRightButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  chatButton: {
+    padding: 8,
+    borderRadius: 8,
+    marginRight: 8,
+    // Removed background color for transparency
+  },
+  chatIconContainer: {
+    position: 'relative',
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF4D4D',
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
   },
   settingsButton: {
     padding: 8,
@@ -769,7 +807,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#c0392b',
     borderRadius: 16,
     marginTop: 12,
-    marginBottom: 12,
     shadowColor: '#34495e',
     shadowOffset: {
       width: 0,

@@ -111,7 +111,7 @@ function AppContent() {
               } else if (route.name === 'Games') {
                 iconName = 'sports-esports';
               } else if (route.name === 'Info') {
-                iconName = 'info';
+                iconName = 'emoji-events';
               } else if (route.name === 'Messages') {
                 iconName = 'message';
               }

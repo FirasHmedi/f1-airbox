@@ -1,23 +1,25 @@
 /**
  * F1 Pit Stop Service
- * Manages the global best score for the F1 Pit Stop Challenge
+ * Manages the global best score and user attempts for the F1 Pit Stop Challenge
  */
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
+import { getUserId } from './userIdService';
 
-// Firebase path for the pit stop game (using existing root games structure)
-const FIREBASE_PATH = 'games/bestPitStop';
+// Firebase paths for the pit stop game
+const GLOBAL_BEST_PATH = 'games/pitStop/bestPitStop';
+const USERS_PATH = 'games/pitStop/users';
 
 /**
  * Get the current global best pit stop time
  * @returns The best time in milliseconds, or null if no record exists
  */
-export const getGlobalBestTime = async (): Promise<number | null> => {
+export const getGlobalBestPitStopTime = async (): Promise<number | null> => {
   try {
     console.log('🔧 Fetching global best pit stop time from Firebase...');
 
-    const bestTimeRef = ref(database, FIREBASE_PATH);
+    const bestTimeRef = ref(database, GLOBAL_BEST_PATH);
     const snapshot = await get(bestTimeRef);
 
     if (snapshot.exists()) {
@@ -39,16 +41,18 @@ export const getGlobalBestTime = async (): Promise<number | null> => {
  * @param time The pit stop time in milliseconds
  * @returns True if the global record was updated, false otherwise
  */
-export const updateGlobalBestTime = async (time: number): Promise<boolean> => {
+export const updateGlobalBestPitStopTime = async (
+  time: number
+): Promise<boolean> => {
   try {
     console.log(`🔧 Attempting to update global best pit stop time: ${time}ms`);
 
     // First, get the current best time
-    const currentBest = await getGlobalBestTime();
+    const currentBest = await getGlobalBestPitStopTime();
 
     // Only update if this time is better than the current best (or if no best exists)
     if (currentBest === null || time < currentBest) {
-      const bestTimeRef = ref(database, FIREBASE_PATH);
+      const bestTimeRef = ref(database, GLOBAL_BEST_PATH);
       await set(bestTimeRef, time);
 
       console.log(`🎉 NEW GLOBAL PIT STOP RECORD! Updated to ${time}ms`);
@@ -62,5 +66,68 @@ export const updateGlobalBestTime = async (time: number): Promise<boolean> => {
   } catch (error) {
     console.error('❌ Failed to update global best pit stop time:', error);
     return false;
+  }
+};
+
+/**
+ * Save a pit stop attempt to the user's history
+ * @param time The pit stop time in milliseconds
+ * @returns True if the attempt was saved successfully
+ */
+export const savePitStopAttempt = async (time: number): Promise<boolean> => {
+  try {
+    console.log(`🔧 Saving pit stop attempt: ${time}ms`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      time: time,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    console.log(
+      `✅ Pit stop attempt saved for user ${userId}: ${time}ms (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save pit stop attempt:', error);
+    return false;
+  }
+};
+
+/**
+ * Get all attempts for the current user
+ * @returns Array of attempts or null if failed
+ */
+export const getUserPitStopAttempts = async (): Promise<any[] | null> => {
+  try {
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+    const snapshot = await get(userAttemptsRef);
+
+    if (snapshot.exists()) {
+      const attempts = snapshot.val() || [];
+      // Sort by timestamp (newest first)
+      return attempts.sort((a: any, b: any) => b.timestamp - a.timestamp);
+    }
+    return [];
+  } catch (error) {
+    console.error('❌ Failed to get user pit stop attempts:', error);
+    return null;
   }
 };

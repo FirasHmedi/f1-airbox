@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   getGlobalBestTime,
+  saveReactionAttempt,
   updateGlobalBestTime,
 } from '../services/f1StartGameService';
 
@@ -187,6 +188,9 @@ const F1StartGameCard: React.FC = () => {
           updateGlobalBest(reaction);
         }
 
+        // Save attempt to Firebase
+        saveReactionAttempt(reaction);
+
         // Reset after 3 seconds
         setTimeout(() => {
           setGameState('idle');
@@ -251,7 +255,7 @@ const F1StartGameCard: React.FC = () => {
       case 'go':
         return 'GO! GO! GO!';
       case 'too_early':
-        return 'TOO EARLY!';
+        return 'JUMP START!';
       case 'result':
         return `${reactionTime}ms`;
       default:
@@ -336,6 +340,14 @@ const F1StartGameCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     marginVertical: 8,
+    shadowColor: '#FF1801',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   card: {
     backgroundColor: '#000000',

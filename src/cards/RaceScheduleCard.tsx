@@ -57,7 +57,6 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
         <View style={styles.left}>
           <Text style={styles.race}>{race}</Text>
           <Text style={styles.location}>{location}</Text>
-          <Text style={styles.dateRange}>{dateRange}</Text>
           <Image source={circuitImageUrl} style={styles.circuitImage} />
           <View style={styles.raceDayContainer}>
             <View style={styles.leftRaceDay}>

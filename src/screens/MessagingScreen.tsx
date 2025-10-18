@@ -103,16 +103,15 @@ const MessagingScreen: React.FC = () => {
       setCurrentUser(user);
       setUsernameInput(user.name); // Set current username in input
 
-      // Check if user has a custom username or random one
-      // If it's a random username (contains numbers at the end), show input
-      const hasRandomUsername = /\d+$/.test(user.name);
-      setIsUsernameSet(!hasRandomUsername);
+      // Check if user has explicitly set their username
+      const hasSetUsername = user.hasSetUsername === true;
+      setIsUsernameSet(hasSetUsername);
 
       console.log(
         '👤 User initialized:',
         user.name,
         'Username set:',
-        !hasRandomUsername
+        hasSetUsername
       );
     } catch (error) {
       console.error('Error initializing user:', error);
@@ -578,7 +577,7 @@ const MessagingScreen: React.FC = () => {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Chat</Text>
+          <Text style={styles.headerTitle}>Group Chat</Text>
           <View style={styles.goProButtonContainer}>
             <GoProButton onPress={() => setShowPremiumModal(true)} />
           </View>
@@ -594,10 +593,8 @@ const MessagingScreen: React.FC = () => {
           contentContainerStyle={styles.messagesContent}
           onScroll={handleScroll}
           scrollEventThrottle={16}
-          ListFooterComponent={renderHeader}
-          ListHeaderComponent={renderFooter}
-          onEndReached={loadMoreMessages}
-          onEndReachedThreshold={0.1}
+          ListFooterComponent={renderFooter}
+          ListHeaderComponent={renderHeader}
           inverted={true}
           showsVerticalScrollIndicator={false}
           // Performance optimizations
