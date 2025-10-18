@@ -474,6 +474,12 @@ const idToNameMap = new Map();
 // Map to store user's latest play date
 const userLatestDateMap = new Map();
 
+// Map to store user's total play counts per game
+const userPlayCountsMap = new Map();
+
+// Variable to track current game type during processing
+let currentGameType = null;
+
 // Load known mappings directly
 function loadExistingMappings() {
   // Known mappings from previous conversions
@@ -533,10 +539,14 @@ function convertTimestampToDate(timestamp) {
   return `${day} ${hours}:${minutes}`;
 }
 
-function processGameData(data) {
+function getCurrentGameType() {
+  return currentGameType;
+}
+
+function processGameData(data, gameType = null) {
   if (typeof data === 'object' && data !== null) {
     if (Array.isArray(data)) {
-      return data.map(item => processGameData(item));
+      return data.map(item => processGameData(item, gameType));
     } else {
       const result = {};
       for (const [key, value] of Object.entries(data)) {
@@ -549,11 +559,21 @@ function processGameData(data) {
           const usersWithNames = {};
           for (const [userId, userData] of Object.entries(value)) {
             const userName = generateRandomName(userId);
-            const processedUserData = processGameData(userData);
+            const processedUserData = processGameData(userData, gameType);
             usersWithNames[userName] = processedUserData;
 
-            // Track latest play date for this user
+            // Track latest play date and play count for this user
             if (Array.isArray(processedUserData)) {
+              const playCount = processedUserData.length;
+
+              // Update play count for this user
+              if (!userPlayCountsMap.has(userName)) {
+                userPlayCountsMap.set(userName, {});
+              }
+              const userCounts = userPlayCountsMap.get(userName);
+              userCounts[gameType] = playCount;
+
+              // Track latest play date
               for (const entry of processedUserData) {
                 if (entry.date) {
                   const currentLatest = userLatestDateMap.get(userName);
@@ -573,7 +593,7 @@ function processGameData(data) {
             users: userNames,
           };
         } else {
-          result[key] = processGameData(value);
+          result[key] = processGameData(value, gameType);
         }
       }
       return result;
@@ -584,7 +604,7 @@ function processGameData(data) {
 
 function main() {
   const inputFile =
-    '/Users/firashmedi/AIRBOX/widgis-default-rtdb-games-export.json';
+    '/Users/firashmedi/f1-widgi/analytics/widgis-default-rtdb-games-export.json';
 
   // Generate date suffix for filename (day, hour, minute)
   const now = new Date();
@@ -592,7 +612,7 @@ function main() {
   const hour = String(now.getHours()).padStart(2, '0');
   const minute = String(now.getMinutes()).padStart(2, '0');
   const dateString = `${day}-${hour}-${minute}`;
-  const outputFile = `/Users/firashmedi/AIRBOX/widgis-default-rtdb-games-export-converted-${dateString}.json`;
+  const outputFile = `/Users/firashmedi/f1-widgi/analytics/widgis-default-rtdb-games-export-converted-${dateString}.json`;
 
   try {
     // Load existing mappings first
@@ -605,16 +625,41 @@ function main() {
     console.log('Original data loaded successfully');
 
     // Process the data to convert timestamps and user IDs
-    const convertedData = processGameData(gameData);
+    const convertedData = {};
+
+    // Process each game type separately to track play counts
+    for (const [gameType, gameTypeData] of Object.entries(gameData)) {
+      if (gameType !== 'globalUserSummary') {
+        currentGameType = gameType;
+        convertedData[gameType] = processGameData(gameTypeData, gameType);
+
+        // Add total play count for this game
+        const totalPlays = Object.values(
+          convertedData[gameType].users || {}
+        ).reduce((sum, userPlays) => {
+          if (Array.isArray(userPlays)) {
+            return sum + userPlays.length;
+          }
+          return sum;
+        }, 0);
+
+        convertedData[gameType].totalPlays = totalPlays;
+      }
+    }
 
     // Add global user summary
     const allUserNames = Array.from(idToNameMap.values());
 
-    // Create userLatestDates sorted by date (most recent first)
+    // Create userLatestDates sorted by date (most recent first) with play counts
     const sortedUsersByDate = allUserNames
       .map(userName => ({
         name: userName,
         date: userLatestDateMap.get(userName) || 'No data',
+        playCounts: userPlayCountsMap.get(userName) || {},
+        totalPlays: Object.values(userPlayCountsMap.get(userName) || {}).reduce(
+          (sum, count) => sum + count,
+          0
+        ),
       }))
       .sort((a, b) => {
         if (a.date === 'No data') return 1;
@@ -624,7 +669,11 @@ function main() {
 
     const userLatestDates = {};
     for (const user of sortedUsersByDate) {
-      userLatestDates[user.name] = user.date;
+      userLatestDates[user.name] = {
+        latestDate: user.date,
+        playCounts: user.playCounts,
+        totalPlays: user.totalPlays,
+      };
     }
 
     convertedData.globalUserSummary = {
@@ -656,10 +705,29 @@ function main() {
     console.log('\nGlobal User Summary:');
     console.log(`Total unique users: ${allUserNames.length}`);
     console.log(`All users: ${allUserNames.sort().join(', ')}`);
-    console.log('\nUser Latest Play Dates:');
+    console.log('\nUser Latest Play Dates and Play Counts:');
     for (const userName of allUserNames.sort()) {
       const latestDate = userLatestDateMap.get(userName) || 'No data';
-      console.log(`${userName}: ${latestDate}`);
+      const playCounts = userPlayCountsMap.get(userName) || {};
+      const totalPlays = Object.values(playCounts).reduce(
+        (sum, count) => sum + count,
+        0
+      );
+      console.log(`${userName}: ${latestDate} (Total: ${totalPlays} plays)`);
+      for (const [gameType, count] of Object.entries(playCounts)) {
+        console.log(`  ${gameType}: ${count} plays`);
+      }
+    }
+
+    // Show game-level play counts
+    console.log('\nGame-Level Play Counts:');
+    for (const [gameType, gameData] of Object.entries(convertedData)) {
+      if (
+        gameType !== 'globalUserSummary' &&
+        gameData.totalPlays !== undefined
+      ) {
+        console.log(`${gameType}: ${gameData.totalPlays} total plays`);
+      }
     }
 
     // Show a sample of the conversion

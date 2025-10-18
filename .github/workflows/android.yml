@@ -3,8 +3,12 @@ name: Android Release Build
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'analytics/**'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'analytics/**'
 
 permissions:
   contents: read
