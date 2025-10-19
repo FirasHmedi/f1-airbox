@@ -564,6 +564,7 @@ function loadExistingMappings() {
     U4t3t33Z: 'Ida',
     N6PrXnF2: 'Lenora',
     VvmCVhOE: 'Hani1',
+    kThGVWBw: 'Aurora',
   };
 
   // Load the known mappings
