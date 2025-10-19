@@ -13,11 +13,8 @@ const GamesScreen: React.FC = () => {
       <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.titleContainer}>
-          <Text style={styles.mainTitle}>MINI-GAMES</Text>
-          <View style={styles.titleUnderline} />
-        </View>
+      <View style={styles.subtitleContainer}>
+        <Text style={styles.subtitle}>MINI-GAMES</Text>
       </View>
 
       {/* Games Content */}
@@ -30,10 +27,21 @@ const GamesScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏁</Text>
-            <Text style={styles.sectionTitle}>F1 START REACTION</Text>
+            <Text style={styles.sectionTitle}>START REACTION</Text>
           </View>
           <View style={styles.cardSpacing}>
             <F1StartGameCard />
+          </View>
+        </View>
+
+        {/* F1 Reaction Grid */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>⚡</Text>
+            <Text style={styles.sectionTitle}>REACTION GRID</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <F1ReactionGridCard />
           </View>
         </View>
 
@@ -41,7 +49,7 @@ const GamesScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🔧</Text>
-            <Text style={styles.sectionTitle}>F1 PIT STOP CHALLENGE</Text>
+            <Text style={styles.sectionTitle}>PIT STOP CHALLENGE</Text>
           </View>
           <View style={styles.cardSpacing}>
             <F1PitStopCard />
@@ -52,21 +60,10 @@ const GamesScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🧠</Text>
-            <Text style={styles.sectionTitle}>F1 QUIZ CHALLENGE</Text>
+            <Text style={styles.sectionTitle}>QUIZ CHALLENGE</Text>
           </View>
           <View style={styles.cardSpacing}>
             <F1QuizCard />
-          </View>
-        </View>
-
-        {/* F1 Reaction Grid */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionEmoji}>⚡</Text>
-            <Text style={styles.sectionTitle}>F1 REACTION GRID</Text>
-          </View>
-          <View style={styles.cardSpacing}>
-            <F1ReactionGridCard />
           </View>
         </View>
 
@@ -74,7 +71,7 @@ const GamesScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏎️</Text>
-            <Text style={styles.sectionTitle}>F1 RACING</Text>
+            <Text style={styles.sectionTitle}>RACING</Text>
           </View>
           <View style={styles.cardSpacing}>
             <F1RacingCard />
@@ -118,40 +115,18 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 30,
   },
-  header: {
+  subtitleContainer: {
     alignItems: 'center',
     paddingTop: 20,
-    paddingBottom: 15,
+    paddingBottom: 25,
     paddingHorizontal: 20,
-    backgroundColor: '#0a0a0a',
-    borderBottomWidth: 1,
-    borderBottomColor: '#1a1a1a',
-  },
-  titleContainer: {
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  mainTitle: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: '900',
-    textAlign: 'center',
-    letterSpacing: 2,
-  },
-  titleUnderline: {
-    width: 60,
-    height: 3,
-    backgroundColor: '#FF4D4D',
-    marginTop: 5,
-    borderRadius: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 14,
+    fontSize: 18,
     textAlign: 'center',
     fontWeight: '500',
     letterSpacing: 0.5,
-    marginBottom: 10,
   },
   section: {
     paddingHorizontal: 20,
@@ -168,7 +143,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },

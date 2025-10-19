@@ -19,6 +19,7 @@ import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import HubsScreen from './src/screens/HubsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 
 const Tab = createBottomTabNavigator();
@@ -91,6 +92,23 @@ const GamesScreenWrapper = ({
   }, [analytics, currentUser]);
 
   return <GamesScreen />;
+};
+
+const WidgetsScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  React.useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Widgets screen viewed');
+      analytics.logScreenView('Widgets');
+    }
+  }, [analytics, currentUser]);
+
+  return <WidgetsScreen />;
 };
 
 // Home Stack Navigator that includes Settings
@@ -177,6 +195,8 @@ function AppContent() {
               let iconName = '';
               if (route.name === 'Home') {
                 iconName = 'home';
+              } else if (route.name === 'Widgets') {
+                iconName = 'widgets';
               } else if (route.name === 'Games') {
                 iconName = 'sports-esports';
               } else if (route.name === 'Info') {
@@ -215,6 +235,15 @@ function AppContent() {
             name="Games"
             component={() => (
               <GamesScreenWrapper
+                analytics={analytics}
+                currentUser={currentUser}
+              />
+            )}
+          />
+          <Tab.Screen
+            name="Widgets"
+            component={() => (
+              <WidgetsScreenWrapper
                 analytics={analytics}
                 currentUser={currentUser}
               />

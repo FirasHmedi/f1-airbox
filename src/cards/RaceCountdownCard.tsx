@@ -50,8 +50,10 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
       <View style={styles.card}>
         {/* Left Part (Race info) */}
         <View style={styles.left}>
-          <Text style={styles.race}>{race}</Text>
-          <Text style={styles.location}>{location}</Text>
+          <View style={styles.raceInfoContainer}>
+            <Text style={styles.race}>{race}</Text>
+            <Text style={styles.location}>{location}</Text>
+          </View>
           <Image source={circuitImageUrl} style={styles.circuitImage} />
           <View style={styles.raceDayContainer}>
             <View style={styles.leftRaceDay}>
@@ -97,7 +99,8 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
     borderRadius: 12,
-    padding: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -118,15 +121,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
   },
+  raceInfoContainer: {
+    alignItems: 'flex-start',
+    width: '100%',
+  },
   race: {
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
+    marginBottom: 0,
   },
   location: {
     color: '#FF4D4D',
     fontSize: 8,
-    marginBottom: 2,
+    marginBottom: 0,
   },
   dateRange: {
     color: '#AAAAAA',

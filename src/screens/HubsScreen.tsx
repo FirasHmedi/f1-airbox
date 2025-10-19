@@ -12,7 +12,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Dropdown, { DropdownOption } from '../components/Dropdown';
-import GoProButton from '../components/GoProButton';
 import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import DiscussionsListScreen from './DiscussionsListScreen';
@@ -29,7 +28,6 @@ import AdInterstitial, {
 import { useAd } from '../contexts/AdContext';
 import { useIAP } from '../contexts/IAPContext';
 // Removed useUser import - now receiving currentUser as prop
-import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import firebaseNewsService, { NewsItem } from '../services/firebaseNewsService';
 import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
@@ -74,7 +72,6 @@ const HubsScreen = () => {
   const [hasFetched, setHasFetched] = useState(false);
   const [racesLoading, setRacesLoading] = useState(false);
   const [newsLoading, setNewsLoading] = useState(false);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
@@ -505,9 +502,6 @@ const HubsScreen = () => {
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.goProButtonContainer}>
-          <GoProButton onPress={() => setShowPremiumModal(true)} />
-        </View>
       </View>
 
       {/* Content */}
@@ -703,12 +697,6 @@ const HubsScreen = () => {
         onAdOpened={() => console.log('📱 Info page interstitial ad opened')}
       />
 
-      {/* Premium Subscription Modal */}
-      <PremiumSubscriptionModal
-        visible={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
-      />
-
       {/* Banner Ad */}
       <ScreenBannerAd screenName="Info" />
     </SafeAreaView>
@@ -728,9 +716,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
     backgroundColor: '#1a1a1a',
-  },
-  goProButtonContainer: {
-    // Go Pro button on the right
   },
   headerText: {
     fontSize: 22,

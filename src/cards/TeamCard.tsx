@@ -81,7 +81,7 @@ const TeamCard: React.FC<TeamCardProps> = ({ teamData, isLoading = false }) => {
           <Image source={teamImage} style={styles.TeamImage} />
         </View>
         <View style={styles.right}>
-          <View>
+          <View style={styles.teamInfo}>
             <Text style={styles.teamName}>{teamName}</Text>
             <View style={styles.drivers}>
               <Text style={[styles.CarName, { color: teamColor }]}>
@@ -131,10 +131,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 150, // 177 * 0.85 = 150 (reduced by additional 15%)
+    height: 165, // 150 * 1.1 = 165 (increased by 10%)
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#2a2a2a',
+    borderColor: '#666666',
     padding: 2,
   },
   left: {
@@ -151,8 +151,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
     paddingRight: 20,
-    paddingBottom: 5,
+    paddingTop: 8,
+    paddingBottom: 20,
     paddingLeft: 8,
+  },
+  teamInfo: {
+    marginBottom: 8,
   },
   TeamImage: {
     width: '100%',

@@ -9,69 +9,36 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { fetchNews } from '../api/news';
-import { fetchQuotes } from '../api/quotes';
 import {
   fetchRaceSchedule,
   fetchWidgetsDrivers,
   fetchWidgetsTeams,
 } from '../api/widgets';
 import DriverCard from '../cards/DriverCard';
-import ImageCard from '../cards/ImageCard';
-import LegendCard from '../cards/LegendCard';
-import LegendTeamCard from '../cards/LegendTeamCard';
-import NewsCard from '../cards/NewsCard';
-import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
 import GoProButton from '../components/GoProButton';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import {
-  News,
-  Quote,
   RaceSchedule,
   calculateCountdownData,
   transformRaceScheduleData,
   transformWidgetsDriverData,
   transformWidgetsTeamData,
 } from '../utils';
-import { logWidgetInteraction } from '../utils/analytics';
-import {
-  MOCK_DRIVER_DATA,
-  MOCK_IMAGE_DATA,
-  MOCK_LEGEND_DRIVER_DATA,
-  MOCK_LEGEND_TEAM_DATA,
-  MOCK_NEWS_DATA,
-  MOCK_QUOTE_DATA,
-  MOCK_TEAM_DATA,
-} from '../utils/constants';
-
-// Type for the quote data used by QuoteCard
-type QuoteCardData = {
-  text: string;
-  driverName: string;
-};
+import { MOCK_DRIVER_DATA, MOCK_TEAM_DATA } from '../utils/constants';
 
 const HomeScreen = () => {
-  const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
-  const [, setQuotesLoading] = useState(false);
-  const [news, setNews] = useState<News>(MOCK_NEWS_DATA);
-  const [, setNewsLoading] = useState(false);
   const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
-  const [countdownData, setCountdownData] = useState<{
-    days: string;
-    hours: string;
-    minutes: string;
-  } | null>(null);
   const [driverData, setDriverData] = useState<any>(MOCK_DRIVER_DATA);
   const [driver2Data, setDriver2Data] = useState<any>(null); // Second driver data (optional)
   const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
   const [, setRaceDataError] = useState<string | null>(null);
-  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
+  const [countdownData, setCountdownData] = useState<any>(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const navigation = useNavigation();
 
@@ -80,6 +47,9 @@ const HomeScreen = () => {
 
   // User preferences context
   const { userSelections } = useUserPreferences();
+
+  // Analytics context
+  const analytics = useAnalytics();
 
   // Refresh pro status when HomeScreen comes into focus
   useFocusEffect(
@@ -98,63 +68,33 @@ const HomeScreen = () => {
     setShowPremiumModal(true);
   };
 
-  const handleWidgetInstructionPress = () => {
-    logWidgetInteraction('widget_instructions', 'opened');
-    setShowInstructionsModal(true);
-  };
-
   const handleSettingsPress = () => {
+    // Track settings button click
+    analytics.logWidgetClick('settings_button', 'home_screen');
     // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   const handleMiniGamesPress = () => {
-    // Navigate to Games screen in the tab navigator
+    // Track mini games button click
+    analytics.logWidgetClick('mini_games_button', 'home_screen');
+    // Navigate to Games screen in the tab   navigator
     navigation.navigate('Games' as never);
   };
 
   const handleChatPress = () => {
+    // Track chat button click
+    analytics.logWidgetClick('chat_button', 'home_screen');
     // Navigate to Info screen and then to Messages tab
     navigation.navigate('Info' as never);
   };
 
-  const loadQuotes = useCallback(async () => {
-    try {
-      setQuotesLoading(true);
-      const fetchedQuotes: Quote[] = await fetchQuotes();
-
-      if (fetchedQuotes.length > 0) {
-        // Pick a random quote from the fetched quotes
-        const randomQuote =
-          fetchedQuotes[Math.floor(Math.random() * fetchedQuotes.length)];
-        setQuotes({
-          text: randomQuote.quote,
-          driverName: randomQuote.driver,
-        });
-      }
-    } catch (fetchError) {
-      console.error('Failed to fetch quotes:', fetchError);
-      // Keep using mock data as fallback
-    } finally {
-      setQuotesLoading(false);
-    }
-  }, []);
-
-  const loadNews = useCallback(async () => {
-    try {
-      setNewsLoading(true);
-      const fetchedNews = await fetchNews();
-
-      if (fetchedNews) {
-        setNews(fetchedNews);
-      }
-    } catch (fetchError) {
-      console.error('Failed to fetch news:', fetchError);
-      // Keep using mock data as fallback
-    } finally {
-      setNewsLoading(false);
-    }
-  }, []);
+  const handleHubPress = () => {
+    // Track hub button click
+    analytics.logWidgetClick('hub_button', 'home_screen');
+    // Navigate to Info screen
+    navigation.navigate('Info' as never);
+  };
 
   const loadRaceData = useCallback(async () => {
     try {
@@ -168,7 +108,7 @@ const HomeScreen = () => {
 
       if (scheduleData) {
         setRaceSchedule(scheduleData);
-        // Calculate countdown from race schedule
+        // Calculate countdown data
         const countdown = calculateCountdownData(scheduleData);
         setCountdownData(countdown);
       }
@@ -217,25 +157,15 @@ const HomeScreen = () => {
   }, [userSelections]);
 
   useEffect(() => {
-    // Load quotes, news, and race data in background without blocking UI
-    loadQuotes();
-    loadNews();
+    // Load race data in background without blocking UI
     loadRaceData();
-  }, [loadQuotes, loadNews, loadRaceData]); // Add dependencies to prevent warnings
+  }, [loadRaceData]); // Add dependencies to prevent warnings
 
   // Reload race data when user selections change
   useEffect(() => {
     // Always reload race data when userSelections change, even if empty (cleared preferences)
     loadRaceData();
   }, [userSelections]);
-
-  // Calculate countdown once when race schedule is loaded
-  useEffect(() => {
-    if (!raceSchedule) return;
-
-    const countdown = calculateCountdownData(raceSchedule);
-    setCountdownData(countdown);
-  }, [raceSchedule]);
 
   return (
     <View style={styles.container}>
@@ -248,7 +178,7 @@ const HomeScreen = () => {
             {/* PRO Status Badge */}
             {isProUser && (
               <View style={styles.proStatusBadge}>
-                <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
+                <Text style={styles.proStatusText}>PRO ✓</Text>
               </View>
             )}
             <View style={styles.goProButtonContainer}>
@@ -288,7 +218,13 @@ const HomeScreen = () => {
         )}
 
         {/* Play Mini games Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
+        <View
+          style={[
+            styles.section,
+            styles.sectionSpacing,
+            styles.miniGamesSectionSpacing,
+          ]}
+        >
           <View style={styles.welcomeContainer}>
             <Text style={styles.welcomeText}>Play Mini games</Text>
           </View>
@@ -304,7 +240,9 @@ const HomeScreen = () => {
                 style={styles.miniGamesButtonIcon}
               />
               <View style={styles.miniGamesButtonText}>
-                <Text style={styles.miniGamesButtonTitle}>MINI GAMES</Text>
+                <Text style={styles.miniGamesButtonTitle}>
+                  Start Reaction | Pit Stop | Quiz
+                </Text>
               </View>
               <MaterialIcons
                 name="chevron-right"
@@ -319,8 +257,26 @@ const HomeScreen = () => {
         {/* Welcome Message */}
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.welcomeContainer}>
-            <Text style={styles.welcomeText}>Top widgets</Text>
+            <Text style={styles.welcomeText}>Try widgets</Text>
           </View>
+        </View>
+
+        {/* Season Section */}
+        <View style={[styles.section, styles.sectionSpacing]}>
+          <View style={styles.cardSpacing}>
+            <TeamCard teamData={teamData} />
+          </View>
+          <View style={driver2Data ? styles.cardSpacing : {}}>
+            <DriverCard driverData={driverData} />
+          </View>
+          {driver2Data && (
+            <View>
+              <DriverCard
+                driverData={driver2Data}
+                onPremiumRequired={handlePremiumRequired}
+              />
+            </View>
+          )}
         </View>
 
         {/* Race Information Section */}
@@ -344,79 +300,33 @@ const HomeScreen = () => {
           </View>
         </View>
 
-        {/* Season Section */}
+        {/* Hub Section */}
         <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.cardSpacing}>
-            <TeamCard teamData={teamData} />
+          <View style={styles.hubTitleContainer}>
+            <Text style={styles.hubTitle}>Check Hub</Text>
           </View>
-          <View style={driver2Data ? styles.cardSpacing : {}}>
-            <DriverCard driverData={driverData} />
-          </View>
-          {driver2Data && (
-            <View>
-              <DriverCard
-                driverData={driver2Data}
-                onPremiumRequired={handlePremiumRequired}
-              />
-            </View>
-          )}
-        </View>
-
-        {/* Legends Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.cardSpacing}>
-            <LegendCard
-              legendDriver={MOCK_LEGEND_DRIVER_DATA}
-              onPremiumRequired={handlePremiumRequired}
-            />
-          </View>
-          <View>
-            <LegendTeamCard
-              legendTeam={MOCK_LEGEND_TEAM_DATA}
-              onPremiumRequired={handlePremiumRequired}
-            />
-          </View>
-        </View>
-
-        {/* Inspiration Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View>
-            <QuoteCard quoteData={quotes} />
-          </View>
-        </View>
-
-        {/* News Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View>
-            <NewsCard newsData={news} />
-          </View>
-        </View>
-
-        {/* Media Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View>
-            <ImageCard imageData={MOCK_IMAGE_DATA} />
-          </View>
-        </View>
-
-        {/* Widget Instructions Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
           <TouchableOpacity
-            style={styles.widgetInstructionButton}
-            onPress={handleWidgetInstructionPress}
+            style={styles.hubButton}
+            onPress={handleHubPress}
+            activeOpacity={0.8}
           >
-            <View style={styles.widgetInstructionButtonContent}>
-              <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
-              <View style={styles.widgetInstructionButtonText}>
-                <Text style={styles.widgetInstructionButtonTitle}>
-                  How to Add Widgets
+            <View style={styles.hubButtonContent}>
+              <MaterialIcons
+                name="public"
+                size={24}
+                color="#FFFFFF"
+                style={styles.hubButtonIcon}
+              />
+              <View style={styles.hubButtonText}>
+                <Text style={styles.hubButtonTitle}>
+                  Chat, News, and Standings
                 </Text>
               </View>
               <MaterialIcons
                 name="chevron-right"
                 size={32}
-                color="#FF4D4D"
-                style={styles.widgetInstructionButtonArrow}
+                color="#FFFFFF"
+                style={styles.hubButtonArrow}
               />
             </View>
           </TouchableOpacity>
@@ -425,12 +335,6 @@ const HomeScreen = () => {
         {/* Footer Spacing */}
         <View style={styles.footer} />
       </ScrollView>
-
-      {/* Widget Instructions Modal */}
-      <WidgetInstructionModal
-        visible={showInstructionsModal}
-        onClose={() => setShowInstructionsModal(false)}
-      />
 
       {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
@@ -568,6 +472,9 @@ const styles = StyleSheet.create({
   sectionSpacing: {
     marginBottom: 20,
   },
+  miniGamesSectionSpacing: {
+    marginTop: 20,
+  },
   sectionLine: {
     flex: 1,
     height: 2,
@@ -594,6 +501,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
+    borderColor: '#666666',
   },
   raceCardsContainer: {
     flexDirection: 'row',
@@ -601,6 +509,13 @@ const styles = StyleSheet.create({
   },
   raceCardWrapper: {
     width: '48%',
+    borderRadius: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#666666',
+  },
+  fullWidthCardWrapper: {
+    width: '100%',
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
@@ -709,6 +624,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#c0392b',
     borderRadius: 16,
     marginTop: 12,
+    minHeight: 70,
     shadowColor: '#34495e',
     shadowOffset: {
       width: 0,
@@ -722,6 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
+    minHeight: 70,
   },
   miniGamesButtonIcon: {
     marginRight: 15,
@@ -735,10 +652,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   miniGamesButtonTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 0,
+    marginBottom: 2,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  miniGamesList: {
+    marginTop: 0,
+  },
+  miniGamesItem: {
+    fontSize: 14,
+    color: '#FFFFFF',
+    marginBottom: 2,
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 2,
@@ -765,6 +693,66 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  // Hub section styles
+  hubTitleContainer: {
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    marginBottom: 10,
+  },
+  hubTitle: {
+    color: '#CCCCCC',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  hubButton: {
+    backgroundColor: '#666666',
+    borderRadius: 16,
+    marginTop: 12,
+    minHeight: 60,
+    shadowColor: '#34495e',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  hubButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    minHeight: 60,
+  },
+  hubButtonIcon: {
+    marginRight: 15,
+    shadowColor: 'rgba(0, 0, 0, 0.3)',
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  hubButtonText: {
+    flex: 1,
+  },
+  hubButtonTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  hubButtonArrow: {
+    shadowColor: 'rgba(0, 0, 0, 0.3)',
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 2,
+    elevation: 3,
   },
 });
 export default HomeScreen;

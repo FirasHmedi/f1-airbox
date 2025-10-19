@@ -28,7 +28,6 @@ import {
   View,
 } from 'react-native';
 import GoProButton from '../components/GoProButton';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
@@ -713,9 +712,6 @@ const MessagingScreen: React.FC<MessagingScreenProps> = ({
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
-
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Messaging" />
     </SafeAreaView>
   );
 };

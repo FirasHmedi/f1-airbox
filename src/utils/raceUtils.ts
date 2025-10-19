@@ -98,9 +98,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
     location: apiData.country.toUpperCase(),
     dateRange: apiData.event_interval,
     raceNumber: apiData.race_number.toString().padStart(2, '0'),
-    raceDay: `${formatDate(apiData.race_time.date_start)} ${formatTime(
-      apiData.race_time.date_start
-    )}`,
+    raceDay: `SUN ${formatTime(apiData.race_time.date_start)}`,
     circuitImageUrl: getCircuitImage(apiData.circuit_short_name),
     sessions: sessions,
   };

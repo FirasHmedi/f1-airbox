@@ -483,11 +483,6 @@ const F1ReactionGridCard: React.FC = () => {
         disabled={gameState === 'playing'}
       >
         <View style={styles.card}>
-          {/* Title */}
-          <View style={styles.header}>
-            <Text style={styles.title}>⚡ REACTION GRID</Text>
-          </View>
-
           {/* Timer (only during gameplay) */}
           {gameState === 'playing' && (
             <View style={styles.timerContainer}>
@@ -574,16 +569,6 @@ const styles = StyleSheet.create({
     minHeight: 340,
     borderWidth: 2,
     borderColor: '#0080FF',
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
   },
   timerContainer: {
     alignItems: 'center',

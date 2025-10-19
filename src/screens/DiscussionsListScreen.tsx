@@ -13,7 +13,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
@@ -174,9 +173,6 @@ const DiscussionsListScreen: React.FC<{
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
-
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Discussions" />
     </View>
   );
 };

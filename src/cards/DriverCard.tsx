@@ -78,7 +78,7 @@ const DriverCard: React.FC<DriverCardProps> = ({
           <Image source={driverImage} style={styles.DriverImage} />
         </View>
         <View style={styles.right}>
-          <View>
+          <View style={styles.driverInfo}>
             <Text style={styles.DriverName}>{DriverName}</Text>
             <View style={styles.drivers}>
               <Text style={[styles.CarName, { color: DriverColor }]}>
@@ -126,10 +126,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 150, // Match team card height
+    height: 165, // 150 * 1.1 = 165 (increased by 10%)
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#2a2a2a',
+    borderColor: '#666666',
     padding: 2,
   },
   left: {
@@ -148,8 +148,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: '100%',
     paddingRight: 20,
-    paddingBottom: 5,
+    paddingTop: 8,
+    paddingBottom: 20,
     paddingLeft: 8,
+  },
+  driverInfo: {
+    marginBottom: 8,
   },
   DriverImage: {
     width: '100%',
