@@ -123,9 +123,15 @@ const HomeStack = ({
 };
 
 function App() {
-  // Ensure analytics is always enabled when app starts
+  // Ensure analytics is enabled only in production when app starts
   React.useEffect(() => {
-    ensureAnalyticsEnabled();
+    if (__DEV__) {
+      console.log(
+        '📊 Analytics: Skipping analytics initialization in development mode'
+      );
+    } else {
+      ensureAnalyticsEnabled();
+    }
   }, []);
 
   return (

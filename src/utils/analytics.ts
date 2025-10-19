@@ -7,11 +7,16 @@ import analytics from '@react-native-firebase/analytics';
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
 
-// Initialize analytics and ensure it's always enabled
+// Initialize analytics and ensure it's enabled only in production
 const initializeAnalytics = async () => {
   try {
-    await analytics().setAnalyticsCollectionEnabled(true);
-    console.log('📊 Analytics: Collection enabled and initialized');
+    if (__DEV__) {
+      await analytics().setAnalyticsCollectionEnabled(false);
+      console.log('📊 Analytics: Collection disabled in development mode');
+    } else {
+      await analytics().setAnalyticsCollectionEnabled(true);
+      console.log('📊 Analytics: Collection enabled and initialized');
+    }
   } catch (error) {
     console.error('❌ Analytics: Failed to initialize:', error);
   }
@@ -27,6 +32,13 @@ export const logScreenView = async (
   user?: { id: string; name: string } | null
 ) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logScreenView called - ${screenName}`
+      );
+      return;
+    }
+
     console.log(`📊 Analytics: logScreenView called - ${screenName}`);
     await analytics().logScreenView({
       screen_name: screenName,
@@ -54,6 +66,13 @@ export const logTabSwitch = async (
   user?: { id: string; name: string } | null
 ) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logTabSwitch called - ${screenName} -> ${tabName}`
+      );
+      return;
+    }
+
     console.log(
       `📊 Analytics: logTabSwitch called - ${screenName} -> ${tabName}`
     );
@@ -87,6 +106,14 @@ export const logCustomEvent = async (
   parameters?: { [key: string]: any }
 ) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logCustomEvent called - ${eventName}`,
+        parameters
+      );
+      return;
+    }
+
     await analytics().logEvent(eventName, {
       ...parameters,
       timestamp: Date.now(),
@@ -103,6 +130,13 @@ export const logWidgetInteraction = async (
   action: string
 ) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logWidgetInteraction called - ${widgetType}: ${action}`
+      );
+      return;
+    }
+
     await analytics().logEvent('widget_interaction', {
       widget_type: widgetType,
       action: action,
@@ -123,6 +157,13 @@ export const logWidgetClick = async (
   user?: { id: string; name: string } | null
 ) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logWidgetClick called - ${widgetType} on ${page}`
+      );
+      return;
+    }
+
     if (!user) {
       return;
     }
@@ -151,6 +192,13 @@ export const logWidgetClick = async (
 
 export const logPremiumAction = async (action: string, success: boolean) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logPremiumAction called - ${action}: ${success}`
+      );
+      return;
+    }
+
     await analytics().logEvent('premium_action', {
       action: action,
       success: success,
@@ -164,6 +212,13 @@ export const logPremiumAction = async (action: string, success: boolean) => {
 
 export const logAdInteraction = async (adType: string, action: string) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logAdInteraction called - ${adType}: ${action}`
+      );
+      return;
+    }
+
     await analytics().logEvent('ad_interaction', {
       ad_type: adType,
       action: action,
@@ -178,6 +233,13 @@ export const logAdInteraction = async (adType: string, action: string) => {
 // User properties
 export const setUserProperty = async (name: string, value: string) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - setUserProperty called - ${name}: ${value}`
+      );
+      return;
+    }
+
     await analytics().setUserProperty(name, value);
     console.log(`📊 Analytics: User property set - ${name}: ${value}`);
   } catch (error) {
@@ -188,6 +250,13 @@ export const setUserProperty = async (name: string, value: string) => {
 // User ID
 export const setUserId = async (userId: string) => {
   try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - setUserId called - ${userId}`
+      );
+      return;
+    }
+
     await analytics().setUserId(userId);
     console.log(`📊 Analytics: User ID set - ${userId}`);
   } catch (error) {
@@ -198,6 +267,13 @@ export const setUserId = async (userId: string) => {
 // Reset analytics data
 export const resetAnalyticsData = async () => {
   try {
+    if (__DEV__) {
+      console.log(
+        '📊 Analytics: Skipped in dev mode - resetAnalyticsData called'
+      );
+      return;
+    }
+
     await analytics().resetAnalyticsData();
     console.log('📊 Analytics: Data reset');
   } catch (error) {
@@ -205,23 +281,35 @@ export const resetAnalyticsData = async () => {
   }
 };
 
-// Enable analytics (always enabled)
+// Enable analytics (enabled only in production)
 export const setAnalyticsCollectionEnabled = async (
   enabled: boolean = true
 ) => {
   try {
-    await analytics().setAnalyticsCollectionEnabled(true); // Always force enabled
-    console.log('📊 Analytics: Collection enabled (always active)');
+    if (__DEV__) {
+      await analytics().setAnalyticsCollectionEnabled(false);
+      console.log('📊 Analytics: Collection disabled in development mode');
+    } else {
+      await analytics().setAnalyticsCollectionEnabled(true);
+      console.log('📊 Analytics: Collection enabled in production');
+    }
   } catch (error) {
     console.error('❌ Analytics: Failed to set collection enabled:', error);
   }
 };
 
-// Ensure analytics is always enabled on app startup
+// Ensure analytics is enabled only in production on app startup
 export const ensureAnalyticsEnabled = async () => {
   try {
-    await analytics().setAnalyticsCollectionEnabled(true);
-    console.log('📊 Analytics: Ensured analytics is always enabled');
+    if (__DEV__) {
+      await analytics().setAnalyticsCollectionEnabled(false);
+      console.log(
+        '📊 Analytics: Ensured analytics is disabled in development mode'
+      );
+    } else {
+      await analytics().setAnalyticsCollectionEnabled(true);
+      console.log('📊 Analytics: Ensured analytics is enabled in production');
+    }
   } catch (error) {
     console.error('❌ Analytics: Failed to ensure analytics enabled:', error);
   }
