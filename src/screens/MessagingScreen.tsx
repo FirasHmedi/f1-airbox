@@ -87,6 +87,7 @@ const MessagingScreen: React.FC<MessagingScreenProps> = ({
 
   const flatListRef = useRef<FlatList>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
+  const { currentUser } = useUser();
 
   // Memoize reaction icons array
   const reactionIcons = useMemo(
@@ -400,7 +401,6 @@ const MessagingScreen: React.FC<MessagingScreenProps> = ({
   }, []);
 
   // Track screen view when component mounts
-  const { currentUser } = useUser();
   useEffect(() => {
     if (currentUser) {
       console.log('📊 Analytics: Messaging screen viewed');

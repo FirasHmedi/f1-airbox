@@ -20,7 +20,7 @@
             android:id="@+id/race"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="BAHRAIN"
+            android:text="MEXICAN GP"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -30,7 +30,7 @@
             android:id="@+id/location"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SAKHIR"
+            android:text="MEXICO CITY"
             android:textColor="#FF4D4D"
             android:textSize="12sp"
             android:layout_marginBottom="4dp"/>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   FlatList,
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -10,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { DriverItem, TeamItem } from '../utils/types';
 
@@ -94,18 +92,6 @@ const DriverTeamSearchModal: React.FC<DriverSearchModalProps> = ({
       ]}
       onPress={() => handleDriverSelect(item)}
     >
-      <View
-        style={[
-          styles.driverLogoContainer,
-          { backgroundColor: TEAM_COLORS[item.team] || '#666' },
-        ]}
-      >
-        <Image
-          source={DRIVER_LOGOS[item.name] || DRIVER_LOGOS['Max Verstappen']}
-          style={styles.driverLogo}
-          resizeMode="stretch"
-        />
-      </View>
       <View style={styles.driverInfo}>
         <Text style={styles.driverName}>{item.name}</Text>
         <Text style={styles.driverTeam}>{item.team}</Text>
@@ -127,18 +113,6 @@ const DriverTeamSearchModal: React.FC<DriverSearchModalProps> = ({
       ]}
       onPress={() => handleTeamSelect(item)}
     >
-      <View
-        style={[
-          styles.teamLogoContainer,
-          { backgroundColor: TEAM_COLORS[item.name] || '#666' },
-        ]}
-      >
-        <Image
-          source={TEAM_LOGOS[item.name] || TEAM_LOGOS.McLaren}
-          style={styles.teamLogo}
-          resizeMode="contain"
-        />
-      </View>
       <View style={styles.driverInfo}>
         <Text style={styles.driverName}>{item.name}</Text>
         <Text style={styles.driverTeam}>{item.car || 'Car'}</Text>
@@ -294,31 +268,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#333',
   },
-  driverLogoContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 12,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    padding: 0,
-    overflow: 'hidden',
-  },
   driverLogo: {
     width: 40,
     height: 120,
     resizeMode: 'stretch',
     position: 'absolute',
     top: 0,
-  },
-  teamLogoContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 4,
   },
   teamLogo: {
     width: 28,

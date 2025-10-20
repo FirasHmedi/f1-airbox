@@ -55,7 +55,7 @@ class CountdownWidget : AppWidgetProvider() {
         val races = dataLoader.getRaceScheduleData()
         
         // Get next race or default to first race
-        val nextRace = races.firstOrNull() ?: RaceData("BAHRAIN", "03 - 05 MAR", "15:00", "SAKHIR", "BAHRAIN", "🇧🇭", "1")
+        val nextRace = races.firstOrNull() ?: RaceData("MEXICAN GP", "24 - 26 OCT", "20:00", "MEXICO CITY", "MEXICO", "🇲🇽", "20")
         
         // Set race data
         views.setTextViewText(R.id.race, nextRace.name)

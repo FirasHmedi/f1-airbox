@@ -228,61 +228,9 @@ export const TEAM_COLORS: { [key: string]: string } = {
   Alpine: '#00a1e8', // Pink
 } as const;
 
-// F1 Team Logo Mapping
-export const TEAM_LOGOS: { [key: string]: any } = {
-  // Full team names (from API)
-  'McLaren Formula 1 Team': require('../assets/team_logos/mclaren.png'),
-  'Mercedes Formula 1 Team': require('../assets/team_logos/merc.png'),
-  'Scuderia Ferrari': require('../assets/team_logos/ferrari.png'),
-  'Red Bull Racing': require('../assets/team_logos/redbull.png'),
-  'Williams Racing': require('../assets/team_logos/williams.png'),
-  'RB F1 Team': require('../assets/team_logos/racing_bulls.png'),
-  'Aston Martin F1 Team': require('../assets/team_logos/aston.png'),
-  'Sauber F1 Team': require('../assets/team_logos/kick.png'), // Using Kick Sauber logo
-  'Haas F1 Team': require('../assets/team_logos/haas.png'),
-  'Alpine F1 Team': require('../assets/team_logos/alpine.png'),
-  // Short team names (from fallback data)
-  McLaren: require('../assets/team_logos/mclaren.png'),
-  Mercedes: require('../assets/team_logos/merc.png'),
-  Ferrari: require('../assets/team_logos/ferrari.png'),
-  Williams: require('../assets/team_logos/williams.png'),
-  'Racing Bulls': require('../assets/team_logos/racing_bulls.png'),
-  'Aston Martin': require('../assets/team_logos/aston.png'),
-  Sauber: require('../assets/team_logos/kick.png'),
-  Haas: require('../assets/team_logos/haas.png'),
-  Alpine: require('../assets/team_logos/alpine.png'),
-} as const;
+// Removed TEAM_LOGOS; team avatars will use initials.
 
-// F1 Driver Logo Mapping
-export const DRIVER_LOGOS: { [key: string]: any } = {
-  'Max Verstappen': require('../assets/drivers_logos/max.png'),
-  'Lando Norris': require('../assets/drivers_logos/norris.png'),
-  'Oscar Piastri': require('../assets/drivers_logos/piastri.png'),
-  'George Russell': require('../assets/drivers_logos/russel.png'),
-  'Charles Leclerc': require('../assets/drivers_logos/leclerc.png'),
-  'Lewis Hamilton': require('../assets/drivers_logos/lewis.png'),
-  'Andrea Kimi Antonelli': require('../assets/drivers_logos/kimi.png'),
-  'Alex Albon': require('../assets/drivers_logos/albon.png'),
-  'Isack Hadjar': require('../assets/drivers_logos/hadjar.png'),
-  'Nico Hulkenberg': require('../assets/drivers_logos/hulk.png'),
-  'Sergio Pérez': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
-  'Carlos Sainz': require('../assets/drivers_logos/sainz.png'),
-  'Fernando Alonso': require('../assets/drivers_logos/alonso.png'),
-  'Lance Stroll': require('../assets/drivers_logos/stroll.png'),
-  'Pierre Gasly': require('../assets/drivers_logos/gasly.png'),
-  'Esteban Ocon': require('../assets/drivers_logos/ocon.png'),
-  'Logan Sargeant': require('../assets/drivers_logos/albon.png'), // Using Albon as placeholder
-  'Daniel Ricciardo': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
-  'Yuki Tsunoda': require('../assets/drivers_logos/yuki.png'),
-  'Valtteri Bottas': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
-  'Zhou Guanyu': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
-  'Kevin Magnussen': require('../assets/drivers_logos/hulk.png'), // Using Hulkenberg as placeholder
-  'Liam Lawson': require('../assets/drivers_logos/liam.png'),
-  'Gabriel Bortoleto': require('../assets/drivers_logos/bortoleto.png'),
-  'Oliver Bearman': require('../assets/drivers_logos/oliver.png'),
-  'Franco Colapinto': require('../assets/drivers_logos/colapinto.png'),
-  'Jack Doohan': require('../assets/drivers_logos/max.png'), // Using Max as placeholder
-} as const;
+// Removed DRIVER_LOGOS; driver avatars will use initials.
 
 // Widget Driver Images - Using imgWidgets
 export const WIDGET_DRIVER_IMAGES: { [key: string]: any } = {

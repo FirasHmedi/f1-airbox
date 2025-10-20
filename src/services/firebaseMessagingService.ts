@@ -5,6 +5,7 @@
  */
 
 import { get, off, onValue, push, ref, set } from 'firebase/database';
+import DeviceInfo from 'react-native-device-info';
 import { database } from '../config/firebase';
 
 // Reaction interface
@@ -549,19 +550,6 @@ class FirebaseMessagingService {
   }
 
   /**
-   * Generate a 6-character random ID
-   */
-  private generateUserId(): string {
-    const chars =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    for (let i = 0; i < 6; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  }
-
-  /**
    * Create or update a user in the database
    */
   async createOrUpdateUser(userId: string, userName: string): Promise<void> {
@@ -640,24 +628,15 @@ class FirebaseMessagingService {
   }
 
   /**
-   * Generate a new user ID and create user
+   * Create user with Android ID as user ID
    */
   async createNewUser(userName: string): Promise<string> {
     try {
-      let userId: string;
-      let isUnique = false;
+      // Import getAndroidId here to avoid circular dependency
+      const userId = await DeviceInfo.getAndroidId();
 
-      // Generate unique ID (check if it already exists)
-      while (!isUnique) {
-        userId = this.generateUserId();
-        const existingUser = await this.getUserById(userId);
-        if (!existingUser) {
-          isUnique = true;
-        }
-      }
-
-      await this.createOrUpdateUser(userId!, userName);
-      return userId!;
+      await this.createOrUpdateUser(userId, userName);
+      return userId;
     } catch (error) {
       console.error('Error creating new user:', error);
       throw new Error('Failed to create new user');

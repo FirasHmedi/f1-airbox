@@ -2008,36 +2008,36 @@
       }
     ],
     "raceSchedule": {
-      "race_number": 19,
-      "track_name": "Circuit of the Americas",
-      "country": "United States",
-      "circuit_short_name": "Austin",
-      "event_interval": "17 - 19 OCT",
+      "race_number": 20,
+      "track_name": "Autódromo Hermanos Rodríguez",
+      "country": "Mexico",
+      "circuit_short_name": "Mexico City",
+      "event_interval": "24 - 26 OCT",
       "practice_times": [
         {
           "session": "Practice 1",
-          "date_start": "2025-10-17T19:30:00Z",
-          "date_end": "2025-10-17T20:30:00Z"
+          "date_start": "2025-10-24T18:30:00Z",
+          "date_end": "2025-10-24T19:30:00Z"
         },
         {
           "session": "Practice 2",
-          "date_start": "2025-10-17T23:00:00Z",
-          "date_end": "2025-10-18T00:00:00Z"
+          "date_start": "2025-10-24T22:00:00Z",
+          "date_end": "2025-10-24T23:00:00Z"
         },
         {
           "session": "Practice 3",
-          "date_start": "2025-10-18T19:30:00Z",
-          "date_end": "2025-10-18T20:30:00Z"
+          "date_start": "2025-10-25T18:30:00Z",
+          "date_end": "2025-10-25T19:30:00Z"
         }
       ],
       "quali_time": {
-        "date_start": "2025-10-18T23:00:00Z",
-        "date_end": "2025-10-19T00:00:00Z"
+        "date_start": "2025-10-25T22:00:00Z",
+        "date_end": "2025-10-25T23:00:00Z"
       },
       "sprint_time": null,
       "race_time": {
-        "date_start": "2025-10-19T20:00:00Z",
-        "date_end": "2025-10-19T22:00:00Z"
+        "date_start": "2025-10-26T20:00:00Z",
+        "date_end": "2025-10-26T22:00:00Z"
       }
     }
   }

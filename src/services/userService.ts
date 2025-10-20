@@ -76,82 +76,6 @@ const F1_THEMED_NAMES = [
 // Use only F1-themed names (50 total)
 const ALL_NAMES = F1_THEMED_NAMES;
 
-// F1-themed vector icon names for avatars
-const F1_AVATAR_ICON_NAMES = [
-  'sports-motorsports', // F1 car
-  'flag', // Checkered flag
-  'emoji-events', // Trophy
-  'workspace-premium', // Premium
-  'star', // Star
-  'flash-on', // Lightning
-  'local-fire-department', // Fire
-  'speed', // Speed
-  'directions-car', // Car
-  'directions-run', // Running
-  'fitness-center', // Fitness
-  'grade', // Grade
-  'auto-awesome', // Sparkle
-  'rocket-launch', // Rocket
-  'settings', // Settings
-  'build', // Build
-  'construction', // Construction
-  'sports-motorsports', // F1 car variant
-  'flag', // Flag variant
-  'emoji-events', // Trophy variant
-  'workspace-premium', // Premium variant
-  'star', // Star variant
-  'flash-on', // Lightning variant
-  'local-fire-department', // Fire variant
-  'speed', // Speed variant
-  'directions-car', // Car variant
-  'directions-run', // Running variant
-  'fitness-center', // Fitness variant
-  'grade', // Grade variant
-  'auto-awesome', // Sparkle variant
-  'rocket-launch', // Rocket variant
-  'settings', // Settings variant
-  'build', // Build variant
-  'construction', // Construction variant
-  'sports-motorsports', // F1 car dark
-  'flag', // Flag dark
-  'emoji-events', // Trophy dark
-  'workspace-premium', // Premium dark
-  'star', // Star dark
-  'flash-on', // Lightning dark
-  'local-fire-department', // Fire dark
-  'speed', // Speed dark
-  'directions-car', // Car dark
-  'directions-run', // Running dark
-  'fitness-center', // Fitness dark
-  'grade', // Grade dark
-  'auto-awesome', // Sparkle dark
-  'rocket-launch', // Rocket dark
-  'settings', // Settings dark
-  'build', // Build dark
-  'construction', // Construction dark
-  'sports-motorsports', // F1 car steel
-  'flag', // Flag steel
-  'emoji-events', // Trophy steel
-  'workspace-premium', // Premium steel
-  'star', // Star steel
-  'flash-on', // Lightning steel
-  'local-fire-department', // Fire steel
-  'speed', // Speed steel
-  'directions-car', // Car steel
-  'directions-run', // Running steel
-  'fitness-center', // Fitness steel
-  'grade', // Grade steel
-];
-
-/**
- * Generate a random user ID
- */
-const generateUserId = (): string => {
-  const timestamp = Date.now().toString(36);
-  const randomPart = Math.random().toString(36).substr(2, 9);
-  return `f1_user_${timestamp}_${randomPart}`;
-};
-
 /**
  * Generate a random F1-themed username (max 15 chars)
  */
@@ -165,16 +89,7 @@ const generateUserName = (): string => {
 };
 
 /**
- * Generate a random avatar icon name
- */
-const generateAvatar = (): string => {
-  return F1_AVATAR_ICON_NAMES[
-    Math.floor(Math.random() * F1_AVATAR_ICON_NAMES.length)
-  ];
-};
-
-/**
- * Create a new random user
+ * Create a new user with Android ID
  */
 const createRandomUser = async (): Promise<User> => {
   const userName = generateUserName();
@@ -184,7 +99,6 @@ const createRandomUser = async (): Promise<User> => {
     id: userId,
     name: userName,
     createdAt: new Date().toISOString(),
-    avatar: generateAvatar(),
   };
 };
 

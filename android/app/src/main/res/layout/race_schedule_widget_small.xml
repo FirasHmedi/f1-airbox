@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="BAHRAIN"
+            android:text="MEXICAN GP"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"/>
@@ -46,7 +46,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="SAKHIR"
+            android:text="MEXICO CITY"
             android:textColor="#FF4D4D"
             android:textSize="12sp"/>
 

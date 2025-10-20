@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
-  Image,
   Linking,
   ScrollView,
   StyleSheet,
@@ -22,7 +21,7 @@ import TermsOfUseModal from '../modal/TermsOfUseModal';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import { getCurrentPrice } from '../services/firebasePricingService';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
-import { DRIVER_LOGOS, TEAM_COLORS, TEAM_LOGOS } from '../utils/constants';
+import { TEAM_COLORS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
 import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem } from '../utils/types';
@@ -367,23 +366,6 @@ const SettingsScreen = () => {
             >
               {userSelections.driver1 ? (
                 <>
-                  <View
-                    style={[
-                      styles.driverLogoContainer,
-                      {
-                        backgroundColor: '#FFFFFF',
-                      },
-                    ]}
-                  >
-                    <Image
-                      source={
-                        DRIVER_LOGOS[userSelections.driver1.name] ||
-                        DRIVER_LOGOS['Max Verstappen']
-                      }
-                      style={styles.driverLogo}
-                      resizeMode="stretch"
-                    />
-                  </View>
                   <Text style={styles.teamNumber}>
                     #{userSelections.driver1.id}
                   </Text>
@@ -412,23 +394,6 @@ const SettingsScreen = () => {
             >
               {userSelections.driver2 ? (
                 <>
-                  <View
-                    style={[
-                      styles.driverLogoContainer,
-                      {
-                        backgroundColor: '#FFFFFF',
-                      },
-                    ]}
-                  >
-                    <Image
-                      source={
-                        DRIVER_LOGOS[userSelections.driver2.name] ||
-                        DRIVER_LOGOS['Max Verstappen']
-                      }
-                      style={styles.driverLogo}
-                      resizeMode="stretch"
-                    />
-                  </View>
                   <Text style={styles.teamNumber}>
                     #{userSelections.driver2.id}
                   </Text>
@@ -457,23 +422,6 @@ const SettingsScreen = () => {
             >
               {userSelections.team ? (
                 <>
-                  <View
-                    style={[
-                      styles.teamLogoContainer,
-                      {
-                        backgroundColor: '#FFFFFF',
-                      },
-                    ]}
-                  >
-                    <Image
-                      source={
-                        TEAM_LOGOS[userSelections.team.name] ||
-                        TEAM_LOGOS.McLaren
-                      }
-                      style={styles.teamLogo}
-                      resizeMode="contain"
-                    />
-                  </View>
                   <View style={styles.teamInfo}>
                     {userSelections.team.car && (
                       <Text style={styles.teamNumber}>
@@ -798,31 +746,12 @@ const styles = StyleSheet.create({
     fontSize: 23,
     fontWeight: 'bold',
   },
-  driverLogoContainer: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    marginBottom: 5,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    padding: 0,
-    overflow: 'hidden',
-  },
   driverLogo: {
     width: 22,
     height: 65,
     resizeMode: 'stretch',
     position: 'absolute',
     top: 0,
-  },
-  teamLogoContainer: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    marginBottom: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 1,
   },
   teamLogo: {
     width: 17,
