@@ -13,15 +13,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import DiscussionCard from '../components/DiscussionCard';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
+import CreateDiscussionModal from '../modal/CreateDiscussionModal';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import firebaseMessagingService, {
-  Message,
-} from '../services/firebaseMessagingService';
+import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
+import { Message } from '../services/firebaseMessagingService';
+import { Discussion } from '../services/firebaseStorageService';
 import userService from '../services/userService';
 
-interface Discussion {
+interface LegacyDiscussion {
   id: string;
   name: string;
   description: string;
@@ -35,8 +37,12 @@ const DiscussionsListScreen: React.FC<{
 }> = ({ onDiscussionSelect }) => {
   const analytics = useAnalytics();
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
+  const [legacyDiscussions, setLegacyDiscussions] = useState<
+    LegacyDiscussion[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Initialize user service
   const initializeUser = useCallback(async () => {
@@ -64,32 +70,21 @@ const DiscussionsListScreen: React.FC<{
     try {
       setIsLoading(true);
 
-      // Get real data from Firebase
-      const [latestMessage, userCount] = await Promise.all([
-        firebaseMessagingService.getLatestMessage(),
-        firebaseMessagingService.getUserCount(),
-      ]);
+      // Load discussions from Firebase (includes General Chat)
+      const discussions = await firebaseDiscussionsService.getDiscussions();
 
-      const discussions: Discussion[] = [
-        {
-          id: 'general-chat',
-          name: 'General Chat',
-          description: latestMessage
-            ? `${latestMessage.userName}: ${latestMessage.text.substring(
-                0,
-                50
-              )}${latestMessage.text.length > 50 ? '...' : ''}`
-            : 'Welcome to the F1 community!',
-          latestMessage: latestMessage || undefined,
-          participantCount: userCount,
-          lastActivity: latestMessage?.timestamp || Date.now(),
-        },
-        // Add more discussions here in the future
-      ];
+      // Ensure we have at least an empty array
+      setDiscussions(discussions || []);
 
-      setDiscussions(discussions);
+      // Clear legacy discussions since General Chat is now included in main discussions
+      setLegacyDiscussions([]);
     } catch (error) {
       console.error('Error loading discussions:', error);
+
+      // Fallback: ensure we have at least General Chat
+      const fallbackDiscussions =
+        await firebaseDiscussionsService.getDiscussions();
+      setDiscussions(fallbackDiscussions || []);
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +108,26 @@ const DiscussionsListScreen: React.FC<{
     return `${days}d`;
   };
 
-  const renderDiscussionCard = ({ item }: { item: Discussion }) => (
+  const renderCustomDiscussion = ({
+    item,
+    index,
+  }: {
+    item: Discussion;
+    index: number;
+  }) => (
+    <DiscussionCard
+      discussion={item}
+      onCommentAdded={() => {
+        // Refresh discussions when a comment is added
+        loadDiscussions();
+      }}
+      onDiscussionSelect={onDiscussionSelect}
+      isFirstItem={index === 0}
+      isLastItem={index === discussions.length - 1}
+    />
+  );
+
+  const renderLegacyDiscussion = ({ item }: { item: LegacyDiscussion }) => (
     <TouchableOpacity
       style={styles.discussionCard}
       onPress={() => {
@@ -162,10 +176,30 @@ const DiscussionsListScreen: React.FC<{
       {/* Discussions List */}
       <FlatList
         data={discussions}
-        renderItem={renderDiscussionCard}
+        renderItem={renderCustomDiscussion}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={() => <View style={styles.separatorLine} />}
+        ListFooterComponent={() => <View style={styles.separatorLine} />}
+      />
+
+      {/* Create Discussion Button */}
+      <TouchableOpacity
+        style={styles.createButton}
+        onPress={() => setShowCreateModal(true)}
+      >
+        <MaterialIcons name="add" size={18} color="#fff" />
+      </TouchableOpacity>
+
+      {/* Create Discussion Modal */}
+      <CreateDiscussionModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onDiscussionCreated={() => {
+          setShowCreateModal(false);
+          loadDiscussions();
+        }}
       />
 
       {/* Premium Subscription Modal */}
@@ -247,6 +281,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 8,
+  },
+  createButton: {
+    position: 'absolute',
+    bottom: '5%',
+    right: 20,
+    backgroundColor: '#E10600',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+  },
+  separatorLine: {
+    height: 1,
+    backgroundColor: '#333',
+    width: '100%',
   },
 });
 

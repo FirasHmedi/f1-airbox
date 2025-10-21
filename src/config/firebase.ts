@@ -5,6 +5,7 @@
 
 import { initializeApp } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
+import { getStorage } from 'firebase/storage';
 
 // Firebase configuration
 const firebaseConfig = {
@@ -32,5 +33,8 @@ if (__DEV__) {
 
 // Initialize Realtime Database and get a reference to the service
 export const database = getDatabase(app);
+
+// Initialize Storage and get a reference to the service
+export const storage = getStorage(app);
 
 export default app;

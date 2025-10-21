@@ -15,10 +15,11 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
+import CommunityScreen from './src/screens/CommunityScreen';
 import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
-import HubsScreen from './src/screens/HubsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import StandingsScreen from './src/screens/StandingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 
@@ -43,7 +44,7 @@ const HomeScreenWrapper = ({
   return <HomeScreen />;
 };
 
-const HubsScreenWrapper = ({
+const CommunityScreenWrapper = ({
   analytics,
   currentUser,
 }: {
@@ -52,12 +53,12 @@ const HubsScreenWrapper = ({
 }) => {
   React.useEffect(() => {
     if (currentUser) {
-      console.log('📊 Analytics: Info screen viewed');
-      analytics.logScreenView('Info');
+      console.log('📊 Analytics: Community screen viewed');
+      analytics.logScreenView('Community');
     }
   }, [analytics, currentUser]);
 
-  return <HubsScreen />;
+  return <CommunityScreen />;
 };
 
 const SettingsScreenWrapper = ({
@@ -111,7 +112,24 @@ const WidgetsScreenWrapper = ({
   return <WidgetsScreen />;
 };
 
-// Home Stack Navigator that includes Settings
+const StandingsScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  React.useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Standings screen viewed');
+      analytics.logScreenView('Standings');
+    }
+  }, [analytics, currentUser]);
+
+  return <StandingsScreen />;
+};
+
+// Home Stack Navigator that includes Settings and Standings
 const HomeStack = ({
   analytics,
   currentUser,
@@ -131,6 +149,15 @@ const HomeStack = ({
         name="Settings"
         component={() => (
           <SettingsScreenWrapper
+            analytics={analytics}
+            currentUser={currentUser}
+          />
+        )}
+      />
+      <Stack.Screen
+        name="Standings"
+        component={() => (
+          <StandingsScreenWrapper
             analytics={analytics}
             currentUser={currentUser}
           />
@@ -187,9 +214,9 @@ function AppContent() {
             tabBarStyle: {
               backgroundColor: 'black',
               borderTopWidth: 0,
-              height: 36, // Reduced tab height
-              paddingBottom: 0,
-              paddingTop: 0,
+              height: 60, // Increased height to accommodate labels
+              paddingBottom: 8,
+              paddingTop: 8,
             },
             tabBarIcon: ({ color }) => {
               let iconName = '';
@@ -213,7 +240,12 @@ function AppContent() {
             },
             tabBarActiveTintColor: '#E10600', // F1 Red
             tabBarInactiveTintColor: '#666666',
-            tabBarShowLabel: false, // Hide text labels, show only icons
+            tabBarShowLabel: true, // Show text labels
+            tabBarLabelStyle: {
+              fontSize: 12,
+              fontWeight: '500',
+              marginTop: 2,
+            },
             lazy: true, // Enable lazy loading for better performance
             unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
           })}
@@ -227,12 +259,14 @@ function AppContent() {
         >
           <Tab.Screen
             name="Home"
+            options={{ tabBarLabel: 'Home' }}
             component={() => (
               <HomeStack analytics={analytics} currentUser={currentUser} />
             )}
           />
           <Tab.Screen
             name="Games"
+            options={{ tabBarLabel: 'Games' }}
             component={() => (
               <GamesScreenWrapper
                 analytics={analytics}
@@ -242,6 +276,7 @@ function AppContent() {
           />
           <Tab.Screen
             name="Widgets"
+            options={{ tabBarLabel: 'Widgets' }}
             component={() => (
               <WidgetsScreenWrapper
                 analytics={analytics}
@@ -251,8 +286,9 @@ function AppContent() {
           />
           <Tab.Screen
             name="Info"
+            options={{ tabBarLabel: 'Community' }}
             component={() => (
-              <HubsScreenWrapper
+              <CommunityScreenWrapper
                 analytics={analytics}
                 currentUser={currentUser}
               />

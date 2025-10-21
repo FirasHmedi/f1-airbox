@@ -82,18 +82,18 @@ const HomeScreen = () => {
     navigation.navigate('Games' as never);
   };
 
-  const handleChatPress = () => {
-    // Track chat button click
-    analytics.logWidgetClick('chat_button', 'home_screen');
-    // Navigate to Info screen and then to Messages tab
-    navigation.navigate('Info' as never);
-  };
-
   const handleHubPress = () => {
     // Track hub button click
     analytics.logWidgetClick('hub_button', 'home_screen');
     // Navigate to Info screen
     navigation.navigate('Info' as never);
+  };
+
+  const handleTrophyPress = () => {
+    // Track trophy button click
+    analytics.logWidgetClick('trophy_button', 'home_screen');
+    // Navigate to standalone Standings screen
+    (navigation as any).navigate('Standings');
   };
 
   const loadRaceData = useCallback(async () => {
@@ -169,7 +169,7 @@ const HomeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
+      <StatusBar barStyle="light-content" backgroundColor="#000" />
 
       {/* Header with PRO Status, Go Pro, Chat and Settings Buttons */}
       <View style={styles.headerBackground}>
@@ -187,13 +187,10 @@ const HomeScreen = () => {
           </View>
           <View style={styles.headerRightButtons}>
             <TouchableOpacity
-              style={styles.chatButton}
-              onPress={handleChatPress}
+              style={styles.trophyButton}
+              onPress={handleTrophyPress}
             >
-              <View style={styles.chatIconContainer}>
-                <MaterialIcons name="chat" size={24} color="#FFFFFF" />
-                <View style={styles.notificationBadge} />
-              </View>
+              <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.settingsButton}
@@ -347,7 +344,7 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
   },
   scrollView: {
     flex: 1,
@@ -526,7 +523,7 @@ const styles = StyleSheet.create({
   },
   // Header styles
   headerBackground: {
-    // Removed background color for transparency
+    backgroundColor: '#000',
   },
   headerContent: {
     flexDirection: 'row',
@@ -547,25 +544,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  chatButton: {
+  trophyButton: {
     padding: 8,
     borderRadius: 8,
     marginRight: 8,
     // Removed background color for transparency
-  },
-  chatIconContainer: {
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#FF4D4D',
-    borderWidth: 1,
-    borderColor: '#FFFFFF',
   },
   settingsButton: {
     padding: 8,
@@ -698,15 +681,16 @@ const styles = StyleSheet.create({
   hubTitleContainer: {
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 20,
-    marginBottom: 10,
+    paddingTop: 12,
+    marginBottom: 8,
+    backgroundColor: '#000',
   },
   hubTitle: {
     color: '#CCCCCC',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 20,
   },
   hubButton: {
     backgroundColor: '#666666',
