@@ -2,9 +2,9 @@ import React from 'react';
 import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1QuizCard from '../cards/F1QuizCard';
-import F1RacingCard from '../cards/F1RacingCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
+import TopRacerCard from '../cards/TopRacerCard';
 import ScreenBannerAd from '../components/ScreenBannerAd';
 
 const GamesScreen: React.FC = () => {
@@ -23,6 +23,17 @@ const GamesScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {/* Top Racer Game */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionEmoji}>🏁</Text>
+            <Text style={styles.sectionTitle}>RACER'S EDGE</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <TopRacerCard />
+          </View>
+        </View>
+
         {/* F1 Start Reaction Game */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -64,17 +75,6 @@ const GamesScreen: React.FC = () => {
           </View>
           <View style={styles.cardSpacing}>
             <F1QuizCard />
-          </View>
-        </View>
-
-        {/* F1 Racing */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionEmoji}>🏎️</Text>
-            <Text style={styles.sectionTitle}>RACING</Text>
-          </View>
-          <View style={styles.cardSpacing}>
-            <F1RacingCard />
           </View>
         </View>
 

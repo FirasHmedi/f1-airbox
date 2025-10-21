@@ -1,0 +1,1165 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Image,
+  Modal,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  getGlobalBestScore,
+  saveRaceScore,
+  updateGlobalBestScore,
+} from '../services/topRacerService';
+
+const STORAGE_KEY = 'top_racer_best_score';
+
+// Game constants
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
+const GAME_WIDTH = Math.min(SCREEN_WIDTH - 80, 350);
+const NORMAL_GAME_HEIGHT = 400;
+const FULLSCREEN_GAME_HEIGHT = SCREEN_HEIGHT - 150; // Full screen height minus controls
+const FULLSCREEN_GAME_WIDTH = SCREEN_WIDTH;
+const FULLSCREEN_ROAD_WIDTH = FULLSCREEN_GAME_WIDTH * 0.7;
+const FULLSCREEN_ROAD_LEFT =
+  (FULLSCREEN_GAME_WIDTH - FULLSCREEN_ROAD_WIDTH) / 2;
+const ROAD_WIDTH = GAME_WIDTH * 0.8;
+const ROAD_LEFT = (GAME_WIDTH - ROAD_WIDTH) / 2;
+
+const PLAYER_SIZE = 75; // 50 * 1.5 = 75
+const VEHICLE_SIZE = 45;
+
+// Helper function to calculate lane positions (absolute positions from game container left)
+const getLanePositions = (isFullScreen: boolean) => {
+  const roadLeft = ROAD_LEFT;
+  const roadWidth = isFullScreen ? FULLSCREEN_ROAD_WIDTH : ROAD_WIDTH;
+  return [
+    roadLeft + roadWidth * 0, // Lane 0 - centered in first quarter
+    roadLeft + roadWidth * 0.25, // Lane 1 - centered in second quarter
+    roadLeft + roadWidth * 0.5, // Lane 2 - centered in third quarter
+    roadLeft + roadWidth * 0.75, // Lane 3 - centered in fourth quarter
+  ];
+};
+
+// Default lane positions (normal mode)
+const LANE_POSITIONS = getLanePositions(false);
+
+type GameState = 'idle' | 'playing' | 'game_over';
+
+interface Vehicle {
+  id: number;
+  lane: number;
+  y: number;
+  speed: number;
+  type: 'truck' | 'taxi' | 'car' | 'slowdown' | 'scoreup';
+}
+
+const TopRacerCard: React.FC = () => {
+  const [gameState, setGameState] = useState<GameState>('idle');
+  const [score, setScore] = useState(0);
+  const [level, setLevel] = useState(1);
+  const [personalBest, setPersonalBest] = useState<number | null>(null);
+  const [globalBest, setGlobalBest] = useState<number | null>(null);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isSlowedDown, setIsSlowedDown] = useState(false);
+
+  const playerLaneRef = useRef(1);
+  const playerX = useRef(new Animated.Value(LANE_POSITIONS[1])).current;
+  const roadOffset = useRef(new Animated.Value(0)).current;
+  const nextVehicleId = useRef(0);
+  const gameLoopRef = useRef<number | null>(null);
+  const lastTimeRef = useRef(Date.now());
+  const scoreRef = useRef(0);
+  const levelRef = useRef(1);
+  const vehiclesRef = useRef<Vehicle[]>([]);
+  const frameCountRef = useRef(0);
+  const gameHeightRef = useRef(NORMAL_GAME_HEIGHT);
+  const lanePositionsRef = useRef(LANE_POSITIONS);
+  const roadLeftRef = useRef(ROAD_LEFT);
+  const roadWidthRef = useRef(ROAD_WIDTH);
+  const isSlowedDownRef = useRef(false);
+  const slowdownTimerRef = useRef<number | null>(null);
+  const isFullScreenRef = useRef(false);
+  const savedSpeedMultiplierRef = useRef(1);
+
+  // Load best scores
+  useEffect(() => {
+    loadPersonalBest();
+    loadGlobalBest();
+  }, []);
+
+  const loadPersonalBest = async () => {
+    try {
+      const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
+      if (storedBest) {
+        setPersonalBest(parseInt(storedBest, 10));
+      }
+    } catch (error) {
+      console.error('Failed to load personal best:', error);
+    }
+  };
+
+  const loadGlobalBest = async () => {
+    try {
+      setIsLoadingGlobal(true);
+      const best = await getGlobalBestScore();
+      setGlobalBest(best);
+    } catch (error) {
+      console.error('Failed to load global best:', error);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  };
+
+  const savePersonalBest = async (newScore: number) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, newScore.toString());
+      setPersonalBest(newScore);
+    } catch (error) {
+      console.error('Failed to save personal best:', error);
+    }
+  };
+
+  const updateGlobalBest = async (newScore: number) => {
+    try {
+      const success = await updateGlobalBestScore(newScore);
+      if (success) {
+        setGlobalBest(newScore);
+      }
+    } catch (error) {
+      console.error('Failed to update global best:', error);
+    }
+  };
+
+  const moveLeft = () => {
+    if (playerLaneRef.current > 0) {
+      playerLaneRef.current--;
+      Animated.timing(playerX, {
+        toValue: lanePositionsRef.current[playerLaneRef.current],
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  const moveRight = () => {
+    if (playerLaneRef.current < 3) {
+      playerLaneRef.current++;
+      Animated.timing(playerX, {
+        toValue: lanePositionsRef.current[playerLaneRef.current],
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  const spawnVehicle = () => {
+    // Chance to spawn power-ups: slowdown 8%, score-up 10%
+    const isSlowdownItem = levelRef.current >= 3 && Math.random() < 0.08;
+    const isScoreUpItem = Math.random() < 0.1;
+
+    let types: Array<'taxi' | 'car' | 'slowdown' | 'scoreup'>;
+    if (isSlowdownItem) {
+      types = ['slowdown'];
+    } else if (isScoreUpItem) {
+      types = ['scoreup'];
+    } else {
+      types = ['taxi', 'car'];
+    }
+
+    // Find available lanes that won't create an unescapable situation
+    const minSpawnDistance = 250; // Minimum distance between vehicles in same lane
+    const blockCheckDistance = 400; // Distance to check for creating blocks
+    const levelStaggerDistance = 100; // Minimum distance between vehicles at similar Y levels
+
+    const occupiedLanes = new Set<number>();
+
+    // Mark lanes that have vehicles too close to top
+    vehiclesRef.current.forEach(vehicle => {
+      if (vehicle.y < minSpawnDistance) {
+        occupiedLanes.add(vehicle.lane);
+      }
+    });
+
+    // Get available lanes
+    const availableLanes = [0, 1, 2, 3].filter(
+      lane => !occupiedLanes.has(lane)
+    );
+
+    // If no lanes available, don't spawn
+    if (availableLanes.length === 0) {
+      return;
+    }
+
+    // Check how many vehicles are at similar Y levels (to prevent horizontal blocks)
+    const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
+    vehiclesRef.current.forEach(vehicle => {
+      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      if (!vehiclesAtSimilarLevels.has(levelBucket)) {
+        vehiclesAtSimilarLevels.set(levelBucket, []);
+      }
+      vehiclesAtSimilarLevels.get(levelBucket)!.push(vehicle.lane);
+    });
+
+    // Find safe lanes that won't create blocks
+    const safeLanes = availableLanes.filter(lane => {
+      // Check if spawning in this lane would create more than 2 vehicles at similar levels
+      for (const [levelBucket, lanes] of vehiclesAtSimilarLevels) {
+        const newLanes = [...lanes, lane];
+        if (newLanes.length > 2) {
+          return false; // Would create more than 2 cars at similar level
+        }
+      }
+      return true;
+    });
+
+    // If no safe lanes, don't spawn
+    if (safeLanes.length === 0) {
+      return;
+    }
+
+    // Choose random safe lane
+    const lane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
+
+    // Vehicles move slower than road (you're overtaking them)
+    const baseVehicleSpeed = 1.5; // Slower than road speed
+    const speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+    const vehicle: Vehicle = {
+      id: nextVehicleId.current++,
+      lane: lane,
+      y: -VEHICLE_SIZE,
+      speed: baseVehicleSpeed * speedMultiplier,
+      type: types[Math.floor(Math.random() * types.length)],
+    };
+    vehiclesRef.current.push(vehicle);
+  };
+
+  // Rectangle collision detection (same as original game)
+  const rectangleCollision = (
+    x1: number,
+    y1: number,
+    w1: number,
+    h1: number,
+    x2: number,
+    y2: number,
+    w2: number,
+    h2: number,
+    extra: number = 0
+  ): boolean => {
+    if (x1 > x2 + w2 + extra || x1 + w1 + extra < x2) return false;
+    if (y1 > y2 + h2 + extra || y1 + h1 + extra < y2) return false;
+    return true;
+  };
+
+  const checkCollision = (
+    vehicle: Vehicle
+  ): { collision: boolean; type: 'crash' | 'collect' } => {
+    // Get player position (with -12 shrink applied)
+    const playerXCenter =
+      (playerX as any)._value ||
+      lanePositionsRef.current[playerLaneRef.current];
+    const playerXLeft = playerXCenter - PLAYER_SIZE / 2 + 12; // Apply shrink
+    const playerYTop = gameHeightRef.current - 120; // Apply shrink (use dynamic game height)
+    const playerXRight = playerXLeft + (PLAYER_SIZE - 24);
+    const playerYBottom = playerYTop + (PLAYER_SIZE - 24);
+
+    // Get vehicle position (with -12 shrink applied)
+    const vehicleXLeft =
+      lanePositionsRef.current[vehicle.lane] - VEHICLE_SIZE / 2 + 12; // Apply shrink
+    const vehicleYTop = vehicle.y + 12; // Apply shrink
+    const vehicleXRight = vehicleXLeft + (VEHICLE_SIZE - 24);
+    const vehicleYBottom = vehicleYTop + (VEHICLE_SIZE - 24);
+
+    // Check X axis overlap (must be in same lane horizontally)
+    const xOverlap = playerXLeft < vehicleXRight && playerXRight > vehicleXLeft;
+    if (!xOverlap) {
+      return { collision: false, type: 'crash' }; // Not in same lane, no collision possible
+    }
+
+    // Screen coordinates: Y increases going DOWN
+    // Player is at bottom (high Y ~320), vehicles come from top (low Y)
+    // When you overtake, vehicle goes PAST you (vehicle Y > player Y)
+
+    // If vehicle is completely below/past you (you've overtaken), no collision
+    if (vehicleYTop > playerYBottom) {
+      return { collision: false, type: 'crash' }; // Vehicle is behind you!
+    }
+
+    // If vehicle is completely above you (hasn't reached you yet)
+    if (vehicleYBottom < playerYTop) {
+      return { collision: false, type: 'crash' }; // Vehicle hasn't caught up yet
+    }
+
+    // Boxes overlap in Y axis = collision!
+    const collisionType =
+      vehicle.type === 'slowdown' || vehicle.type === 'scoreup'
+        ? 'collect'
+        : 'crash';
+    return { collision: true, type: collisionType };
+  };
+
+  const applySlowdown = () => {
+    isSlowedDownRef.current = true;
+    setIsSlowedDown(true);
+
+    // Clear any existing timer
+    if (slowdownTimerRef.current) {
+      clearTimeout(slowdownTimerRef.current);
+    }
+
+    // Remove slowdown effect after 5 seconds
+    slowdownTimerRef.current = setTimeout(() => {
+      isSlowedDownRef.current = false;
+      setIsSlowedDown(false);
+    }, 5000);
+  };
+
+  const applyScoreUp = () => {
+    // Add 100 points directly to score without affecting level progression
+    scoreRef.current += 100;
+    setScore(scoreRef.current);
+  };
+
+  const gameLoop = () => {
+    const now = Date.now();
+    const deltaTime = (now - lastTimeRef.current) / 16.67;
+    lastTimeRef.current = now;
+
+    frameCountRef.current++;
+
+    // Update road animation (player's speed - faster than vehicles)
+    const baseRoadSpeed = 3.5; // Your speed (faster than other cars)
+    let speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+
+    // When slowed, set speed to level 1 speed
+    if (isSlowedDownRef.current) {
+      speedMultiplier = 1; // Set to level 1 speed (base speed)
+    }
+
+    const roadSpeed = baseRoadSpeed * speedMultiplier;
+    const currentOffset = (roadOffset as any)._value || 0;
+    const newOffset = (currentOffset + roadSpeed * deltaTime) % 45;
+    (roadOffset as any).setValue(newOffset);
+
+    // Update score
+    scoreRef.current += 1;
+
+    // Check for level up (every 300 points)
+    const newLevel = Math.floor(scoreRef.current / 300) + 1;
+    if (newLevel > levelRef.current) {
+      levelRef.current = newLevel;
+      // Immediately update level display for feedback
+      setLevel(newLevel);
+    }
+
+    // Update vehicles (they move slower than you - you're overtaking them)
+    vehiclesRef.current = vehiclesRef.current.map(vehicle => {
+      const baseVehicleSpeed = 1.5; // Slower than your speed
+      let vehicleSpeedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+
+      // When slowed, set vehicle speed to level 1 speed
+      if (isSlowedDownRef.current) {
+        vehicleSpeedMultiplier = 1; // Set to level 1 speed (base speed)
+      }
+
+      const currentLevelSpeed = baseVehicleSpeed * vehicleSpeedMultiplier;
+      return {
+        ...vehicle,
+        y: vehicle.y + currentLevelSpeed * deltaTime,
+      };
+    });
+
+    // Check collisions
+    const collectedVehicleIds: number[] = [];
+    for (const vehicle of vehiclesRef.current) {
+      const collisionResult = checkCollision(vehicle);
+      if (collisionResult.collision) {
+        if (collisionResult.type === 'crash') {
+          endGame();
+          return;
+        } else if (collisionResult.type === 'collect') {
+          // Collect power-up items
+          if (vehicle.type === 'slowdown') {
+            applySlowdown();
+          } else if (vehicle.type === 'scoreup') {
+            applyScoreUp();
+          }
+          collectedVehicleIds.push(vehicle.id);
+        }
+      }
+    }
+
+    // Remove collected items
+    if (collectedVehicleIds.length > 0) {
+      vehiclesRef.current = vehiclesRef.current.filter(
+        v => !collectedVehicleIds.includes(v.id)
+      );
+    }
+
+    // Remove off-screen vehicles
+    vehiclesRef.current = vehiclesRef.current.filter(
+      v => v.y < gameHeightRef.current + VEHICLE_SIZE
+    );
+
+    // Spawn new vehicles - more in fullscreen mode with minimum guarantees
+    const maxVehicles = isFullScreenRef.current ? 6 : 3;
+    const minVehicles = isFullScreenRef.current ? 4 : 2;
+
+    // Check if we can spawn safely (never more than 2 cars at similar Y levels)
+    const levelStaggerDistance = 100;
+    const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
+    vehiclesRef.current.forEach(vehicle => {
+      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      if (!vehiclesAtSimilarLevels.has(levelBucket)) {
+        vehiclesAtSimilarLevels.set(levelBucket, []);
+      }
+      vehiclesAtSimilarLevels.get(levelBucket)!.push(vehicle.lane);
+    });
+
+    // Check if any level already has 2 or more vehicles
+    const hasBlockedLevels = Array.from(vehiclesAtSimilarLevels.values()).some(
+      lanes => lanes.length >= 2
+    );
+    const canSpawn = !hasBlockedLevels;
+
+    // Always spawn if below minimum and it's safe
+    if (vehiclesRef.current.length < minVehicles && canSpawn) {
+      spawnVehicle();
+    }
+    // Randomly spawn if between min and max and it's safe
+    else if (
+      vehiclesRef.current.length < maxVehicles &&
+      canSpawn &&
+      Math.random() < 0.02 + levelRef.current * 0.005
+    ) {
+      spawnVehicle();
+    }
+
+    // Update vehicles UI every frame for smooth movement
+    setVehicles([...vehiclesRef.current]);
+
+    // Update score/level UI every 5 frames
+    if (frameCountRef.current % 5 === 0) {
+      setScore(scoreRef.current);
+      setLevel(levelRef.current);
+    }
+
+    gameLoopRef.current = requestAnimationFrame(gameLoop);
+  };
+
+  const startGame = () => {
+    setGameState('playing');
+    setScore(0);
+    setLevel(1);
+    setVehicles([]);
+    setIsSlowedDown(false);
+    scoreRef.current = 0;
+    levelRef.current = 1;
+    vehiclesRef.current = [];
+    nextVehicleId.current = 0;
+    playerLaneRef.current = 1;
+    lastTimeRef.current = Date.now();
+    frameCountRef.current = 0;
+    isSlowedDownRef.current = false;
+
+    // Clear any existing slowdown timer
+    if (slowdownTimerRef.current) {
+      clearTimeout(slowdownTimerRef.current);
+      slowdownTimerRef.current = null;
+    }
+
+    playerX.setValue(lanePositionsRef.current[1]);
+    roadOffset.setValue(0);
+
+    // Spawn initial vehicles
+    setTimeout(() => spawnVehicle(), 1000);
+    setTimeout(() => spawnVehicle(), 2500);
+
+    gameLoopRef.current = requestAnimationFrame(gameLoop);
+  };
+
+  const endGame = () => {
+    const finalScore = scoreRef.current;
+    const finalLevel = levelRef.current;
+
+    setGameState('game_over');
+
+    if (gameLoopRef.current) {
+      cancelAnimationFrame(gameLoopRef.current);
+      gameLoopRef.current = null;
+    }
+
+    roadOffset.setValue(0);
+
+    if (!personalBest || finalScore > personalBest) {
+      savePersonalBest(finalScore);
+    }
+
+    if (!globalBest || finalScore > globalBest) {
+      updateGlobalBest(finalScore);
+    }
+
+    saveRaceScore(finalScore, finalLevel);
+  };
+
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      if (gameLoopRef.current) {
+        cancelAnimationFrame(gameLoopRef.current);
+      }
+      if (slowdownTimerRef.current) {
+        clearTimeout(slowdownTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (gameState !== 'playing' && gameLoopRef.current) {
+      cancelAnimationFrame(gameLoopRef.current);
+      gameLoopRef.current = null;
+    }
+  }, [gameState]);
+
+  const renderVehicle = (vehicle: Vehicle) => {
+    // Calculate vehicle position centered on lane
+    const laneCenter = lanePositionsRef.current[vehicle.lane];
+    const vehicleLeft = laneCenter - VEHICLE_SIZE / 2;
+
+    if (vehicle.type === 'slowdown') {
+      // Render slowdown item as a positive power-up
+      return (
+        <View
+          key={vehicle.id}
+          style={[
+            styles.vehicle,
+            {
+              left: vehicleLeft,
+              top: vehicle.y,
+            },
+          ]}
+        >
+          <View style={styles.slowdownItem}>
+            <Image
+              source={require('../assets/game/slowDown.png')}
+              style={styles.slowdownItemImage}
+              resizeMode="contain"
+            />
+          </View>
+        </View>
+      );
+    }
+
+    if (vehicle.type === 'scoreup') {
+      // Render score up item
+      return (
+        <View
+          key={vehicle.id}
+          style={[
+            styles.vehicle,
+            {
+              left: vehicleLeft,
+              top: vehicle.y,
+            },
+          ]}
+        >
+          <View style={styles.scoreUpItem}>
+            <Text style={styles.scoreUpItemText}>+100</Text>
+          </View>
+        </View>
+      );
+    }
+
+    const vehicleSource =
+      vehicle.type === 'taxi'
+        ? require('../assets/game/taxi.png')
+        : require('../assets/game/car.png');
+
+    return (
+      <View
+        key={vehicle.id}
+        style={[
+          styles.vehicle,
+          {
+            left: vehicleLeft,
+            top: vehicle.y,
+          },
+        ]}
+      >
+        <Image
+          source={vehicleSource}
+          style={styles.vehicleImage}
+          resizeMode="contain"
+        />
+      </View>
+    );
+  };
+
+  const gameHeight = isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT;
+
+  // Update game dimensions when fullscreen changes
+  useEffect(() => {
+    isFullScreenRef.current = isFullScreen;
+    gameHeightRef.current = gameHeight;
+    lanePositionsRef.current = getLanePositions(isFullScreen);
+    roadLeftRef.current = isFullScreen ? FULLSCREEN_ROAD_LEFT : ROAD_LEFT;
+    roadWidthRef.current = isFullScreen ? FULLSCREEN_ROAD_WIDTH : ROAD_WIDTH;
+
+    // Update player position to current lane in new dimensions
+    if (gameState !== 'playing') {
+      playerX.setValue(lanePositionsRef.current[playerLaneRef.current]);
+    }
+  }, [isFullScreen, gameHeight]);
+
+  const toggleFullScreen = () => {
+    setIsFullScreen(!isFullScreen);
+  };
+
+  const gameContent = (
+    <View style={[styles.card, isFullScreen && styles.fullScreenCard]}>
+      {/* Game Area */}
+      <View
+        style={[
+          styles.gameContainer,
+          {
+            height: gameHeight,
+            width: isFullScreen ? FULLSCREEN_GAME_WIDTH : '100%',
+          },
+        ]}
+      >
+        {/* Full Screen Toggle Button - Always visible in top left */}
+        <TouchableOpacity
+          style={styles.fullScreenToggleButton}
+          onPress={toggleFullScreen}
+        >
+          <Text style={styles.fullScreenToggleButtonText}>
+            {isFullScreen ? '✕' : '⛶'}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Road */}
+        <View
+          style={[
+            styles.road,
+            {
+              height: gameHeight,
+              left: roadLeftRef.current,
+              width: roadWidthRef.current,
+            },
+          ]}
+        >
+          {/* Lane Lines */}
+          {[0, 1, 2].map(laneIndex => (
+            <Animated.View
+              key={laneIndex}
+              style={[
+                styles.roadLines,
+                {
+                  left: roadWidthRef.current * (0.25 * (laneIndex + 1)),
+                  height: gameHeight * 2.5,
+                  transform: [
+                    {
+                      translateY: roadOffset.interpolate({
+                        inputRange: [0, 45],
+                        outputRange: [-45, 0],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              {[...Array(Math.ceil(gameHeight / 30))].map((_, i) => (
+                <View key={i} style={styles.roadLine} />
+              ))}
+            </Animated.View>
+          ))}
+
+          {/* Vehicles */}
+          {gameState === 'playing' && vehicles.map(renderVehicle)}
+
+          {/* Player */}
+          {(gameState === 'playing' || gameState === 'game_over') && (
+            <Animated.View
+              style={[
+                styles.player,
+                {
+                  bottom: 80,
+                  left: 0,
+                  transform: [{ translateX: playerX }],
+                },
+              ]}
+            >
+              <Image
+                source={require('../assets/game/player-car.png')}
+                style={styles.playerImage}
+                resizeMode="contain"
+              />
+            </Animated.View>
+          )}
+        </View>
+
+        {/* Side borders */}
+        <View
+          style={[
+            styles.roadBorder,
+            { left: roadLeftRef.current, height: gameHeight },
+          ]}
+        />
+        <View
+          style={[
+            styles.roadBorder,
+            {
+              left: roadLeftRef.current + roadWidthRef.current,
+              height: gameHeight,
+            },
+          ]}
+        />
+
+        {/* Overlay UI */}
+        <View style={styles.overlayUI}>
+          {gameState === 'idle' && (
+            <View style={styles.idleContainer}>
+              <Text style={styles.idleDescription}>
+                Use LEFT and RIGHT buttons to avoid traffic!
+              </Text>
+              <TouchableOpacity style={styles.startButton} onPress={startGame}>
+                <Text style={styles.startButtonText}>START RACE</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {gameState === 'playing' && (
+            <View style={styles.playingUI}>
+              <Text style={styles.scoreText}>Score: {score}</Text>
+              <Text style={styles.levelText}>Level: {level}</Text>
+              {isSlowedDown && (
+                <View style={styles.slowdownIndicator}>
+                  <Text style={styles.slowdownIndicatorText}>
+                    ⬇️⬇️ SPEED DOWN!
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+
+          {gameState === 'game_over' && (
+            <View style={styles.gameOverContainer}>
+              <Text style={styles.gameOverTitle}>GAME OVER!</Text>
+              <Text style={styles.finalScoreText}>Score: {score}</Text>
+              <Text style={styles.finalLevelText}>Level Reached: {level}</Text>
+              {(!personalBest || score > personalBest) && (
+                <Text style={styles.newRecordText}>🏆 NEW PERSONAL BEST!</Text>
+              )}
+              {(!globalBest || score > globalBest) && (
+                <Text style={styles.newRecordText}>🌍 NEW GLOBAL RECORD!</Text>
+              )}
+              <TouchableOpacity
+                style={styles.restartButton}
+                onPress={startGame}
+              >
+                <Text style={styles.restartButtonText}>RACE AGAIN</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      </View>
+
+      {/* Controls */}
+      {gameState === 'playing' && (
+        <View style={styles.controls}>
+          <TouchableOpacity style={styles.controlButton} onPress={moveLeft}>
+            <Text style={styles.controlButtonText}>◀</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.controlButton} onPress={moveRight}>
+            <Text style={styles.controlButtonText}>▶</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Stats */}
+      {!isFullScreen && (
+        <View style={styles.statsContainer}>
+          <View style={styles.stat}>
+            <Text style={styles.statLabel}>Your Best</Text>
+            <Text style={styles.statValue}>
+              {personalBest !== null ? personalBest : '---'}
+            </Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.stat}>
+            <Text style={styles.statLabel}>Global Best</Text>
+            <Text style={styles.statValue}>
+              {isLoadingGlobal
+                ? '...'
+                : globalBest !== null
+                ? globalBest
+                : '---'}
+            </Text>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  return (
+    <>
+      {!isFullScreen && <View style={styles.cardContainer}>{gameContent}</View>}
+
+      {/* Full Screen Modal */}
+      <Modal
+        visible={isFullScreen}
+        animationType="fade"
+        transparent={false}
+        onRequestClose={toggleFullScreen}
+      >
+        <StatusBar hidden />
+        <View style={styles.fullScreenContainer}>{gameContent}</View>
+      </Modal>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  cardContainer: {
+    marginVertical: 8,
+    shadowColor: '#8A2BE2',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  card: {
+    backgroundColor: '#000000',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 2,
+    borderColor: '#8A2BE2',
+  },
+  gameContainer: {
+    width: '100%',
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    marginBottom: 15,
+    alignSelf: 'center',
+  },
+  road: {
+    position: 'absolute',
+    left: ROAD_LEFT,
+    top: 0,
+    width: ROAD_WIDTH,
+    backgroundColor: '#404040',
+  },
+  roadLines: {
+    position: 'absolute',
+    width: 3,
+    marginLeft: -1.5,
+  },
+  roadLine: {
+    width: 3,
+    height: 30,
+    backgroundColor: '#FFFFFF',
+    marginBottom: 15,
+  },
+  roadBorder: {
+    position: 'absolute',
+    top: 0,
+    width: 4,
+    backgroundColor: '#FFD700',
+  },
+  player: {
+    position: 'absolute',
+    width: PLAYER_SIZE,
+    height: PLAYER_SIZE,
+    marginLeft: -PLAYER_SIZE / 2, // Centers the car on the translateX position
+  },
+  playerImage: {
+    width: PLAYER_SIZE,
+    height: PLAYER_SIZE,
+  },
+  vehicle: {
+    position: 'absolute',
+    width: VEHICLE_SIZE,
+    height: VEHICLE_SIZE,
+  },
+  vehicleImage: {
+    width: VEHICLE_SIZE,
+    height: VEHICLE_SIZE,
+  },
+  overlayUI: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  idleContainer: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    padding: 30,
+    borderRadius: 16,
+    maxWidth: '90%',
+  },
+  idleTitle: {
+    color: '#00FF00',
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  idleDescription: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 20,
+  },
+  startButton: {
+    backgroundColor: '#8A2BE2',
+    paddingVertical: 14,
+    paddingHorizontal: 40,
+    borderRadius: 12,
+    shadowColor: '#8A2BE2',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  startButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  playingUI: {
+    position: 'absolute',
+    top: 65,
+    left: 15,
+    right: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  scoreText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  levelText: {
+    color: '#8A2BE2',
+    fontSize: 18,
+    fontWeight: 'bold',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  gameOverContainer: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    padding: 30,
+    borderRadius: 16,
+    maxWidth: '90%',
+  },
+  gameOverTitle: {
+    color: '#FF1801',
+    fontSize: 32,
+    fontWeight: 'bold',
+    marginBottom: 15,
+  },
+  finalScoreText: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  finalLevelText: {
+    color: '#8A2BE2',
+    fontSize: 18,
+    marginBottom: 15,
+  },
+  newRecordText: {
+    color: '#FFD700',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  restartButton: {
+    backgroundColor: '#8A2BE2',
+    paddingVertical: 12,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+    marginTop: 10,
+  },
+  restartButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1.2,
+  },
+  controls: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 120,
+    marginBottom: 15,
+  },
+  controlButton: {
+    width: 70,
+    height: 70,
+    backgroundColor: 'rgba(124, 7, 192)',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  controlButtonText: {
+    color: '#FFFFFF',
+    fontSize: 32,
+    fontWeight: 'bold',
+    lineHeight: 32,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  stat: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statLabel: {
+    color: '#AAAAAA',
+    fontSize: 12,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  statValue: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  divider: {
+    width: 1,
+    height: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  fullScreenContainer: {
+    flex: 1,
+    backgroundColor: '#000000',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullScreenCard: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT,
+    borderRadius: 0,
+    margin: 0,
+    padding: 0,
+    justifyContent: 'center',
+    backgroundColor: '#000000',
+    borderWidth: 0,
+  },
+  fullScreenToggleButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    zIndex: 1001,
+    backgroundColor: 'rgba(138, 43, 226, 0.9)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#8A2BE2',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    elevation: 8,
+    borderWidth: 2,
+    borderColor: '#8A2BE2',
+  },
+  fullScreenToggleButtonText: {
+    color: '#000000',
+    fontSize: 20,
+    fontWeight: 'bold',
+    lineHeight: 20,
+  },
+  slowdownItem: {
+    width: VEHICLE_SIZE,
+    height: VEHICLE_SIZE,
+    backgroundColor: '#4169E1',
+    borderRadius: VEHICLE_SIZE / 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#00FFFF',
+  },
+  slowdownItemText: {
+    fontSize: 28,
+  },
+  slowdownItemImage: {
+    width: 30,
+    height: 30,
+    tintColor: '#FFFFFF',
+  },
+  slowdownIndicator: {
+    position: 'absolute',
+    top: 30,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  slowdownIndicatorText: {
+    color: '#00FFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#00FFFF',
+  },
+  scoreUpItem: {
+    width: VEHICLE_SIZE,
+    height: VEHICLE_SIZE,
+    backgroundColor: '#FFD700',
+    borderRadius: VEHICLE_SIZE / 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#FFA500',
+  },
+  scoreUpItemText: {
+    color: '#000000',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+});
+
+export default TopRacerCard;

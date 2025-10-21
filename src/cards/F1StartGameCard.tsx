@@ -31,9 +31,9 @@ const F1StartGameCard: React.FC = () => {
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
 
   const startTimeRef = useRef<number>(0);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const lightsOutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const resetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+  const lightsOutTimeoutRef = useRef<number | null>(null);
+  const resetTimeoutRef = useRef<number | null>(null);
 
   // Animated values for lights
   const lightAnimations = useRef([

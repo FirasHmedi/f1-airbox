@@ -67,6 +67,8 @@ const F1RacingCard: React.FC = () => {
   const lastCheckpointRef = useRef<'start' | 'mid'>('start');
   const lapStartTimeRef = useRef<number>(0); // Track when current lap started
   const hasLeftStartLineRef = useRef<boolean>(false); // Track if car has left start line
+  const lapCompleteCooldownRef = useRef<boolean>(false); // Prevent double-counting laps
+  const bestLapTimeRef = useRef<number | null>(null); // Track best lap in ref for immediate comparison
 
   // Gesture refs for multi-touch (SAME AS GRID GAME!)
   const upButtonRef = React.createRef();
@@ -83,7 +85,9 @@ const F1RacingCard: React.FC = () => {
     try {
       const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
       if (storedBest) {
-        setBestLapTime(parseInt(storedBest, 10));
+        const bestTime = parseInt(storedBest, 10);
+        setBestLapTime(bestTime);
+        bestLapTimeRef.current = bestTime; // Also update ref for immediate access
       }
     } catch (error) {
       console.error('Failed to load best lap time:', error);
@@ -94,6 +98,7 @@ const F1RacingCard: React.FC = () => {
     try {
       await AsyncStorage.setItem(STORAGE_KEY, lapTime.toString());
       setBestLapTime(lapTime);
+      bestLapTimeRef.current = lapTime; // Also update ref for immediate access
     } catch (error) {
       console.error('Failed to save best lap time:', error);
     }
@@ -167,6 +172,11 @@ const F1RacingCard: React.FC = () => {
       console.log('✓ Car left start line - lap timing will begin');
     }
 
+    // Reset cooldown when leaving start line after completing a lap
+    if (!isAtStartLine && lapCompleteCooldownRef.current) {
+      lapCompleteCooldownRef.current = false;
+    }
+
     if (
       isAtMidPoint &&
       lastCheckpointRef.current === 'start' &&
@@ -177,29 +187,39 @@ const F1RacingCard: React.FC = () => {
     } else if (
       isAtStartLine &&
       lastCheckpointRef.current === 'mid' &&
-      hasLeftStartLineRef.current
+      hasLeftStartLineRef.current &&
+      !lapCompleteCooldownRef.current // Prevent double-counting
     ) {
       // Lap completed!
+      lapCompleteCooldownRef.current = true; // Set cooldown to prevent immediate re-trigger
+
       const currentTime = Date.now();
       const lapTime = currentTime - lapStartTimeRef.current;
 
-      lapsRef.current++;
-      setScore(lapsRef.current);
-      setLastLapTime(lapTime);
+      // Only count laps that are at least 1 second (prevent false triggers)
+      if (lapTime >= 1000) {
+        lapsRef.current++;
+        setScore(lapsRef.current);
+        setLastLapTime(lapTime);
 
-      // Check if this is a new best lap time (lower is better)
-      if (!bestLapTime || lapTime < bestLapTime) {
-        saveBestLapTime(lapTime);
+        // Check if this is a new best lap time (lower is better)
+        // Use ref for immediate comparison to avoid async state issues
+        if (!bestLapTimeRef.current || lapTime < bestLapTimeRef.current) {
+          saveBestLapTime(lapTime);
+          console.log(`🏆 NEW BEST LAP! ${formatLapTime(lapTime)}`);
+        }
+
+        // Start timing next lap
+        lapStartTimeRef.current = currentTime;
+        setCurrentLapTime(0); // Reset current lap display immediately
+        lastCheckpointRef.current = 'start';
+
+        console.log(
+          `🏁 Lap ${lapsRef.current} completed! Time: ${formatLapTime(lapTime)}`
+        );
+      } else {
+        console.log(`⚠️ Lap time too short (${lapTime}ms), not counting`);
       }
-
-      // Start timing next lap
-      lapStartTimeRef.current = currentTime;
-      setCurrentLapTime(0); // Reset current lap display immediately
-      lastCheckpointRef.current = 'start';
-
-      console.log(
-        `🏁 Lap ${lapsRef.current} completed! Time: ${formatLapTime(lapTime)}`
-      );
     }
   };
 
@@ -278,6 +298,7 @@ const F1RacingCard: React.FC = () => {
     lapsRef.current = 0;
     lastCheckpointRef.current = 'start';
     hasLeftStartLineRef.current = false; // Reset - car starts at start line
+    lapCompleteCooldownRef.current = false; // Reset cooldown
 
     // Reset lap timing
     setLastLapTime(null);
