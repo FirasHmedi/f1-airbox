@@ -16,6 +16,8 @@ import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import CommunityScreen from './src/screens/CommunityScreen';
+import DiscussionDetailScreen from './src/screens/DiscussionDetailScreen';
+import DiscussionsListScreen from './src/screens/DiscussionsListScreen';
 import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -42,23 +44,6 @@ const HomeScreenWrapper = ({
   }, [analytics, currentUser]);
 
   return <HomeScreen />;
-};
-
-const CommunityScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  React.useEffect(() => {
-    if (currentUser) {
-      console.log('📊 Analytics: Community screen viewed');
-      analytics.logScreenView('Community');
-    }
-  }, [analytics, currentUser]);
-
-  return <CommunityScreen />;
 };
 
 const SettingsScreenWrapper = ({
@@ -129,6 +114,40 @@ const StandingsScreenWrapper = ({
   return <StandingsScreen />;
 };
 
+const DiscussionsListScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  React.useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Discussions list screen viewed');
+      analytics.logScreenView('DiscussionsList');
+    }
+  }, [analytics, currentUser]);
+
+  return <DiscussionsListScreen />;
+};
+
+const DiscussionDetailScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  React.useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Discussion detail screen viewed');
+      analytics.logScreenView('DiscussionDetail');
+    }
+  }, [analytics, currentUser]);
+
+  return <DiscussionDetailScreen />;
+};
+
 // Home Stack Navigator that includes Settings and Standings
 const HomeStack = ({
   analytics,
@@ -165,6 +184,24 @@ const HomeStack = ({
       />
     </Stack.Navigator>
   );
+};
+
+// Community Screen Wrapper that includes ad management
+const CommunityScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  React.useEffect(() => {
+    if (currentUser) {
+      console.log('📊 Analytics: Community screen viewed');
+      analytics.logScreenView('Community');
+    }
+  }, [analytics, currentUser]);
+
+  return <CommunityScreen analytics={analytics} currentUser={currentUser} />;
 };
 
 function App() {
@@ -208,95 +245,112 @@ function AppContent() {
   return (
     <View testID="app-root" style={{ flex: 1 }}>
       <NavigationContainer>
-        <Tab.Navigator
-          screenOptions={({ route }) => ({
-            headerShown: false,
-            tabBarStyle: {
-              backgroundColor: 'black',
-              borderTopWidth: 0,
-              height: 60, // Increased height to accommodate labels
-              paddingBottom: 8,
-              paddingTop: 8,
-            },
-            tabBarIcon: ({ color }) => {
-              let iconName = '';
-              if (route.name === 'Home') {
-                iconName = 'home';
-              } else if (route.name === 'Widgets') {
-                iconName = 'widgets';
-              } else if (route.name === 'Games') {
-                iconName = 'sports-esports';
-              } else if (route.name === 'Info') {
-                iconName = 'public';
-              }
-              // Settings icon removed since it's not shown in tab bar
-              return (
-                <MaterialIcons
-                  name={iconName as any}
-                  size={24} // Smaller icon size
-                  color={color}
-                />
-              );
-            },
-            tabBarActiveTintColor: '#E10600', // F1 Red
-            tabBarInactiveTintColor: '#666666',
-            tabBarShowLabel: true, // Show text labels
-            tabBarLabelStyle: {
-              fontSize: 12,
-              fontWeight: '500',
-              marginTop: 2,
-            },
-            lazy: true, // Enable lazy loading for better performance
-            unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
-          })}
-          screenListeners={{
-            tabPress: e => {
-              const routeName = e.target?.split('-')[0];
-              console.log('📊 Analytics: Tab pressed -', routeName);
-              analytics.logTabSwitch('Main', routeName || 'Unknown');
-            },
-          }}
-        >
-          <Tab.Screen
-            name="Home"
-            options={{ tabBarLabel: 'Home' }}
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+          <Stack.Screen
+            name="DiscussionDetail"
             component={() => (
-              <HomeStack analytics={analytics} currentUser={currentUser} />
-            )}
-          />
-          <Tab.Screen
-            name="Games"
-            options={{ tabBarLabel: 'Games' }}
-            component={() => (
-              <GamesScreenWrapper
+              <DiscussionDetailScreenWrapper
                 analytics={analytics}
                 currentUser={currentUser}
               />
             )}
           />
-          <Tab.Screen
-            name="Widgets"
-            options={{ tabBarLabel: 'Widgets' }}
-            component={() => (
-              <WidgetsScreenWrapper
-                analytics={analytics}
-                currentUser={currentUser}
-              />
-            )}
-          />
-          <Tab.Screen
-            name="Info"
-            options={{ tabBarLabel: 'Community' }}
-            component={() => (
-              <CommunityScreenWrapper
-                analytics={analytics}
-                currentUser={currentUser}
-              />
-            )}
-          />
-        </Tab.Navigator>
+        </Stack.Navigator>
       </NavigationContainer>
     </View>
+  );
+}
+
+function MainTabNavigator() {
+  const analytics = useAnalytics();
+  const { currentUser } = useUser();
+
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: 'black',
+          borderTopWidth: 0,
+          height: 60, // Increased height to accommodate labels
+          paddingBottom: 8,
+          paddingTop: 8,
+        },
+        tabBarIcon: ({ color }) => {
+          let iconName = '';
+          if (route.name === 'Home') {
+            iconName = 'home';
+          } else if (route.name === 'Widgets') {
+            iconName = 'widgets';
+          } else if (route.name === 'Games') {
+            iconName = 'sports-esports';
+          } else if (route.name === 'Info') {
+            iconName = 'public';
+          }
+          // Settings icon removed since it's not shown in tab bar
+          return (
+            <MaterialIcons
+              name={iconName as any}
+              size={24} // Smaller icon size
+              color={color}
+            />
+          );
+        },
+        tabBarActiveTintColor: '#E10600', // F1 Red
+        tabBarInactiveTintColor: '#666666',
+        tabBarShowLabel: true, // Show text labels
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+          marginTop: 2,
+        },
+        lazy: true, // Enable lazy loading for better performance
+        unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
+      })}
+      screenListeners={{
+        tabPress: e => {
+          const routeName = e.target?.split('-')[0];
+          console.log('📊 Analytics: Tab pressed -', routeName);
+          analytics.logTabSwitch('Main', routeName || 'Unknown');
+        },
+      }}
+    >
+      <Tab.Screen
+        name="Home"
+        options={{ tabBarLabel: 'Home' }}
+        component={() => (
+          <HomeStack analytics={analytics} currentUser={currentUser} />
+        )}
+      />
+      <Tab.Screen
+        name="Info"
+        options={{ tabBarLabel: 'Community' }}
+        component={() => (
+          <CommunityScreenWrapper
+            analytics={analytics}
+            currentUser={currentUser}
+          />
+        )}
+      />
+      <Tab.Screen
+        name="Games"
+        options={{ tabBarLabel: 'Games' }}
+        component={() => (
+          <GamesScreenWrapper analytics={analytics} currentUser={currentUser} />
+        )}
+      />
+      <Tab.Screen
+        name="Widgets"
+        options={{ tabBarLabel: 'Widgets' }}
+        component={() => (
+          <WidgetsScreenWrapper
+            analytics={analytics}
+            currentUser={currentUser}
+          />
+        )}
+      />
+    </Tab.Navigator>
   );
 }
 

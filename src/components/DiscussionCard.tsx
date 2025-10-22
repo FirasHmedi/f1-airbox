@@ -150,7 +150,11 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
               {/* Link Preview */}
               {discussion.description &&
                 getFirstUrl(discussion.description) && (
-                  <LinkPreview url={getFirstUrl(discussion.description)!} />
+                  <LinkPreview
+                    url={getFirstUrl(discussion.description)!}
+                    lazy={true}
+                    disableTouch={true}
+                  />
                 )}
             </View>
           )}
