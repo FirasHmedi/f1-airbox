@@ -27,15 +27,9 @@ class MainActivity : ReactActivity() {
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    
     // Fix for react-native-screens ScreenFragment restoration issue
-    if (savedInstanceState != null) {
-      // Remove only fragment-related state to prevent ScreenFragment restoration crashes
-      savedInstanceState.remove("android:support:fragments")
-      savedInstanceState.remove("android:fragments")
-    }
-    
+    // Pass null to super.onCreate to prevent fragment restoration crashes
+    super.onCreate(null)
     addViewPadding()
   }
 

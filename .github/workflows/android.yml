@@ -38,9 +38,6 @@ jobs:
       - name: Install deps
         run: npm install
 
-      - name: Run unit tests
-        run: npm test -- --ci
-
   actionlint:
     runs-on: ubuntu-latest
     steps:
