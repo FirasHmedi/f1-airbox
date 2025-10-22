@@ -1,0 +1,1008 @@
+#!/usr/bin/env node
+const fs = require('fs');
+const { initializeApp, deleteApp } = require('firebase/app');
+const { getDatabase, ref, get } = require('firebase/database');
+
+// Array of random names for new user IDs
+const randomNames = [
+  'Aaron',
+  'Abby',
+  'Abigail',
+  'Adam',
+  'Adelaide',
+  'Adeline',
+  'Adrian',
+  'Adriana',
+  'Agatha',
+  'Agnes',
+  'Alan',
+  'Albert',
+  'Alejandra',
+  'Alex',
+  'Alexa',
+  'Alexandra',
+  'Alexis',
+  'Alfreda',
+  'Alicia',
+  'Alina',
+  'Allison',
+  'Alma',
+  'Altagracia',
+  'Amanda',
+  'Amber',
+  'Amelia',
+  'Amparo',
+  'Amy',
+  'Ana',
+  'Anastasia',
+  'Andrea',
+  'Andrew',
+  'Angela',
+  'Angelica',
+  'Angelina',
+  'Anita',
+  'Ann',
+  'Anna',
+  'Anne',
+  'Annette',
+  'Annie',
+  'Antoinette',
+  'Antonia',
+  'Araceli',
+  'Arlene',
+  'Arline',
+  'Ashley',
+  'Audrey',
+  'Aurelia',
+  'Aurora',
+  'Austin',
+  'Autumn',
+  'Bailey',
+  'Barbara',
+  'Beatrice',
+  'Belinda',
+  'Benjamin',
+  'Bertha',
+  'Bessie',
+  'Beth',
+  'Betty',
+  'Beverly',
+  'Blake',
+  'Blanche',
+  'Bonnie',
+  'Brandon',
+  'Brenda',
+  'Bridget',
+  'Brittany',
+  'Brooke',
+  'Bruce',
+  'Camille',
+  'Candace',
+  'Candice',
+  'Carla',
+  'Carl',
+  'Carmen',
+  'Carol',
+  'Caroline',
+  'Carolyn',
+  'Carrie',
+  'Casey',
+  'Cassandra',
+  'Catherine',
+  'Cathy',
+  'Cecilia',
+  'Cecile',
+  'Celia',
+  'Charles',
+  'Charlene',
+  'Charlotte',
+  'Cheryl',
+  'Christopher',
+  'Christina',
+  'Christine',
+  'Cindy',
+  'Claire',
+  'Clara',
+  'Claudia',
+  'Cody',
+  'Cole',
+  'Colin',
+  'Colleen',
+  'Conner',
+  'Connie',
+  'Constance',
+  'Cora',
+  'Courtney',
+  'Crystal',
+  'Curtis',
+  'Cynthia',
+  'Daisy',
+  'Dakota',
+  'Dana',
+  'Danielle',
+  'Darlene',
+  'Dawn',
+  'Debbie',
+  'Deborah',
+  'Debra',
+  'Delores',
+  'Dennis',
+  'Denise',
+  'Diana',
+  'Diane',
+  'Dianne',
+  'Dolores',
+  'Donald',
+  'Donna',
+  'Dora',
+  'Doris',
+  'Dorothy',
+  'Douglas',
+  'Drew',
+  'Dylan',
+  'Edith',
+  'Edna',
+  'Edward',
+  'Eileen',
+  'Elaine',
+  'Elisa',
+  'Elizabeth',
+  'Ella',
+  'Hani1',
+  'Ellis',
+  'Elsie',
+  'Emily',
+  'Emma',
+  'Emery',
+  'Enid',
+  'Erica',
+  'Erika',
+  'Erin',
+  'Esther',
+  'Ethel',
+  'Eugene',
+  'Eva',
+  'Evelyn',
+  'Faith',
+  'Fannie',
+  'Faye',
+  'Felicia',
+  'Felix',
+  'Finley',
+  'Fiona',
+  'Florence',
+  'Frances',
+  'Francine',
+  'Frank',
+  'Frankie',
+  'Fred',
+  'Gabriel',
+  'Gabrielle',
+  'Gail',
+  'Gary',
+  'Gayle',
+  'Genevieve',
+  'George',
+  'Georgia',
+  'Gerald',
+  'Geraldine',
+  'Gertrude',
+  'Gina',
+  'Gladys',
+  'Glenn',
+  'Gloria',
+  'Grace',
+  'Gray',
+  'Gregory',
+  'Gwendolyn',
+  'Hannah',
+  'Harold',
+  'Hani0',
+  'Harriet',
+  'Hazel',
+  'Heather',
+  'Helen',
+  'Helena',
+  'Henry',
+  'Henrietta',
+  'Hilda',
+  'Holly',
+  'Howard',
+  'Ida',
+  'Ilene',
+  'Indigo',
+  'Irene',
+  'Irma',
+  'Isabel',
+  'Isabella',
+  'Jack',
+  'Jackie',
+  'Jacqueline',
+  'Jacob',
+  'James',
+  'Jane',
+  'Janet',
+  'Janice',
+  'Jason',
+  'Jean',
+  'Jeanette',
+  'Jeanne',
+  'Jeannette',
+  'Jeffrey',
+  'Jennifer',
+  'Jenny',
+  'Jeremy',
+  'Jessica',
+  'Jessie',
+  'Jill',
+  'Joan',
+  'Joann',
+  'Joanne',
+  'Jodi',
+  'Jody',
+  'John',
+  'Jonathan',
+  'Jordan',
+  'Jose',
+  'Joseph',
+  'Josephine',
+  'Joshua',
+  'Joy',
+  'Joyce',
+  'Juan',
+  'Juanita',
+  'Judith',
+  'Judy',
+  'Julia',
+  'Julie',
+  'June',
+  'Justin',
+  'Kai',
+  'Karen',
+  'Katherine',
+  'Kathleen',
+  'Kathryn',
+  'Kathy',
+  'Katie',
+  'Kay',
+  'Keith',
+  'Kelly',
+  'Kenneth',
+  'Kevin',
+  'Kim',
+  'Kimberly',
+  'Kristen',
+  'Kristin',
+  'Kristina',
+  'Kristine',
+  'Kyle',
+  'Lane',
+  'Larry',
+  'Laura',
+  'Lauren',
+  'Laurie',
+  'Lawrence',
+  'Leah',
+  'Lee',
+  'Leigh',
+  'Lena',
+  'Lenora',
+  'Leslie',
+  'Lillian',
+  'Lillie',
+  'Linda',
+  'Lindsay',
+  'Lindsey',
+  'Lisa',
+  'Lois',
+  'Loretta',
+  'Lori',
+  'Lorraine',
+  'Louis',
+  'Louise',
+  'Lucas',
+  'Lucille',
+  'Luis',
+  'Luke',
+  'Lucy',
+  'Lydia',
+  'Lynn',
+  'Lynne',
+  'Mabel',
+  'Madeline',
+  'Mae',
+  'Marcia',
+  'Margaret',
+  'Margarita',
+  'Margie',
+  'Maria',
+  'Marian',
+  'Marie',
+  'Marilyn',
+  'Marion',
+  'Marjorie',
+  'Marlene',
+  'Mark',
+  'Martha',
+  'Mary',
+  'Maryann',
+  'Mason',
+  'Mattie',
+  'Maureen',
+  'Maxine',
+  'Megan',
+  'Melanie',
+  'Melinda',
+  'Melissa',
+  'Michael',
+  'Michelle',
+  'Millie',
+  'Minnie',
+  'Miriam',
+  'Molly',
+  'Monica',
+  'Morgan',
+  'Myra',
+  'Myrna',
+  'Nancy',
+  'Natalie',
+  'Natasha',
+  'Nathan',
+  'Nellie',
+  'Nicholas',
+  'Nicole',
+  'Nina',
+  'Noah',
+  'Norma',
+  'Nova',
+  'Oliver',
+  'Owen',
+  'Pamela',
+  'Patricia',
+  'Patty',
+  'Patrick',
+  'Paul',
+  'Paula',
+  'Pauline',
+  'Pearl',
+  'Peggy',
+  'Penny',
+  'Peter',
+  'Philip',
+  'Phoenix',
+  'Phyllis',
+  'Parker',
+  'Quinn',
+  'Rachel',
+  'Ralph',
+  'Randy',
+  'Raymond',
+  'Rebecca',
+  'Regina',
+  'Renee',
+  'Rhonda',
+  'Richard',
+  'Rita',
+  'River',
+  'Robert',
+  'Roberta',
+  'Robin',
+  'Roger',
+  'Ronald',
+  'Rosa',
+  'Rose',
+  'Rosemary',
+  'Roxanne',
+  'Roy',
+  'Ruby',
+  'Ruth',
+  'Ryan',
+  'Sage',
+  'Sally',
+  'Samantha',
+  'Samuel',
+  'Sandra',
+  'Sara',
+  'Sarah',
+  'Scott',
+  'Sean',
+  'Shannon',
+  'Sharon',
+  'Sheila',
+  'Shelley',
+  'Sherry',
+  'Shirley',
+  'Skyler',
+  'Sonia',
+  'Stacy',
+  'Stella',
+  'Stephanie',
+  'Stephen',
+  'Steven',
+  'Sue',
+  'Susan',
+  'Suzanne',
+  'Sylvia',
+  'Tammy',
+  'Tara',
+  'Tatum',
+  'Taylor',
+  'Teresa',
+  'Terri',
+  'Terry',
+  'Thelma',
+  'Theresa',
+  'Thomas',
+  'Timothy',
+  'Tina',
+  'Toni',
+  'Tonya',
+  'Tracy',
+  'Tyler',
+  'Uma',
+  'Valerie',
+  'Vale',
+  'Vanessa',
+  'Vera',
+  'Vicki',
+  'Vickie',
+  'Victoria',
+  'Viola',
+  'Violet',
+  'Virginia',
+  'Vivian',
+  'Wanda',
+  'Walter',
+  'Wayne',
+  'Wendy',
+  'Wilma',
+  'William',
+  'Willow',
+  'Wren',
+  'Xander',
+  'Ximena',
+  'Yara',
+  'Yolanda',
+  'Yuki',
+  'Yvonne',
+  'Zachary',
+  'Zion',
+  'Zoe',
+];
+
+// Known mappings from games data
+const knownMappings = {
+  KUwh5lvr: 'Casey',
+  Tcehyf4r: 'Finley',
+  XE49Rnc7: 'Tatum',
+  mM27IqQW: 'Taylor',
+  rfUTZKxV: 'Frankie',
+  sGLOZfmc: 'Gray',
+  IJVqQNbx: 'Aziz',
+  '9U5urGyV': 'F-emulator',
+  F4zzYg9M: 'Uma',
+  iE4PSzqp: 'Ellis',
+  GHXGOUMG: 'Minnie',
+  U60AMgeg: 'Tonya',
+  YMuRKsZi: 'Norma',
+  aBA4RLYW: 'Henry',
+  u8HqcTjQ: 'Gladys',
+  hyWJ8Py5: 'Judith',
+  tKvRqaPr: 'Lindsay',
+  A6XxxaC4: 'Martha',
+  lNodpOzA: 'Autumn',
+  gDrDkTXP: 'Susan',
+  j7pqsXp7: 'Indigo',
+  x3XNgK4S: 'Lois',
+  U0DmWNJn: 'Margaret',
+  D2XBuf94: 'Hani0',
+  iUe65lwh: 'Carmen',
+  oOrnSu1w: 'Pauline',
+  rVLzCg2j: 'Jordan',
+  wZZ6c0TQ: 'Jeanne',
+  U4t3t33Z: 'Ida',
+  N6PrXnF2: 'Lenora',
+  VvmCVhOE: 'Hani1',
+  kThGVWBw: 'Aurora',
+  nWGShkF7: 'Altagracia',
+  '46yQMvnA': 'Carmen1',
+  // New mappings from usage reports
+  '0Dblzw': 'Alan',
+  '4bzuWW': 'Heather',
+  ArXRA5: 'Danielle',
+  B7MeqM: 'Scott',
+  PkU36Q: 'Nova',
+  V0bw75: 'Terri',
+  e4G4sw: 'Violet',
+  f1_user_mgpp8r25_d3y0f63br: 'George',
+  f1_user_mgw6s6wg_xkjv4qz43: 'Helen',
+  f1_user_mgx4gk7c_ga0w4dcol: 'Tyler',
+  f1_user_mgxnm8r3_l7i1hpr7j: 'Phyllis',
+  f1_user_mgyxc96r_0kz0iki6p: 'Suzanne',
+};
+
+// Map to store all ID to name mappings
+const idToNameMap = new Map();
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: 'AIzaSyCqxmDiLQeh9UJSX2c7E9OmpLz_9uOGFS8',
+  authDomain: 'widgis.firebaseapp.com',
+  databaseURL: 'https://widgis-default-rtdb.europe-west1.firebasedatabase.app/',
+  projectId: 'widgis',
+  storageBucket: 'widgis.firebasestorage.app',
+  messagingSenderId: '924390121565',
+  appId: '1:924390121565:android:173522519dd732e36eadb4',
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+function generateRandomName(id) {
+  if (!idToNameMap.has(id)) {
+    const existingNames = new Set(Array.from(idToNameMap.values()));
+
+    let name;
+    let attempts = 0;
+    do {
+      const randomIndex = Math.floor(Math.random() * randomNames.length);
+      const baseName = randomNames[randomIndex];
+
+      name = baseName;
+      let counter = 1;
+      while (existingNames.has(name)) {
+        name = `${baseName}${counter}`;
+        counter++;
+      }
+      attempts++;
+    } while (existingNames.has(name) && attempts < 100);
+
+    idToNameMap.set(id, name);
+    console.log(`Generated new name for ID ${id}: ${name}`);
+  }
+  return idToNameMap.get(id);
+}
+
+function convertTimestampToDate(timestamp) {
+  const date = new Date(timestamp);
+  const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+  const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
+  const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
+  const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
+  return `${day} ${hours}:${minutes}`;
+}
+
+function processGameData(data, gameType = null) {
+  if (typeof data === 'object' && data !== null) {
+    if (Array.isArray(data)) {
+      return data.map(item => processGameData(item, gameType));
+    } else {
+      const result = {};
+      for (const [key, value] of Object.entries(data)) {
+        if (key === 'timestamp' && typeof value === 'number') {
+          result.date = convertTimestampToDate(value);
+        } else if (key === 'users' && typeof value === 'object') {
+          const usersWithNames = {};
+          for (const [userId, userData] of Object.entries(value)) {
+            const userName = generateRandomName(userId);
+            usersWithNames[userName] = processGameData(userData, gameType);
+          }
+          result[key] = usersWithNames;
+        } else {
+          result[key] = processGameData(value, gameType);
+        }
+      }
+      return result;
+    }
+  }
+  return data;
+}
+
+function parseDateTimeString(dateTimeStr) {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const m =
+    dateTimeStr &&
+    dateTimeStr.match(
+      /^([0-1]?\d)-([0-3]?\d)\s+([0-2]?\d):([0-5]?\d):([0-5]?\d)$/
+    );
+  if (!m) return { date: null, time: null, epochMs: null };
+  const [, MM, DD, HH, mm, SS] = m;
+  const iso = `${year}-${String(MM).padStart(2, '0')}-${String(DD).padStart(
+    2,
+    '0'
+  )}T${String(HH).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(
+    SS
+  ).padStart(2, '0')}Z`;
+  const d = new Date(iso);
+  return {
+    date: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(
+      2,
+      '0'
+    )}-${String(d.getUTCDate()).padStart(2, '0')}`,
+    time: `${String(d.getUTCHours()).padStart(2, '0')}:${String(
+      d.getUTCMinutes()
+    ).padStart(2, '0')}:${String(d.getUTCSeconds()).padStart(2, '0')}`,
+    epochMs: d.getTime(),
+  };
+}
+
+function toDateTimeStringFromEpoch(epochMs) {
+  const d = new Date(epochMs);
+  const MM = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const DD = String(d.getUTCDate()).padStart(2, '0');
+  const HH = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  const SS = String(d.getUTCSeconds()).padStart(2, '0');
+  return `${MM}-${DD} ${HH}:${mm}:${SS}`;
+}
+
+function aggregateAnalytics(raw, usersById) {
+  const out = {};
+  let totalEvents = 0;
+  let earliestEvent = null;
+  let latestEvent = null;
+
+  const collectEvents = node => {
+    const collected = [];
+    const visit = n => {
+      if (!n || typeof n !== 'object') return;
+      if (typeof n.dateTime === 'string') {
+        const parsed = parseDateTimeString(n.dateTime);
+        collected.push({
+          screenName: n.screenName,
+          dateTime: n.dateTime,
+          epochMs: parsed.epochMs,
+        });
+        return;
+      }
+      if (typeof n.timestamp === 'number') {
+        collected.push({
+          ...n,
+          dateTime: toDateTimeStringFromEpoch(n.timestamp),
+          epochMs: n.timestamp,
+        });
+        return;
+      }
+      for (const v of Object.values(n)) visit(v);
+    };
+    visit(node);
+    collected.sort((a, b) => {
+      if (a.epochMs != null && b.epochMs != null) return a.epochMs - b.epochMs;
+      if (a.dateTime && b.dateTime) return a.dateTime.localeCompare(b.dateTime);
+      return 0;
+    });
+    return collected.map(e => {
+      const { epochMs, timestamp, date, time, ...rest } = e;
+      return rest;
+    });
+  };
+
+  if (raw && typeof raw === 'object') {
+    for (const [userId, subtree] of Object.entries(raw)) {
+      if (!subtree || typeof subtree !== 'object') continue;
+      const events = collectEvents(subtree);
+      const info = (usersById && usersById[userId]) || {};
+      const enrichedInfo = { ...info };
+
+      if (typeof enrichedInfo.createdAt === 'number') {
+        enrichedInfo.createdAt = toDateTimeStringFromEpoch(
+          enrichedInfo.createdAt
+        );
+      }
+      if (typeof enrichedInfo.createAt === 'number') {
+        enrichedInfo.createAt = toDateTimeStringFromEpoch(
+          enrichedInfo.createAt
+        );
+      }
+      if (typeof enrichedInfo.lastSeen === 'number') {
+        enrichedInfo.lastSeen = toDateTimeStringFromEpoch(
+          enrichedInfo.lastSeen
+        );
+      }
+
+      const userName = idToNameMap.has(userId)
+        ? idToNameMap.get(userId)
+        : userId;
+
+      out[userName] = {
+        info: enrichedInfo,
+        events,
+      };
+
+      // Track statistics
+      totalEvents += events.length;
+
+      if (events.length > 0) {
+        const firstEvent = events[0];
+        const lastEvent = events[events.length - 1];
+
+        if (!earliestEvent || firstEvent.dateTime < earliestEvent) {
+          earliestEvent = firstEvent.dateTime;
+        }
+        if (!latestEvent || lastEvent.dateTime > latestEvent) {
+          latestEvent = lastEvent.dateTime;
+        }
+      }
+    }
+  }
+
+  // Add summary object
+  const userCount = Object.keys(out).length;
+  const summary = {
+    totalUsers: userCount,
+    totalEvents: totalEvents,
+    firstEventTime: earliestEvent,
+    lastEventTime: latestEvent,
+    users: Object.keys(out).map(userName => ({
+      name: userName,
+      eventCount: out[userName].events.length,
+      createdAt:
+        out[userName].info.createdAt ||
+        out[userName].info.createAt ||
+        'Unknown',
+      lastEventTime:
+        out[userName].events.length > 0
+          ? out[userName].events[out[userName].events.length - 1].dateTime
+          : 'No events',
+    })),
+  };
+
+  return {
+    summary,
+    ...out,
+  };
+}
+
+async function loadGamesFromFirebase() {
+  try {
+    console.log('Loading games data from Firebase...');
+    const gamesRef = ref(database, 'games');
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(
+        () => reject(new Error('Firebase request timeout after 30 seconds')),
+        30000
+      );
+    });
+    const snapshotPromise = get(gamesRef);
+    const snapshot = await Promise.race([snapshotPromise, timeoutPromise]);
+
+    if (snapshot.exists()) {
+      console.log('Games data loaded successfully');
+      return snapshot.val();
+    } else {
+      throw new Error('No games data found in Firebase');
+    }
+  } catch (error) {
+    console.error('Error loading games data:', error.message);
+    throw error;
+  }
+}
+
+async function loadAnalyticsFromFirebase() {
+  const analyticsRef = ref(database, 'analytics');
+  const timeout = new Promise((_, reject) =>
+    setTimeout(
+      () => reject(new Error('Firebase request timeout after 30 seconds')),
+      30000
+    )
+  );
+  const snap = await Promise.race([get(analyticsRef), timeout]);
+  if (!snap.exists()) throw new Error('No analytics data found');
+  return snap.val();
+}
+
+async function loadUsersFromFirebase() {
+  const usersRef = ref(database, 'users');
+  const timeout = new Promise((_, reject) =>
+    setTimeout(
+      () => reject(new Error('Firebase request timeout after 30 seconds')),
+      30000
+    )
+  );
+  const snap = await Promise.race([get(usersRef), timeout]);
+  if (!snap.exists()) return {};
+  return snap.val();
+}
+
+async function main() {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const hour = String(now.getHours()).padStart(2, '0');
+  const minute = String(now.getMinutes()).padStart(2, '0');
+  const dateTimeString = `${day}-${hour}-${minute}`;
+
+  const gameDataFile = `/Users/firashmedi/f1-widgi/analytics/game-data-${dateTimeString}.json`;
+  const usageReportFile = `/Users/firashmedi/f1-widgi/analytics/usage-report-${dateTimeString}.json`;
+
+  try {
+    // Load known mappings
+    for (const [id, name] of Object.entries(knownMappings)) {
+      idToNameMap.set(id, name);
+    }
+    console.log('Loaded known ID to name mappings');
+
+    // Process games data
+    console.log('=== PROCESSING GAMES DATA ===');
+    const gameData = await loadGamesFromFirebase();
+    const convertedData = {};
+    const playerNames = new Set();
+    const userLatestDateMap = new Map();
+    const userInitialDateMap = new Map();
+    const userPlayCountsMap = new Map();
+
+    for (const [gameType, gameTypeData] of Object.entries(gameData)) {
+      if (gameType !== 'globalUserSummary') {
+        convertedData[gameType] = processGameData(gameTypeData, gameType);
+
+        // Track play counts and dates for summary
+        if (convertedData[gameType].users) {
+          for (const [userName, userPlays] of Object.entries(
+            convertedData[gameType].users
+          )) {
+            if (Array.isArray(userPlays) && userPlays.length > 0) {
+              playerNames.add(userName);
+
+              // Update play count for this user
+              if (!userPlayCountsMap.has(userName)) {
+                userPlayCountsMap.set(userName, {});
+              }
+              const userCounts = userPlayCountsMap.get(userName);
+              userCounts[gameType] = userPlays.length;
+
+              // Track latest and initial play dates
+              for (const entry of userPlays) {
+                if (entry.date) {
+                  const currentLatest = userLatestDateMap.get(userName);
+                  const currentInitial = userInitialDateMap.get(userName);
+
+                  // Update latest date
+                  if (!currentLatest || entry.date > currentLatest) {
+                    userLatestDateMap.set(userName, entry.date);
+                  }
+
+                  // Update initial date (earliest date)
+                  if (!currentInitial || entry.date < currentInitial) {
+                    userInitialDateMap.set(userName, entry.date);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Create summary object
+    const allUserNames = Array.from(playerNames);
+    const sortedUsersByDate = allUserNames
+      .map(userName => ({
+        name: userName,
+        latestDate: userLatestDateMap.get(userName) || 'No data',
+        initialDate: userInitialDateMap.get(userName) || 'No data',
+        playCounts: userPlayCountsMap.get(userName) || {},
+        totalPlays: Object.values(userPlayCountsMap.get(userName) || {}).reduce(
+          (sum, count) => sum + count,
+          0
+        ),
+      }))
+      .sort((a, b) => {
+        if (a.latestDate === 'No data') return 1;
+        if (b.latestDate === 'No data') return -1;
+        return b.latestDate.localeCompare(a.latestDate); // Most recent first
+      });
+
+    const userLatestDates = {};
+    for (const user of sortedUsersByDate) {
+      userLatestDates[user.name] = {
+        latestDate: user.latestDate,
+        initialDate: user.initialDate,
+        playCounts: user.playCounts,
+        totalPlays: user.totalPlays,
+      };
+    }
+
+    // Calculate total plays for each game
+    const gameTotals = {};
+    for (const [gameType, gameData] of Object.entries(convertedData)) {
+      if (gameData.users) {
+        const totalPlays = Object.values(gameData.users).reduce(
+          (sum, userPlays) => {
+            if (Array.isArray(userPlays)) {
+              return sum + userPlays.length;
+            }
+            return sum;
+          },
+          0
+        );
+        gameTotals[gameType] = totalPlays;
+      }
+    }
+
+    // Create final game data with summary
+    const finalGameData = {
+      summary: {
+        totalUniqueUsers: allUserNames.length,
+        allUsers: allUserNames.sort(),
+        userLatestDates: userLatestDates,
+        gameTotals: gameTotals,
+      },
+      ...convertedData,
+    };
+
+    fs.writeFileSync(
+      gameDataFile,
+      JSON.stringify(finalGameData, null, 2),
+      'utf8'
+    );
+    console.log(`Game data saved to ${gameDataFile}`);
+
+    // Process usage analytics
+    console.log('=== PROCESSING USAGE ANALYTICS ===');
+    const rawAnalytics = await loadAnalyticsFromFirebase();
+    const usersById = await loadUsersFromFirebase();
+    const usageReport = aggregateAnalytics(rawAnalytics, usersById);
+
+    fs.writeFileSync(
+      usageReportFile,
+      JSON.stringify(usageReport, null, 2),
+      'utf8'
+    );
+    console.log(`Usage analytics written to ${usageReportFile}`);
+
+    console.log('\n=== CONVERSION COMPLETED SUCCESSFULLY ===');
+    console.log(`Generated files:`);
+    console.log(`- Game data: ${gameDataFile}`);
+    console.log(`- Usage report: ${usageReportFile}`);
+
+    await deleteApp(app);
+    process.exit(0);
+  } catch (error) {
+    console.error('Error:', error.message);
+    await deleteApp(app);
+    process.exit(1);
+  }
+}
+
+if (require.main === module) {
+  process.on('SIGINT', async () => {
+    console.log('\nScript interrupted by user');
+    try {
+      await deleteApp(app);
+    } catch (_) {}
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', async () => {
+    console.log('\nScript terminated');
+    try {
+      await deleteApp(app);
+    } catch (_) {}
+    process.exit(0);
+  });
+
+  process.on('uncaughtException', async error => {
+    console.error('Uncaught Exception:', error.message);
+    try {
+      await deleteApp(app);
+    } catch (_) {}
+    process.exit(1);
+  });
+
+  process.on('unhandledRejection', async (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+    try {
+      await deleteApp(app);
+    } catch (_) {}
+    process.exit(1);
+  });
+
+  main().catch(async error => {
+    console.error('Script failed:', error.message);
+    try {
+      await deleteApp(app);
+    } catch (_) {}
+    process.exit(1);
+  });
+}
