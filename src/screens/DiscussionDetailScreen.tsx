@@ -1,4 +1,5 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,22 +13,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import LinkPreview from '../components/LinkPreview';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
 import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
 import { Discussion } from '../services/firebaseStorageService';
-import LinkPreview from '../components/LinkPreview';
 import { getFirstUrl } from '../utils/linkUtils';
 
-interface DiscussionDetailScreenProps {
-  discussionId: string;
-  onBack: () => void;
-}
-
-const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
-  discussionId,
-  onBack,
-}) => {
+const DiscussionDetailScreen: React.FC = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const { discussionId } = route.params as { discussionId: string };
   const { currentUser } = useUser();
   const analytics = useAnalytics();
   const [discussion, setDiscussion] = useState<Discussion | null>(null);
@@ -38,12 +34,23 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
   const loadDiscussion = useCallback(async () => {
     try {
       setIsLoading(true);
-      const discussions = await firebaseDiscussionsService.getDiscussions();
-      const foundDiscussion = discussions.find(d => d.id === discussionId);
-      setDiscussion(foundDiscussion || null);
+      console.log('Loading discussion:', discussionId);
+
+      const discussion = await firebaseDiscussionsService.getDiscussionById(
+        discussionId
+      );
+
+      if (discussion) {
+        console.log('Discussion loaded successfully');
+        setDiscussion(discussion);
+      } else {
+        console.log('Discussion not found');
+        setDiscussion(null);
+      }
     } catch (error) {
       console.error('Error loading discussion:', error);
       Alert.alert('Error', 'Failed to load discussion');
+      setDiscussion(null);
     } finally {
       setIsLoading(false);
     }
@@ -52,6 +59,20 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
   useEffect(() => {
     loadDiscussion();
   }, [loadDiscussion]);
+
+  // Handle navigation back action
+  const handleBackPress = useCallback(() => {
+    console.log('🔙 Back button pressed');
+    console.log('🔙 Can go back:', navigation.canGoBack());
+    if (navigation.canGoBack()) {
+      console.log('🔙 Going back');
+      navigation.goBack();
+    } else {
+      console.log('🔙 Cannot go back, navigating to MainTabs');
+      // If we can't go back, navigate to the main tabs
+      (navigation as any).navigate('MainTabs');
+    }
+  }, [navigation]);
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
@@ -97,7 +118,7 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Discussion</Text>
@@ -114,7 +135,7 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Discussion</Text>
@@ -130,10 +151,9 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backButton}>
+        <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
           <MaterialIcons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{discussion.title}</Text>
       </View>
 
       <ScrollView
@@ -164,15 +184,17 @@ const DiscussionDetailScreen: React.FC<DiscussionDetailScreenProps> = ({
 
           {/* Link Preview */}
           {discussion.description && getFirstUrl(discussion.description) && (
-            <LinkPreview url={getFirstUrl(discussion.description)!} />
+            <LinkPreview
+              url={getFirstUrl(discussion.description)!}
+              lazy={true}
+              disableTouch={true}
+            />
           )}
         </View>
 
         {/* Comments Section */}
         <View style={styles.commentsSection}>
-          <Text style={styles.commentsTitle}>
-            Comments ({discussion.comments?.length || 0})
-          </Text>
+          <Text style={styles.commentsTitle}>Comments</Text>
 
           {discussion.comments && discussion.comments.length > 0 ? (
             <FlatList
@@ -271,10 +293,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   postContainer: {
-    backgroundColor: '#111',
+    backgroundColor: '#000',
     margin: 16,
     padding: 16,
-    borderRadius: 8,
   },
   postHeader: {
     flexDirection: 'row',

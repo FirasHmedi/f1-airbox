@@ -5,11 +5,8 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import ScreenBannerAd from '../components/ScreenBannerAd';
-import { useAnalytics } from '../contexts/AnalyticsContext';
 import CreateDiscussionModal from '../modal/CreateDiscussionModal';
-import DiscussionDetailScreen from './DiscussionDetailScreen';
 import DiscussionsListScreen from './DiscussionsListScreen';
-import MessagingScreen from './MessagingScreen';
 
 import AdInterstitial, {
   AdInterstitialRef,
@@ -17,18 +14,21 @@ import AdInterstitial, {
 import { useAd } from '../contexts/AdContext';
 import { useIAP } from '../contexts/IAPContext';
 
-const CommunityScreen = () => {
+interface CommunityScreenProps {
+  analytics: any;
+  currentUser: any;
+}
+
+const CommunityScreen: React.FC<CommunityScreenProps> = ({
+  analytics,
+  currentUser,
+}) => {
   const insets = useSafeAreaInsets();
   const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
     useAd();
   const { isProUser } = useIAP();
-  const analytics = useAnalytics();
 
   // Community navigation state
-  const [showDiscussionsList, setShowDiscussionsList] = useState(true);
-  const [_selectedDiscussionId, setSelectedDiscussionId] = useState<
-    string | null
-  >(null);
   const [showCreateDiscussionModal, setShowCreateDiscussionModal] =
     useState(false);
 
@@ -123,29 +123,7 @@ const CommunityScreen = () => {
       </View>
 
       {/* Content */}
-      {showDiscussionsList ? (
-        <DiscussionsListScreen
-          onDiscussionSelect={(discussionId: string) => {
-            setSelectedDiscussionId(discussionId);
-            setShowDiscussionsList(false);
-          }}
-        />
-      ) : _selectedDiscussionId === 'general-chat' ? (
-        <MessagingScreen
-          onBackToDiscussions={() => {
-            setShowDiscussionsList(true);
-            setSelectedDiscussionId(null);
-          }}
-        />
-      ) : (
-        <DiscussionDetailScreen
-          discussionId={_selectedDiscussionId!}
-          onBack={() => {
-            setShowDiscussionsList(true);
-            setSelectedDiscussionId(null);
-          }}
-        />
-      )}
+      <DiscussionsListScreen analytics={analytics} currentUser={currentUser} />
 
       {/* Interstitial Ad Component */}
       <AdInterstitial

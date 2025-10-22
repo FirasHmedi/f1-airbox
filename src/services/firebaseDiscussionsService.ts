@@ -54,6 +54,54 @@ class FirebaseDiscussionsService {
   }
 
   /**
+   * Get a single discussion by ID
+   */
+  async getDiscussionById(discussionId: string): Promise<Discussion | null> {
+    try {
+      // Handle special case for general chat
+      if (discussionId === 'general-chat') {
+        return {
+          id: 'general-chat',
+          title: 'General Chat',
+          description:
+            'Welcome to the F1 community! Share your thoughts and discuss everything F1.',
+          authorId: 'system',
+          authorName: 'F1 Community',
+          createdAt: Date.now(),
+          comments: [],
+        };
+      }
+
+      const discussionRef = ref(database, `discussions/${discussionId}`);
+      const snapshot = await get(discussionRef);
+
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        if (data && data.title) {
+          return {
+            id: discussionId,
+            title: data.title,
+            description: data.description || '',
+            imageUrl: data.imageUrl,
+            authorId: data.authorId,
+            authorName: data.authorName,
+            createdAt: data.createdAt || Date.now(),
+            comments:
+              data.comments && typeof data.comments === 'object'
+                ? Object.values(data.comments)
+                : [],
+          };
+        }
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error getting discussion by ID:', error);
+      return null;
+    }
+  }
+
+  /**
    * Get all discussions
    */
   async getDiscussions(): Promise<Discussion[]> {

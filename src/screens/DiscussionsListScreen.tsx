@@ -4,6 +4,7 @@
  */
 
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -32,10 +33,18 @@ interface LegacyDiscussion {
   lastActivity: number;
 }
 
-const DiscussionsListScreen: React.FC<{
-  onDiscussionSelect: (discussionId: string) => void;
-}> = ({ onDiscussionSelect }) => {
-  const analytics = useAnalytics();
+interface DiscussionsListScreenProps {
+  analytics?: any;
+  currentUser?: any;
+}
+
+const DiscussionsListScreen: React.FC<DiscussionsListScreenProps> = ({
+  analytics,
+  currentUser,
+}) => {
+  const navigation = useNavigation();
+  const analyticsContext = useAnalytics();
+  const finalAnalytics = analytics || analyticsContext;
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
   const [legacyDiscussions, setLegacyDiscussions] = useState<
     LegacyDiscussion[]
@@ -57,13 +66,14 @@ const DiscussionsListScreen: React.FC<{
   }, []);
 
   // Track screen view when component mounts
-  const { currentUser } = useUser();
+  const { currentUser: contextUser } = useUser();
+  const finalCurrentUser = currentUser || contextUser;
   useEffect(() => {
-    if (currentUser) {
+    if (finalCurrentUser) {
       console.log('📊 Analytics: Discussions list screen viewed');
-      analytics.logScreenView('DiscussionsList');
+      finalAnalytics.logScreenView('DiscussionsList');
     }
-  }, [analytics, currentUser]);
+  }, [finalAnalytics, finalCurrentUser]);
 
   // Load discussions
   const loadDiscussions = useCallback(async () => {
@@ -121,7 +131,9 @@ const DiscussionsListScreen: React.FC<{
         // Refresh discussions when a comment is added
         loadDiscussions();
       }}
-      onDiscussionSelect={onDiscussionSelect}
+      onDiscussionSelect={(discussionId: string) => {
+        (navigation as any).navigate('DiscussionDetail', { discussionId });
+      }}
       isFirstItem={index === 0}
       isLastItem={index === discussions.length - 1}
     />
@@ -131,12 +143,14 @@ const DiscussionsListScreen: React.FC<{
     <TouchableOpacity
       style={styles.discussionCard}
       onPress={() => {
-        analytics.logCustomEvent('discussion_selected', {
+        finalAnalytics.logCustomEvent('discussion_selected', {
           discussion_id: item.id,
           discussion_name: item.name,
           participant_count: item.participantCount,
         });
-        onDiscussionSelect(item.id);
+        (navigation as any).navigate('DiscussionDetail', {
+          discussionId: item.id,
+        });
       }}
     >
       <View style={styles.cardHeader}>
