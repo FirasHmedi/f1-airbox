@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useAnalytics } from '../contexts/AnalyticsContext';
+import { useIAP } from '../contexts/IAPContext';
 
 const { WidgetLauncher } = NativeModules;
 
@@ -16,12 +17,22 @@ interface NewsCardProps {
     readonly date: string;
     readonly author: string;
   };
+  onPremiumRequired?: () => void;
 }
 
-const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
+const NewsCard: React.FC<NewsCardProps> = ({ newsData, onPremiumRequired }) => {
+  const { isProUser } = useIAP();
   const analytics = useAnalytics();
 
   const handleCardPress = async () => {
+    if (!isProUser) {
+      // Show premium modal instead of opening widget picker
+      if (onPremiumRequired) {
+        onPremiumRequired();
+      }
+      return;
+    }
+
     try {
       await analytics.logWidgetClick('news', 'home');
       await WidgetLauncher.openNewsWidgetPicker();
@@ -41,6 +52,12 @@ const NewsCard: React.FC<NewsCardProps> = ({ newsData }) => {
           </View>
           <Text style={styles.date}>{date}</Text>
         </View>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -52,6 +69,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
   },
   title: {
     color: '#fff',
@@ -90,6 +109,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.5,
+  },
+  proTag: {
+    position: 'absolute',
+    top: '6%',
+    right: '-10%',
+    backgroundColor: '#c0392b',
+    paddingHorizontal: 40,
+    transform: [{ rotate: '45deg' }],
+    zIndex: 10,
+  },
+  proText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
 });
 

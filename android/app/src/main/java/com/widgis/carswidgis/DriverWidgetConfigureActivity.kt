@@ -64,6 +64,12 @@ class DriverWidgetConfigureActivity : Activity() {
             }
         }
 
+        val isProUser = checkSubscriptionStatus()
+        
+        if (!isProUser) {
+            redirectToMainApp()
+            return
+        }
 
         setContentView(R.layout.driver_widget_configure)
         prefs = getSharedPreferences("DriverWidgetPrefs", Context.MODE_PRIVATE)
@@ -195,5 +201,55 @@ class DriverWidgetConfigureActivity : Activity() {
         }
     }
 
+    private fun checkSubscriptionStatus(): Boolean {
+        // Check subscription status from SharedPreferences
+        val prefs = getSharedPreferences("IAPPrefs", Context.MODE_PRIVATE)
+        return prefs.getBoolean("isProUser", false)
+    }
+
+    private fun redirectToMainApp() {
+        // Show native Android dialog for subscription required
+        showSubscriptionRequiredDialog()
+    }
+
+    private fun showSubscriptionRequiredDialog() {
+        val builder = android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        
+        // Create custom layout for the dialog
+        val inflater = layoutInflater
+        val dialogView = inflater.inflate(R.layout.subscription_required_dialog, null)
+        
+        // Set custom view
+        builder.setView(dialogView)
+        
+        // Customize the dialog appearance
+        builder.setCancelable(false)
+        
+        val dialog = builder.create()
+        
+        // Set custom window properties for better styling
+        dialog.window?.let { window ->
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            window.setDimAmount(0.8f)
+        }
+        
+        // Set up custom buttons
+        dialogView.findViewById<android.widget.Button>(R.id.btn_upgrade)?.setOnClickListener {
+            // Navigate to main app settings
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            intent.putExtra("open_settings", true)
+            startActivity(intent)
+            dialog.dismiss()
+            finish()
+        }
+        
+        dialogView.findViewById<android.widget.Button>(R.id.btn_later)?.setOnClickListener {
+            dialog.dismiss()
+            finish()
+        }
+        
+        dialog.show()
+    }
     
 }

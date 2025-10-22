@@ -14,7 +14,6 @@ import {
   fetchWidgetsDrivers,
   fetchWidgetsTeams,
 } from '../api/widgets';
-import DriverCard from '../cards/DriverCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
@@ -27,15 +26,12 @@ import {
   RaceSchedule,
   calculateCountdownData,
   transformRaceScheduleData,
-  transformWidgetsDriverData,
   transformWidgetsTeamData,
 } from '../utils';
-import { MOCK_DRIVER_DATA, MOCK_TEAM_DATA } from '../utils/constants';
+import { MOCK_TEAM_DATA } from '../utils/constants';
 
 const HomeScreen = () => {
   const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
-  const [driverData, setDriverData] = useState<any>(MOCK_DRIVER_DATA);
-  const [driver2Data, setDriver2Data] = useState<any>(null); // Second driver data (optional)
   const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
   const [, setRaceDataError] = useState<string | null>(null);
   const [countdownData, setCountdownData] = useState<any>(null);
@@ -111,31 +107,6 @@ const HomeScreen = () => {
         // Calculate countdown data
         const countdown = calculateCountdownData(scheduleData);
         setCountdownData(countdown);
-      }
-
-      // Only update driver data if we have valid data and user selections have changed
-      if (driversData && driversData.length > 0) {
-        console.log('🏎️ Drivers data received:', driversData.length, 'drivers');
-        const transformedDriverData = transformWidgetsDriverData(
-          driversData,
-          userSelections,
-          'driver1'
-        );
-        console.log('🏎️ Transformed driver data:', transformedDriverData);
-        setDriverData(transformedDriverData);
-
-        // Transform second driver if selected
-        if (userSelections.driver2) {
-          const transformedDriver2Data = transformWidgetsDriverData(
-            driversData,
-            userSelections,
-            'driver2'
-          );
-          console.log('🏎️ Transformed driver2 data:', transformedDriver2Data);
-          setDriver2Data(transformedDriver2Data);
-        } else {
-          setDriver2Data(null);
-        }
       }
 
       // Only update team data if we have valid data and user selections have changed
@@ -259,21 +230,10 @@ const HomeScreen = () => {
         </View>
 
         {/* Season Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
+        <View style={[styles.section]}>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} />
           </View>
-          <View style={driver2Data ? styles.cardSpacing : {}}>
-            <DriverCard driverData={driverData} />
-          </View>
-          {driver2Data && (
-            <View>
-              <DriverCard
-                driverData={driver2Data}
-                onPremiumRequired={handlePremiumRequired}
-              />
-            </View>
-          )}
         </View>
 
         {/* Race Information Section */}
@@ -494,7 +454,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   cardSpacing: {
-    marginBottom: 25,
+    marginBottom: 10,
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,

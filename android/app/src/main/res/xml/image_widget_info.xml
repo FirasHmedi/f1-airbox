@@ -8,5 +8,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/wall4"
-    android:description="@string/image_widget_description" />
+    android:description="@string/image_widget_description"
+    android:configure="com.widgis.carswidgis.ImageWidgetConfigureActivity" />
 
