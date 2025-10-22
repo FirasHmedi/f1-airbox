@@ -230,7 +230,7 @@ const TopRacerCard: React.FC = () => {
     const lane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
 
     // Vehicles move slower than road (you're overtaking them)
-    const baseVehicleSpeed = 1.5; // Slower than road speed
+    const baseVehicleSpeed = 2.5; // Slower than road speed but more visible
     const speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
     const vehicle: Vehicle = {
       id: nextVehicleId.current++,
@@ -336,7 +336,7 @@ const TopRacerCard: React.FC = () => {
     frameCountRef.current++;
 
     // Update road animation (player's speed - faster than vehicles)
-    const baseRoadSpeed = 3.5; // Your speed (faster than other cars)
+    const baseRoadSpeed = 3; // Your speed (faster than other cars) - adjusted for optimal line animation
     let speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
 
     // When slowed, set speed to level 1 speed
@@ -362,7 +362,7 @@ const TopRacerCard: React.FC = () => {
 
     // Update vehicles (they move slower than you - you're overtaking them)
     vehiclesRef.current = vehiclesRef.current.map(vehicle => {
-      const baseVehicleSpeed = 1.5; // Slower than your speed
+      const baseVehicleSpeed = 2.5; // Slower than your speed but more visible
       let vehicleSpeedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
 
       // When slowed, set vehicle speed to level 1 speed
@@ -876,9 +876,10 @@ const styles = StyleSheet.create({
   },
   roadLine: {
     width: 3,
-    height: 45,
+    height: 20,
     backgroundColor: '#FFFFFF',
-    marginBottom: 0,
+    marginBottom: 40,
+    borderRadius: 1.5,
   },
   roadBorder: {
     position: 'absolute',
