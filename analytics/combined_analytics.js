@@ -519,6 +519,10 @@ const knownMappings = {
   f1_user_mgx4gk7c_ga0w4dcol: 'Tyler',
   f1_user_mgxnm8r3_l7i1hpr7j: 'Phyllis',
   f1_user_mgyxc96r_0kz0iki6p: 'Suzanne',
+  // New mappings from latest run
+  '3b68b3ac55e7203e': 'Scott1',
+  dQO1GtpH: 'Emery',
+  fc19460048eedd78: 'F-emulator-2',
 };
 
 // Map to store all ID to name mappings
