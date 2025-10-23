@@ -523,6 +523,7 @@ const knownMappings = {
   '3b68b3ac55e7203e': 'Scott1',
   dQO1GtpH: 'Emery',
   fc19460048eedd78: 'F-emulator-2',
+  z8lDebcJ: 'Benjamin',
 };
 
 // Map to store all ID to name mappings
