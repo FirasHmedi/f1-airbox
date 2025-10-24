@@ -2,9 +2,12 @@ import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import React from 'react';
+import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AdInterstitial, {
+  AdInterstitialRef,
+} from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { AdProvider } from './src/contexts/AdContext';
 import {
@@ -87,14 +90,39 @@ const WidgetsScreenWrapper = ({
   analytics: any;
   currentUser: any;
 }) => {
+  const adInterstitialRef = useRef<AdInterstitialRef>(null);
+
   React.useEffect(() => {
     if (currentUser) {
       console.log('📊 Analytics: Widgets screen viewed');
       analytics.logScreenView('Widgets');
+
+      // Show full screen ad when entering widgets page
+      const timer = setTimeout(() => {
+        if (adInterstitialRef.current) {
+          console.log('🎯 Showing full screen ad for Widgets page');
+          adInterstitialRef.current.showAd().catch(console.error);
+        }
+      }, 2000); // Show ad after 2 seconds
+
+      return () => clearTimeout(timer);
     }
   }, [analytics, currentUser]);
 
-  return <WidgetsScreen />;
+  return (
+    <>
+      <WidgetsScreen />
+      <AdInterstitial
+        ref={adInterstitialRef}
+        onAdClosed={() => {
+          console.log('📱 Widgets page ad closed');
+        }}
+        onAdFailedToLoad={error => {
+          console.log('❌ Widgets page ad failed to load:', error);
+        }}
+      />
+    </>
+  );
 };
 
 const StandingsScreenWrapper = ({
@@ -194,14 +222,39 @@ const CommunityScreenWrapper = ({
   analytics: any;
   currentUser: any;
 }) => {
+  const adInterstitialRef = useRef<AdInterstitialRef>(null);
+
   React.useEffect(() => {
     if (currentUser) {
       console.log('📊 Analytics: Community screen viewed');
       analytics.logScreenView('Community');
+
+      // Show full screen ad when entering community page
+      const timer = setTimeout(() => {
+        if (adInterstitialRef.current) {
+          console.log('🎯 Showing full screen ad for Community page');
+          adInterstitialRef.current.showAd().catch(console.error);
+        }
+      }, 2000); // Show ad after 2 seconds
+
+      return () => clearTimeout(timer);
     }
   }, [analytics, currentUser]);
 
-  return <CommunityScreen analytics={analytics} currentUser={currentUser} />;
+  return (
+    <>
+      <CommunityScreen analytics={analytics} currentUser={currentUser} />
+      <AdInterstitial
+        ref={adInterstitialRef}
+        onAdClosed={() => {
+          console.log('📱 Community page ad closed');
+        }}
+        onAdFailedToLoad={error => {
+          console.log('❌ Community page ad failed to load:', error);
+        }}
+      />
+    </>
+  );
 };
 
 function App() {
@@ -297,7 +350,7 @@ function MainTabNavigator() {
             />
           );
         },
-        tabBarActiveTintColor: '#E10600', // F1 Red
+        tabBarActiveTintColor: '#fff',
         tabBarInactiveTintColor: '#666666',
         tabBarShowLabel: true, // Show text labels
         tabBarLabelStyle: {
@@ -324,6 +377,13 @@ function MainTabNavigator() {
         )}
       />
       <Tab.Screen
+        name="Games"
+        options={{ tabBarLabel: 'Games' }}
+        component={() => (
+          <GamesScreenWrapper analytics={analytics} currentUser={currentUser} />
+        )}
+      />
+      <Tab.Screen
         name="Info"
         options={{ tabBarLabel: 'Community' }}
         component={() => (
@@ -331,13 +391,6 @@ function MainTabNavigator() {
             analytics={analytics}
             currentUser={currentUser}
           />
-        )}
-      />
-      <Tab.Screen
-        name="Games"
-        options={{ tabBarLabel: 'Games' }}
-        component={() => (
-          <GamesScreenWrapper analytics={analytics} currentUser={currentUser} />
         )}
       />
       <Tab.Screen

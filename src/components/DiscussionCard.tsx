@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
 import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
 import { Discussion } from '../services/firebaseStorageService';
@@ -32,6 +33,7 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
   isLastItem = false,
 }) => {
   const { currentUser } = useUser();
+  const analytics = useAnalytics();
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -77,6 +79,16 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
   };
 
   const handleDiscussionPress = () => {
+    // Track discussion card click analytics
+    analytics.logCustomEvent('discussion_card_clicked', {
+      discussion_id: discussion.id,
+      discussion_title: discussion.title,
+      author_name: discussion.authorName,
+      comment_count: discussion.comments?.length || 0,
+      has_image: !!discussion.imageUrl,
+      has_description: !!discussion.description,
+    });
+
     if (onDiscussionSelect) {
       onDiscussionSelect(discussion.id);
     }
@@ -248,9 +260,8 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 200,
-    borderRadius: 8,
-    resizeMode: 'cover',
+    height: 120,
+    resizeMode: 'contain',
     marginTop: 8,
   },
   actionButton: {

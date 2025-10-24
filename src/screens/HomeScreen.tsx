@@ -17,11 +17,14 @@ import {
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import DiscussionCard from '../components/DiscussionCard';
 import GoProButton from '../components/GoProButton';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
+import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
+import { Discussion } from '../services/firebaseStorageService';
 import {
   RaceSchedule,
   calculateCountdownData,
@@ -36,6 +39,7 @@ const HomeScreen = () => {
   const [, setRaceDataError] = useState<string | null>(null);
   const [countdownData, setCountdownData] = useState<any>(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [topDiscussions, setTopDiscussions] = useState<Discussion[]>([]);
   const navigation = useNavigation();
 
   // Initialize IAP service
@@ -127,10 +131,26 @@ const HomeScreen = () => {
     }
   }, [userSelections]);
 
+  const loadTopDiscussions = useCallback(async () => {
+    try {
+      const discussions = await firebaseDiscussionsService.getDiscussions();
+      if (discussions && discussions.length > 0) {
+        // Sort by comment count (descending) and take top 2
+        const sortedDiscussions = discussions
+          .sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0))
+          .slice(0, 2);
+        setTopDiscussions(sortedDiscussions);
+      }
+    } catch (error) {
+      console.error('Failed to load top discussions:', error);
+    }
+  }, []);
+
   useEffect(() => {
     // Load race data in background without blocking UI
     loadRaceData();
-  }, [loadRaceData]); // Add dependencies to prevent warnings
+    loadTopDiscussions();
+  }, [loadRaceData, loadTopDiscussions]); // Add dependencies to prevent warnings
 
   // Reload race data when user selections change
   useEffect(() => {
@@ -209,7 +229,7 @@ const HomeScreen = () => {
               />
               <View style={styles.miniGamesButtonText}>
                 <Text style={styles.miniGamesButtonTitle}>
-                  Start Reaction | Pit Stop | Quiz
+                  Race | Pit Stop | Quiz
                 </Text>
               </View>
               <MaterialIcons
@@ -257,36 +277,32 @@ const HomeScreen = () => {
           </View>
         </View>
 
-        {/* Hub Section */}
+        {/* Community Section */}
         <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.hubTitleContainer}>
-            <Text style={styles.hubTitle}>Check Hub</Text>
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeText}>Community</Text>
           </View>
-          <TouchableOpacity
-            style={styles.hubButton}
-            onPress={handleHubPress}
-            activeOpacity={0.8}
-          >
-            <View style={styles.hubButtonContent}>
-              <MaterialIcons
-                name="public"
-                size={24}
-                color="#FFFFFF"
-                style={styles.hubButtonIcon}
-              />
-              <View style={styles.hubButtonText}>
-                <Text style={styles.hubButtonTitle}>
-                  Chat, News, and Standings
-                </Text>
-              </View>
-              <MaterialIcons
-                name="chevron-right"
-                size={32}
-                color="#FFFFFF"
-                style={styles.hubButtonArrow}
-              />
+          {topDiscussions.length > 0 && (
+            <View style={styles.communityCardsContainer}>
+              {topDiscussions.map((discussion, index) => (
+                <DiscussionCard
+                  key={discussion.id}
+                  discussion={discussion}
+                  onCommentAdded={() => {
+                    // Refresh discussions when a comment is added
+                    loadTopDiscussions();
+                  }}
+                  onDiscussionSelect={(discussionId: string) => {
+                    (navigation as any).navigate('DiscussionDetail', {
+                      discussionId,
+                    });
+                  }}
+                  isFirstItem={index === 0}
+                  isLastItem={index === topDiscussions.length - 1}
+                />
+              ))}
             </View>
-          </TouchableOpacity>
+          )}
         </View>
 
         {/* Footer Spacing */}
@@ -309,9 +325,7 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  scrollContent: {
-    paddingBottom: 30,
-  },
+  scrollContent: {},
   header: {
     alignItems: 'center',
     paddingTop: 60,
@@ -400,7 +414,6 @@ const styles = StyleSheet.create({
   },
   welcomeContainer: {
     alignItems: 'center',
-    marginTop: 4,
   },
   welcomeText: {
     color: '#CCCCCC',
@@ -427,7 +440,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   sectionSpacing: {
-    marginBottom: 20,
+    marginTop: 12,
+    marginBottom: 12,
   },
   miniGamesSectionSpacing: {
     marginTop: 20,
@@ -482,15 +496,14 @@ const styles = StyleSheet.create({
     height: 40,
   },
   // Header styles
-  headerBackground: {
-    backgroundColor: '#000',
-  },
+  headerBackground: {},
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 8,
+    paddingTop: 8,
+    paddingBottom: 0,
   },
   headerLeftSection: {
     flexDirection: 'row',
@@ -698,5 +711,6 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 3,
   },
+  communityCardsContainer: {},
 });
 export default HomeScreen;
