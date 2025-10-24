@@ -133,6 +133,11 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+    
+    // Disable PNG optimization to prevent AAPT compilation errors
+    aaptOptions {
+        cruncherEnabled false
+    }
 }
 
 dependencies {
