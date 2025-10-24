@@ -246,6 +246,67 @@ class FirebaseDiscussionsService {
       throw error;
     }
   }
+
+  /**
+   * Add general chat messages as comments to a discussion
+   */
+  async addGeneralChatAsComments(
+    discussionId: string,
+    limit: number = 10
+  ): Promise<void> {
+    try {
+      const messagesRef = ref(database, 'messages');
+      const snapshot = await get(messagesRef);
+
+      if (!snapshot.exists()) {
+        console.log('No general chat messages found');
+        return;
+      }
+
+      const messagesData = snapshot.val();
+      const messages: any[] = [];
+
+      // Convert messages object to array and sort by timestamp
+      if (messagesData && typeof messagesData === 'object') {
+        Object.values(messagesData).forEach((message: any) => {
+          if (message && message.messageText && message.userName) {
+            messages.push(message);
+          }
+        });
+
+        // Sort by timestamp (newest first) and take the most recent messages
+        messages.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        const recentMessages = messages.slice(0, limit);
+
+        // Add each message as a comment
+        for (const message of recentMessages) {
+          const comment: Comment = {
+            id: `chat_${message.id}`,
+            discussionId,
+            text: `[General Chat] ${message.userName}: ${message.messageText}`,
+            authorId: message.userId,
+            authorName: `General Chat - ${message.userName}`,
+            createdAt: message.timestamp || Date.now(),
+          };
+
+          // Add comment to the discussion
+          await this.addComment(
+            discussionId,
+            comment.text,
+            comment.authorId,
+            comment.authorName
+          );
+        }
+
+        console.log(
+          `Added ${recentMessages.length} general chat messages as comments`
+        );
+      }
+    } catch (error) {
+      console.error('Error adding general chat as comments:', error);
+      throw error;
+    }
+  }
 }
 
 export default new FirebaseDiscussionsService();

@@ -14,7 +14,7 @@ import { useUser } from '../contexts/UserContext';
 import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
 import firebaseMessagingService from '../services/firebaseMessagingService';
 import { Discussion } from '../services/firebaseStorageService';
-import { getFirstUrl } from '../utils/linkUtils';
+import { getFirstUrl, removeFirstUrlFromText } from '../utils/linkUtils';
 import LinkPreview from './LinkPreview';
 
 interface DiscussionCardProps {
@@ -138,7 +138,9 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
             <View>
               {discussion.description && (
                 <Text style={styles.description} numberOfLines={2}>
-                  {discussion.description}
+                  {discussion.description && getFirstUrl(discussion.description)
+                    ? removeFirstUrlFromText(discussion.description)
+                    : discussion.description}
                 </Text>
               )}
               {discussion.imageUrl && (
@@ -152,7 +154,7 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
                 getFirstUrl(discussion.description) && (
                   <LinkPreview
                     url={getFirstUrl(discussion.description)!}
-                    lazy={true}
+                    lazy={false}
                     disableTouch={true}
                   />
                 )}
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 120,
+    height: 200,
     borderRadius: 8,
     resizeMode: 'cover',
     marginTop: 8,

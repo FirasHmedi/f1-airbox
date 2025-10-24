@@ -18,7 +18,7 @@ import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useUser } from '../contexts/UserContext';
 import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
 import { Discussion } from '../services/firebaseStorageService';
-import { getFirstUrl } from '../utils/linkUtils';
+import { getFirstUrl, removeFirstUrlFromText } from '../utils/linkUtils';
 
 const DiscussionDetailScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -101,6 +101,32 @@ const DiscussionDetailScreen: React.FC = () => {
     }
   };
 
+  const handleAddGeneralChat = async () => {
+    if (!currentUser) {
+      Alert.alert(
+        'Error',
+        'You must be logged in to add general chat messages'
+      );
+      return;
+    }
+
+    setIsSubmittingComment(true);
+    try {
+      await firebaseDiscussionsService.addGeneralChatAsComments(
+        discussionId,
+        10
+      );
+      // Reload discussion to get updated comments
+      loadDiscussion();
+      Alert.alert('Success', 'General chat messages added as comments!');
+    } catch (error) {
+      console.error('Error adding general chat:', error);
+      Alert.alert('Error', 'Failed to add general chat messages');
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  };
+
   const formatTime = (timestamp: number) => {
     const now = Date.now();
     const diff = now - timestamp;
@@ -172,7 +198,11 @@ const DiscussionDetailScreen: React.FC = () => {
           <Text style={styles.postAuthor}>by {discussion.authorName}</Text>
 
           {discussion.description && (
-            <Text style={styles.postDescription}>{discussion.description}</Text>
+            <Text style={styles.postDescription}>
+              {discussion.description && getFirstUrl(discussion.description)
+                ? removeFirstUrlFromText(discussion.description)
+                : discussion.description}
+            </Text>
           )}
 
           {discussion.imageUrl && (
@@ -186,16 +216,14 @@ const DiscussionDetailScreen: React.FC = () => {
           {discussion.description && getFirstUrl(discussion.description) && (
             <LinkPreview
               url={getFirstUrl(discussion.description)!}
-              lazy={true}
-              disableTouch={true}
+              lazy={false}
+              disableTouch={false}
             />
           )}
         </View>
 
         {/* Comments Section */}
         <View style={styles.commentsSection}>
-          <Text style={styles.commentsTitle}>Comments</Text>
-
           {discussion.comments && discussion.comments.length > 0 ? (
             <FlatList
               data={discussion.comments}
@@ -214,12 +242,22 @@ const DiscussionDetailScreen: React.FC = () => {
               scrollEnabled={false}
             />
           ) : (
-            <Text style={styles.noCommentsText}>
-              No comments yet. Be the first to comment!
-            </Text>
+            <Text style={styles.noCommentsText}>Be the first to comment!</Text>
           )}
         </View>
       </ScrollView>
+
+      {/* Add General Chat as Comments */}
+      <View style={styles.addChatContainer}>
+        <TouchableOpacity
+          style={styles.addChatButton}
+          onPress={handleAddGeneralChat}
+          disabled={isSubmittingComment}
+        >
+          <MaterialIcons name="chat" size={20} color="#E10600" />
+          <Text style={styles.addChatText}>Add General Chat Messages</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Add Comment */}
       <View style={styles.addCommentContainer}>
@@ -402,6 +440,28 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: '#666',
+  },
+  addChatContainer: {
+    padding: 16,
+    backgroundColor: '#111',
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+  },
+  addChatButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#222',
+    borderRadius: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E10600',
+  },
+  addChatText: {
+    color: '#E10600',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginLeft: 8,
   },
 });
 

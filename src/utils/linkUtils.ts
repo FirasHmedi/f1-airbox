@@ -42,3 +42,10 @@ export const getFirstUrl = (text: string): string | null => {
   const urls = extractUrls(text);
   return urls.length > 0 ? urls[0].url : null;
 };
+
+/**
+ * Remove only the first URL from text and return cleaned text
+ */
+export const removeFirstUrlFromText = (text: string): string => {
+  return text.replace(/(https?:\/\/[^\s]+)/, '').trim();
+};
