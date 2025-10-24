@@ -162,19 +162,19 @@ class WidgetLauncherModule(reactContext: ReactApplicationContext) : ReactContext
     fun openQuoteWidgetPicker(promise: Promise) {
         try {
             val context = reactApplicationContext
-            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val currentActivity = reactApplicationContext.currentActivity
             
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                    val myProvider = ComponentName(context, QuoteWidget::class.java)
-                    appWidgetManager.requestPinAppWidget(myProvider, null, null)
-                    promise.resolve("Quote widget picker opened")
-                } else {
-                    promise.reject("NOT_SUPPORTED", "Widget pinning not supported")
-                }
-            } else {
-                promise.reject("NOT_SUPPORTED", "Requires Android 8.0+")
+            if (currentActivity == null) {
+                promise.reject("NO_ACTIVITY", "No activity available")
+                return
             }
+            
+            // Launch configuration activity (will check PRO status and show dialog if needed)
+            val configIntent = Intent(context, QuoteWidgetConfigureActivity::class.java)
+            configIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            
+            currentActivity.startActivity(configIntent)
+            promise.resolve("Quote widget picker opened")
         } catch (e: Exception) {
             android.util.Log.e("WidgetLauncher", "Error: ${e.message}", e)
             promise.reject("ERROR", e.message, e)
@@ -185,19 +185,19 @@ class WidgetLauncherModule(reactContext: ReactApplicationContext) : ReactContext
     fun openImageWidgetPicker(promise: Promise) {
         try {
             val context = reactApplicationContext
-            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val currentActivity = reactApplicationContext.currentActivity
             
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                    val myProvider = ComponentName(context, ImageWidget::class.java)
-                    appWidgetManager.requestPinAppWidget(myProvider, null, null)
-                    promise.resolve("Image widget picker opened")
-                } else {
-                    promise.reject("NOT_SUPPORTED", "Widget pinning not supported")
-                }
-            } else {
-                promise.reject("NOT_SUPPORTED", "Requires Android 8.0+")
+            if (currentActivity == null) {
+                promise.reject("NO_ACTIVITY", "No activity available")
+                return
             }
+            
+            // Launch configuration activity (will check PRO status and show dialog if needed)
+            val configIntent = Intent(context, ImageWidgetConfigureActivity::class.java)
+            configIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            
+            currentActivity.startActivity(configIntent)
+            promise.resolve("Image widget picker opened")
         } catch (e: Exception) {
             android.util.Log.e("WidgetLauncher", "Error: ${e.message}", e)
             promise.reject("ERROR", e.message, e)
@@ -208,19 +208,19 @@ class WidgetLauncherModule(reactContext: ReactApplicationContext) : ReactContext
     fun openNewsWidgetPicker(promise: Promise) {
         try {
             val context = reactApplicationContext
-            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val currentActivity = reactApplicationContext.currentActivity
             
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                    val myProvider = ComponentName(context, NewsWidget::class.java)
-                    appWidgetManager.requestPinAppWidget(myProvider, null, null)
-                    promise.resolve("News widget picker opened")
-                } else {
-                    promise.reject("NOT_SUPPORTED", "Widget pinning not supported")
-                }
-            } else {
-                promise.reject("NOT_SUPPORTED", "Requires Android 8.0+")
+            if (currentActivity == null) {
+                promise.reject("NO_ACTIVITY", "No activity available")
+                return
             }
+            
+            // Launch configuration activity (will check PRO status and show dialog if needed)
+            val configIntent = Intent(context, NewsWidgetConfigureActivity::class.java)
+            configIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            
+            currentActivity.startActivity(configIntent)
+            promise.resolve("News widget picker opened")
         } catch (e: Exception) {
             android.util.Log.e("WidgetLauncher", "Error: ${e.message}", e)
             promise.reject("ERROR", e.message, e)

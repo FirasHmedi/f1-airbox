@@ -23,7 +23,7 @@ const STORAGE_KEY = 'top_racer_best_score';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const GAME_WIDTH = Math.min(SCREEN_WIDTH - 80, 350);
-const NORMAL_GAME_HEIGHT = 400;
+const NORMAL_GAME_HEIGHT = 300; // Reduced from 400 to 300
 const FULLSCREEN_GAME_HEIGHT = SCREEN_HEIGHT - 150; // Full screen height minus controls
 const FULLSCREEN_GAME_WIDTH = SCREEN_WIDTH;
 const FULLSCREEN_ROAD_WIDTH = FULLSCREEN_GAME_WIDTH * 0.7;
@@ -32,8 +32,8 @@ const FULLSCREEN_ROAD_LEFT =
 const ROAD_WIDTH = GAME_WIDTH * 0.8;
 const ROAD_LEFT = (GAME_WIDTH - ROAD_WIDTH) / 2;
 
-const PLAYER_SIZE = 75; // 50 * 1.5 = 75
-const VEHICLE_SIZE = 45;
+const PLAYER_SIZE = 60; // Reduced from 75 to 60
+const VEHICLE_SIZE = 36; // Reduced from 45 to 36
 
 // Helper function to calculate lane positions (absolute positions from game container left)
 const getLanePositions = (isFullScreen: boolean) => {
@@ -230,7 +230,7 @@ const TopRacerCard: React.FC = () => {
     const lane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
 
     // Vehicles move slower than road (you're overtaking them)
-    const baseVehicleSpeed = 1.5; // Slower than road speed
+    const baseVehicleSpeed = 2.5; // Slower than road speed but more visible
     const speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
     const vehicle: Vehicle = {
       id: nextVehicleId.current++,
@@ -336,7 +336,7 @@ const TopRacerCard: React.FC = () => {
     frameCountRef.current++;
 
     // Update road animation (player's speed - faster than vehicles)
-    const baseRoadSpeed = 3.5; // Your speed (faster than other cars)
+    const baseRoadSpeed = 3; // Your speed (faster than other cars) - adjusted for optimal line animation
     let speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
 
     // When slowed, set speed to level 1 speed
@@ -362,7 +362,7 @@ const TopRacerCard: React.FC = () => {
 
     // Update vehicles (they move slower than you - you're overtaking them)
     vehiclesRef.current = vehiclesRef.current.map(vehicle => {
-      const baseVehicleSpeed = 1.5; // Slower than your speed
+      const baseVehicleSpeed = 2.5; // Slower than your speed but more visible
       let vehicleSpeedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
 
       // When slowed, set vehicle speed to level 1 speed
@@ -475,6 +475,9 @@ const TopRacerCard: React.FC = () => {
       clearTimeout(slowdownTimerRef.current);
       slowdownTimerRef.current = null;
     }
+
+    // Automatically go fullscreen when starting
+    setIsFullScreen(true);
 
     playerX.setValue(lanePositionsRef.current[1]);
     roadOffset.setValue(0);
@@ -619,8 +622,12 @@ const TopRacerCard: React.FC = () => {
     }
   }, [isFullScreen, gameHeight]);
 
-  const toggleFullScreen = () => {
-    setIsFullScreen(!isFullScreen);
+  const closeFullScreen = () => {
+    // End the game when closing fullscreen
+    if (gameState === 'playing') {
+      endGame();
+    }
+    setIsFullScreen(false);
   };
 
   const gameContent = (
@@ -635,15 +642,15 @@ const TopRacerCard: React.FC = () => {
           },
         ]}
       >
-        {/* Full Screen Toggle Button - Always visible in top left */}
-        <TouchableOpacity
-          style={styles.fullScreenToggleButton}
-          onPress={toggleFullScreen}
-        >
-          <Text style={styles.fullScreenToggleButtonText}>
-            {isFullScreen ? '✕' : '⛶'}
-          </Text>
-        </TouchableOpacity>
+        {/* Close button - Only visible in fullscreen */}
+        {isFullScreen && (
+          <TouchableOpacity
+            style={styles.fullScreenToggleButton}
+            onPress={closeFullScreen}
+          >
+            <Text style={styles.fullScreenToggleButtonText}>✕</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Road */}
         <View
@@ -818,7 +825,7 @@ const TopRacerCard: React.FC = () => {
         visible={isFullScreen}
         animationType="fade"
         transparent={false}
-        onRequestClose={toggleFullScreen}
+        onRequestClose={closeFullScreen}
       >
         <StatusBar hidden />
         <View style={styles.fullScreenContainer}>{gameContent}</View>
@@ -842,7 +849,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#000000',
     borderRadius: 16,
-    padding: 20,
+    padding: 12,
     borderWidth: 2,
     borderColor: '#8A2BE2',
   },
@@ -852,7 +859,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: 15,
+    marginBottom: 10,
     alignSelf: 'center',
   },
   road: {
@@ -869,9 +876,10 @@ const styles = StyleSheet.create({
   },
   roadLine: {
     width: 3,
-    height: 30,
+    height: 20,
     backgroundColor: '#FFFFFF',
-    marginBottom: 15,
+    marginBottom: 40,
+    borderRadius: 1.5,
   },
   roadBorder: {
     position: 'absolute',
@@ -1018,7 +1026,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 120,
-    marginBottom: 15,
+    marginBottom: 10,
   },
   controlButton: {
     width: 70,
@@ -1043,7 +1051,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    paddingTop: 16,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.2)',
   },

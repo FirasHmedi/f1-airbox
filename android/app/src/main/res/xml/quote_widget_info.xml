@@ -12,4 +12,5 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/prev_quote"
-    android:description="@string/quote_widget_description" />
+    android:description="@string/quote_widget_description"
+    android:configure="com.widgis.carswidgis.QuoteWidgetConfigureActivity" />

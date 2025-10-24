@@ -12,5 +12,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/prev_news"
-    android:description="@string/news_widget_description" />
+    android:description="@string/news_widget_description"
+    android:configure="com.widgis.carswidgis.NewsWidgetConfigureActivity" />
 

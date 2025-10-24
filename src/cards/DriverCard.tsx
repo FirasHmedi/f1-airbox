@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useAnalytics } from '../contexts/AnalyticsContext';
+import { useIAP } from '../contexts/IAPContext';
 import { WIDGET_DRIVER_IMAGES } from '../utils/constants';
 
 const { WidgetLauncher } = NativeModules;
@@ -34,10 +35,20 @@ interface DriverCardProps {
 const DriverCard: React.FC<DriverCardProps> = ({
   driverData,
   isLoading = false,
+  onPremiumRequired,
 }) => {
+  const { isProUser } = useIAP();
   const analytics = useAnalytics();
 
   const handleCardPress = async () => {
+    if (!isProUser) {
+      // Show premium modal instead of opening widget picker
+      if (onPremiumRequired) {
+        onPremiumRequired();
+      }
+      return;
+    }
+
     try {
       await analytics.logWidgetClick('driver', 'home');
       await WidgetLauncher.openDriverWidgetPicker();
@@ -114,6 +125,12 @@ const DriverCard: React.FC<DriverCardProps> = ({
             </View>
           </View>
         </View>
+        {/* Pro Banner */}
+        {!isProUser && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>PRO</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -236,6 +253,20 @@ const styles = StyleSheet.create({
     fontSize: 13, // 16 * 0.8 = 12.8, rounded to 13
     fontWeight: '500',
     marginTop: 10,
+  },
+  proTag: {
+    position: 'absolute',
+    top: '6%',
+    right: '-10%',
+    backgroundColor: '#c0392b',
+    paddingHorizontal: 40,
+    transform: [{ rotate: '45deg' }],
+    zIndex: 10,
+  },
+  proText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
 });
 

@@ -283,7 +283,10 @@ const WidgetsScreen = () => {
             <TeamCard teamData={teamData} />
           </View>
           <View style={driver2Data ? styles.cardSpacing : {}}>
-            <DriverCard driverData={driverData} />
+            <DriverCard
+              driverData={driverData}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
           {driver2Data && (
             <View>
@@ -322,7 +325,10 @@ const WidgetsScreen = () => {
             <Text style={styles.sectionTitle}>INSPIRATION</Text>
           </View>
           <View>
-            <QuoteCard quoteData={quotes} />
+            <QuoteCard
+              quoteData={quotes}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
         </View>
 
@@ -333,7 +339,10 @@ const WidgetsScreen = () => {
             <Text style={styles.sectionTitle}>F1 NEWS</Text>
           </View>
           <View>
-            <NewsCard newsData={news} />
+            <NewsCard
+              newsData={news}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
         </View>
 
@@ -344,7 +353,10 @@ const WidgetsScreen = () => {
             <Text style={styles.sectionTitle}>MEDIA</Text>
           </View>
           <View>
-            <ImageCard imageData={MOCK_IMAGE_DATA} />
+            <ImageCard
+              imageData={MOCK_IMAGE_DATA}
+              onPremiumRequired={handlePremiumRequired}
+            />
           </View>
         </View>
 
