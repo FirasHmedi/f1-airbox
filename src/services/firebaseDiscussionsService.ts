@@ -58,26 +58,12 @@ class FirebaseDiscussionsService {
    */
   async getDiscussionById(discussionId: string): Promise<Discussion | null> {
     try {
-      // Handle special case for general chat
-      if (discussionId === 'general-chat') {
-        return {
-          id: 'general-chat',
-          title: 'General Chat',
-          description:
-            'Welcome to the F1 community! Share your thoughts and discuss everything F1.',
-          authorId: 'system',
-          authorName: 'F1 Community',
-          createdAt: Date.now(),
-          comments: [],
-        };
-      }
-
       const discussionRef = ref(database, `discussions/${discussionId}`);
       const snapshot = await get(discussionRef);
 
       if (snapshot.exists()) {
         const data = snapshot.val();
-        if (data && data.title) {
+        if (data && data.title && !data.isDelete) {
           return {
             id: discussionId,
             title: data.title,
@@ -117,8 +103,8 @@ class FirebaseDiscussionsService {
           // Convert to array and sort by creation time (newest first)
           Object.keys(data).forEach(key => {
             const discussion = data[key];
-            if (discussion && discussion.title) {
-              // Check if discussion exists and has required fields
+            if (discussion && discussion.title && !discussion.isDelete) {
+              // Check if discussion exists, has required fields, and is not deleted
               discussions.push({
                 id: key,
                 title: discussion.title,
@@ -146,39 +132,10 @@ class FirebaseDiscussionsService {
         }
       }
 
-      // Add General Chat as the first discussion
-      const generalChat: Discussion = {
-        id: 'general-chat',
-        title: 'General Chat',
-        description:
-          'Welcome to the F1 community! Share your thoughts and discuss everything F1.',
-        authorId: 'system',
-        authorName: 'F1 Community',
-        createdAt: Date.now(),
-        comments: [],
-      };
-
-      // Add General Chat at the beginning
-      discussions.unshift(generalChat);
-
-      // Ensure we always return at least General Chat
-      return discussions.length > 0 ? discussions : [generalChat];
+      return discussions;
     } catch (error) {
       console.error('Error getting discussions:', error);
-
-      // Return General Chat even if there's an error
-      const generalChat: Discussion = {
-        id: 'general-chat',
-        title: 'General Chat',
-        description:
-          'Welcome to the F1 community! Share your thoughts and discuss everything F1.',
-        authorId: 'system',
-        authorName: 'F1 Community',
-        createdAt: Date.now(),
-        comments: [],
-      };
-
-      return [generalChat];
+      return [];
     }
   }
 
@@ -248,62 +205,32 @@ class FirebaseDiscussionsService {
   }
 
   /**
-   * Add general chat messages as comments to a discussion
+   * Delete a discussion (only by the author) - soft delete using isDelete flag
    */
-  async addGeneralChatAsComments(
+  async deleteDiscussion(
     discussionId: string,
-    limit: number = 10
+    authorId: string
   ): Promise<void> {
     try {
-      const messagesRef = ref(database, 'messages');
-      const snapshot = await get(messagesRef);
+      // First, get the discussion to verify ownership
+      const discussion = await this.getDiscussionById(discussionId);
 
-      if (!snapshot.exists()) {
-        console.log('No general chat messages found');
-        return;
+      if (!discussion) {
+        throw new Error('Discussion not found');
       }
 
-      const messagesData = snapshot.val();
-      const messages: any[] = [];
-
-      // Convert messages object to array and sort by timestamp
-      if (messagesData && typeof messagesData === 'object') {
-        Object.values(messagesData).forEach((message: any) => {
-          if (message && message.messageText && message.userName) {
-            messages.push(message);
-          }
-        });
-
-        // Sort by timestamp (newest first) and take the most recent messages
-        messages.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        const recentMessages = messages.slice(0, limit);
-
-        // Add each message as a comment
-        for (const message of recentMessages) {
-          const comment: Comment = {
-            id: `chat_${message.id}`,
-            discussionId,
-            text: `[General Chat] ${message.userName}: ${message.messageText}`,
-            authorId: message.userId,
-            authorName: `General Chat - ${message.userName}`,
-            createdAt: message.timestamp || Date.now(),
-          };
-
-          // Add comment to the discussion
-          await this.addComment(
-            discussionId,
-            comment.text,
-            comment.authorId,
-            comment.authorName
-          );
-        }
-
-        console.log(
-          `Added ${recentMessages.length} general chat messages as comments`
-        );
+      // Check if the current user is the author
+      if (discussion.authorId !== authorId) {
+        throw new Error('You can only delete your own discussions');
       }
+
+      // Set isDelete flag instead of removing the discussion
+      const discussionRef = ref(database, `discussions/${discussionId}`);
+      await set(ref(database, `discussions/${discussionId}/isDelete`), true);
+
+      console.log('Discussion marked as deleted');
     } catch (error) {
-      console.error('Error adding general chat as comments:', error);
+      console.error('Error deleting discussion:', error);
       throw error;
     }
   }

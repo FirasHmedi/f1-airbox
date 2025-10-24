@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   Image,
@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { useUser } from '../contexts/UserContext';
 import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
-import firebaseMessagingService from '../services/firebaseMessagingService';
 import { Discussion } from '../services/firebaseStorageService';
 import { getFirstUrl, removeFirstUrlFromText } from '../utils/linkUtils';
 import LinkPreview from './LinkPreview';
@@ -36,32 +35,6 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-  const [lastMessage, setLastMessage] = useState<string | null>(null);
-  const [lastMessageTime, setLastMessageTime] = useState<number | null>(null);
-  const [messageCount, setMessageCount] = useState<number>(0);
-
-  // Load last message and count for General Chat
-  useEffect(() => {
-    if (discussion.id === 'general-chat') {
-      const loadGeneralChatData = async () => {
-        try {
-          const [latestMessage, count] = await Promise.all([
-            firebaseMessagingService.getLatestMessage(),
-            firebaseMessagingService.getMessageCount(),
-          ]);
-
-          if (latestMessage) {
-            setLastMessage(latestMessage.text);
-            setLastMessageTime(latestMessage.timestamp);
-          }
-          setMessageCount(count);
-        } catch (error) {
-          console.error('Error loading general chat data:', error);
-        }
-      };
-      loadGeneralChatData();
-    }
-  }, [discussion.id]);
 
   const formatTime = (timestamp: number) => {
     const now = Date.now();
@@ -85,6 +58,7 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
 
     setIsSubmittingComment(true);
     try {
+      // Add comment to discussion
       await firebaseDiscussionsService.addComment(
         discussion.id,
         newComment.trim(),
@@ -109,32 +83,18 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.clickableArea}
-        onPress={handleDiscussionPress}
-        activeOpacity={0.7}
-      >
-        {/* Content - Centered */}
-        <View style={styles.content}>
-          <Text style={styles.title}>{discussion.title}</Text>
+    <>
+      <View style={styles.container}>
+        <TouchableOpacity
+          style={styles.clickableArea}
+          onPress={handleDiscussionPress}
+          activeOpacity={0.7}
+        >
+          {/* Content - Centered */}
+          <View style={styles.content}>
+            <Text style={styles.title}>{discussion.title}</Text>
 
-          {/* Show different content based on discussion type */}
-          {discussion.id === 'general-chat' ? (
-            // General Chat: Show last message
-            <View>
-              {lastMessage ? (
-                <Text style={styles.description} numberOfLines={2}>
-                  {lastMessage}
-                </Text>
-              ) : (
-                <Text style={styles.description} numberOfLines={2}>
-                  Welcome to the F1 community!
-                </Text>
-              )}
-            </View>
-          ) : (
-            // Firebase Discussions: Show description
+            {/* Show description */}
             <View>
               {discussion.description && (
                 <Text style={styles.description} numberOfLines={2}>
@@ -159,85 +119,87 @@ const DiscussionCard: React.FC<DiscussionCardProps> = ({
                   />
                 )}
             </View>
-          )}
-        </View>
-      </TouchableOpacity>
-
-      {/* Footer with timestamp and actions */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => setShowComments(!showComments)}
-        >
-          <Text style={styles.commentCount}>
-            {discussion.id === 'general-chat'
-              ? messageCount
-              : discussion.comments?.length || 0}
-          </Text>
-          <MaterialIcons
-            name={showComments ? 'forum' : 'chat'}
-            size={20}
-            color="#666"
-          />
+          </View>
         </TouchableOpacity>
-        <Text style={styles.timestamp}>
-          {discussion.id === 'general-chat' && lastMessageTime
-            ? formatTime(lastMessageTime)
-            : formatTime(discussion.createdAt)}
-        </Text>
+
+        {/* Footer with timestamp and actions */}
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => setShowComments(!showComments)}
+          >
+            <Text style={styles.commentCount}>
+              {discussion.comments?.length || 0}
+            </Text>
+            <MaterialIcons
+              name={showComments ? 'forum' : 'chat'}
+              size={20}
+              color="#666"
+            />
+          </TouchableOpacity>
+          <Text style={styles.timestamp}>
+            {formatTime(discussion.createdAt)}
+          </Text>
+        </View>
+
+        {/* Comments Section */}
+        {showComments && (
+          <View style={styles.commentsSection}>
+            {/* Comments List */}
+            {discussion.comments && discussion.comments.length > 0 && (
+              <ScrollView style={styles.commentsList} nestedScrollEnabled>
+                {discussion.comments.map((comment, index) => (
+                  <React.Fragment key={comment.id}>
+                    <View style={styles.comment}>
+                      <View style={styles.commentHeader}>
+                        <Text style={styles.commentAuthor}>
+                          {comment.authorName}
+                        </Text>
+                        <Text style={styles.commentTime}>
+                          {formatTime(comment.createdAt)}
+                        </Text>
+                      </View>
+                      <Text style={styles.commentText}>{comment.text}</Text>
+                    </View>
+                    {/* Separator line between comments */}
+                    {index < discussion.comments!.length - 1 && (
+                      <View style={styles.commentSeparator} />
+                    )}
+                  </React.Fragment>
+                ))}
+              </ScrollView>
+            )}
+
+            {/* Add Comment */}
+            <View style={styles.addCommentContainer}>
+              <TextInput
+                style={styles.commentInput}
+                placeholder="Add a comment"
+                placeholderTextColor="#666"
+                value={newComment}
+                onChangeText={setNewComment}
+                multiline
+                maxLength={200}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.sendButton,
+                  (!newComment.trim() || isSubmittingComment) &&
+                    styles.sendButtonDisabled,
+                ]}
+                onPress={handleAddComment}
+                disabled={!newComment.trim() || isSubmittingComment}
+              >
+                <MaterialIcons name="send" size={20} color="#fff" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </View>
 
-      {/* Comments Section */}
-      {showComments && (
-        <View style={styles.commentsSection}>
-          {/* Comments List */}
-          {discussion.comments && discussion.comments.length > 0 && (
-            <ScrollView style={styles.commentsList} nestedScrollEnabled>
-              {discussion.comments.map(comment => (
-                <View key={comment.id} style={styles.comment}>
-                  <View style={styles.commentHeader}>
-                    <Text style={styles.commentAuthor}>
-                      {comment.authorName}
-                    </Text>
-                    <Text style={styles.commentTime}>
-                      {formatTime(comment.createdAt)}
-                    </Text>
-                  </View>
-                  <Text style={styles.commentText}>{comment.text}</Text>
-                </View>
-              ))}
-            </ScrollView>
-          )}
-
-          {/* Add Comment */}
-          <View style={styles.addCommentContainer}>
-            <TextInput
-              style={styles.commentInput}
-              placeholder="Add a comment"
-              placeholderTextColor="#666"
-              value={newComment}
-              onChangeText={setNewComment}
-              multiline
-              maxLength={200}
-            />
-            <TouchableOpacity
-              style={[
-                styles.sendButton,
-                (!newComment.trim() || isSubmittingComment) &&
-                  styles.sendButtonDisabled,
-              ]}
-              onPress={handleAddComment}
-              disabled={!newComment.trim() || isSubmittingComment}
-            >
-              <MaterialIcons name="send" size={20} color="#fff" />
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {/* Bottom line - for all items except last */}
+      {/* Bottom line - for all items except last - Now outside container */}
       {!isLastItem && <View style={styles.separatorLine} />}
-    </View>
+    </>
   );
 };
 
@@ -303,15 +265,19 @@ const styles = StyleSheet.create({
   },
   commentsSection: {
     marginTop: 12,
-    paddingTop: 12,
   },
   commentsList: {
     maxHeight: 200,
     marginBottom: 12,
   },
   comment: {
-    marginBottom: 12,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  commentSeparator: {
+    height: 1,
+    backgroundColor: '#333',
+    width: '100%',
   },
   commentHeader: {
     flexDirection: 'row',

@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -50,6 +51,7 @@ const DiscussionsListScreen: React.FC<DiscussionsListScreenProps> = ({
     LegacyDiscussion[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -76,11 +78,16 @@ const DiscussionsListScreen: React.FC<DiscussionsListScreenProps> = ({
   }, [finalAnalytics, finalCurrentUser]);
 
   // Load discussions
-  const loadDiscussions = useCallback(async () => {
+  const loadDiscussions = useCallback(async (isRefresh = false) => {
     try {
-      setIsLoading(true);
+      if (isRefresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
 
       // Load discussions from Firebase (includes General Chat)
+      // This automatically filters out deleted discussions
       const discussions = await firebaseDiscussionsService.getDiscussions();
 
       // Ensure we have at least an empty array
@@ -97,8 +104,14 @@ const DiscussionsListScreen: React.FC<DiscussionsListScreenProps> = ({
       setDiscussions(fallbackDiscussions || []);
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, []);
+
+  // Handle pull-to-refresh
+  const handleRefresh = useCallback(() => {
+    loadDiscussions(true);
+  }, [loadDiscussions]);
 
   useEffect(() => {
     initializeUser();
@@ -196,6 +209,14 @@ const DiscussionsListScreen: React.FC<DiscussionsListScreenProps> = ({
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={() => <View style={styles.separatorLine} />}
         ListFooterComponent={() => <View style={styles.separatorLine} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor="#E10600"
+            colors={['#E10600']}
+          />
+        }
       />
 
       {/* Create Discussion Button */}
@@ -241,7 +262,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   listContainer: {
-    padding: 16,
+    // Remove padding to allow full-width separators
   },
   discussionCard: {
     backgroundColor: '#111',

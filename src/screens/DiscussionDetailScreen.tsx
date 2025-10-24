@@ -83,6 +83,7 @@ const DiscussionDetailScreen: React.FC = () => {
 
     setIsSubmittingComment(true);
     try {
+      // Add comment to discussion
       await firebaseDiscussionsService.addComment(
         discussionId,
         newComment.trim(),
@@ -90,9 +91,10 @@ const DiscussionDetailScreen: React.FC = () => {
         currentUser.name || 'Anonymous'
       );
 
-      setNewComment('');
       // Reload discussion to get updated comments
       loadDiscussion();
+
+      setNewComment('');
     } catch (error) {
       console.error('Error adding comment:', error);
       Alert.alert('Error', 'Failed to add comment');
@@ -101,30 +103,54 @@ const DiscussionDetailScreen: React.FC = () => {
     }
   };
 
-  const handleAddGeneralChat = async () => {
-    if (!currentUser) {
-      Alert.alert(
-        'Error',
-        'You must be logged in to add general chat messages'
-      );
+  const handleDeleteDiscussion = async () => {
+    if (!currentUser || !discussion) {
+      Alert.alert('Error', 'You must be logged in to delete discussions');
       return;
     }
 
-    setIsSubmittingComment(true);
-    try {
-      await firebaseDiscussionsService.addGeneralChatAsComments(
-        discussionId,
-        10
-      );
-      // Reload discussion to get updated comments
-      loadDiscussion();
-      Alert.alert('Success', 'General chat messages added as comments!');
-    } catch (error) {
-      console.error('Error adding general chat:', error);
-      Alert.alert('Error', 'Failed to add general chat messages');
-    } finally {
-      setIsSubmittingComment(false);
-    }
+    // Show confirmation dialog
+    Alert.alert(
+      'Delete Discussion',
+      'Are you sure you want to delete this discussion? This action cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await firebaseDiscussionsService.deleteDiscussion(
+                discussionId,
+                currentUser.id
+              );
+
+              Alert.alert('Success', 'Discussion deleted successfully', [
+                {
+                  text: 'OK',
+                  onPress: () => {
+                    // Navigate back to discussions list
+                    // The discussions list will automatically refresh and filter out the deleted discussion
+                    navigation.goBack();
+                  },
+                },
+              ]);
+            } catch (error) {
+              console.error('Error deleting discussion:', error);
+              Alert.alert(
+                'Error',
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to delete discussion'
+              );
+            }
+          },
+        },
+      ]
+    );
   };
 
   const formatTime = (timestamp: number) => {
@@ -147,7 +173,7 @@ const DiscussionDetailScreen: React.FC = () => {
           <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Discussion</Text>
+          <Text style={styles.headerTitle}>Loading...</Text>
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#E10600" />
@@ -164,7 +190,7 @@ const DiscussionDetailScreen: React.FC = () => {
           <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Discussion</Text>
+          <Text style={styles.headerTitle}>Discussion Not Found</Text>
         </View>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Discussion not found</Text>
@@ -180,6 +206,17 @@ const DiscussionDetailScreen: React.FC = () => {
         <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
           <MaterialIcons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
+        {/* Delete button - only show for post owner */}
+        {currentUser && discussion && discussion.authorId === currentUser.id ? (
+          <TouchableOpacity
+            onPress={handleDeleteDiscussion}
+            style={styles.deleteButton}
+          >
+            <MaterialIcons name="delete-outline" size={24} color="#fff" />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.placeholder} />
+        )}
       </View>
 
       <ScrollView
@@ -247,18 +284,6 @@ const DiscussionDetailScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* Add General Chat as Comments */}
-      <View style={styles.addChatContainer}>
-        <TouchableOpacity
-          style={styles.addChatButton}
-          onPress={handleAddGeneralChat}
-          disabled={isSubmittingComment}
-        >
-          <MaterialIcons name="chat" size={20} color="#E10600" />
-          <Text style={styles.addChatText}>Add General Chat Messages</Text>
-        </TouchableOpacity>
-      </View>
-
       {/* Add Comment */}
       <View style={styles.addCommentContainer}>
         <TextInput
@@ -294,6 +319,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -307,6 +333,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     flex: 1,
+  },
+  deleteButton: {
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  placeholder: {
+    width: 40,
+    height: 40,
   },
   loadingContainer: {
     flex: 1,
@@ -352,9 +387,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   postAuthor: {
-    color: '#E10600',
+    color: '#fff',
     fontSize: 14,
     marginBottom: 12,
+    fontWeight: 'bold',
   },
   postDescription: {
     color: '#ccc',
@@ -440,28 +476,6 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: '#666',
-  },
-  addChatContainer: {
-    padding: 16,
-    backgroundColor: '#111',
-    borderTopWidth: 1,
-    borderTopColor: '#333',
-  },
-  addChatButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#222',
-    borderRadius: 8,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E10600',
-  },
-  addChatText: {
-    color: '#E10600',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginLeft: 8,
   },
 });
 
