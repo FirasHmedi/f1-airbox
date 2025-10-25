@@ -524,6 +524,14 @@ const knownMappings = {
   dQO1GtpH: 'Emery',
   fc19460048eedd78: 'F-emulator-2',
   z8lDebcJ: 'Benjamin',
+  // Add your new mappings here
+  '02e1dfc7bc25670a': 'Alex',
+  '354ecfcb97bef68f': 'Maria',
+  '492531d0bca5f430': 'David',
+  '660a1e347ac91cd3': 'Sarah',
+  '67d6342a1c41ba8a': 'Michael',
+  a10a12c107f340ab: 'Carlos',
+  ff8103851ffe07af: 'Lisa',
 };
 
 // Map to store all ID to name mappings
