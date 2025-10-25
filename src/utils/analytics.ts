@@ -181,7 +181,7 @@ export const logWidgetClick = async (
 
     const newEvent: AnalyticsEvent = {
       screenName: `widget_${widgetType}_${page}`,
-      dateTime: formatDateTime(),
+      dateTime: Date.now(),
     };
 
     await set(eventRef, newEvent);
@@ -318,7 +318,7 @@ export const ensureAnalyticsEnabled = async () => {
 // Firebase Realtime Database Analytics
 interface AnalyticsEvent {
   screenName: string;
-  dateTime: string;
+  dateTime: number;
 }
 
 interface UserAnalytics {
@@ -333,18 +333,6 @@ const generateUniqueKey = (): string => {
     console.warn('📊 Analytics: Random generation failed, using timestamp');
     return Date.now().toString(36).substring(2, 7);
   }
-};
-
-// Format dateTime to show only month, day, hour, minute, second (no year, no milliseconds)
-const formatDateTime = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  const seconds = String(now.getSeconds()).padStart(2, '0');
-
-  return `${month}-${day} ${hours}:${minutes}:${seconds}`;
 };
 
 // Log screen view/tab switch to Firebase Realtime Database
@@ -364,7 +352,7 @@ const logScreenViewToDatabase = async (
 
     const newEvent: AnalyticsEvent = {
       screenName: screenName,
-      dateTime: formatDateTime(),
+      dateTime: Date.now(),
     };
 
     await set(eventRef, newEvent);
