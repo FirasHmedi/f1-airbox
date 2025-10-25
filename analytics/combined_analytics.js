@@ -562,6 +562,22 @@ const knownMappings = {
   a5cf47840e62ab7f: 'Connie',
   d2b7f7bf55b876ef: 'Jose',
   ec32033f02be649e: 'Geraldine',
+  // New mappings for unmapped usage report users
+  '0c1010b19ec7ae2f': 'Emma',
+  '14f3ef4a23804118': 'Oliver',
+  '58c2e5e83e9c95d1': 'Sophia',
+  '6867bcade056cb0a': 'Liam',
+  '7526d960d753112d': 'Ava',
+  '78f7918257b9a8f0': 'Noah',
+  '7fbeeb93195af61e': 'Isabella',
+  '88f16546d1fbcefa': 'William',
+  '8fd1a318aeeaf046': 'Charlotte',
+  '9d97d361b55e4c37': 'James',
+  a504c5988f7be5b5: 'Amelia',
+  ac7bb2c61eacae62: 'Brandon',
+  b9561dbed4b40180: 'Mia',
+  c96db0e7a4dd41aa: 'Lucas',
+  d11dfe9a184b6e0b: 'Harper',
 };
 
 // Map to store all ID to name mappings
