@@ -615,6 +615,8 @@ const knownMappings = {
   '03e8b067bb5e8316': 'Brooke',
   '06c952eeaac2071f': 'Anita',
   '0d1e21f1f3669cfa': 'Catherine',
+  // New mapping from latest analytics run (26-20-01)
+  '72645a8a8f261b5a': 'Cecilia',
 };
 
 // Map to store all ID to name mappings
