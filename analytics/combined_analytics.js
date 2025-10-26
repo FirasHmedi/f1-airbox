@@ -581,6 +581,33 @@ const knownMappings = {
   // New mappings from latest run
   ecacabb568ff8dd9: 'Curtis',
   f9c6e424cce1c6b4: 'Emery2',
+  // New mappings from latest analytics run (26-10-43)
+  '38ad0d25f7481f12': 'Sharon',
+  '88618660c3cb4dad': 'Yara',
+  c855da131b8f4abc: 'Phoenix',
+  '88b5876e577e263d': 'Faye',
+  '41333abc82a6174d': 'Steven',
+  ea9565e764d18acb: 'Ana',
+  // New mappings for unmapped usage report users
+  '0931abf6a3450d51': 'Nathan',
+  '10f2f454944eff2a': 'Grace',
+  '4cec3677050245db': 'Ethan',
+  '589d5f332937ae4e': 'Olivia',
+  '5cdff6e875c77e45': 'Mason',
+  '670ffab7cb9f8002': 'Evelyn',
+  '6b0404f2a621e5cc': 'Logan',
+  '8de02fbb988bf780': 'Abigail',
+  '8f82d849aaa1614e': 'Sebastian',
+  '8fa72c920a694234': 'Madison',
+  '917fc8a0c7d43a03': 'Jackson',
+  ab3bcd85cad01b2b: 'Chloe',
+  d08ad99e41682179: 'Aiden',
+  // New f1_user mappings
+  f1_user_mgpqpkfs_be34t6flw: 'Gabriel',
+  f1_user_mgw2a3w4_nb72qtpwx: 'Zoe',
+  f1_user_mgw9u459_din0a57zp: 'Caleb',
+  f1_user_mgzhunh0_frt8i13zo: 'Natalie',
+  f1_user_mgzpu8qc_74la4we1b: 'Isaac',
 };
 
 // Map to store all ID to name mappings
