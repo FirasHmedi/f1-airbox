@@ -666,7 +666,8 @@ function convertTimestampToDate(timestamp) {
   const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
   const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
   const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
-  return `${day} ${hours}:${minutes}`;
+  const seconds = String(adjustedDate.getUTCSeconds()).padStart(2, '0');
+  return `${day} ${hours}:${minutes}:${seconds}`;
 }
 
 function processGameData(data, gameType = null) {
