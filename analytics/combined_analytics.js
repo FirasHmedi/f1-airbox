@@ -608,6 +608,13 @@ const knownMappings = {
   f1_user_mgw9u459_din0a57zp: 'Caleb',
   f1_user_mgzhunh0_frt8i13zo: 'Natalie',
   f1_user_mgzpu8qc_74la4we1b: 'Isaac',
+  // New mappings from latest analytics run (26-14-40)
+  '20da3c36ce22f90d': 'Brittany',
+  '34276882047190ff': 'Janice1',
+  db9cccdfb90d7791: 'Vickie',
+  '03e8b067bb5e8316': 'Brooke',
+  '06c952eeaac2071f': 'Anita',
+  '0d1e21f1f3669cfa': 'Catherine',
 };
 
 // Map to store all ID to name mappings
