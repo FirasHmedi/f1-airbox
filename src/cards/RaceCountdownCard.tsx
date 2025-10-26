@@ -43,7 +43,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
     }
   };
 
-  const { race, location, dateRange, raceNumber, raceDay, circuitImageUrl } =
+  const { race, location, raceNumber, raceDay, circuitImageUrl } =
     raceCountdown;
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>

@@ -1,58 +1,132 @@
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { storage } from '../config/firebase';
+/**
+ * Firebase Storage Service
+ * Handles file uploads to Firebase Storage
+ */
 
-export interface Discussion {
-  id: string;
-  title: string;
-  description?: string;
-  imageUrl?: string;
-  authorId: string;
-  authorName: string;
-  createdAt: number;
-  comments?: Comment[];
-}
-
-export interface Comment {
-  id: string;
-  discussionId: string;
-  text: string;
-  authorId: string;
-  authorName: string;
-  createdAt: number;
-}
+import storage from '@react-native-firebase/storage';
 
 class FirebaseStorageService {
-  /**
-   * Upload image to Firebase Storage
-   */
-  async uploadImage(imageUri: string, discussionId: string): Promise<string> {
-    try {
-      const response = await fetch(imageUri);
-      const blob = await response.blob();
+  private getFileExtension(uri: string): string {
+    const extension = uri.split('.').pop()?.toLowerCase();
+    return extension || 'jpg';
+  }
 
-      const imageRef = ref(storage, `discussions/${discussionId}/image.jpg`);
-      await uploadBytes(imageRef, blob);
-
-      const downloadURL = await getDownloadURL(imageRef);
-      return downloadURL;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      throw error;
+  private getMimeType(
+    extension: string,
+    mediaType: 'image' | 'video' | 'gif'
+  ): string {
+    switch (extension) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'gif':
+        return 'image/gif';
+      case 'mp4':
+        return 'video/mp4';
+      case 'mov':
+        return 'video/quicktime';
+      case 'webm':
+        return 'video/webm';
+      default:
+        return mediaType === 'video' ? 'video/mp4' : 'image/jpeg';
     }
   }
 
-  /**
-   * Delete image from Firebase Storage
-   */
-  async deleteImage(imageUrl: string): Promise<void> {
+  private generateFileName(
+    userId: string,
+    mediaType: 'image' | 'video' | 'gif'
+  ): string {
+    const timestamp = Date.now();
+    const randomId = Math.random().toString(36).substring(2, 15);
+    return `posts/${userId}/${mediaType}_${timestamp}_${randomId}`;
+  }
+
+  async uploadFile(
+    fileUri: string,
+    userId: string,
+    mediaType: 'image' | 'video' | 'gif'
+  ): Promise<string> {
     try {
-      const imageRef = ref(storage, imageUrl);
-      // Note: Firebase Storage doesn't have a direct delete method in v9
-      // This would need to be implemented with Firebase Admin SDK on the backend
-      console.log('Image deletion would be handled by backend:', imageUrl);
+      const extension = this.getFileExtension(fileUri);
+      const fileName = `${this.generateFileName(
+        userId,
+        mediaType
+      )}.${extension}`;
+      const mimeType = this.getMimeType(extension, mediaType);
+
+      // Create reference to the file
+      const reference = storage().ref(fileName);
+
+      // Upload the file
+      const uploadTask = reference.putFile(fileUri, {
+        contentType: mimeType,
+      });
+
+      // Wait for upload to complete
+      await uploadTask;
+
+      // Get the download URL
+      const downloadUrl = await reference.getDownloadURL();
+
+      return downloadUrl;
     } catch (error) {
-      console.error('Error deleting image:', error);
-      throw error;
+      console.error('Error uploading file:', error);
+      throw new Error('Failed to upload file');
+    }
+  }
+
+  async uploadMultipleFiles(
+    fileUris: string[],
+    userId: string,
+    mediaType: 'image' | 'video' | 'gif'
+  ): Promise<string[]> {
+    try {
+      const uploadPromises = fileUris.map(uri =>
+        this.uploadFile(uri, userId, mediaType)
+      );
+
+      const downloadUrls = await Promise.all(uploadPromises);
+      return downloadUrls;
+    } catch (error) {
+      console.error('Error uploading multiple files:', error);
+      throw new Error('Failed to upload files');
+    }
+  }
+
+  async deleteFile(downloadUrl: string): Promise<void> {
+    try {
+      // Extract file path from download URL
+      const url = new URL(downloadUrl);
+      const pathMatch = url.pathname.match(/\/o\/(.+)\?/);
+
+      if (pathMatch) {
+        const filePath = decodeURIComponent(pathMatch[1]);
+        const reference = storage().ref(filePath);
+        await reference.delete();
+      }
+    } catch (error) {
+      console.error('Error deleting file:', error);
+      // Don't throw error for delete operations to avoid breaking the app
+    }
+  }
+
+  async getFileMetadata(downloadUrl: string): Promise<any> {
+    try {
+      const url = new URL(downloadUrl);
+      const pathMatch = url.pathname.match(/\/o\/(.+)\?/);
+
+      if (pathMatch) {
+        const filePath = decodeURIComponent(pathMatch[1]);
+        const reference = storage().ref(filePath);
+        return await reference.getMetadata();
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error getting file metadata:', error);
+      return null;
     }
   }
 }

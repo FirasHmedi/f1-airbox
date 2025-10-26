@@ -37,8 +37,11 @@ const IAPDebugCard: React.FC = () => {
           isTampered: validation.isTampered,
           deviceMatch: validation.deviceMatch,
         });
-      } catch (error) {
-        console.error('Failed to validate purchase integrity:', error);
+      } catch (validationError) {
+        console.error(
+          'Failed to validate purchase integrity:',
+          validationError
+        );
         setIntegrityStatus({
           isValid: false,
           hasData: false,

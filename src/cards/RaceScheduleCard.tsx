@@ -41,15 +41,8 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
     }
   };
 
-  const {
-    race,
-    location,
-    dateRange,
-    sessions,
-    raceNumber,
-    raceDay,
-    circuitImageUrl,
-  } = raceSchedule;
+  const { race, location, sessions, raceNumber, raceDay, circuitImageUrl } =
+    raceSchedule;
 
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>

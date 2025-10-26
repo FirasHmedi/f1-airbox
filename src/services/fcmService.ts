@@ -1,5 +1,5 @@
 import messaging from '@react-native-firebase/messaging';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 export interface NotificationData {
   title: string;
@@ -110,13 +110,9 @@ class FCMService {
     messaging().onMessage(async remoteMessage => {
       console.log('Foreground message received:', remoteMessage);
 
-      // Show alert for foreground messages
+      // Handle foreground messages silently
       if (remoteMessage.notification) {
-        Alert.alert(
-          remoteMessage.notification.title || 'Airbox',
-          remoteMessage.notification.body || 'You have a new notification',
-          [{ text: 'OK' }]
-        );
+        // Notification received - no popup needed
       }
     });
 

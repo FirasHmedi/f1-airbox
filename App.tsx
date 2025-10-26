@@ -19,8 +19,6 @@ import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import CommunityScreen from './src/screens/CommunityScreen';
-import DiscussionDetailScreen from './src/screens/DiscussionDetailScreen';
-import DiscussionsListScreen from './src/screens/DiscussionsListScreen';
 import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -41,7 +39,6 @@ const HomeScreenWrapper = ({
 }) => {
   React.useEffect(() => {
     if (currentUser) {
-      console.log('📊 Analytics: Home screen viewed');
       analytics.logScreenView('Home');
     }
   }, [analytics, currentUser]);
@@ -97,15 +94,17 @@ const WidgetsScreenWrapper = ({
       console.log('📊 Analytics: Widgets screen viewed');
       analytics.logScreenView('Widgets');
 
-      // Show full screen ad when entering widgets page
-      const timer = setTimeout(() => {
-        if (adInterstitialRef.current) {
-          console.log('🎯 Showing full screen ad for Widgets page');
-          adInterstitialRef.current.showAd().catch(console.error);
-        }
-      }, 2000); // Show ad after 2 seconds
+      // Show full screen ad when entering widgets page (only in production)
+      if (!__DEV__) {
+        const timer = setTimeout(() => {
+          if (adInterstitialRef.current) {
+            console.log('🎯 Showing full screen ad for Widgets page');
+            adInterstitialRef.current.showAd().catch(console.error);
+          }
+        }, 2000); // Show ad after 2 seconds
 
-      return () => clearTimeout(timer);
+        return () => clearTimeout(timer);
+      }
     }
   }, [analytics, currentUser]);
 
@@ -140,40 +139,6 @@ const StandingsScreenWrapper = ({
   }, [analytics, currentUser]);
 
   return <StandingsScreen />;
-};
-
-const DiscussionsListScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  React.useEffect(() => {
-    if (currentUser) {
-      console.log('📊 Analytics: Discussions list screen viewed');
-      analytics.logScreenView('DiscussionsList');
-    }
-  }, [analytics, currentUser]);
-
-  return <DiscussionsListScreen />;
-};
-
-const DiscussionDetailScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  React.useEffect(() => {
-    if (currentUser) {
-      console.log('📊 Analytics: Discussion detail screen viewed');
-      analytics.logScreenView('DiscussionDetail');
-    }
-  }, [analytics, currentUser]);
-
-  return <DiscussionDetailScreen />;
 };
 
 // Home Stack Navigator that includes Settings and Standings
@@ -229,15 +194,17 @@ const CommunityScreenWrapper = ({
       console.log('📊 Analytics: Community screen viewed');
       analytics.logScreenView('Community');
 
-      // Show full screen ad when entering community page
-      const timer = setTimeout(() => {
-        if (adInterstitialRef.current) {
-          console.log('🎯 Showing full screen ad for Community page');
-          adInterstitialRef.current.showAd().catch(console.error);
-        }
-      }, 2000); // Show ad after 2 seconds
+      // Show full screen ad when entering community page (only in production)
+      if (!__DEV__) {
+        const timer = setTimeout(() => {
+          if (adInterstitialRef.current) {
+            console.log('🎯 Showing full screen ad for Community page');
+            adInterstitialRef.current.showAd().catch(console.error);
+          }
+        }, 2000); // Show ad after 2 seconds
 
-      return () => clearTimeout(timer);
+        return () => clearTimeout(timer);
+      }
     }
   }, [analytics, currentUser]);
 
@@ -300,15 +267,6 @@ function AppContent() {
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-          <Stack.Screen
-            name="DiscussionDetail"
-            component={() => (
-              <DiscussionDetailScreenWrapper
-                analytics={analytics}
-                currentUser={currentUser}
-              />
-            )}
-          />
         </Stack.Navigator>
       </NavigationContainer>
     </View>

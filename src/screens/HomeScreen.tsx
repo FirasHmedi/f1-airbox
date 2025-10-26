@@ -17,14 +17,11 @@ import {
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
-import DiscussionCard from '../components/DiscussionCard';
 import GoProButton from '../components/GoProButton';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import firebaseDiscussionsService from '../services/firebaseDiscussionsService';
-import { Discussion } from '../services/firebaseStorageService';
 import {
   RaceSchedule,
   calculateCountdownData,
@@ -39,11 +36,10 @@ const HomeScreen = () => {
   const [, setRaceDataError] = useState<string | null>(null);
   const [countdownData, setCountdownData] = useState<any>(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [topDiscussions, setTopDiscussions] = useState<Discussion[]>([]);
   const navigation = useNavigation();
 
   // Initialize IAP service
-  const { isProUser, refreshProStatus, error } = useIAP();
+  const { isProUser, refreshProStatus } = useIAP();
 
   // User preferences context
   const { userSelections } = useUserPreferences();
@@ -64,9 +60,9 @@ const HomeScreen = () => {
     refreshProStatus();
   }, [refreshProStatus]);
 
-  const handlePremiumRequired = () => {
-    setShowPremiumModal(true);
-  };
+  // const handlePremiumRequired = () => {
+  //   setShowPremiumModal(true);
+  // };
 
   const handleSettingsPress = () => {
     // Track settings button click
@@ -82,12 +78,12 @@ const HomeScreen = () => {
     navigation.navigate('Games' as never);
   };
 
-  const handleHubPress = () => {
-    // Track hub button click
-    analytics.logWidgetClick('hub_button', 'home_screen');
-    // Navigate to Info screen
-    navigation.navigate('Info' as never);
-  };
+  // const handleHubPress = () => {
+  //   // Track hub button click
+  //   analytics.logWidgetClick('hub_button', 'home_screen');
+  //   // Navigate to Info screen
+  //   navigation.navigate('Info' as never);
+  // };
 
   const handleTrophyPress = () => {
     // Track trophy button click
@@ -131,26 +127,10 @@ const HomeScreen = () => {
     }
   }, [userSelections]);
 
-  const loadTopDiscussions = useCallback(async () => {
-    try {
-      const discussions = await firebaseDiscussionsService.getDiscussions();
-      if (discussions && discussions.length > 0) {
-        // Sort by comment count (descending) and take top 2
-        const sortedDiscussions = discussions
-          .sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0))
-          .slice(0, 2);
-        setTopDiscussions(sortedDiscussions);
-      }
-    } catch (error) {
-      console.error('Failed to load top discussions:', error);
-    }
-  }, []);
-
   useEffect(() => {
     // Load race data in background without blocking UI
     loadRaceData();
-    loadTopDiscussions();
-  }, [loadRaceData, loadTopDiscussions]); // Add dependencies to prevent warnings
+  }, [loadRaceData]); // Add dependencies to prevent warnings
 
   // Reload race data when user selections change
   useEffect(() => {
@@ -198,13 +178,6 @@ const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Error Message Display */}
-        {error && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
-
         {/* Play Mini games Section */}
         <View
           style={[
@@ -275,34 +248,6 @@ const HomeScreen = () => {
               )}
             </View>
           </View>
-        </View>
-
-        {/* Community Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.welcomeContainer}>
-            <Text style={styles.welcomeText}>Community</Text>
-          </View>
-          {topDiscussions.length > 0 && (
-            <View style={styles.communityCardsContainer}>
-              {topDiscussions.map((discussion, index) => (
-                <DiscussionCard
-                  key={discussion.id}
-                  discussion={discussion}
-                  onCommentAdded={() => {
-                    // Refresh discussions when a comment is added
-                    loadTopDiscussions();
-                  }}
-                  onDiscussionSelect={(discussionId: string) => {
-                    (navigation as any).navigate('DiscussionDetail', {
-                      discussionId,
-                    });
-                  }}
-                  isFirstItem={index === 0}
-                  isLastItem={index === topDiscussions.length - 1}
-                />
-              ))}
-            </View>
-          )}
         </View>
 
         {/* Footer Spacing */}
@@ -634,22 +579,6 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 3,
   },
-  // Error display styles
-  errorContainer: {
-    backgroundColor: '#2a2a1a',
-    borderColor: '#ffcc00',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginHorizontal: 20,
-    marginVertical: 8,
-  },
-  errorText: {
-    color: '#ffdd44',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
   // Hub section styles
   hubTitleContainer: {
     alignItems: 'center',
@@ -711,6 +640,5 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 3,
   },
-  communityCardsContainer: {},
 });
 export default HomeScreen;

@@ -88,7 +88,7 @@ const TopRacerCard: React.FC = () => {
   const isSlowedDownRef = useRef(false);
   const slowdownTimerRef = useRef<number | null>(null);
   const isFullScreenRef = useRef(false);
-  const savedSpeedMultiplierRef = useRef(1);
+  // const _savedSpeedMultiplierRef = useRef(1);
 
   // Load best scores
   useEffect(() => {
@@ -177,8 +177,8 @@ const TopRacerCard: React.FC = () => {
 
     // Find available lanes that won't create an unescapable situation
     const minSpawnDistance = 250; // Minimum distance between vehicles in same lane
-    const blockCheckDistance = 400; // Distance to check for creating blocks
-    const levelStaggerDistance = 100; // Minimum distance between vehicles at similar Y levels
+    // const _blockCheckDistance = 400; // Distance to check for creating blocks
+    // const levelStaggerDistance = 100; // Minimum distance between vehicles at similar Y levels
 
     const occupiedLanes = new Set<number>();
 
@@ -202,7 +202,7 @@ const TopRacerCard: React.FC = () => {
     // Check how many vehicles are at similar Y levels (to prevent horizontal blocks)
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      // const _levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }
@@ -212,7 +212,7 @@ const TopRacerCard: React.FC = () => {
     // Find safe lanes that won't create blocks
     const safeLanes = availableLanes.filter(lane => {
       // Check if spawning in this lane would create more than 2 vehicles at similar levels
-      for (const [levelBucket, lanes] of vehiclesAtSimilarLevels) {
+      for (const [_levelBucket, lanes] of vehiclesAtSimilarLevels) {
         const newLanes = [...lanes, lane];
         if (newLanes.length > 2) {
           return false; // Would create more than 2 cars at similar level
@@ -243,21 +243,21 @@ const TopRacerCard: React.FC = () => {
   };
 
   // Rectangle collision detection (same as original game)
-  const rectangleCollision = (
-    x1: number,
-    y1: number,
-    w1: number,
-    h1: number,
-    x2: number,
-    y2: number,
-    w2: number,
-    h2: number,
-    extra: number = 0
-  ): boolean => {
-    if (x1 > x2 + w2 + extra || x1 + w1 + extra < x2) return false;
-    if (y1 > y2 + h2 + extra || y1 + h1 + extra < y2) return false;
-    return true;
-  };
+  // const _rectangleCollision = (
+  //   x1: number,
+  //   y1: number,
+  //   w1: number,
+  //   h1: number,
+  //   x2: number,
+  //   y2: number,
+  //   w2: number,
+  //   h2: number,
+  //   extra: number = 0
+  // ): boolean => {
+  //   if (x1 > x2 + w2 + extra || x1 + w1 + extra < x2) return false;
+  //   if (y1 > y2 + h2 + extra || y1 + h1 + extra < y2) return false;
+  //   return true;
+  // };
 
   const checkCollision = (
     vehicle: Vehicle
@@ -417,7 +417,7 @@ const TopRacerCard: React.FC = () => {
     const levelStaggerDistance = 100;
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      // const _levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }

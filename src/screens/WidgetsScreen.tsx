@@ -76,14 +76,13 @@ const WidgetsScreen = () => {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   // Initialize services
-  const { isProUser, refreshProStatus, error } = useIAP();
+  const { isProUser: _isProUser, refreshProStatus } = useIAP();
   const analytics = useAnalytics();
   const { userSelections } = useUserPreferences();
 
   // Refresh pro status when WidgetsScreen comes into focus
   useFocusEffect(
     useCallback(() => {
-      console.log('WidgetsScreen: Refreshing pro status on focus');
       refreshProStatus();
     }, [refreshProStatus])
   );
@@ -241,13 +240,6 @@ const WidgetsScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Error Message Display */}
-        {error && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
-
         {/* Race Information Section */}
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
@@ -503,22 +495,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 2,
     elevation: 3,
-  },
-  // Error display styles
-  errorContainer: {
-    backgroundColor: '#2a2a1a',
-    borderColor: '#ffcc00',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginHorizontal: 20,
-    marginVertical: 8,
-  },
-  errorText: {
-    color: '#ffdd44',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
   },
 });
 

@@ -64,37 +64,21 @@ const StandingsScreen = () => {
     const now = Date.now();
     const timeSinceLastAd = now - lastAdShown;
 
-    console.log('🔍 showInterstitialAd called:', {
-      isAdMobReady,
-      shouldShowInterstitialAd,
-      hasRef: !!interstitialAdRef.current,
-      timeSinceLastAd,
-      cooldownRemaining: Math.max(0, AD_COOLDOWN - timeSinceLastAd),
-    });
-
     if (
-      isAdMobReady &&
-      shouldShowInterstitialAd &&
-      interstitialAdRef.current &&
-      timeSinceLastAd >= AD_COOLDOWN
+      !isAdMobReady ||
+      !shouldShowInterstitialAd ||
+      !interstitialAdRef.current ||
+      timeSinceLastAd < AD_COOLDOWN ||
+      isProUser ||
+      __DEV__
     ) {
-      console.log('🚀 Showing interstitial ad...');
-      try {
-        await interstitialAdRef.current.showAd();
-        setLastAdShown(now);
-        console.log('✅ Interstitial ad shown successfully');
-      } catch (error) {
-        console.error('❌ Error showing interstitial ad:', error);
-      }
-    } else {
-      console.log('⏸️ Ad not shown:', {
-        isAdMobReady,
-        shouldShowInterstitialAd,
-        hasRef: !!interstitialAdRef.current,
-        timeSinceLastAd,
-        cooldownRemaining: Math.max(0, AD_COOLDOWN - timeSinceLastAd),
-      });
+      return;
     }
+
+    try {
+      await interstitialAdRef.current.showAd();
+      setLastAdShown(now);
+    } catch (error) {}
   };
 
   // Fetch drivers and teams data
@@ -165,27 +149,20 @@ const StandingsScreen = () => {
 
   // Show interstitial ad when switching tabs (except for initial load)
   useEffect(() => {
-    console.log('🔍 Tab switch check:', {
-      activeStandingsTab,
-      previousTab,
-      hasShownInitialAd,
-      isAdMobReady,
-      shouldShowInterstitialAd,
-    });
-
     // Only show ad on tab switch if:
     // 1. We've already shown the initial ad
     // 2. The tab actually changed (not the initial mount)
     // 3. AdMob is ready and interstitial ads are enabled
+    // 4. Not in development mode
     if (
       hasShownInitialAd &&
       previousTab !== null &&
       previousTab !== activeStandingsTab &&
       isAdMobReady &&
       shouldShowInterstitialAd &&
-      !isProUser
+      !isProUser &&
+      !__DEV__
     ) {
-      console.log('🚀 Showing tab switch interstitial ad...');
       // Small delay to ensure smooth tab transition
       const timer = setTimeout(() => {
         showInterstitialAd();
@@ -213,8 +190,7 @@ const StandingsScreen = () => {
   // Show initial ad after a delay
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (isAdMobReady && shouldShowInterstitialAd && !isProUser) {
-        console.log('🚀 Showing initial interstitial ad...');
+      if (isAdMobReady && shouldShowInterstitialAd && !isProUser && !__DEV__) {
         showInterstitialAd();
         setHasShownInitialAd(true);
       }

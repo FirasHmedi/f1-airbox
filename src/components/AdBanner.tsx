@@ -26,6 +26,12 @@ const AdBanner: React.FC<AdBannerProps> = ({
   const [adUnitId, setAdUnitId] = useState('');
 
   useEffect(() => {
+    // Don't load ads if they're disabled
+    if (adMobService.getIsDisabled()) {
+      console.log('🚫 Ads disabled - not loading banner ad');
+      return;
+    }
+
     // Initialize AdMob if not already done
     if (!adMobService.isReady()) {
       adMobService.initialize().catch(console.error);
@@ -50,8 +56,8 @@ const AdBanner: React.FC<AdBannerProps> = ({
     onAdFailedToLoad?.(error);
   };
 
-  // Don't render if ad unit ID is not available
-  if (!adUnitId) {
+  // Don't render if ads are disabled or ad unit ID is not available
+  if (adMobService.getIsDisabled() || !adUnitId) {
     return null;
   }
 

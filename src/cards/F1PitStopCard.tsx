@@ -16,9 +16,9 @@ import {
 const STORAGE_KEY = 'f1_pitstop_best_time';
 
 // Pit stop timing
-const TIRE_CHANGE_TIME = 2000; // 2 seconds per tire
-const MIN_PIT_TIME = 1500; // Minimum realistic pit time
-const MAX_PIT_TIME = 4000; // Maximum pit time
+// const TIRE_CHANGE_TIME = 2000; // 2 seconds per tire
+// const MIN_PIT_TIME = 1500; // Minimum realistic pit time
+// const MAX_PIT_TIME = 4000; // Maximum pit time
 
 type GameState = 'idle' | 'ready' | 'changing' | 'result';
 

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import ScreenBannerAd from '../components/ScreenBannerAd';
-import CreateDiscussionModal from '../modal/CreateDiscussionModal';
-import DiscussionsListScreen from './DiscussionsListScreen';
+import PostsScreen from './PostsScreen';
 
 import AdInterstitial, {
   AdInterstitialRef,
@@ -28,14 +27,11 @@ const CommunityScreen: React.FC<CommunityScreenProps> = ({
     useAd();
   const { isProUser } = useIAP();
 
-  // Community navigation state
-  const [showCreateDiscussionModal, setShowCreateDiscussionModal] =
-    useState(false);
-
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
   const [hasShownInitialAd, setHasShownInitialAd] = useState(false);
   const [lastAdShown, setLastAdShown] = useState<number>(0);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const AD_COOLDOWN = 3000; // 3 seconds cooldown between ads
 
   // Function to show interstitial ad
@@ -43,17 +39,8 @@ const CommunityScreen: React.FC<CommunityScreenProps> = ({
     const now = Date.now();
     const timeSinceLastAd = now - lastAdShown;
 
-    console.log('🔍 showInterstitialAd called:', {
-      isAdMobReady,
-      shouldShowInterstitialAd,
-      hasRef: !!interstitialAdRef.current,
-      timeSinceLastAd,
-      cooldownRemaining: Math.max(0, AD_COOLDOWN - timeSinceLastAd),
-    });
-
     // Check cooldown period
     if (timeSinceLastAd < AD_COOLDOWN) {
-      console.log('⏰ Ad cooldown active, skipping ad');
       return;
     }
 
@@ -61,48 +48,34 @@ const CommunityScreen: React.FC<CommunityScreenProps> = ({
       !isAdMobReady ||
       !shouldShowInterstitialAd ||
       !interstitialAdRef.current ||
-      isProUser
+      isProUser ||
+      __DEV__ ||
+      isCreateModalOpen
     ) {
-      console.log('❌ Interstitial ad conditions not met', {
-        isAdMobReady,
-        shouldShowInterstitialAd,
-        hasRef: !!interstitialAdRef.current,
-        isProUser,
-      });
       return;
     }
 
     try {
-      console.log('🚀 Attempting to show interstitial ad...');
       const success = await interstitialAdRef.current.showAd();
       if (success) {
-        console.log('✅ Interstitial ad shown successfully');
         setLastAdShown(now);
         // Load a new ad for next time
         interstitialAdRef.current.loadAd();
       } else {
-        console.log('⚠️ Interstitial ad not ready to show');
       }
-    } catch (error) {
-      console.error('❌ Failed to show interstitial ad:', error);
-    }
+    } catch (error) {}
   };
 
   // Show ad when component mounts (first time entering Community page)
   useEffect(() => {
-    console.log('🔍 Community page mount check:', {
-      isAdMobReady,
-      shouldShowInterstitialAd,
-      hasShownInitialAd,
-    });
-
     if (
       isAdMobReady &&
       shouldShowInterstitialAd &&
       !hasShownInitialAd &&
-      !isProUser
+      !isProUser &&
+      !__DEV__ &&
+      !isCreateModalOpen
     ) {
-      console.log('🚀 Showing initial interstitial ad...');
       // Small delay to ensure smooth transition
       const timer = setTimeout(() => {
         showInterstitialAd();
@@ -111,19 +84,22 @@ const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
       return () => clearTimeout(timer);
     }
-  }, [isAdMobReady, shouldShowInterstitialAd, hasShownInitialAd, isProUser]);
+  }, [
+    isAdMobReady,
+    shouldShowInterstitialAd,
+    hasShownInitialAd,
+    isProUser,
+    isCreateModalOpen,
+  ]);
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Header with Background */}
-      <View style={styles.headerBackground}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Community</Text>
-        </View>
-      </View>
-
-      {/* Content */}
-      <DiscussionsListScreen analytics={analytics} currentUser={currentUser} />
+      {/* Posts Content */}
+      <PostsScreen
+        analytics={analytics}
+        currentUser={currentUser}
+        onModalStateChange={setIsCreateModalOpen}
+      />
 
       {/* Interstitial Ad Component */}
       <AdInterstitial
@@ -144,16 +120,6 @@ const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
       {/* Banner Ad */}
       <ScreenBannerAd screenName="Community" />
-
-      {/* Create Discussion Modal */}
-      <CreateDiscussionModal
-        visible={showCreateDiscussionModal}
-        onClose={() => setShowCreateDiscussionModal(false)}
-        onDiscussionCreated={() => {
-          // Refresh discussions list
-          setShowCreateDiscussionModal(false);
-        }}
-      />
     </SafeAreaView>
   );
 };

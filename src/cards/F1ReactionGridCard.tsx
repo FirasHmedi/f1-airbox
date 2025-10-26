@@ -24,11 +24,11 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const GAME_DURATION = 30000; // 30 seconds
+// const GAME_DURATION = 30000; // 30 seconds
 const LIGHT_DURATION = 1200; // Button stays lit for 1.2 seconds
 const LIGHT_INTERVAL = 1300; // New buttons light up every 1.3 seconds (after previous clear)
-const MIN_LIGHTS = 1; // Minimum buttons to light up at once
-const MAX_LIGHTS = 5; // Maximum buttons to light up at once
+// const MIN_LIGHTS = 1; // Minimum buttons to light up at once
+// const MAX_LIGHTS = 5; // Maximum buttons to light up at once
 
 type GameState = 'idle' | 'playing' | 'result';
 
@@ -40,7 +40,7 @@ const F1ReactionGridCard: React.FC = () => {
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
-  const [currentDifficulty, setCurrentDifficulty] = useState(3); // Start with 3 buttons
+  const [_currentDifficulty, setCurrentDifficulty] = useState(3); // Start with 3 buttons
 
   const gameTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lightTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -138,26 +138,26 @@ const F1ReactionGridCard: React.FC = () => {
     }).start();
   };
 
-  const lightUpButton = (index: number) => {
-    setLitButtons(prev => new Set(prev).add(index));
-    animateButton(index, 1);
+  // const _lightUpButton = (index: number) => {
+  //   setLitButtons(prev => new Set(prev).add(index));
+  //   animateButton(index, 1);
 
-    // Auto-dim after duration (no penalty for missing)
-    const timeout = setTimeout(() => {
-      setLitButtons(prev => {
-        const newSet = new Set(prev);
-        if (newSet.has(index)) {
-          newSet.delete(index);
-          animateButton(index, 0);
-          // No penalty for missing - score stays the same
-        }
-        return newSet;
-      });
-      buttonTimeoutsRef.current.delete(index);
-    }, LIGHT_DURATION);
+  //   // Auto-dim after duration (no penalty for missing)
+  //   const timeout = setTimeout(() => {
+  //     setLitButtons(prev => {
+  //       const newSet = new Set(prev);
+  //       if (newSet.has(index)) {
+  //         newSet.delete(index);
+  //         animateButton(index, 0);
+  //         // No penalty for missing - score stays the same
+  //       }
+  //       return newSet;
+  //     });
+  //     buttonTimeoutsRef.current.delete(index);
+  //   }, LIGHT_DURATION);
 
-    buttonTimeoutsRef.current.set(index, timeout);
-  };
+  //   buttonTimeoutsRef.current.set(index, timeout);
+  // };
 
   const getRandomButtonIndex = () => {
     return Math.floor(Math.random() * TOTAL_BUTTONS);
@@ -417,14 +417,14 @@ const F1ReactionGridCard: React.FC = () => {
   const renderGrid = () => {
     return (
       <View style={styles.grid}>
-        {Array.from({ length: GRID_ROWS }).map((_, rowIndex) => (
+        {Array.from({ length: GRID_ROWS }).map((_row, rowIndex) => (
           <View key={rowIndex} style={styles.row}>
-            {Array.from({ length: GRID_COLS }).map((_, colIndex) => {
+            {Array.from({ length: GRID_COLS }).map((_col, colIndex) => {
               const buttonIndex = rowIndex * GRID_COLS + colIndex;
 
               // Get all other gesture refs for simultaneous handling
               const otherRefs = gestureRefs.filter(
-                (_, idx) => idx !== buttonIndex
+                (_ref, idx) => idx !== buttonIndex
               );
 
               return (

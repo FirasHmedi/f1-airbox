@@ -60,7 +60,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
   };
 
   // Transform practice times to sessions format
-  const sessions = apiData.practice_times.map((practice, index) => ({
+  const sessions = apiData.practice_times.map((practice, _index) => ({
     date: formatDate(practice.date_start).split(' ')[0],
     day: new Date(practice.date_start)
       .toLocaleDateString('en-US', { weekday: 'short' })

@@ -1,11 +1,11 @@
 /**
  * User Service
- * Handles random user generation and persistent storage
- * Creates unique user identity that persists across app sessions
+ * Handles user generation using Android device ID and persistent storage
+ * Creates unique user identity that persists across app sessions using device ID
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import firebaseMessagingService from './firebaseMessagingService';
+import { getUserId } from './userIdService';
 
 // User interface
 export interface User {
@@ -89,11 +89,11 @@ const generateUserName = (): string => {
 };
 
 /**
- * Create a new user with Android ID
+ * Create a new user with Android device ID
  */
 const createRandomUser = async (): Promise<User> => {
   const userName = generateUserName();
-  const userId = await firebaseMessagingService.createNewUser(userName);
+  const userId = await getUserId(); // Use Android device ID
 
   return {
     id: userId,
@@ -168,13 +168,11 @@ class UserService {
 
       if (!user) {
         // Create new user if none exists
-        console.log('🆕 Creating new random user...');
+        console.log('🆕 Creating new user with Android device ID...');
         user = await createRandomUser();
         await saveUserToStorage(user);
       } else {
         console.log('👤 Loaded existing user from storage');
-        // Update user in Firebase with existing data
-        await firebaseMessagingService.createOrUpdateUser(user.id, user.name);
       }
 
       this.currentUser = user;
@@ -199,11 +197,11 @@ class UserService {
   }
 
   /**
-   * Generate a new random user and save it
+   * Generate a new user with Android device ID and save it
    */
   async generateNewUser(): Promise<User> {
     try {
-      console.log('🔄 Generating new random user...');
+      console.log('🔄 Generating new user with Android device ID...');
       const newUser = await createRandomUser();
       newUser.hasSetUsername = true; // Mark that user has explicitly chosen this username
       await saveUserToStorage(newUser);
@@ -229,12 +227,6 @@ class UserService {
         name: newName.trim(),
         hasSetUsername: true, // Mark that user has explicitly set their username
       };
-
-      // Update user in Firebase
-      await firebaseMessagingService.createOrUpdateUser(
-        updatedUser.id,
-        updatedUser.name
-      );
 
       await saveUserToStorage(updatedUser);
       this.currentUser = updatedUser;

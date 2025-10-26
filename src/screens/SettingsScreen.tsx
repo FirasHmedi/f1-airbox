@@ -2,7 +2,6 @@ import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
   Linking,
   ScrollView,
   StyleSheet,
@@ -120,15 +119,14 @@ const SettingsScreen = () => {
     try {
       logEvent('SettingsScreen: Clear preferences pressed');
       await clearUserSelections();
-      // Show success feedback
-      Alert.alert('Success', 'Preferences cleared successfully!');
+      // Success - no popup needed
     } catch (clearError) {
       console.error('Failed to clear preferences:', clearError);
       recordError(
         clearError instanceof Error ? clearError : new Error(String(clearError))
       );
       logEvent('SettingsScreen: Clear preferences failed');
-      Alert.alert('Error', 'Failed to clear preferences. Please try again.');
+      // Error logged - no popup needed
     }
   };
 
@@ -235,14 +233,14 @@ const SettingsScreen = () => {
       await refreshProStatus();
       console.log('SettingsScreen: Pro status refreshed after clear');
 
-      Alert.alert('Success', 'Pro data cleared successfully!');
+      // Success - no popup needed
     } catch (clearError) {
       console.error('Failed to clear pro data:', clearError);
       recordError(
         clearError instanceof Error ? clearError : new Error(String(clearError))
       );
       logEvent('SettingsScreen: Clear pro data failed');
-      Alert.alert('Error', 'Failed to clear pro data. Please try again.');
+      // Error logged - no popup needed
     }
   };
 
@@ -292,13 +290,6 @@ const SettingsScreen = () => {
             <View style={[styles.statusBadge, styles.proBadge]}>
               <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
             </View>
-          </View>
-        )}
-
-        {/* Error Message Display */}
-        {error && (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
 
@@ -1052,22 +1043,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 8,
     textAlign: 'center',
-  },
-  // Error display styles
-  errorContainer: {
-    backgroundColor: '#2a2a1a',
-    borderColor: '#ffcc00',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginHorizontal: 20,
-    marginVertical: 8,
-  },
-  errorText: {
-    color: '#ffdd44',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
   },
 });
 

@@ -24,7 +24,7 @@ type GameState = 'idle' | 'countdown' | 'go' | 'too_early' | 'result';
 
 const F1StartGameCard: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>('idle');
-  const [activeLights, setActiveLights] = useState(0);
+  const [_activeLights, setActiveLights] = useState(0);
   const [reactionTime, setReactionTime] = useState<number | null>(null);
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);

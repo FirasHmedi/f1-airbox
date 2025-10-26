@@ -44,6 +44,7 @@ class MainApplication : Application(), ReactApplication {
       super.onCreate()
       FirebaseApp.initializeApp(this)
       
+      
       // Initialize Google Mobile Ads
       MobileAds.initialize(this) {}
       

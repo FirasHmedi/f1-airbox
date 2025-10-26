@@ -336,39 +336,39 @@ const F1RacingCard: React.FC = () => {
     gameLoopRef.current = requestAnimationFrame(gameLoop);
   }, [gameLoop]);
 
-  const endGame = useCallback(() => {
-    // Stop game loop
-    if (gameLoopRef.current) {
-      cancelAnimationFrame(gameLoopRef.current);
-      gameLoopRef.current = null;
-    }
+  // const _endGame = useCallback(() => {
+  //   // Stop game loop
+  //   if (gameLoopRef.current) {
+  //     cancelAnimationFrame(gameLoopRef.current);
+  //     gameLoopRef.current = null;
+  //   }
 
-    // Stop timer
-    if (gameTimerRef.current) {
-      clearInterval(gameTimerRef.current);
-      gameTimerRef.current = null;
-    }
+  //   // Stop timer
+  //   if (gameTimerRef.current) {
+  //     clearInterval(gameTimerRef.current);
+  //     gameTimerRef.current = null;
+  //   }
 
-    // Clear all pressed buttons
-    pressedButtonsRef.current.clear();
-    setPressedButtons(new Set());
+  //   // Clear all pressed buttons
+  //   pressedButtonsRef.current.clear();
+  //   setPressedButtons(new Set());
 
-    setGameState('result');
+  //   setGameState('result');
 
-    // Clear any existing reset timeout
-    if (resetTimeoutRef.current) {
-      clearTimeout(resetTimeoutRef.current);
-    }
+  //   // Clear any existing reset timeout
+  //   if (resetTimeoutRef.current) {
+  //     clearTimeout(resetTimeoutRef.current);
+  //   }
 
-    // Reset after 5 seconds
-    resetTimeoutRef.current = setTimeout(() => {
-      setGameState('idle');
-      setScore(0);
-      setLastLapTime(null);
-      setCurrentLapTime(0);
-      resetTimeoutRef.current = null;
-    }, 5000);
-  }, []);
+  //   // Reset after 5 seconds
+  //   resetTimeoutRef.current = setTimeout(() => {
+  //     setGameState('idle');
+  //     setScore(0);
+  //     setLastLapTime(null);
+  //     setCurrentLapTime(0);
+  //     resetTimeoutRef.current = null;
+  //   }, 5000);
+  // }, []);
 
   const handlePress = useCallback(() => {
     if (gameState === 'idle' || gameState === 'result') {

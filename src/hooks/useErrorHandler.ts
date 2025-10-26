@@ -23,17 +23,17 @@ export const useErrorHandler = () => {
     };
 
     // Handle unhandled promise rejections
-    const handleUnhandledRejection = (event: any) => {
-      const error =
-        event.reason instanceof Error
-          ? event.reason
-          : new Error(String(event.reason));
+    // const _handleUnhandledRejection = (event: any) => {
+    //   const error =
+    //     event.reason instanceof Error
+    //       ? event.reason
+    //       : new Error(String(event.reason));
 
-      recordError(error);
-      logEvent(`Unhandled Promise Rejection: ${error.message}`);
+    //   recordError(error);
+    //   logEvent(`Unhandled Promise Rejection: ${error.message}`);
 
-      console.error('Unhandled promise rejection:', event.reason);
-    };
+    //   console.error('Unhandled promise rejection:', event.reason);
+    // };
 
     // Add global error handler for React Native
     if (global.ErrorUtils) {
