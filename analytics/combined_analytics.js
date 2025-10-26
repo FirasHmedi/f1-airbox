@@ -775,6 +775,9 @@ function aggregateAnalytics(raw, usersById) {
       const info = (usersById && usersById[userId]) || {};
       const enrichedInfo = { ...info };
 
+      // Remove lastSeen field as it's not accurate
+      delete enrichedInfo.lastSeen;
+
       if (typeof enrichedInfo.createdAt === 'number') {
         enrichedInfo.createdAt = toDateTimeStringFromEpoch(
           enrichedInfo.createdAt
@@ -783,11 +786,6 @@ function aggregateAnalytics(raw, usersById) {
       if (typeof enrichedInfo.createAt === 'number') {
         enrichedInfo.createAt = toDateTimeStringFromEpoch(
           enrichedInfo.createAt
-        );
-      }
-      if (typeof enrichedInfo.lastSeen === 'number') {
-        enrichedInfo.lastSeen = toDateTimeStringFromEpoch(
-          enrichedInfo.lastSeen
         );
       }
 
