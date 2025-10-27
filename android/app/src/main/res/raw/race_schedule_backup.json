@@ -1,33 +1,30 @@
 {
-    "circuit_short_name": "Mexico City",
-    "country": "Mexico",
-    "event_interval": "24 - 26 OCT",
+    "circuit_short_name": "Interlagos",
+    "country": "Brazil",
+    "event_interval": "07 - 09 NOV",
     "practice_times": [
         {
-            "date_end": "2025-10-24T19:30:00Z",
-            "date_start": "2025-10-24T18:30:00Z",
+            "date_end": "2025-11-07T15:30:00Z",
+            "date_start": "2025-11-07T14:30:00Z",
             "session": "Practice 1"
-        },
-        {
-            "date_end": "2025-10-24T23:00:00Z",
-            "date_start": "2025-10-24T22:00:00Z",
-            "session": "Practice 2"
-        },
-        {
-            "date_end": "2025-10-25T19:30:00Z",
-            "date_start": "2025-10-25T18:30:00Z",
-            "session": "Practice 3"
         }
     ],
     "quali_time": {
-        "date_end": "2025-10-25T23:00:00Z",
-        "date_start": "2025-10-25T22:00:00Z"
+        "date_end": "2025-11-08T19:00:00Z",
+        "date_start": "2025-11-08T18:00:00Z"
     },
-    "race_number": 20,
+    "race_number": 21,
     "race_time": {
-        "date_end": "2025-10-26T22:00:00Z",
-        "date_start": "2025-10-26T20:00:00Z"
+        "date_end": "2025-11-09T19:00:00Z",
+        "date_start": "2025-11-09T17:00:00Z"
     },
-    "sprint_time": null,
-    "track_name": "Autódromo Hermanos Rodríguez"
+    "sprint_time": {
+        "date_end": "2025-11-08T15:00:00Z",
+        "date_start": "2025-11-08T14:00:00Z"
+    },
+    "sprint_quali_time": {
+        "date_end": "2025-11-07T19:14:00Z",
+        "date_start": "2025-11-07T18:30:00Z"
+    },
+    "track_name": "Autódromo José Carlos Pace"
 }

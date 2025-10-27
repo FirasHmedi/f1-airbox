@@ -38,13 +38,13 @@ class RaceScheduleWidget : AppWidgetProvider() {
 
             // Get next race or default to first race
             val nextRace = races.firstOrNull() ?: RaceData(
-                "MEXICAN GP",
-                "24 - 26 OCT",
-                "20:00",
-                "MEXICO CITY",
-                "MEXICO",
-                "🇲🇽",
-                "20"
+                "BRAZILIAN GP",
+                "07 - 09 NOV",
+                "17:00",
+                "INTERLAGOS",
+                "BRAZIL",
+                "🇧🇷",
+                "21"
             )
 
 
