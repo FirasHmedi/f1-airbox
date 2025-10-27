@@ -228,10 +228,6 @@ export const TEAM_COLORS: { [key: string]: string } = {
   Alpine: '#00a1e8', // Pink
 } as const;
 
-// Removed TEAM_LOGOS; team avatars will use initials.
-
-// Removed DRIVER_LOGOS; driver avatars will use initials.
-
 // Widget Driver Images - Using imgWidgets
 export const WIDGET_DRIVER_IMAGES: { [key: string]: any } = {
   // Current drivers from data.json standings

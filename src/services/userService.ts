@@ -5,6 +5,8 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
 import { getUserId } from './userIdService';
 
 // User interface
@@ -12,7 +14,6 @@ export interface User {
   id: string;
   name: string;
   createdAt: string;
-  avatar?: string;
   hasSetUsername?: boolean; // Track if user has explicitly set their username
 }
 
@@ -147,6 +148,60 @@ const clearUserFromStorage = async (): Promise<void> => {
 };
 
 /**
+ * Check if user exists in Firebase database by device ID
+ */
+const checkUserExistsInFirebase = async (
+  deviceId: string
+): Promise<boolean> => {
+  try {
+    const userRef = ref(database, `users/${deviceId}`);
+    const snapshot = await get(userRef);
+    return snapshot.exists();
+  } catch (error) {
+    console.error('❌ Failed to check user existence in Firebase:', error);
+    return false;
+  }
+};
+
+/**
+ * Save user to Firebase database
+ */
+const saveUserToFirebase = async (user: User): Promise<void> => {
+  try {
+    const userRef = ref(database, `users/${user.id}`);
+    await set(userRef, {
+      id: user.id,
+      name: user.name,
+      createdAt: user.createdAt,
+    });
+    console.log('✅ User data saved to Firebase');
+  } catch (error) {
+    console.error('❌ Failed to save user to Firebase:', error);
+    throw new Error('Failed to save user to Firebase');
+  }
+};
+
+/**
+ * Load user from Firebase database
+ */
+const loadUserFromFirebase = async (deviceId: string): Promise<User | null> => {
+  try {
+    const userRef = ref(database, `users/${deviceId}`);
+    const snapshot = await get(userRef);
+
+    if (snapshot.exists()) {
+      const userData = snapshot.val() as User;
+      console.log('✅ User data loaded from Firebase');
+      return userData;
+    }
+    return null;
+  } catch (error) {
+    console.error('❌ Failed to load user from Firebase:', error);
+    return null;
+  }
+};
+
+/**
  * User Service Class
  */
 class UserService {
@@ -155,7 +210,7 @@ class UserService {
 
   /**
    * Initialize the user service
-   * Loads existing user or creates a new one
+   * Loads existing user from local storage or Firebase, or creates a new one
    */
   async initialize(): Promise<User> {
     if (this.isInitialized && this.currentUser) {
@@ -163,16 +218,46 @@ class UserService {
     }
 
     try {
-      // Try to load existing user
+      // First try to load from local storage
       let user = await loadUserFromStorage();
 
       if (!user) {
-        // Create new user if none exists
-        console.log('🆕 Creating new user with Android device ID...');
-        user = await createRandomUser();
-        await saveUserToStorage(user);
+        // If not in local storage, check Firebase
+        console.log('🔍 Checking Firebase for existing user...');
+        const deviceId = await getUserId();
+        const existsInFirebase = await checkUserExistsInFirebase(deviceId);
+
+        if (existsInFirebase) {
+          // User exists in Firebase, load from there
+          console.log('👤 User exists in Firebase, loading...');
+          user = await loadUserFromFirebase(deviceId);
+
+          if (user) {
+            // Save to local storage for faster access next time
+            await saveUserToStorage(user);
+          }
+        }
+
+        // If still no user, create a new one
+        if (!user) {
+          console.log('🆕 Creating new user with Android device ID...');
+          user = await createRandomUser();
+          await saveUserToStorage(user);
+          // Save to Firebase
+          await saveUserToFirebase(user);
+        }
       } else {
-        console.log('👤 Loaded existing user from storage');
+        console.log('👤 Loaded existing user from local storage');
+
+        // Check if user still exists in Firebase (for data consistency)
+        const deviceId = await getUserId();
+        const existsInFirebase = await checkUserExistsInFirebase(deviceId);
+
+        if (!existsInFirebase) {
+          // User not in Firebase, save it
+          console.log('💾 User not in Firebase, syncing...');
+          await saveUserToFirebase(user);
+        }
       }
 
       this.currentUser = user;
@@ -205,6 +290,7 @@ class UserService {
       const newUser = await createRandomUser();
       newUser.hasSetUsername = true; // Mark that user has explicitly chosen this username
       await saveUserToStorage(newUser);
+      await saveUserToFirebase(newUser); // Save to Firebase
       this.currentUser = newUser;
       return newUser;
     } catch (error) {
@@ -229,34 +315,12 @@ class UserService {
       };
 
       await saveUserToStorage(updatedUser);
+      await saveUserToFirebase(updatedUser); // Update in Firebase
       this.currentUser = updatedUser;
       return updatedUser;
     } catch (error) {
       console.error('❌ Failed to update user name:', error);
       throw new Error('Failed to update user name');
-    }
-  }
-
-  /**
-   * Update user avatar
-   */
-  async updateUserAvatar(newAvatar: string): Promise<User> {
-    if (!this.currentUser) {
-      throw new Error('No current user to update');
-    }
-
-    try {
-      const updatedUser: User = {
-        ...this.currentUser,
-        avatar: newAvatar,
-      };
-
-      await saveUserToStorage(updatedUser);
-      this.currentUser = updatedUser;
-      return updatedUser;
-    } catch (error) {
-      console.error('❌ Failed to update user avatar:', error);
-      throw new Error('Failed to update user avatar');
     }
   }
 
@@ -284,13 +348,12 @@ class UserService {
   /**
    * Get user display info for messaging
    */
-  getUserDisplayInfo(): { id: string; name: string; avatar?: string } | null {
+  getUserDisplayInfo(): { id: string; name: string } | null {
     if (!this.currentUser) return null;
 
     return {
       id: this.currentUser.id,
       name: this.currentUser.name,
-      avatar: this.currentUser.avatar,
     };
   }
 }
