@@ -30,8 +30,7 @@ class PermissionsService {
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
         {
           title: 'Media Access Permission',
-          message:
-            'This app needs access to your photos to let you select images for posts.',
+          message: 'This app needs access to your photos.',
           buttonNeutral: 'Ask Me Later',
           buttonNegative: 'Cancel',
           buttonPositive: 'OK',
@@ -48,8 +47,7 @@ class PermissionsService {
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
         {
           title: 'Media Access Permission',
-          message:
-            'This app needs access to your videos to let you select videos for posts.',
+          message: 'This app needs access to your videos.',
           buttonNeutral: 'Ask Me Later',
           buttonNegative: 'Cancel',
           buttonPositive: 'OK',

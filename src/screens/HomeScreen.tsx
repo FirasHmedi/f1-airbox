@@ -142,7 +142,7 @@ const HomeScreen = () => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
-      {/* Header with PRO Status, Go Pro, Chat and Settings Buttons */}
+      {/* Header with PRO Status, Go Pro, and Settings Buttons */}
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
           <View style={styles.headerLeftSection}>

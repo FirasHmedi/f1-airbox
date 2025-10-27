@@ -18,7 +18,6 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
-import CommunityScreen from './src/screens/CommunityScreen';
 import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -179,51 +178,6 @@ const HomeStack = ({
   );
 };
 
-// Community Screen Wrapper that includes ad management
-const CommunityScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  const adInterstitialRef = useRef<AdInterstitialRef>(null);
-
-  React.useEffect(() => {
-    if (currentUser) {
-      console.log('📊 Analytics: Community screen viewed');
-      analytics.logScreenView('Community');
-
-      // Show full screen ad when entering community page (only in production)
-      if (!__DEV__) {
-        const timer = setTimeout(() => {
-          if (adInterstitialRef.current) {
-            console.log('🎯 Showing full screen ad for Community page');
-            adInterstitialRef.current.showAd().catch(console.error);
-          }
-        }, 2000); // Show ad after 2 seconds
-
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [analytics, currentUser]);
-
-  return (
-    <>
-      <CommunityScreen analytics={analytics} currentUser={currentUser} />
-      <AdInterstitial
-        ref={adInterstitialRef}
-        onAdClosed={() => {
-          console.log('📱 Community page ad closed');
-        }}
-        onAdFailedToLoad={error => {
-          console.log('❌ Community page ad failed to load:', error);
-        }}
-      />
-    </>
-  );
-};
-
 function App() {
   // Ensure analytics is enabled only in production when app starts
   React.useEffect(() => {
@@ -296,8 +250,6 @@ function MainTabNavigator() {
             iconName = 'widgets';
           } else if (route.name === 'Games') {
             iconName = 'sports-esports';
-          } else if (route.name === 'Info') {
-            iconName = 'public';
           }
           // Settings icon removed since it's not shown in tab bar
           return (
@@ -339,16 +291,6 @@ function MainTabNavigator() {
         options={{ tabBarLabel: 'Games' }}
         component={() => (
           <GamesScreenWrapper analytics={analytics} currentUser={currentUser} />
-        )}
-      />
-      <Tab.Screen
-        name="Info"
-        options={{ tabBarLabel: 'Community' }}
-        component={() => (
-          <CommunityScreenWrapper
-            analytics={analytics}
-            currentUser={currentUser}
-          />
         )}
       />
       <Tab.Screen

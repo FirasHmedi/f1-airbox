@@ -40,7 +40,7 @@ class FirebaseStorageService {
   ): string {
     const timestamp = Date.now();
     const randomId = Math.random().toString(36).substring(2, 15);
-    return `posts/${userId}/${mediaType}_${timestamp}_${randomId}`;
+    return `media/${userId}/${mediaType}_${timestamp}_${randomId}`;
   }
 
   async uploadFile(
