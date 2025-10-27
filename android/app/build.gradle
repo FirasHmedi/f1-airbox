@@ -153,7 +153,7 @@ dependencies {
     // Firebase Crashlytics
     implementation 'com.google.firebase:firebase-crashlytics'
     
-    // Firebase Crashlytics NDK
+    // Firebase Crashlytics NDK (for Hermes/native module crashes)
     implementation 'com.google.firebase:firebase-crashlytics-ndk'
     
     // Firebase Realtime Database
@@ -161,10 +161,6 @@ dependencies {
     
     // AdMob
     implementation 'com.google.android.gms:play-services-ads:23.5.0'
-    
-    // Fresco for animated GIF support
-    implementation 'com.facebook.fresco:animated-gif:2.6.0'
-    implementation 'com.facebook.fresco:animated-webp:2.6.0'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
