@@ -656,6 +656,14 @@ const knownMappings = {
   '50708dcf87df1ded': 'Emma1',
   f8f31618d1609bab: 'Noah1',
   OfEkW3: 'Ella2',
+  // New mappings from latest analytics run (29-14-14)
+  a34e87714880afdc: 'Logan1',
+  '219deac4ca23ab88': 'Kay',
+  '686cfbaf0bfeef33': 'Sarah1',
+  '82c690482a146dd5': 'Bonnie',
+  '9c0f940b85bd712d': 'Diana1',
+  eTiu6IfG: 'Grace1',
+  e9fc82eab5e0c4b7: 'Albert',
 };
 
 // Map to store all ID to name mappings
