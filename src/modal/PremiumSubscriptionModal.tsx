@@ -62,12 +62,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
     }
   };
 
-  const premiumFeatures = [
-    'All F1 Drivers',
-    'All F1 Teams',
-    'F1 Legends',
-    'No Ads',
-  ];
+  const premiumFeatures = ['All F1 Drivers', 'All F1 Teams', 'F1 Legends'];
 
   return (
     <Modal
