@@ -101,7 +101,10 @@ const WidgetsScreen = () => {
   // Show interstitial ad when screen opens
   useFocusEffect(
     useCallback(() => {
-      const showAd = async () => {
+      let retryCount = 0;
+      const maxRetries = 10; // Max 5 seconds (10 * 500ms)
+
+      const showAd = () => {
         if (
           !isAdMobReady ||
           !shouldShowInterstitialAd ||
@@ -111,18 +114,29 @@ const WidgetsScreen = () => {
           return;
         }
 
-        // Small delay to ensure UI is ready
-        setTimeout(async () => {
-          if (interstitialAdRef.current) {
-            console.log('📱 Showing interstitial ad on WidgetsScreen');
-            await interstitialAdRef.current.showAd();
+        // Check if ad is loaded
+        if (interstitialAdRef.current.isLoaded) {
+          console.log('📱 Showing interstitial ad on WidgetsScreen');
+          interstitialAdRef.current.showAd().then(() => {
             // Reload ad after showing
-            interstitialAdRef.current.loadAd();
-          }
-        }, 1500);
+            if (interstitialAdRef.current) {
+              interstitialAdRef.current.loadAd();
+            }
+          });
+        } else if (retryCount < maxRetries) {
+          console.log(
+            `⏳ WidgetsScreen ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
+          );
+          retryCount++;
+          // Retry after a short delay
+          setTimeout(showAd, 500);
+        } else {
+          console.log('⚠️ WidgetsScreen ad failed to load after max retries');
+        }
       };
 
-      showAd();
+      // Small delay to ensure UI is ready
+      setTimeout(showAd, 1500);
     }, [isAdMobReady, shouldShowInterstitialAd, _isProUser])
   );
 

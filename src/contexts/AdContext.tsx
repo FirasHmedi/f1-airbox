@@ -11,11 +11,9 @@ import React, {
   useState,
 } from 'react';
 import { adMobService } from '../services/adMobService';
-import { useIAP } from './IAPContext';
 
 interface AdContextType {
   isAdMobReady: boolean;
-  isTestMode: boolean;
   showBannerAd: boolean;
   showInterstitialAd: boolean;
   setShowBannerAd: (show: boolean) => void;
@@ -30,9 +28,7 @@ interface AdProviderProps {
 }
 
 export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
-  const { isProUser } = useIAP();
   const [isAdMobReady, setIsAdMobReady] = useState(false);
-  const [isTestMode, setIsTestMode] = useState(true);
   const [showBannerAd, setShowBannerAd] = useState(true);
   const [showInterstitialAd, setShowInterstitialAd] = useState(true);
   const [adConfig, setAdConfig] = useState<any>(null);
@@ -41,34 +37,24 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     initializeAdMob();
   }, []);
 
-  // Update ad visibility based on pro status
+  // Always enable ads regardless of pro status
   useEffect(() => {
-    if (isProUser) {
-      console.log('🚫 Pro user detected - disabling all ads');
-      setShowBannerAd(false);
-      setShowInterstitialAd(false);
-    } else {
-      console.log('👤 Free user - enabling ads');
-      setShowBannerAd(true);
-      setShowInterstitialAd(true);
-    }
-  }, [isProUser]);
+    setShowBannerAd(true);
+    setShowInterstitialAd(true);
+  }, []);
 
   const initializeAdMob = async () => {
     try {
-      console.log('🚀 Initializing AdMob in context...');
       await adMobService.initialize();
       setIsAdMobReady(true);
-      setIsTestMode(adMobService.getIsTestMode());
       setAdConfig(adMobService.getConfig());
     } catch (error) {
-      console.error('❌ Failed to initialize AdMob context:', error);
+      // Silent fail
     }
   };
 
   const contextValue: AdContextType = {
     isAdMobReady,
-    isTestMode,
     showBannerAd,
     showInterstitialAd,
     setShowBannerAd,

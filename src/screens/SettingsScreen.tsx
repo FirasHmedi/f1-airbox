@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
@@ -583,9 +582,6 @@ const SettingsScreen = () => {
           onClose={handleCloseWidgetInstructionModal}
         />
       </ScrollView>
-
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Settings" />
     </View>
   );
 };

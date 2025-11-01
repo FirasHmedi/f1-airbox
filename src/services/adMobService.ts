@@ -26,82 +26,51 @@ const PRODUCTION_AD_UNITS = {
 
 class AdMobService {
   private isInitialized = false;
-  private isTestMode = __DEV__; // Use test mode in development
 
   /**
    * Initialize AdMob
    */
   async initialize(): Promise<void> {
     if (this.isInitialized) {
-      console.log('✅ AdMob already initialized');
       return;
     }
 
     try {
-      console.log('🚀 Initializing AdMob...');
-
       // Initialize AdMob
       await mobileAds().initialize();
-
       this.isInitialized = true;
-      console.log('✅ AdMob initialized successfully');
-
-      // Log current configuration
-      console.log('📱 AdMob Configuration:', {
-        isTestMode: this.isTestMode,
-        androidAppId: ADMOB_CONFIG.androidAppId,
-        iosAppId: ADMOB_CONFIG.iosAppId,
-        bannerAdUnitId: this.getBannerAdUnitId(),
-        interstitialAdUnitId: this.getInterstitialAdUnitId(),
-        rewardedAdUnitId: this.getRewardedAdUnitId(),
-      });
     } catch (error) {
-      console.error('❌ Failed to initialize AdMob:', error);
       throw new Error('Failed to initialize AdMob');
     }
   }
 
   /**
    * Get banner ad unit ID
+   * Uses test ad unit ID in development, production in production
    */
   getBannerAdUnitId(): string {
-    const adUnitId = this.isTestMode
-      ? ADMOB_CONFIG.testBannerAdUnitId
-      : PRODUCTION_AD_UNITS.bannerAdUnitId;
-
-    console.log('🎯 Banner Ad Unit ID:', {
-      isTestMode: this.isTestMode,
-      __DEV__: __DEV__,
-      adUnitId: adUnitId,
-    });
-
-    return adUnitId;
+    if (__DEV__) {
+      return ADMOB_CONFIG.testBannerAdUnitId;
+    }
+    return PRODUCTION_AD_UNITS.bannerAdUnitId;
   }
 
   /**
    * Get interstitial ad unit ID
+   * Uses test ad unit ID in development, production in production
    */
   getInterstitialAdUnitId(): string {
-    const adUnitId = this.isTestMode
-      ? ADMOB_CONFIG.testInterstitialAdUnitId
-      : PRODUCTION_AD_UNITS.interstitialAdUnitId;
-
-    console.log('🎯 Interstitial Ad Unit ID:', {
-      isTestMode: this.isTestMode,
-      __DEV__: __DEV__,
-      adUnitId: adUnitId,
-    });
-
-    return adUnitId;
+    if (__DEV__) {
+      return ADMOB_CONFIG.testInterstitialAdUnitId;
+    }
+    return PRODUCTION_AD_UNITS.interstitialAdUnitId;
   }
 
   /**
    * Get rewarded ad unit ID
    */
   getRewardedAdUnitId(): string {
-    return this.isTestMode
-      ? ADMOB_CONFIG.testRewardedAdUnitId
-      : PRODUCTION_AD_UNITS.rewardedAdUnitId;
+    return PRODUCTION_AD_UNITS.rewardedAdUnitId;
   }
 
   /**
@@ -112,35 +81,11 @@ class AdMobService {
   }
 
   /**
-   * Check if in test mode
-   */
-  getIsTestMode(): boolean {
-    return this.isTestMode;
-  }
-
-  /**
-   * Set test mode (for debugging)
-   */
-  setTestMode(testMode: boolean): void {
-    this.isTestMode = testMode;
-    console.log('🔧 AdMob test mode set to:', testMode);
-  }
-
-  /**
-   * Force production mode (for testing production ads in debug)
-   */
-  forceProductionMode(): void {
-    this.isTestMode = false;
-    console.log('🚀 AdMob forced to production mode');
-  }
-
-  /**
    * Get AdMob configuration
    */
   getConfig() {
     return {
       isInitialized: this.isInitialized,
-      isTestMode: this.isTestMode,
       androidAppId: ADMOB_CONFIG.androidAppId,
       iosAppId: ADMOB_CONFIG.iosAppId,
       bannerAdUnitId: this.getBannerAdUnitId(),

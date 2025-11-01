@@ -53,8 +53,7 @@ const GameScreen = () => {
         if (
           !isAdMobReady ||
           !shouldShowInterstitialAd ||
-          !interstitialAdRef.current ||
-          isProUser
+          !interstitialAdRef.current
         ) {
           return;
         }
@@ -65,17 +64,41 @@ const GameScreen = () => {
 
           // Show ad after every 4 games
           if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
-            // Small delay to ensure UI is ready
-            setTimeout(async () => {
-              if (interstitialAdRef.current) {
-                console.log(
-                  `📱 Showing interstitial ad (after ${totalPlays} plays, every 3 games)`
-                );
-                await interstitialAdRef.current.showAd();
-                // Reload ad after showing
-                interstitialAdRef.current.loadAd();
+            let retryCount = 0;
+            const maxRetries = 10; // Max 5 seconds (10 * 500ms)
+
+            const showAdWhenReady = () => {
+              if (!interstitialAdRef.current) {
+                return;
               }
-            }, 1500);
+
+              // Check if ad is loaded
+              if (interstitialAdRef.current.isLoaded) {
+                console.log(
+                  `📱 Showing interstitial ad (after ${totalPlays} plays, every 4 games)`
+                );
+                interstitialAdRef.current.showAd().then(() => {
+                  // Reload ad after showing
+                  if (interstitialAdRef.current) {
+                    interstitialAdRef.current.loadAd();
+                  }
+                });
+              } else if (retryCount < maxRetries) {
+                console.log(
+                  `⏳ GameScreen ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
+                );
+                retryCount++;
+                // Retry after a short delay
+                setTimeout(showAdWhenReady, 500);
+              } else {
+                console.log(
+                  '⚠️ GameScreen ad failed to load after max retries'
+                );
+              }
+            };
+
+            // Small delay to ensure UI is ready
+            setTimeout(showAdWhenReady, 1500);
           }
         } catch (error) {
           console.error('Failed to check total game plays:', error);
@@ -83,7 +106,7 @@ const GameScreen = () => {
       };
 
       checkAndShowAd();
-    }, [refreshProStatus, isAdMobReady, shouldShowInterstitialAd, isProUser])
+    }, [refreshProStatus, isAdMobReady, shouldShowInterstitialAd])
   );
 
   // Refresh pro status on component mount
@@ -151,72 +174,74 @@ const GameScreen = () => {
         </View>
       </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {/* F1 Pit Stop Challenge */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>🔧</Text>
-            <Text style={styles.gameSectionTitle}>PIT STOP CHALLENGE</Text>
+      <View style={styles.contentContainer}>
+        <ScrollView
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* F1 Pit Stop Challenge */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🔧</Text>
+              <Text style={styles.gameSectionTitle}>PIT STOP CHALLENGE</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1PitStopCard />
+            </View>
           </View>
-          <View style={styles.cardSpacing}>
-            <F1PitStopCard />
-          </View>
-        </View>
 
-        {/* Top Racer Game */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>🏁</Text>
-            <Text style={styles.gameSectionTitle}>RACER'S EDGE</Text>
+          {/* Top Racer Game */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🏁</Text>
+              <Text style={styles.gameSectionTitle}>RACER'S EDGE</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <TopRacerCard />
+            </View>
           </View>
-          <View style={styles.cardSpacing}>
-            <TopRacerCard />
-          </View>
-        </View>
 
-        {/* F1 Reaction Grid */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>⚡</Text>
-            <Text style={styles.gameSectionTitle}>REACTION GRID</Text>
+          {/* F1 Reaction Grid */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>⚡</Text>
+              <Text style={styles.gameSectionTitle}>REACTION GRID</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1ReactionGridCard />
+            </View>
           </View>
-          <View style={styles.cardSpacing}>
-            <F1ReactionGridCard />
-          </View>
-        </View>
 
-        {/* F1 Start Reaction Game */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>🏁</Text>
-            <Text style={styles.gameSectionTitle}>START REACTION</Text>
+          {/* F1 Start Reaction Game */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🏁</Text>
+              <Text style={styles.gameSectionTitle}>START REACTION</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1StartGameCard />
+            </View>
           </View>
-          <View style={styles.cardSpacing}>
-            <F1StartGameCard />
-          </View>
-        </View>
 
-        {/* F1 Quiz Challenge */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>🧠</Text>
-            <Text style={styles.gameSectionTitle}>QUIZ CHALLENGE</Text>
+          {/* F1 Quiz Challenge */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🧠</Text>
+              <Text style={styles.gameSectionTitle}>QUIZ CHALLENGE</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1QuizCard />
+            </View>
           </View>
-          <View style={styles.cardSpacing}>
-            <F1QuizCard />
-          </View>
-        </View>
 
-        {/* Footer Spacing */}
-        <View style={styles.footer} />
-      </ScrollView>
+          {/* Footer Spacing */}
+          <View style={styles.footer} />
+        </ScrollView>
 
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Games" />
+        {/* Banner Ad */}
+        <ScreenBannerAd screenName="Games" />
+      </View>
 
       {/* Interstitial Ad */}
       <AdInterstitial
@@ -247,6 +272,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#000',
+  },
+  contentContainer: {
+    flex: 1,
+    flexDirection: 'column',
   },
   scrollView: {
     flex: 1,

@@ -12,7 +12,6 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 
 import {
@@ -68,8 +67,7 @@ const StandingsScreen = () => {
       !isAdMobReady ||
       !shouldShowInterstitialAd ||
       !interstitialAdRef.current ||
-      timeSinceLastAd < AD_COOLDOWN ||
-      isProUser
+      timeSinceLastAd < AD_COOLDOWN
     ) {
       return;
     }
@@ -152,14 +150,12 @@ const StandingsScreen = () => {
     // 1. We've already shown the initial ad
     // 2. The tab actually changed (not the initial mount)
     // 3. AdMob is ready and interstitial ads are enabled
-    // 4. User is not Pro
     if (
       hasShownInitialAd &&
       previousTab !== null &&
       previousTab !== activeStandingsTab &&
       isAdMobReady &&
-      shouldShowInterstitialAd &&
-      !isProUser
+      shouldShowInterstitialAd
     ) {
       // Small delay to ensure smooth tab transition
       const timer = setTimeout(() => {
@@ -177,7 +173,6 @@ const StandingsScreen = () => {
     hasShownInitialAd,
     isAdMobReady,
     shouldShowInterstitialAd,
-    isProUser,
   ]);
 
   // Load data on mount
@@ -188,14 +183,14 @@ const StandingsScreen = () => {
   // Show initial ad after a delay
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (isAdMobReady && shouldShowInterstitialAd && !isProUser) {
+      if (isAdMobReady && shouldShowInterstitialAd) {
         showInterstitialAd();
         setHasShownInitialAd(true);
       }
     }, 2000); // 2 second delay
 
     return () => clearTimeout(timer);
-  }, [isAdMobReady, shouldShowInterstitialAd, isProUser]);
+  }, [isAdMobReady, shouldShowInterstitialAd]);
 
   const renderDriverItem = ({ item }: { item: DriverItem }) => (
     <TouchableOpacity style={styles.card}>
@@ -375,9 +370,6 @@ const StandingsScreen = () => {
           />
         )}
       </View>
-
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Standings" />
 
       {/* Interstitial Ad */}
       <AdInterstitial

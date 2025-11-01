@@ -3,8 +3,15 @@
  * Handles interstitial ads using AdMob
  */
 
-import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { AdEventType, InterstitialAd } from 'react-native-google-mobile-ads';
+import { useAd } from '../contexts/AdContext';
 import { adMobService } from '../services/adMobService';
 
 interface AdInterstitialProps {
@@ -22,10 +29,14 @@ export interface AdInterstitialRef {
 
 const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
   ({ onAdLoaded, onAdFailedToLoad, onAdClosed, onAdOpened }, ref) => {
+    const { showInterstitialAd } = useAd();
     const [interstitialAd, setInterstitialAd] = useState<InterstitialAd | null>(
       null
     );
     const [isLoaded, setIsLoaded] = useState(false);
+    // Use ref to track current loaded state for closure access
+    const isLoadedRef = useRef(false);
+    const interstitialAdRef = useRef<InterstitialAd | null>(null);
 
     useEffect(() => {
       // Initialize AdMob if not already done
@@ -43,8 +54,8 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
       const unsubscribeLoaded = ad.addAdEventListener(
         AdEventType.LOADED,
         () => {
-          console.log('✅ Interstitial ad loaded successfully');
           setIsLoaded(true);
+          isLoadedRef.current = true;
           onAdLoaded?.();
         }
       );
@@ -52,16 +63,41 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
       const unsubscribeError = ad.addAdEventListener(
         AdEventType.ERROR,
         error => {
-          console.error('❌ Interstitial ad error:', error);
+          // Check if this is a "no fill" error (normal - no ads available)
+          // These are expected and shouldn't be logged
+          // Error can come in different formats from react-native-google-mobile-ads:
+          // - error.code === 'error-code-no-fill'
+          // - NativeError with message containing the code
+          // - error.message contains 'no ad was returned' or 'lack of ad inventory'
+          const errorString = JSON.stringify(error || {});
+          const errorMessage =
+            error?.message || error?.toString() || errorString || '';
+          const errorCode = error?.code || error?.nativeErrorCode || '';
+
+          const isNoFillError =
+            errorCode === 'error-code-no-fill' ||
+            errorCode === 'googleMobileAds/error-code-no-fill' ||
+            errorCode === 'no-fill' ||
+            errorMessage.includes('error-code-no-fill') ||
+            errorMessage.includes('googleMobileAds/error-code-no-fill') ||
+            errorMessage.includes('no ad was returned') ||
+            errorMessage.includes('lack of ad inventory') ||
+            errorString.includes('error-code-no-fill');
+
+          if (!isNoFillError) {
+            // Only handle real errors, not "no fill" which is normal
+            onAdFailedToLoad?.(error);
+          }
+          // For "no fill" errors, silently handle - don't log or call callbacks
+
           setIsLoaded(false);
-          onAdFailedToLoad?.(error);
+          isLoadedRef.current = false;
         }
       );
 
       const unsubscribeOpened = ad.addAdEventListener(
         AdEventType.OPENED,
         () => {
-          console.log('📱 Interstitial ad opened');
           onAdOpened?.();
         }
       );
@@ -69,13 +105,15 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
       const unsubscribeClosed = ad.addAdEventListener(
         AdEventType.CLOSED,
         () => {
-          console.log('❌ Interstitial ad closed');
           setIsLoaded(false);
+          isLoadedRef.current = false;
           onAdClosed?.();
         }
       );
 
       setInterstitialAd(ad);
+      interstitialAdRef.current = ad;
+      isLoadedRef.current = false;
 
       // Load the ad
       ad.load();
@@ -86,36 +124,30 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         unsubscribeError();
         unsubscribeOpened();
         unsubscribeClosed();
+        interstitialAdRef.current = null;
+        isLoadedRef.current = false;
       };
-    }, []);
+    }, [showInterstitialAd]);
 
     /**
      * Show the interstitial ad
      */
     const showAd = async (): Promise<boolean> => {
-      console.log('🔍 AdInterstitial showAd called:', {
-        hasAd: !!interstitialAd,
-        isLoaded,
-        adUnitId: adMobService.getInterstitialAdUnitId(),
-      });
+      const currentAd = interstitialAdRef.current;
+      const currentIsLoaded = isLoadedRef.current;
 
-      if (!interstitialAd || !isLoaded) {
-        console.log(
-          '⚠️ Interstitial ad not ready - hasAd:',
-          !!interstitialAd,
-          'isLoaded:',
-          isLoaded
-        );
+      if (!currentAd || !currentIsLoaded) {
+        // Try to load if ad exists but not loaded
+        if (currentAd && !currentIsLoaded) {
+          currentAd.load();
+        }
         return false;
       }
 
       try {
-        console.log('🚀 Showing interstitial ad...');
-        await interstitialAd.show();
-        console.log('✅ Interstitial ad shown successfully');
+        await currentAd.show();
         return true;
       } catch (error) {
-        console.error('❌ Failed to show interstitial ad:', error);
         return false;
       }
     };
@@ -124,9 +156,11 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
      * Load a new interstitial ad
      */
     const loadAd = (): void => {
-      if (interstitialAd) {
-        console.log('🔄 Loading new interstitial ad...');
-        interstitialAd.load();
+      const currentAd = interstitialAdRef.current;
+      if (currentAd) {
+        isLoadedRef.current = false;
+        setIsLoaded(false);
+        currentAd.load();
       }
     };
 

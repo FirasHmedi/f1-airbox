@@ -12,7 +12,7 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
-import { AdProvider } from './src/contexts/AdContext';
+import { AdProvider, useAd } from './src/contexts/AdContext';
 import {
   AnalyticsProvider,
   useAnalytics,
@@ -72,33 +72,65 @@ const WidgetsScreenWrapper = ({
   currentUser: any;
 }) => {
   const adInterstitialRef = useRef<AdInterstitialRef>(null);
+  const { isAdMobReady, showInterstitialAd } = useAd();
 
   React.useEffect(() => {
     if (currentUser) {
       console.log('📊 Analytics: Widgets screen viewed');
       analytics.logScreenView('Widgets');
 
-      // Show full screen ad when entering widgets page (only in production)
-      if (!__DEV__) {
-        const timer = setTimeout(() => {
-          if (adInterstitialRef.current) {
+      // Show full screen ad when entering widgets page
+      // Wait for ad to be loaded before showing
+      let retryCount = 0;
+      const maxRetries = 10; // Max 5 seconds (10 * 500ms)
+
+      const checkAndShowAd = () => {
+        if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
+          // Check if ad is loaded
+          if (adInterstitialRef.current.isLoaded) {
             console.log('🎯 Showing full screen ad for Widgets page');
             adInterstitialRef.current.showAd().catch(console.error);
+          } else if (retryCount < maxRetries) {
+            console.log(
+              `⏳ Widgets ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
+            );
+            retryCount++;
+            // Retry after a short delay
+            setTimeout(checkAndShowAd, 500);
+          } else {
+            console.log('⚠️ Widgets ad failed to load after max retries');
           }
-        }, 2000); // Show ad after 2 seconds
+        } else {
+          console.log('⚠️ Widgets ad not ready:', {
+            hasRef: !!adInterstitialRef.current,
+            isAdMobReady,
+            showInterstitialAd,
+            isLoaded: adInterstitialRef.current?.isLoaded,
+          });
+        }
+      };
 
-        return () => clearTimeout(timer);
-      }
+      // Start checking after 2 seconds to give ad time to load
+      const timer = setTimeout(checkAndShowAd, 2000);
+
+      return () => clearTimeout(timer);
     }
-  }, [analytics, currentUser]);
+  }, [analytics, currentUser, isAdMobReady, showInterstitialAd]);
 
   return (
     <>
       <WidgetsScreen />
       <AdInterstitial
         ref={adInterstitialRef}
+        onAdLoaded={() => {
+          console.log('✅ Widgets page interstitial ad loaded');
+        }}
         onAdClosed={() => {
           console.log('📱 Widgets page ad closed');
+          // Reload ad after closing
+          if (adInterstitialRef.current) {
+            adInterstitialRef.current.loadAd();
+          }
         }}
         onAdFailedToLoad={error => {
           console.log('❌ Widgets page ad failed to load:', error);
@@ -248,73 +280,75 @@ function MainTabNavigator() {
   const insets = useSafeAreaInsets();
 
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: 'black',
-          borderTopWidth: 0,
-          height: 36 + insets.bottom, // Further reduced height
-          paddingBottom: Math.max(insets.bottom - 4, 0), // Further reduced bottom padding
-          paddingTop: 0,
-          paddingHorizontal: 0,
-          elevation: 0,
-          shadowOpacity: 0,
-        },
-        tabBarIcon: ({ color }) => {
-          let iconName: string = 'circle'; // Default fallback icon
-          if (route.name === 'Games') {
-            iconName = 'sports-esports';
-          } else if (route.name === 'Widgets') {
-            iconName = 'widgets';
-          }
-          // Settings icon removed since it's not shown in tab bar
-          return (
-            <MaterialIcons
-              name={iconName as any}
-              size={20} // Keeping icon size at 20
-              color={color}
+    <View style={{ flex: 1 }}>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: 'black',
+            borderTopWidth: 0,
+            height: 36 + insets.bottom, // Further reduced height
+            paddingBottom: Math.max(insets.bottom - 4, 0), // Further reduced bottom padding
+            paddingTop: 0,
+            paddingHorizontal: 0,
+            elevation: 0,
+            shadowOpacity: 0,
+          },
+          tabBarIcon: ({ color }) => {
+            let iconName: string = 'circle'; // Default fallback icon
+            if (route.name === 'Games') {
+              iconName = 'sports-esports';
+            } else if (route.name === 'Widgets') {
+              iconName = 'widgets';
+            }
+            // Settings icon removed since it's not shown in tab bar
+            return (
+              <MaterialIcons
+                name={iconName as any}
+                size={20} // Keeping icon size at 20
+                color={color}
+              />
+            );
+          },
+          tabBarActiveTintColor: '#fff',
+          tabBarInactiveTintColor: '#666666',
+          tabBarShowLabel: true, // Show text labels
+          tabBarLabelStyle: {
+            fontSize: 10,
+            fontWeight: '500' as const,
+            marginTop: -6, // Further reduced margin to tighten spacing
+            marginBottom: -2, // Negative margin to reduce bottom spacing
+          },
+          lazy: true, // Enable lazy loading for better performance
+          unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
+        })}
+        screenListeners={{
+          tabPress: e => {
+            const routeName = e.target?.split('-')[0];
+            console.log('📊 Analytics: Tab pressed -', routeName);
+            analytics.logTabSwitch('Main', routeName || 'Unknown');
+          },
+        }}
+      >
+        <Tab.Screen
+          name="Games"
+          options={{ tabBarLabel: 'Games' }}
+          component={() => (
+            <GamesStack analytics={analytics} currentUser={currentUser} />
+          )}
+        />
+        <Tab.Screen
+          name="Widgets"
+          options={{ tabBarLabel: 'Widgets' }}
+          component={() => (
+            <WidgetsScreenWrapper
+              analytics={analytics}
+              currentUser={currentUser}
             />
-          );
-        },
-        tabBarActiveTintColor: '#fff',
-        tabBarInactiveTintColor: '#666666',
-        tabBarShowLabel: true, // Show text labels
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '500' as const,
-          marginTop: -6, // Further reduced margin to tighten spacing
-          marginBottom: -2, // Negative margin to reduce bottom spacing
-        },
-        lazy: true, // Enable lazy loading for better performance
-        unmountOnBlur: false, // Keep screens mounted to prevent re-initialization
-      })}
-      screenListeners={{
-        tabPress: e => {
-          const routeName = e.target?.split('-')[0];
-          console.log('📊 Analytics: Tab pressed -', routeName);
-          analytics.logTabSwitch('Main', routeName || 'Unknown');
-        },
-      }}
-    >
-      <Tab.Screen
-        name="Games"
-        options={{ tabBarLabel: 'Games' }}
-        component={() => (
-          <GamesStack analytics={analytics} currentUser={currentUser} />
-        )}
-      />
-      <Tab.Screen
-        name="Widgets"
-        options={{ tabBarLabel: 'Widgets' }}
-        component={() => (
-          <WidgetsScreenWrapper
-            analytics={analytics}
-            currentUser={currentUser}
-          />
-        )}
-      />
-    </Tab.Navigator>
+          )}
+        />
+      </Tab.Navigator>
+    </View>
   );
 }
 

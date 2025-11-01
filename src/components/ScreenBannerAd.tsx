@@ -27,10 +27,8 @@ const ScreenBannerAd: React.FC<ScreenBannerAdProps> = ({
     <View style={[styles.bannerAdContainer, style]}>
       <AdBanner
         style={styles.bannerAd}
-        onAdLoaded={() => console.log(`✅ ${screenName} banner ad loaded`)}
-        onAdFailedToLoad={error =>
-          console.log(`❌ ${screenName} banner ad failed:`, error)
-        }
+        onAdLoaded={() => {}}
+        onAdFailedToLoad={() => {}}
       />
     </View>
   );
