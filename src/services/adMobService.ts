@@ -26,8 +26,7 @@ const PRODUCTION_AD_UNITS = {
 
 class AdMobService {
   private isInitialized = false;
-  private isTestMode = __DEV__; // Use test mode in development (still show ads but with test ads)
-  private isDisabled = false; // Allow ads in development mode
+  private isTestMode = __DEV__; // Use test mode in development
 
   /**
    * Initialize AdMob
@@ -120,13 +119,6 @@ class AdMobService {
   }
 
   /**
-   * Check if ads are disabled
-   */
-  getIsDisabled(): boolean {
-    return this.isDisabled;
-  }
-
-  /**
    * Set test mode (for debugging)
    */
   setTestMode(testMode: boolean): void {
@@ -149,7 +141,6 @@ class AdMobService {
     return {
       isInitialized: this.isInitialized,
       isTestMode: this.isTestMode,
-      isDisabled: this.isDisabled,
       androidAppId: ADMOB_CONFIG.androidAppId,
       iosAppId: ADMOB_CONFIG.iosAppId,
       bannerAdUnitId: this.getBannerAdUnitId(),

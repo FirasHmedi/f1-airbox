@@ -26,29 +26,14 @@ const AdBanner: React.FC<AdBannerProps> = ({
   const [adUnitId, setAdUnitId] = useState('');
 
   useEffect(() => {
-    // Don't load ads if they're disabled
-    if (adMobService.getIsDisabled()) {
-      console.log('🚫 Ads disabled - not loading banner ad');
-      return;
+    // Initialize AdMob if not already done
+    if (!adMobService.isReady()) {
+      adMobService.initialize().catch(console.error);
     }
 
-    // Initialize AdMob and wait for it to be ready before loading ads
-    const initializeAndLoadAd = async () => {
-      try {
-        // Initialize AdMob if not already done
-        if (!adMobService.isReady()) {
-          await adMobService.initialize();
-        }
-
-        // Get the appropriate ad unit ID after initialization
-        const unitId = adMobService.getBannerAdUnitId();
-        setAdUnitId(unitId);
-      } catch (error) {
-        console.error('❌ Failed to initialize AdMob for banner ad:', error);
-      }
-    };
-
-    initializeAndLoadAd();
+    // Get the appropriate ad unit ID
+    const unitId = adMobService.getBannerAdUnitId();
+    setAdUnitId(unitId);
   }, []);
 
   const handleAdLoaded = () => {
@@ -65,8 +50,8 @@ const AdBanner: React.FC<AdBannerProps> = ({
     onAdFailedToLoad?.(error);
   };
 
-  // Don't render if ads are disabled or ad unit ID is not available
-  if (adMobService.getIsDisabled() || !adUnitId) {
+  // Don't render if ad unit ID is not available
+  if (!adUnitId) {
     return null;
   }
 
