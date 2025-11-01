@@ -32,14 +32,23 @@ const AdBanner: React.FC<AdBannerProps> = ({
       return;
     }
 
-    // Initialize AdMob if not already done
-    if (!adMobService.isReady()) {
-      adMobService.initialize().catch(console.error);
-    }
+    // Initialize AdMob and wait for it to be ready before loading ads
+    const initializeAndLoadAd = async () => {
+      try {
+        // Initialize AdMob if not already done
+        if (!adMobService.isReady()) {
+          await adMobService.initialize();
+        }
 
-    // Get the appropriate ad unit ID
-    const unitId = adMobService.getBannerAdUnitId();
-    setAdUnitId(unitId);
+        // Get the appropriate ad unit ID after initialization
+        const unitId = adMobService.getBannerAdUnitId();
+        setAdUnitId(unitId);
+      } catch (error) {
+        console.error('❌ Failed to initialize AdMob for banner ad:', error);
+      }
+    };
+
+    initializeAndLoadAd();
   }, []);
 
   const handleAdLoaded = () => {

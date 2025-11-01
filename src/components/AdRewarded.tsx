@@ -3,7 +3,7 @@
  * Handles rewarded ads using AdMob
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AdEventType,
   RewardedAd,
@@ -28,66 +28,91 @@ const AdRewarded: React.FC<AdRewardedProps> = ({
 }) => {
   const [rewardedAd, setRewardedAd] = useState<RewardedAd | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const unsubscribeRef = useRef<(() => void)[]>([]);
 
   useEffect(() => {
-    // Initialize AdMob if not already done
-    if (!adMobService.isReady()) {
-      adMobService.initialize().catch(console.error);
-    }
+    // Initialize AdMob and wait for it to be ready before loading ads
+    const initializeAndLoadAd = async () => {
+      try {
+        // Initialize AdMob if not already done
+        if (!adMobService.isReady()) {
+          await adMobService.initialize();
+        }
 
-    // Create rewarded ad
-    const adUnitId = adMobService.getRewardedAdUnitId();
-    const ad = RewardedAd.createForAdRequest(adUnitId, {
-      requestNonPersonalizedAdsOnly: false,
-    });
+        // Create rewarded ad after initialization
+        const adUnitId = adMobService.getRewardedAdUnitId();
+        const ad = RewardedAd.createForAdRequest(adUnitId, {
+          requestNonPersonalizedAdsOnly: false,
+        });
 
-    // Set up event listeners
-    const unsubscribeLoaded = ad.addAdEventListener(
-      RewardedAdEventType.LOADED,
-      () => {
-        console.log('✅ Rewarded ad loaded');
-        setIsLoaded(true);
-        onAdLoaded?.();
+        // Set up event listeners
+        const unsubscribeLoaded = ad.addAdEventListener(
+          RewardedAdEventType.LOADED,
+          () => {
+            console.log('✅ Rewarded ad loaded');
+            setIsLoaded(true);
+            onAdLoaded?.();
+          }
+        );
+
+        const unsubscribeError = ad.addAdEventListener(
+          AdEventType.ERROR,
+          error => {
+            console.error('❌ Rewarded ad error:', error);
+            setIsLoaded(false);
+            onAdFailedToLoad?.(error);
+          }
+        );
+
+        const unsubscribeOpened = ad.addAdEventListener(
+          AdEventType.OPENED,
+          () => {
+            console.log('📱 Rewarded ad opened');
+            onAdOpened?.();
+          }
+        );
+
+        const unsubscribeClosed = ad.addAdEventListener(
+          AdEventType.CLOSED,
+          () => {
+            console.log('❌ Rewarded ad closed');
+            setIsLoaded(false);
+            onAdClosed?.();
+          }
+        );
+
+        const unsubscribeRewarded = ad.addAdEventListener(
+          RewardedAdEventType.EARNED_REWARD,
+          reward => {
+            console.log('🎉 Rewarded ad earned reward:', reward);
+            onRewarded?.(reward);
+          }
+        );
+
+        // Store unsubscribe functions
+        unsubscribeRef.current = [
+          unsubscribeLoaded,
+          unsubscribeError,
+          unsubscribeOpened,
+          unsubscribeClosed,
+          unsubscribeRewarded,
+        ];
+
+        setRewardedAd(ad);
+
+        // Load the ad
+        ad.load();
+      } catch (error) {
+        console.error('❌ Failed to initialize AdMob for rewarded ad:', error);
       }
-    );
+    };
 
-    const unsubscribeError = ad.addAdEventListener(AdEventType.ERROR, error => {
-      console.error('❌ Rewarded ad error:', error);
-      setIsLoaded(false);
-      onAdFailedToLoad?.(error);
-    });
+    initializeAndLoadAd();
 
-    const unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
-      console.log('📱 Rewarded ad opened');
-      onAdOpened?.();
-    });
-
-    const unsubscribeClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-      console.log('❌ Rewarded ad closed');
-      setIsLoaded(false);
-      onAdClosed?.();
-    });
-
-    const unsubscribeRewarded = ad.addAdEventListener(
-      RewardedAdEventType.EARNED_REWARD,
-      reward => {
-        console.log('🎉 Rewarded ad earned reward:', reward);
-        onRewarded?.(reward);
-      }
-    );
-
-    setRewardedAd(ad);
-
-    // Load the ad
-    ad.load();
-
-    // Cleanup function
+    // Cleanup function for useEffect
     return () => {
-      unsubscribeLoaded();
-      unsubscribeError();
-      unsubscribeOpened();
-      unsubscribeClosed();
-      unsubscribeRewarded();
+      unsubscribeRef.current.forEach(unsubscribe => unsubscribe());
+      unsubscribeRef.current = [];
     };
   }, []);
 
@@ -118,15 +143,8 @@ const AdRewarded: React.FC<AdRewardedProps> = ({
     }
   };
 
-  // Expose methods through ref
-  React.useImperativeHandle(
-    React.forwardRef(() => null),
-    () => ({
-      showAd,
-      loadAd,
-      isLoaded,
-    })
-  );
+  // Note: showAd and loadAd methods are not exposed via ref
+  // If you need to call them, use the onAdLoaded callback or store a reference to the component
 
   return null; // This component doesn't render anything
 };
