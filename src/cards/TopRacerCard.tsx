@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   Image,
@@ -67,11 +68,13 @@ const TopRacerCard: React.FC = () => {
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isSlowedDown, setIsSlowedDown] = useState(false);
 
   const playerLaneRef = useRef(1);
+  const hasLoadedRef = useRef<boolean>(false);
   const playerX = useRef(new Animated.Value(LANE_POSITIONS[1])).current;
   const roadOffset = useRef(new Animated.Value(0)).current;
   const nextVehicleId = useRef(0);
@@ -90,20 +93,26 @@ const TopRacerCard: React.FC = () => {
   const isFullScreenRef = useRef(false);
   // const _savedSpeedMultiplierRef = useRef(1);
 
-  // Load best scores
+  // Load best scores (only once)
   useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
+     
   }, []);
 
   const loadPersonalBest = async () => {
     try {
+      setIsLoadingPersonal(true);
       const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
       if (storedBest) {
         setPersonalBest(parseInt(storedBest, 10));
       }
     } catch (error) {
       console.error('Failed to load personal best:', error);
+    } finally {
+      setIsLoadingPersonal(false);
     }
   };
 
@@ -552,7 +561,7 @@ const TopRacerCard: React.FC = () => {
         >
           <View style={styles.slowdownItem}>
             <Image
-              source={require('../assets/game/slowDown.png')}
+              source={require('../assets/game/slowDown.webp')}
               style={styles.slowdownItemImage}
               resizeMode="contain"
             />
@@ -583,8 +592,8 @@ const TopRacerCard: React.FC = () => {
 
     const vehicleSource =
       vehicle.type === 'taxi'
-        ? require('../assets/game/taxi.png')
-        : require('../assets/game/car.png');
+        ? require('../assets/game/taxi.webp')
+        : require('../assets/game/car.webp');
 
     return (
       <View
@@ -705,7 +714,7 @@ const TopRacerCard: React.FC = () => {
               ]}
             >
               <Image
-                source={require('../assets/game/player-car.png')}
+                source={require('../assets/game/player-car.webp')}
                 style={styles.playerImage}
                 resizeMode="contain"
               />
@@ -796,20 +805,24 @@ const TopRacerCard: React.FC = () => {
         <View style={styles.statsContainer}>
           <View style={styles.stat}>
             <Text style={styles.statLabel}>Your Best</Text>
-            <Text style={styles.statValue}>
-              {personalBest !== null ? personalBest : '---'}
-            </Text>
+            {isLoadingPersonal ? (
+              <ActivityIndicator size="small" color="#FF4D4D" />
+            ) : (
+              <Text style={styles.statValue}>
+                {personalBest !== null ? personalBest : '---'}
+              </Text>
+            )}
           </View>
           <View style={styles.divider} />
           <View style={styles.stat}>
             <Text style={styles.statLabel}>Global Best</Text>
-            <Text style={styles.statValue}>
-              {isLoadingGlobal
-                ? '...'
-                : globalBest !== null
-                ? globalBest
-                : '---'}
-            </Text>
+            {isLoadingGlobal ? (
+              <ActivityIndicator size="small" color="#FF4D4D" />
+            ) : (
+              <Text style={styles.statValue}>
+                {globalBest !== null ? globalBest : '---'}
+              </Text>
+            )}
           </View>
         </View>
       )}

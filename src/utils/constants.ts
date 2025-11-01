@@ -4,6 +4,7 @@
  */
 
 import dataJson from '../assets/data.json';
+import { RaceSchedule } from './types';
 
 // API Configuration
 export const API_CONFIG = {
@@ -231,83 +232,83 @@ export const TEAM_COLORS: { [key: string]: string } = {
 // Widget Driver Images - Using imgWidgets
 export const WIDGET_DRIVER_IMAGES: { [key: string]: any } = {
   // Current drivers from data.json standings
-  'Oscar Piastri': require('../assets/imgWidgets/drivers/oscar.png'),
-  'Lando Norris': require('../assets/imgWidgets/drivers/norris.png'),
-  'Max Verstappen': require('../assets/imgWidgets/drivers/max.png'),
-  'George Russell': require('../assets/imgWidgets/drivers/russel.png'),
-  'Charles Leclerc': require('../assets/imgWidgets/drivers/charles.png'),
-  'Lewis Hamilton': require('../assets/imgWidgets/drivers/lewis.png'),
-  'Kimi Antonelli': require('../assets/imgWidgets/drivers/kimi_.png'),
-  'Alex Albon': require('../assets/imgWidgets/drivers/albon.png'),
-  'Isack Hadjar': require('../assets/imgWidgets/drivers/isack.png'),
-  'Nico Hulkenberg': require('../assets/imgWidgets/drivers/nico.png'),
-  'Lance Stroll': require('../assets/imgWidgets/drivers/stroll.png'),
-  'Carlos Sainz': require('../assets/imgWidgets/drivers/carlos.png'),
-  'Liam Lawson': require('../assets/imgWidgets/drivers/liam.png'),
-  'Fernando Alonso': require('../assets/imgWidgets/drivers/alonso.png'),
-  'Esteban Ocon': require('../assets/imgWidgets/drivers/ocon.png'),
-  'Pierre Gasly': require('../assets/imgWidgets/drivers/gasly.png'),
-  'Yuki Tsunoda': require('../assets/imgWidgets/drivers/yuki.png'),
-  'Gabriel Bortoleto': require('../assets/imgWidgets/drivers/gabriel.png'),
-  'Oliver Bearman': require('../assets/imgWidgets/drivers/ollie.png'),
-  'Franco Colapinto': require('../assets/imgWidgets/drivers/colapinto.png'),
-  'Jack Doohan': require('../assets/imgWidgets/drivers/jack.png'),
+  'Oscar Piastri': require('../assets/imgWidgets/drivers/oscar.webp'),
+  'Lando Norris': require('../assets/imgWidgets/drivers/norris.webp'),
+  'Max Verstappen': require('../assets/imgWidgets/drivers/max.webp'),
+  'George Russell': require('../assets/imgWidgets/drivers/russel.webp'),
+  'Charles Leclerc': require('../assets/imgWidgets/drivers/charles.webp'),
+  'Lewis Hamilton': require('../assets/imgWidgets/drivers/lewis.webp'),
+  'Kimi Antonelli': require('../assets/imgWidgets/drivers/kimi_.webp'),
+  'Alex Albon': require('../assets/imgWidgets/drivers/albon.webp'),
+  'Isack Hadjar': require('../assets/imgWidgets/drivers/isack.webp'),
+  'Nico Hulkenberg': require('../assets/imgWidgets/drivers/nico.webp'),
+  'Lance Stroll': require('../assets/imgWidgets/drivers/stroll.webp'),
+  'Carlos Sainz': require('../assets/imgWidgets/drivers/carlos.webp'),
+  'Liam Lawson': require('../assets/imgWidgets/drivers/liam.webp'),
+  'Fernando Alonso': require('../assets/imgWidgets/drivers/alonso.webp'),
+  'Esteban Ocon': require('../assets/imgWidgets/drivers/ocon.webp'),
+  'Pierre Gasly': require('../assets/imgWidgets/drivers/gasly.webp'),
+  'Yuki Tsunoda': require('../assets/imgWidgets/drivers/yuki.webp'),
+  'Gabriel Bortoleto': require('../assets/imgWidgets/drivers/gabriel.webp'),
+  'Oliver Bearman': require('../assets/imgWidgets/drivers/ollie.webp'),
+  'Franco Colapinto': require('../assets/imgWidgets/drivers/colapinto.webp'),
+  'Jack Doohan': require('../assets/imgWidgets/drivers/jack.webp'),
 } as const;
 
 // Widget Team Images - Using imgWidgets
 export const WIDGET_TEAM_IMAGES: { [key: string]: any } = {
   // Current teams from data.json standings
-  'McLaren Formula 1 Team': require('../assets/imgWidgets/teams/mclearn.png'),
-  'Mercedes Formula 1 Team': require('../assets/imgWidgets/teams/mercedes.png'),
-  'Scuderia Ferrari': require('../assets/imgWidgets/teams/ferrari.png'),
-  'Red Bull Racing': require('../assets/imgWidgets/teams/redbull.png'),
-  'Williams Racing': require('../assets/imgWidgets/teams/williams.png'),
-  'RB F1 Team': require('../assets/imgWidgets/teams/rb.png'),
-  'Aston Martin F1 Team': require('../assets/imgWidgets/teams/aston.png'),
-  'Sauber F1 Team': require('../assets/imgWidgets/teams/sauber.png'),
-  'Haas F1 Team': require('../assets/imgWidgets/teams/haas.png'),
-  'Alpine F1 Team': require('../assets/imgWidgets/teams/alpine.png'),
+  'McLaren Formula 1 Team': require('../assets/imgWidgets/teams/mclearn.webp'),
+  'Mercedes Formula 1 Team': require('../assets/imgWidgets/teams/mercedes.webp'),
+  'Scuderia Ferrari': require('../assets/imgWidgets/teams/ferrari.webp'),
+  'Red Bull Racing': require('../assets/imgWidgets/teams/redbull.webp'),
+  'Williams Racing': require('../assets/imgWidgets/teams/williams.webp'),
+  'RB F1 Team': require('../assets/imgWidgets/teams/rb.webp'),
+  'Aston Martin F1 Team': require('../assets/imgWidgets/teams/aston.webp'),
+  'Sauber F1 Team': require('../assets/imgWidgets/teams/sauber.webp'),
+  'Haas F1 Team': require('../assets/imgWidgets/teams/haas.webp'),
+  'Alpine F1 Team': require('../assets/imgWidgets/teams/alpine.webp'),
   // Short team names from data.json widgets
-  McLaren: require('../assets/imgWidgets/teams/mclearn.png'),
-  Mercedes: require('../assets/imgWidgets/teams/mercedes.png'),
-  Ferrari: require('../assets/imgWidgets/teams/ferrari.png'),
-  Williams: require('../assets/imgWidgets/teams/williams.png'),
-  'Racing Bulls': require('../assets/imgWidgets/teams/rb.png'),
-  'Aston Martin': require('../assets/imgWidgets/teams/aston.png'),
-  Sauber: require('../assets/imgWidgets/teams/sauber.png'),
-  Haas: require('../assets/imgWidgets/teams/haas.png'),
-  Alpine: require('../assets/imgWidgets/teams/alpine.png'),
+  McLaren: require('../assets/imgWidgets/teams/mclearn.webp'),
+  Mercedes: require('../assets/imgWidgets/teams/mercedes.webp'),
+  Ferrari: require('../assets/imgWidgets/teams/ferrari.webp'),
+  Williams: require('../assets/imgWidgets/teams/williams.webp'),
+  'Racing Bulls': require('../assets/imgWidgets/teams/rb.webp'),
+  'Aston Martin': require('../assets/imgWidgets/teams/aston.webp'),
+  Sauber: require('../assets/imgWidgets/teams/sauber.webp'),
+  Haas: require('../assets/imgWidgets/teams/haas.webp'),
+  Alpine: require('../assets/imgWidgets/teams/alpine.webp'),
 } as const;
 
 // Circuit Image Mapping
 export const CIRCUIT_IMAGES: { [key: string]: any } = {
   // Available circuit images from tracks_pics folder
-  Singapore: require('../assets/tracks_pics/singapore.png'),
-  Austin: require('../assets/tracks_pics/austin.png'),
-  'Mexico City': require('../assets/tracks_pics/mexico.png'),
-  Interlagos: require('../assets/tracks_pics/brazil.png'),
-  'Las Vegas': require('../assets/tracks_pics/lasvegas.png'),
-  Lusail: require('../assets/tracks_pics/qatar.png'),
-  'Yas Marina': require('../assets/tracks_pics/abudhabi.png'),
+  Singapore: require('../assets/tracks_pics/singapore.webp'),
+  Austin: require('../assets/tracks_pics/austin.webp'),
+  'Mexico City': require('../assets/tracks_pics/mexico.webp'),
+  Interlagos: require('../assets/tracks_pics/brazil.webp'),
+  'Las Vegas': require('../assets/tracks_pics/lasvegas.webp'),
+  Lusail: require('../assets/tracks_pics/qatar.webp'),
+  'Yas Marina': require('../assets/tracks_pics/abudhabi.webp'),
 
   // Fallback for circuits without specific images (using Singapore as default)
-  Melbourne: require('../assets/tracks_pics/singapore.png'),
-  Shanghai: require('../assets/tracks_pics/singapore.png'),
-  Suzuka: require('../assets/tracks_pics/singapore.png'),
-  Sakhir: require('../assets/tracks_pics/singapore.png'),
-  Jeddah: require('../assets/tracks_pics/singapore.png'),
-  Miami: require('../assets/tracks_pics/singapore.png'),
-  Imola: require('../assets/tracks_pics/singapore.png'),
-  'Monte Carlo': require('../assets/tracks_pics/singapore.png'),
-  Catalunya: require('../assets/tracks_pics/singapore.png'),
-  Montreal: require('../assets/tracks_pics/singapore.png'),
-  Spielberg: require('../assets/tracks_pics/singapore.png'),
-  Silverstone: require('../assets/tracks_pics/singapore.png'),
-  'Spa-Francorchamps': require('../assets/tracks_pics/singapore.png'),
-  Hungaroring: require('../assets/tracks_pics/singapore.png'),
-  Zandvoort: require('../assets/tracks_pics/singapore.png'),
-  Monza: require('../assets/tracks_pics/singapore.png'),
-  Baku: require('../assets/tracks_pics/singapore.png'),
+  Melbourne: require('../assets/tracks_pics/singapore.webp'),
+  Shanghai: require('../assets/tracks_pics/singapore.webp'),
+  Suzuka: require('../assets/tracks_pics/singapore.webp'),
+  Sakhir: require('../assets/tracks_pics/singapore.webp'),
+  Jeddah: require('../assets/tracks_pics/singapore.webp'),
+  Miami: require('../assets/tracks_pics/singapore.webp'),
+  Imola: require('../assets/tracks_pics/singapore.webp'),
+  'Monte Carlo': require('../assets/tracks_pics/singapore.webp'),
+  Catalunya: require('../assets/tracks_pics/singapore.webp'),
+  Montreal: require('../assets/tracks_pics/singapore.webp'),
+  Spielberg: require('../assets/tracks_pics/singapore.webp'),
+  Silverstone: require('../assets/tracks_pics/singapore.webp'),
+  'Spa-Francorchamps': require('../assets/tracks_pics/singapore.webp'),
+  Hungaroring: require('../assets/tracks_pics/singapore.webp'),
+  Zandvoort: require('../assets/tracks_pics/singapore.webp'),
+  Monza: require('../assets/tracks_pics/singapore.webp'),
+  Baku: require('../assets/tracks_pics/singapore.webp'),
 } as const;
 
 // Get circuit image by circuit short name with fallback logic
@@ -365,7 +366,7 @@ export const MOCK_TEAM_DATA = williamsTeamData
       teamColor: williamsTeamData.team_colour
         ? `#${williamsTeamData.team_colour}`
         : '#1868DB',
-      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'),
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.webp'),
     }
   : ({
       teamName: 'Williams',
@@ -380,7 +381,7 @@ export const MOCK_TEAM_DATA = williamsTeamData
       podiums: '1',
       poles: '0',
       teamColor: '#1868DB',
-      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'),
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.webp'),
     } as const);
 
 // Get Charles Leclerc driver data from data.json or use fallback
@@ -413,7 +414,7 @@ export const MOCK_DRIVER_DATA = leclercDriverData
       podiums: '5',
       poles: '1',
       DriverColor: '#DC143C',
-      driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'),
+      driverImageUrl: require('../assets/imgWidgets/drivers/charles.webp'),
     } as const);
 
 export const MOCK_LEGEND_DRIVER_DATA = {
@@ -425,7 +426,7 @@ export const MOCK_LEGEND_DRIVER_DATA = {
   podiums: '126',
   poles: '69',
   legendColor: 'gold',
-  legendImageUrl: require('../assets/imgWidgets/legend/senna_.png'),
+  legendImageUrl: require('../assets/imgWidgets/legend/senna_.webp'),
 } as const;
 
 export const MOCK_LEGEND_TEAM_DATA = {
@@ -436,7 +437,7 @@ export const MOCK_LEGEND_TEAM_DATA = {
   podiums: '829',
   poles: '254',
   legendTeamColor: 'red',
-  legendTeamImageUrl: require('../assets/imgWidgets/legendTeams/ferrari.png'),
+  legendTeamImageUrl: require('../assets/imgWidgets/legendTeams/ferrari.webp'),
 } as const;
 
 export const MOCK_QUOTE_DATA = {
@@ -457,6 +458,41 @@ export const MOCK_NEWS_DATA = {
   content:
     'The FIA has revealed significant updates to technical regulations for the upcoming season, focusing on sustainability and improved racing dynamics.',
 } as const;
+
+// Mock Race Schedule - Using data from data.json
+export const MOCK_RACE_SCHEDULE: RaceSchedule | null = dataJson.widgets
+  ?.raceSchedule
+  ? (dataJson.widgets.raceSchedule as RaceSchedule)
+  : ({
+      race_number: 21,
+      track_name: 'Autódromo José Carlos Pace',
+      country: 'Brazil',
+      circuit_short_name: 'Interlagos',
+      event_interval: '07 - 09 NOV',
+      practice_times: [
+        {
+          session: 'Practice 1',
+          date_start: '2025-11-07T14:30:00Z',
+          date_end: '2025-11-07T15:30:00Z',
+        },
+      ],
+      quali_time: {
+        date_start: '2025-11-08T18:00:00Z',
+        date_end: '2025-11-08T19:00:00Z',
+      },
+      sprint_time: {
+        date_start: '2025-11-08T14:00:00Z',
+        date_end: '2025-11-08T15:00:00Z',
+      },
+      sprint_quali_time: {
+        date_start: '2025-11-07T18:30:00Z',
+        date_end: '2025-11-07T19:14:00Z',
+      },
+      race_time: {
+        date_start: '2025-11-09T17:00:00Z',
+        date_end: '2025-11-09T19:00:00Z',
+      },
+    } as RaceSchedule);
 
 // Privacy Policy Content
 export const PRIVACY_POLICY_CONTENT = {

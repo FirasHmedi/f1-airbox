@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   StyleSheet,
   Text,
@@ -40,9 +41,11 @@ const F1ReactionGridCard: React.FC = () => {
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
   const [_currentDifficulty, setCurrentDifficulty] = useState(3); // Start with 3 buttons
 
   const gameTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hasLoadedRef = useRef<boolean>(false);
   const lightTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const buttonTimeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
     new Map()
@@ -61,20 +64,26 @@ const F1ReactionGridCard: React.FC = () => {
     Array.from({ length: TOTAL_BUTTONS }, () => React.createRef())
   ).current;
 
-  // Load personal best and global best on mount
+  // Load personal best and global best on mount (only once)
   useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
+     
   }, []);
 
   const loadPersonalBest = async () => {
     try {
+      setIsLoadingPersonal(true);
       const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
       if (storedBest) {
         setPersonalBest(parseInt(storedBest, 10));
       }
     } catch (error) {
       console.error('Failed to load personal best:', error);
+    } finally {
+      setIsLoadingPersonal(false);
     }
   };
 
@@ -527,20 +536,24 @@ const F1ReactionGridCard: React.FC = () => {
             <View style={styles.statsContainer}>
               <View style={styles.stat}>
                 <Text style={styles.statLabel}>Your Best</Text>
-                <Text style={styles.statValue}>
-                  {personalBest !== null ? personalBest : '---'}
-                </Text>
+                {isLoadingPersonal ? (
+                  <ActivityIndicator size="small" color="#FF4D4D" />
+                ) : (
+                  <Text style={styles.statValue}>
+                    {personalBest !== null ? personalBest : '---'}
+                  </Text>
+                )}
               </View>
               <View style={styles.divider} />
               <View style={styles.stat}>
                 <Text style={styles.statLabel}>Global Best</Text>
-                <Text style={styles.statValue}>
-                  {isLoadingGlobal
-                    ? '...'
-                    : globalBest !== null
-                    ? globalBest
-                    : '---'}
-                </Text>
+                {isLoadingGlobal ? (
+                  <ActivityIndicator size="small" color="#FF4D4D" />
+                ) : (
+                  <Text style={styles.statValue}>
+                    {globalBest !== null ? globalBest : '---'}
+                  </Text>
+                )}
               </View>
             </View>
           )}

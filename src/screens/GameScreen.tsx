@@ -9,18 +9,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {
-  fetchRaceSchedule,
-  fetchWidgetsDrivers,
-  fetchWidgetsTeams,
-} from '../api/widgets';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1QuizCard from '../cards/F1QuizCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
-import RaceCountdownCard from '../cards/RaceCountdownCard';
-import RaceScheduleCard from '../cards/RaceScheduleCard';
-import TeamCard from '../cards/TeamCard';
 import TopRacerCard from '../cards/TopRacerCard';
 import AdInterstitial, {
   AdInterstitialRef,
@@ -30,30 +22,15 @@ import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
-import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import {
-  RaceSchedule,
-  calculateCountdownData,
-  transformRaceScheduleData,
-  transformWidgetsTeamData,
-} from '../utils';
-import { MOCK_TEAM_DATA } from '../utils/constants';
 import { getTotalGamePlays } from '../utils/storage';
 
 const GameScreen = () => {
-  const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
-  const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
-  const [, setRaceDataError] = useState<string | null>(null);
-  const [countdownData, setCountdownData] = useState<any>(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const navigation = useNavigation();
 
   // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
-
-  // User preferences context
-  const { userSelections } = useUserPreferences();
 
   // Analytics context
   const analytics = useAnalytics();
@@ -138,52 +115,6 @@ const GameScreen = () => {
     // Navigate to standalone Standings screen
     (navigation as any).navigate('Standings');
   };
-
-  const loadRaceData = useCallback(async () => {
-    try {
-      setRaceDataError(null);
-
-      const [scheduleData, driversData, teamsData] = await Promise.all([
-        fetchRaceSchedule(),
-        fetchWidgetsDrivers(),
-        fetchWidgetsTeams(),
-      ]);
-
-      if (scheduleData) {
-        setRaceSchedule(scheduleData);
-        // Calculate countdown data
-        const countdown = calculateCountdownData(scheduleData);
-        setCountdownData(countdown);
-      }
-
-      // Only update team data if we have valid data and user selections have changed
-      if (teamsData && teamsData.length > 0) {
-        console.log('🏎️ Teams data received:', teamsData.length, 'teams');
-        const transformedTeamData = transformWidgetsTeamData(
-          teamsData,
-          driversData || [],
-          userSelections
-        );
-        console.log('🏎️ Transformed team data:', transformedTeamData);
-        setTeamData(transformedTeamData);
-      }
-    } catch (fetchError) {
-      console.error('Failed to fetch race data:', fetchError);
-      setRaceDataError('Failed to load race data');
-      // Keep using mock data as fallback
-    }
-  }, [userSelections]);
-
-  useEffect(() => {
-    // Load race data in background without blocking UI
-    loadRaceData();
-  }, [loadRaceData]); // Add dependencies to prevent warnings
-
-  // Reload race data when user selections change
-  useEffect(() => {
-    // Always reload race data when userSelections change, even if empty (cleared preferences)
-    loadRaceData();
-  }, [userSelections]);
 
   return (
     <View style={styles.container}>
@@ -277,38 +208,6 @@ const GameScreen = () => {
           </View>
           <View style={styles.cardSpacing}>
             <F1QuizCard />
-          </View>
-        </View>
-
-        {/* Try Widgets Section */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>📱</Text>
-            <Text style={styles.gameSectionTitle}>TRY WIDGETS</Text>
-          </View>
-          <View style={styles.cardSpacing}>
-            <TeamCard teamData={teamData} />
-          </View>
-        </View>
-
-        {/* Race Information Section */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.raceCardsContainer}>
-            <View style={styles.raceCardWrapper}>
-              {raceSchedule && (
-                <RaceScheduleCard
-                  raceSchedule={transformRaceScheduleData(raceSchedule)}
-                />
-              )}
-            </View>
-            <View style={styles.raceCardWrapper}>
-              {raceSchedule && countdownData && (
-                <RaceCountdownCard
-                  raceCountdown={transformRaceScheduleData(raceSchedule)}
-                  countdownData={countdownData}
-                />
-              )}
-            </View>
           </View>
         </View>
 

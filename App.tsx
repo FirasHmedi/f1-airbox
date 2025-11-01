@@ -4,7 +4,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
@@ -199,8 +202,38 @@ function AppContent() {
   const { currentUser } = useUser();
 
   return (
-    <View testID="app-root" style={{ flex: 1 }}>
-      <NavigationContainer>
+    <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
+      <NavigationContainer
+        theme={{
+          dark: true,
+          colors: {
+            primary: '#000000',
+            background: '#000000',
+            card: '#000000',
+            text: '#FFFFFF',
+            border: '#000000',
+            notification: '#000000',
+          },
+          fonts: {
+            regular: {
+              fontFamily: 'System',
+              fontWeight: '400' as const,
+            },
+            medium: {
+              fontFamily: 'System',
+              fontWeight: '500' as const,
+            },
+            bold: {
+              fontFamily: 'System',
+              fontWeight: '700' as const,
+            },
+            heavy: {
+              fontFamily: 'System',
+              fontWeight: '900' as const,
+            },
+          },
+        }}
+      >
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="MainTabs" component={MainTabNavigator} />
         </Stack.Navigator>
@@ -212,6 +245,7 @@ function AppContent() {
 function MainTabNavigator() {
   const analytics = useAnalytics();
   const { currentUser } = useUser();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
@@ -220,12 +254,15 @@ function MainTabNavigator() {
         tabBarStyle: {
           backgroundColor: 'black',
           borderTopWidth: 0,
-          height: 60, // Increased height to accommodate labels
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: 36 + insets.bottom, // Further reduced height
+          paddingBottom: Math.max(insets.bottom - 4, 0), // Further reduced bottom padding
+          paddingTop: 0,
+          paddingHorizontal: 0,
+          elevation: 0,
+          shadowOpacity: 0,
         },
         tabBarIcon: ({ color }) => {
-          let iconName = '';
+          let iconName: string = 'circle'; // Default fallback icon
           if (route.name === 'Games') {
             iconName = 'sports-esports';
           } else if (route.name === 'Widgets') {
@@ -235,7 +272,7 @@ function MainTabNavigator() {
           return (
             <MaterialIcons
               name={iconName as any}
-              size={24} // Smaller icon size
+              size={20} // Keeping icon size at 20
               color={color}
             />
           );
@@ -244,9 +281,10 @@ function MainTabNavigator() {
         tabBarInactiveTintColor: '#666666',
         tabBarShowLabel: true, // Show text labels
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '500',
-          marginTop: 2,
+          fontSize: 10,
+          fontWeight: '500' as const,
+          marginTop: -6, // Further reduced margin to tighten spacing
+          marginBottom: -2, // Negative margin to reduce bottom spacing
         },
         lazy: true, // Enable lazy loading for better performance
         unmountOnBlur: false, // Keep screens mounted to prevent re-initialization

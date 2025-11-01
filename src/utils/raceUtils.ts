@@ -171,7 +171,7 @@ export const transformWidgetsDriverData = (
       DriverColor: firstDriver.team_colour
         ? `#${firstDriver.team_colour}`
         : '#DC143C',
-      driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'), // Charles Leclerc image
+      driverImageUrl: require('../assets/imgWidgets/drivers/charles.webp'), // Charles Leclerc image
     };
   }
 
@@ -187,7 +187,7 @@ export const transformWidgetsDriverData = (
     podiums: leclerc.podiums?.toString() || '0',
     poles: leclerc.poles?.toString() || '0',
     DriverColor: leclerc.team_colour ? `#${leclerc.team_colour}` : '#DC143C',
-    driverImageUrl: require('../assets/imgWidgets/drivers/charles.png'), // Charles Leclerc image
+    driverImageUrl: require('../assets/imgWidgets/drivers/charles.webp'), // Charles Leclerc image
   };
 };
 
@@ -270,7 +270,7 @@ export const transformWidgetsTeamData = (
       teamColor: firstTeam.team_colour
         ? `#${firstTeam.team_colour}`
         : '#1868DB',
-      teamImageUrl: require('../assets/imgWidgets/teams/williams.png'), // Williams image
+      teamImageUrl: require('../assets/imgWidgets/teams/williams.webp'), // Williams image
     };
   }
 
@@ -292,6 +292,6 @@ export const transformWidgetsTeamData = (
     teamColor: targetTeam.team_colour
       ? `#${targetTeam.team_colour}`
       : '#1868DB',
-    teamImageUrl: require('../assets/imgWidgets/teams/williams.png'), // Williams image
+    teamImageUrl: require('../assets/imgWidgets/teams/williams.webp'), // Williams image
   };
 };

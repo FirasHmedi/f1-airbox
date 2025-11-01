@@ -42,9 +42,9 @@ class MainActivity : ReactActivity() {
     val content = window.decorView
     ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
       val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-      val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-
-      v.setPadding(0, top, 0, bottom)
+      // Remove bottom padding - let React Native handle it via safe area insets
+      // This prevents extra space below tabs
+      v.setPadding(0, top, 0, 0)
       insets
     }
 
