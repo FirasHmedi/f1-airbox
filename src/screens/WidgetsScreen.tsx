@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -25,11 +25,7 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
-import AdInterstitial, {
-  AdInterstitialRef,
-} from '../components/AdInterstitial';
 import ScreenBannerAd from '../components/ScreenBannerAd';
-import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
@@ -84,12 +80,7 @@ const WidgetsScreen = () => {
   const analytics = useAnalytics();
   const { userSelections } = useUserPreferences();
 
-  // Ad context
-  const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
-    useAd();
-
-  // Interstitial ad ref
-  const interstitialAdRef = useRef<AdInterstitialRef>(null);
+  // Ad context - not used here, handled in App.tsx
 
   // Refresh pro status when WidgetsScreen comes into focus
   useFocusEffect(
@@ -98,47 +89,7 @@ const WidgetsScreen = () => {
     }, [refreshProStatus])
   );
 
-  // Show interstitial ad when screen opens
-  useFocusEffect(
-    useCallback(() => {
-      let retryCount = 0;
-      const maxRetries = 10; // Max 5 seconds (10 * 500ms)
-
-      const showAd = () => {
-        if (
-          !isAdMobReady ||
-          !shouldShowInterstitialAd ||
-          !interstitialAdRef.current ||
-          _isProUser
-        ) {
-          return;
-        }
-
-        // Check if ad is loaded
-        if (interstitialAdRef.current.isLoaded) {
-          console.log('📱 Showing interstitial ad on WidgetsScreen');
-          interstitialAdRef.current.showAd().then(() => {
-            // Reload ad after showing
-            if (interstitialAdRef.current) {
-              interstitialAdRef.current.loadAd();
-            }
-          });
-        } else if (retryCount < maxRetries) {
-          console.log(
-            `⏳ WidgetsScreen ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
-          );
-          retryCount++;
-          // Retry after a short delay
-          setTimeout(showAd, 500);
-        } else {
-          console.log('⚠️ WidgetsScreen ad failed to load after max retries');
-        }
-      };
-
-      // Small delay to ensure UI is ready
-      setTimeout(showAd, 1500);
-    }, [isAdMobReady, shouldShowInterstitialAd, _isProUser])
-  );
+  // Interstitial ad is handled by WidgetsScreenWrapper in App.tsx
 
   // Track screen view
   useEffect(() => {
@@ -446,27 +397,6 @@ const WidgetsScreen = () => {
 
       {/* Banner Ad */}
       <ScreenBannerAd screenName="Widgets" />
-
-      {/* Interstitial Ad */}
-      <AdInterstitial
-        ref={interstitialAdRef}
-        onAdLoaded={() =>
-          console.log('✅ WidgetsScreen interstitial ad loaded')
-        }
-        onAdFailedToLoad={error =>
-          console.log('❌ WidgetsScreen interstitial ad failed:', error)
-        }
-        onAdClosed={() => {
-          console.log('📱 WidgetsScreen interstitial ad closed');
-          // Reload ad after closing
-          if (interstitialAdRef.current) {
-            interstitialAdRef.current.loadAd();
-          }
-        }}
-        onAdOpened={() =>
-          console.log('📱 WidgetsScreen interstitial ad opened')
-        }
-      />
     </View>
   );
 };

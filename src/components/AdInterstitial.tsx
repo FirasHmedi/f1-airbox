@@ -14,6 +14,11 @@ import { AdEventType, InterstitialAd } from 'react-native-google-mobile-ads';
 import { useAd } from '../contexts/AdContext';
 import { adMobService } from '../services/adMobService';
 
+// Test ad unit IDs for fallback when production ads have no fill
+const TEST_AD_UNITS = {
+  interstitialAdUnitId: 'ca-app-pub-3940256099942544/1033173712',
+};
+
 interface AdInterstitialProps {
   onAdLoaded?: () => void;
   onAdFailedToLoad?: (error: any) => void;
@@ -24,7 +29,8 @@ interface AdInterstitialProps {
 export interface AdInterstitialRef {
   showAd: () => Promise<boolean>;
   loadAd: () => void;
-  isLoaded: boolean;
+  getIsLoaded: () => boolean;
+  isLoaded: boolean; // Keep for backwards compatibility but may be stale
 }
 
 const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
@@ -37,16 +43,19 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
     // Use ref to track current loaded state for closure access
     const isLoadedRef = useRef(false);
     const interstitialAdRef = useRef<InterstitialAd | null>(null);
+    const [currentAdUnitId, setCurrentAdUnitId] = useState(
+      adMobService.getInterstitialAdUnitId()
+    );
+    const [hasTriedFallback, setHasTriedFallback] = useState(false);
 
     useEffect(() => {
       // Initialize AdMob if not already done
       if (!adMobService.isReady()) {
-        adMobService.initialize().catch(console.error);
+        adMobService.initialize().catch(() => {});
       }
 
       // Create interstitial ad
-      const adUnitId = adMobService.getInterstitialAdUnitId();
-      const ad = InterstitialAd.createForAdRequest(adUnitId, {
+      const ad = InterstitialAd.createForAdRequest(currentAdUnitId, {
         requestNonPersonalizedAdsOnly: false,
       });
 
@@ -64,11 +73,6 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         AdEventType.ERROR,
         error => {
           // Check if this is a "no fill" error (normal - no ads available)
-          // These are expected and shouldn't be logged
-          // Error can come in different formats from react-native-google-mobile-ads:
-          // - error.code === 'error-code-no-fill'
-          // - NativeError with message containing the code
-          // - error.message contains 'no ad was returned' or 'lack of ad inventory'
           const errorString = JSON.stringify(error || {});
           const errorMessage =
             error?.message || error?.toString() || errorString || '';
@@ -84,11 +88,22 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
             errorMessage.includes('lack of ad inventory') ||
             errorString.includes('error-code-no-fill');
 
+          // If production ad has no fill, try test ad as fallback
+          if (
+            isNoFillError &&
+            !hasTriedFallback &&
+            currentAdUnitId !== TEST_AD_UNITS.interstitialAdUnitId
+          ) {
+            setHasTriedFallback(true);
+            setCurrentAdUnitId(TEST_AD_UNITS.interstitialAdUnitId);
+            // Clean up current ad and create new one with test unit
+            return;
+          }
+
           if (!isNoFillError) {
             // Only handle real errors, not "no fill" which is normal
             onAdFailedToLoad?.(error);
           }
-          // For "no fill" errors, silently handle - don't log or call callbacks
 
           setIsLoaded(false);
           isLoadedRef.current = false;
@@ -127,7 +142,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         interstitialAdRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [showInterstitialAd]);
+    }, [showInterstitialAd, currentAdUnitId]);
 
     /**
      * Show the interstitial ad
@@ -165,11 +180,16 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
     };
 
     // Expose methods through ref
-    useImperativeHandle(ref, () => ({
-      showAd,
-      loadAd,
-      isLoaded,
-    }));
+    useImperativeHandle(
+      ref,
+      () => ({
+        showAd,
+        loadAd,
+        getIsLoaded: () => isLoadedRef.current,
+        isLoaded: isLoadedRef.current, // May be stale but kept for compatibility
+      }),
+      [showAd, loadAd, isLoaded]
+    );
 
     return null; // This component doesn't render anything
   }

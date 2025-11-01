@@ -45,10 +45,9 @@ const GameScreen = () => {
   // Refresh pro status when GameScreen comes into focus
   useFocusEffect(
     useCallback(() => {
-      console.log('GameScreen: Refreshing pro status on focus');
       refreshProStatus();
 
-      // Check total game plays and show ad after every 3 games
+      // Check total game plays and show ad after every 4 games
       const checkAndShowAd = async () => {
         if (
           !isAdMobReady ||
@@ -60,12 +59,11 @@ const GameScreen = () => {
 
         try {
           const totalPlays = await getTotalGamePlays();
-          console.log(`🎮 Total game plays: ${totalPlays}`);
 
           // Show ad after every 4 games
           if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
             let retryCount = 0;
-            const maxRetries = 10; // Max 5 seconds (10 * 500ms)
+            const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
 
             const showAdWhenReady = () => {
               if (!interstitialAdRef.current) {
@@ -73,10 +71,10 @@ const GameScreen = () => {
               }
 
               // Check if ad is loaded
-              if (interstitialAdRef.current.isLoaded) {
-                console.log(
-                  `📱 Showing interstitial ad (after ${totalPlays} plays, every 4 games)`
-                );
+              if (
+                interstitialAdRef.current?.getIsLoaded?.() ||
+                interstitialAdRef.current?.isLoaded
+              ) {
                 interstitialAdRef.current.showAd().then(() => {
                   // Reload ad after showing
                   if (interstitialAdRef.current) {
@@ -84,24 +82,17 @@ const GameScreen = () => {
                   }
                 });
               } else if (retryCount < maxRetries) {
-                console.log(
-                  `⏳ GameScreen ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
-                );
                 retryCount++;
                 // Retry after a short delay
                 setTimeout(showAdWhenReady, 500);
-              } else {
-                console.log(
-                  '⚠️ GameScreen ad failed to load after max retries'
-                );
               }
             };
 
             // Small delay to ensure UI is ready
-            setTimeout(showAdWhenReady, 1500);
+            setTimeout(showAdWhenReady, 2000);
           }
         } catch (error) {
-          console.error('Failed to check total game plays:', error);
+          // Silent fail
         }
       };
 
@@ -246,18 +237,15 @@ const GameScreen = () => {
       {/* Interstitial Ad */}
       <AdInterstitial
         ref={interstitialAdRef}
-        onAdLoaded={() => console.log('✅ GameScreen interstitial ad loaded')}
-        onAdFailedToLoad={error =>
-          console.log('❌ GameScreen interstitial ad failed:', error)
-        }
+        onAdLoaded={() => {}}
+        onAdFailedToLoad={() => {}}
         onAdClosed={() => {
-          console.log('📱 GameScreen interstitial ad closed');
           // Reload ad after closing
           if (interstitialAdRef.current) {
             interstitialAdRef.current.loadAd();
           }
         }}
-        onAdOpened={() => console.log('📱 GameScreen interstitial ad opened')}
+        onAdOpened={() => {}}
       />
 
       {/* Premium Subscription Modal */}

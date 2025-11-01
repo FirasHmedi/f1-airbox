@@ -76,42 +76,28 @@ const WidgetsScreenWrapper = ({
 
   React.useEffect(() => {
     if (currentUser) {
-      console.log('📊 Analytics: Widgets screen viewed');
       analytics.logScreenView('Widgets');
 
       // Show full screen ad when entering widgets page
-      // Wait for ad to be loaded before showing
       let retryCount = 0;
-      const maxRetries = 10; // Max 5 seconds (10 * 500ms)
+      const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
 
       const checkAndShowAd = () => {
         if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-          // Check if ad is loaded
-          if (adInterstitialRef.current.isLoaded) {
-            console.log('🎯 Showing full screen ad for Widgets page');
-            adInterstitialRef.current.showAd().catch(console.error);
+          const isLoaded =
+            adInterstitialRef.current.getIsLoaded?.() ||
+            adInterstitialRef.current.isLoaded;
+          if (isLoaded) {
+            adInterstitialRef.current.showAd().catch(() => {});
           } else if (retryCount < maxRetries) {
-            console.log(
-              `⏳ Widgets ad not loaded yet, waiting... (${retryCount}/${maxRetries})`
-            );
             retryCount++;
-            // Retry after a short delay
             setTimeout(checkAndShowAd, 500);
-          } else {
-            console.log('⚠️ Widgets ad failed to load after max retries');
           }
-        } else {
-          console.log('⚠️ Widgets ad not ready:', {
-            hasRef: !!adInterstitialRef.current,
-            isAdMobReady,
-            showInterstitialAd,
-            isLoaded: adInterstitialRef.current?.isLoaded,
-          });
         }
       };
 
-      // Start checking after 2 seconds to give ad time to load
-      const timer = setTimeout(checkAndShowAd, 2000);
+      // Start checking after 3 seconds to give ad time to load
+      const timer = setTimeout(checkAndShowAd, 3000);
 
       return () => clearTimeout(timer);
     }
@@ -122,19 +108,14 @@ const WidgetsScreenWrapper = ({
       <WidgetsScreen />
       <AdInterstitial
         ref={adInterstitialRef}
-        onAdLoaded={() => {
-          console.log('✅ Widgets page interstitial ad loaded');
-        }}
+        onAdLoaded={() => {}}
         onAdClosed={() => {
-          console.log('📱 Widgets page ad closed');
           // Reload ad after closing
           if (adInterstitialRef.current) {
             adInterstitialRef.current.loadAd();
           }
         }}
-        onAdFailedToLoad={error => {
-          console.log('❌ Widgets page ad failed to load:', error);
-        }}
+        onAdFailedToLoad={() => {}}
       />
     </>
   );
