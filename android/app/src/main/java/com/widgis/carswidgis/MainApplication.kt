@@ -1,9 +1,9 @@
 package com.widgis.carswidgis
 
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.multidex.MultiDexApplication
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -15,7 +15,7 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.google.firebase.FirebaseApp
 import com.google.android.gms.ads.MobileAds
 
-class MainApplication : Application(), ReactApplication {
+class MainApplication : MultiDexApplication(), ReactApplication {
 
   override val reactNativeHost: ReactNativeHost =
       object : DefaultReactNativeHost(this) {
