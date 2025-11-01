@@ -6,6 +6,16 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = {};
+const defaultConfig = getDefaultConfig(__dirname);
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+const config = {
+  resolver: {
+    assetExts: [...defaultConfig.resolver.assetExts, 'webp'],
+  },
+  transformer: {
+    // Prevent conversion of webp to png during bundling
+    assetPlugins: defaultConfig.transformer?.assetPlugins || [],
+  },
+};
+
+module.exports = mergeConfig(defaultConfig, config);
