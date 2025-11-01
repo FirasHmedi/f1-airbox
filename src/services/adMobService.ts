@@ -26,8 +26,8 @@ const PRODUCTION_AD_UNITS = {
 
 class AdMobService {
   private isInitialized = false;
-  private isTestMode = __DEV__; // Use test mode in development
-  private isDisabled = __DEV__; // Disable ads completely in development
+  private isTestMode = __DEV__; // Use test mode in development (still show ads but with test ads)
+  private isDisabled = false; // Allow ads in development mode
 
   /**
    * Initialize AdMob

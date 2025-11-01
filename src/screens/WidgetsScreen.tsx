@@ -106,8 +106,7 @@ const WidgetsScreen = () => {
           !isAdMobReady ||
           !shouldShowInterstitialAd ||
           !interstitialAdRef.current ||
-          _isProUser ||
-          __DEV__
+          _isProUser
         ) {
           return;
         }

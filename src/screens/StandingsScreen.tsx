@@ -69,8 +69,7 @@ const StandingsScreen = () => {
       !shouldShowInterstitialAd ||
       !interstitialAdRef.current ||
       timeSinceLastAd < AD_COOLDOWN ||
-      isProUser ||
-      __DEV__
+      isProUser
     ) {
       return;
     }
@@ -153,15 +152,14 @@ const StandingsScreen = () => {
     // 1. We've already shown the initial ad
     // 2. The tab actually changed (not the initial mount)
     // 3. AdMob is ready and interstitial ads are enabled
-    // 4. Not in development mode
+    // 4. User is not Pro
     if (
       hasShownInitialAd &&
       previousTab !== null &&
       previousTab !== activeStandingsTab &&
       isAdMobReady &&
       shouldShowInterstitialAd &&
-      !isProUser &&
-      !__DEV__
+      !isProUser
     ) {
       // Small delay to ensure smooth tab transition
       const timer = setTimeout(() => {
@@ -190,7 +188,7 @@ const StandingsScreen = () => {
   // Show initial ad after a delay
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (isAdMobReady && shouldShowInterstitialAd && !isProUser && !__DEV__) {
+      if (isAdMobReady && shouldShowInterstitialAd && !isProUser) {
         showInterstitialAd();
         setHasShownInitialAd(true);
       }

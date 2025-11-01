@@ -41,7 +41,7 @@ import {
 import { MOCK_TEAM_DATA } from '../utils/constants';
 import { getTotalGamePlays } from '../utils/storage';
 
-const HomeScreen = () => {
+const GameScreen = () => {
   const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
   const [teamData, setTeamData] = useState<any>(MOCK_TEAM_DATA);
   const [, setRaceDataError] = useState<string | null>(null);
@@ -65,20 +65,19 @@ const HomeScreen = () => {
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
 
-  // Refresh pro status when HomeScreen comes into focus
+  // Refresh pro status when GameScreen comes into focus
   useFocusEffect(
     useCallback(() => {
-      console.log('HomeScreen: Refreshing pro status on focus');
+      console.log('GameScreen: Refreshing pro status on focus');
       refreshProStatus();
 
-      // Check total game plays and show ad if > 3
+      // Check total game plays and show ad after every 3 games
       const checkAndShowAd = async () => {
         if (
           !isAdMobReady ||
           !shouldShowInterstitialAd ||
           !interstitialAdRef.current ||
-          isProUser ||
-          __DEV__
+          isProUser
         ) {
           return;
         }
@@ -87,16 +86,19 @@ const HomeScreen = () => {
           const totalPlays = await getTotalGamePlays();
           console.log(`🎮 Total game plays: ${totalPlays}`);
 
-          if (totalPlays > 3) {
+          // Show ad after every 4 games
+          if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
             // Small delay to ensure UI is ready
             setTimeout(async () => {
               if (interstitialAdRef.current) {
-                console.log('📱 Showing interstitial ad (total plays > 3)');
+                console.log(
+                  `📱 Showing interstitial ad (after ${totalPlays} plays, every 3 games)`
+                );
                 await interstitialAdRef.current.showAd();
                 // Reload ad after showing
                 interstitialAdRef.current.loadAd();
               }
-            }, 1000);
+            }, 1500);
           }
         } catch (error) {
           console.error('Failed to check total game plays:', error);
@@ -118,21 +120,21 @@ const HomeScreen = () => {
 
   const handleSettingsPress = () => {
     // Track settings button click
-    analytics.logWidgetClick('settings_button', 'home_screen');
+    analytics.logWidgetClick('settings_button', 'games_screen');
     // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   // const handleHubPress = () => {
   //   // Track hub button click
-  //   analytics.logWidgetClick('hub_button', 'home_screen');
+  //   analytics.logWidgetClick('hub_button', 'games_screen');
   //   // Navigate to Info screen
   //   navigation.navigate('Info' as never);
   // };
 
   const handleTrophyPress = () => {
     // Track trophy button click
-    analytics.logWidgetClick('trophy_button', 'home_screen');
+    analytics.logWidgetClick('trophy_button', 'games_screen');
     // Navigate to standalone Standings screen
     (navigation as any).navigate('Standings');
   };
@@ -278,22 +280,6 @@ const HomeScreen = () => {
           </View>
         </View>
 
-        {/* Coming Soon Section */}
-        <View style={styles.gameSection}>
-          <View style={styles.gameSectionHeader}>
-            <Text style={styles.gameSectionEmoji}>🚧</Text>
-            <Text style={styles.gameSectionTitle}>COMING SOON</Text>
-          </View>
-          <View style={styles.comingSoonCard}>
-            <Text style={styles.comingSoonText}>
-              More exciting F1 mini-games are coming soon!
-            </Text>
-            <Text style={styles.comingSoonSubtext}>
-              Stay tuned for more challenges and competitions
-            </Text>
-          </View>
-        </View>
-
         {/* Try Widgets Section */}
         <View style={styles.gameSection}>
           <View style={styles.gameSectionHeader}>
@@ -331,23 +317,23 @@ const HomeScreen = () => {
       </ScrollView>
 
       {/* Banner Ad */}
-      <ScreenBannerAd screenName="Home" />
+      <ScreenBannerAd screenName="Games" />
 
       {/* Interstitial Ad */}
       <AdInterstitial
         ref={interstitialAdRef}
-        onAdLoaded={() => console.log('✅ HomeScreen interstitial ad loaded')}
+        onAdLoaded={() => console.log('✅ GameScreen interstitial ad loaded')}
         onAdFailedToLoad={error =>
-          console.log('❌ HomeScreen interstitial ad failed:', error)
+          console.log('❌ GameScreen interstitial ad failed:', error)
         }
         onAdClosed={() => {
-          console.log('📱 HomeScreen interstitial ad closed');
+          console.log('📱 GameScreen interstitial ad closed');
           // Reload ad after closing
           if (interstitialAdRef.current) {
             interstitialAdRef.current.loadAd();
           }
         }}
-        onAdOpened={() => console.log('📱 HomeScreen interstitial ad opened')}
+        onAdOpened={() => console.log('📱 GameScreen interstitial ad opened')}
       />
 
       {/* Premium Subscription Modal */}
@@ -561,10 +547,6 @@ const styles = StyleSheet.create({
   },
   cardSpacing: {
     marginBottom: 10,
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#666666',
   },
   raceCardsContainer: {
     flexDirection: 'row',
@@ -788,4 +770,4 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
 });
-export default HomeScreen;
+export default GameScreen;

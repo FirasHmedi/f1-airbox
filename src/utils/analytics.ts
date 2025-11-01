@@ -150,7 +150,7 @@ export const logWidgetInteraction = async (
   }
 };
 
-// Log widget added to homescreen
+// Log widget added to games screen
 export const logWidgetAdded = async (
   widgetType: 'driver1' | 'driver2' | 'team',
   widgetName: string,

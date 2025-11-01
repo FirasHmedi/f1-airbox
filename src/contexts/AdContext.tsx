@@ -41,14 +41,14 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     initializeAdMob();
   }, []);
 
-  // Update ad visibility based on pro status and development mode
+  // Update ad visibility based on pro status
   useEffect(() => {
-    if (isProUser || __DEV__) {
-      console.log('🚫 Pro user or dev mode detected - disabling all ads');
+    if (isProUser) {
+      console.log('🚫 Pro user detected - disabling all ads');
       setShowBannerAd(false);
       setShowInterstitialAd(false);
     } else {
-      console.log('👤 Free user in production - enabling ads');
+      console.log('👤 Free user - enabling ads');
       setShowBannerAd(true);
       setShowInterstitialAd(true);
     }

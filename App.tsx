@@ -18,7 +18,7 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
-import HomeScreen from './src/screens/HomeScreen';
+import GameScreen from './src/screens/GameScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import StandingsScreen from './src/screens/StandingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
@@ -28,7 +28,7 @@ const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
 // Screen wrapper components for analytics tracking
-const HomeScreenWrapper = ({
+const GameScreenWrapper = ({
   analytics,
   currentUser,
 }: {
@@ -37,11 +37,11 @@ const HomeScreenWrapper = ({
 }) => {
   React.useEffect(() => {
     if (currentUser) {
-      analytics.logScreenView('Home');
+      analytics.logScreenView('Games');
     }
   }, [analytics, currentUser]);
 
-  return <HomeScreen />;
+  return <GameScreen />;
 };
 
 const SettingsScreenWrapper = ({
@@ -122,8 +122,8 @@ const StandingsScreenWrapper = ({
   return <StandingsScreen />;
 };
 
-// Home Stack Navigator that includes Settings and Standings
-const HomeStack = ({
+// Games Stack Navigator that includes Settings and Standings
+const GamesStack = ({
   analytics,
   currentUser,
 }: {
@@ -133,9 +133,9 @@ const HomeStack = ({
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen
-        name="HomeMain"
+        name="GamesMain"
         component={() => (
-          <HomeScreenWrapper analytics={analytics} currentUser={currentUser} />
+          <GameScreenWrapper analytics={analytics} currentUser={currentUser} />
         )}
       />
       <Stack.Screen
@@ -226,8 +226,8 @@ function MainTabNavigator() {
         },
         tabBarIcon: ({ color }) => {
           let iconName = '';
-          if (route.name === 'Home') {
-            iconName = 'home';
+          if (route.name === 'Games') {
+            iconName = 'sports-esports';
           } else if (route.name === 'Widgets') {
             iconName = 'widgets';
           }
@@ -260,10 +260,10 @@ function MainTabNavigator() {
       }}
     >
       <Tab.Screen
-        name="Home"
-        options={{ tabBarLabel: 'Home' }}
+        name="Games"
+        options={{ tabBarLabel: 'Games' }}
         component={() => (
-          <HomeStack analytics={analytics} currentUser={currentUser} />
+          <GamesStack analytics={analytics} currentUser={currentUser} />
         )}
       />
       <Tab.Screen
