@@ -84,8 +84,8 @@ android {
         applicationId "com.widgis.carswidgis"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10 // Increase for each release in play store
-        versionName "1.5.0" // Increase for each release in play store
+        versionCode 11 // Increase for each release in play store
+        versionName "1.6.0" // Increase for each release in play store
     }
     
     bundle {

@@ -178,7 +178,7 @@ const TopRacerCard: React.FC = () => {
     // Find available lanes that won't create an unescapable situation
     const minSpawnDistance = 250; // Minimum distance between vehicles in same lane
     // const _blockCheckDistance = 400; // Distance to check for creating blocks
-    // const levelStaggerDistance = 100; // Minimum distance between vehicles at similar Y levels
+    const levelStaggerDistance = 100; // Minimum distance between vehicles at similar Y levels
 
     const occupiedLanes = new Set<number>();
 
@@ -202,7 +202,7 @@ const TopRacerCard: React.FC = () => {
     // Check how many vehicles are at similar Y levels (to prevent horizontal blocks)
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      // const _levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }
@@ -417,7 +417,7 @@ const TopRacerCard: React.FC = () => {
     const levelStaggerDistance = 100;
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      // const _levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }
