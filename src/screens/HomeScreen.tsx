@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -14,10 +14,20 @@ import {
   fetchWidgetsDrivers,
   fetchWidgetsTeams,
 } from '../api/widgets';
+import F1PitStopCard from '../cards/F1PitStopCard';
+import F1QuizCard from '../cards/F1QuizCard';
+import F1ReactionGridCard from '../cards/F1ReactionGridCard';
+import F1StartGameCard from '../cards/F1StartGameCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
+import TopRacerCard from '../cards/TopRacerCard';
+import AdInterstitial, {
+  AdInterstitialRef,
+} from '../components/AdInterstitial';
 import GoProButton from '../components/GoProButton';
+import ScreenBannerAd from '../components/ScreenBannerAd';
+import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
@@ -29,6 +39,7 @@ import {
   transformWidgetsTeamData,
 } from '../utils';
 import { MOCK_TEAM_DATA } from '../utils/constants';
+import { getTotalGamePlays } from '../utils/storage';
 
 const HomeScreen = () => {
   const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
@@ -47,12 +58,53 @@ const HomeScreen = () => {
   // Analytics context
   const analytics = useAnalytics();
 
+  // Ad context
+  const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
+    useAd();
+
+  // Interstitial ad ref
+  const interstitialAdRef = useRef<AdInterstitialRef>(null);
+
   // Refresh pro status when HomeScreen comes into focus
   useFocusEffect(
     useCallback(() => {
       console.log('HomeScreen: Refreshing pro status on focus');
       refreshProStatus();
-    }, [refreshProStatus])
+
+      // Check total game plays and show ad if > 3
+      const checkAndShowAd = async () => {
+        if (
+          !isAdMobReady ||
+          !shouldShowInterstitialAd ||
+          !interstitialAdRef.current ||
+          isProUser ||
+          __DEV__
+        ) {
+          return;
+        }
+
+        try {
+          const totalPlays = await getTotalGamePlays();
+          console.log(`🎮 Total game plays: ${totalPlays}`);
+
+          if (totalPlays > 3) {
+            // Small delay to ensure UI is ready
+            setTimeout(async () => {
+              if (interstitialAdRef.current) {
+                console.log('📱 Showing interstitial ad (total plays > 3)');
+                await interstitialAdRef.current.showAd();
+                // Reload ad after showing
+                interstitialAdRef.current.loadAd();
+              }
+            }, 1000);
+          }
+        } catch (error) {
+          console.error('Failed to check total game plays:', error);
+        }
+      };
+
+      checkAndShowAd();
+    }, [refreshProStatus, isAdMobReady, shouldShowInterstitialAd, isProUser])
   );
 
   // Refresh pro status on component mount
@@ -69,13 +121,6 @@ const HomeScreen = () => {
     analytics.logWidgetClick('settings_button', 'home_screen');
     // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
-  };
-
-  const handleMiniGamesPress = () => {
-    // Track mini games button click
-    analytics.logWidgetClick('mini_games_button', 'home_screen');
-    // Navigate to Games screen in the tab   navigator
-    navigation.navigate('Games' as never);
   };
 
   // const handleHubPress = () => {
@@ -178,52 +223,83 @@ const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Play Mini games Section */}
-        <View
-          style={[
-            styles.section,
-            styles.sectionSpacing,
-            styles.miniGamesSectionSpacing,
-          ]}
-        >
-          <View style={styles.welcomeContainer}>
-            <Text style={styles.welcomeText}>Play Mini games</Text>
+        {/* F1 Pit Stop Challenge */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>🔧</Text>
+            <Text style={styles.gameSectionTitle}>PIT STOP CHALLENGE</Text>
           </View>
-          <TouchableOpacity
-            style={styles.miniGamesButton}
-            onPress={handleMiniGamesPress}
-          >
-            <View style={styles.miniGamesButtonContent}>
-              <MaterialIcons
-                name="sports-esports"
-                size={32}
-                color="#FFFFFF"
-                style={styles.miniGamesButtonIcon}
-              />
-              <View style={styles.miniGamesButtonText}>
-                <Text style={styles.miniGamesButtonTitle}>
-                  Race | Pit Stop | Quiz
-                </Text>
-              </View>
-              <MaterialIcons
-                name="chevron-right"
-                size={32}
-                color="#FFFFFF"
-                style={styles.miniGamesButtonArrow}
-              />
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Welcome Message */}
-        <View style={[styles.section, styles.sectionSpacing]}>
-          <View style={styles.welcomeContainer}>
-            <Text style={styles.welcomeText}>Try widgets</Text>
+          <View style={styles.cardSpacing}>
+            <F1PitStopCard />
           </View>
         </View>
 
-        {/* Season Section */}
-        <View style={[styles.section]}>
+        {/* Top Racer Game */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>🏁</Text>
+            <Text style={styles.gameSectionTitle}>RACER'S EDGE</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <TopRacerCard />
+          </View>
+        </View>
+
+        {/* F1 Reaction Grid */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>⚡</Text>
+            <Text style={styles.gameSectionTitle}>REACTION GRID</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <F1ReactionGridCard />
+          </View>
+        </View>
+
+        {/* F1 Start Reaction Game */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>🏁</Text>
+            <Text style={styles.gameSectionTitle}>START REACTION</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <F1StartGameCard />
+          </View>
+        </View>
+
+        {/* F1 Quiz Challenge */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>🧠</Text>
+            <Text style={styles.gameSectionTitle}>QUIZ CHALLENGE</Text>
+          </View>
+          <View style={styles.cardSpacing}>
+            <F1QuizCard />
+          </View>
+        </View>
+
+        {/* Coming Soon Section */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>🚧</Text>
+            <Text style={styles.gameSectionTitle}>COMING SOON</Text>
+          </View>
+          <View style={styles.comingSoonCard}>
+            <Text style={styles.comingSoonText}>
+              More exciting F1 mini-games are coming soon!
+            </Text>
+            <Text style={styles.comingSoonSubtext}>
+              Stay tuned for more challenges and competitions
+            </Text>
+          </View>
+        </View>
+
+        {/* Try Widgets Section */}
+        <View style={styles.gameSection}>
+          <View style={styles.gameSectionHeader}>
+            <Text style={styles.gameSectionEmoji}>📱</Text>
+            <Text style={styles.gameSectionTitle}>TRY WIDGETS</Text>
+          </View>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} />
           </View>
@@ -254,6 +330,26 @@ const HomeScreen = () => {
         <View style={styles.footer} />
       </ScrollView>
 
+      {/* Banner Ad */}
+      <ScreenBannerAd screenName="Home" />
+
+      {/* Interstitial Ad */}
+      <AdInterstitial
+        ref={interstitialAdRef}
+        onAdLoaded={() => console.log('✅ HomeScreen interstitial ad loaded')}
+        onAdFailedToLoad={error =>
+          console.log('❌ HomeScreen interstitial ad failed:', error)
+        }
+        onAdClosed={() => {
+          console.log('📱 HomeScreen interstitial ad closed');
+          // Reload ad after closing
+          if (interstitialAdRef.current) {
+            interstitialAdRef.current.loadAd();
+          }
+        }}
+        onAdOpened={() => console.log('📱 HomeScreen interstitial ad opened')}
+      />
+
       {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
         visible={showPremiumModal}
@@ -270,7 +366,7 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  scrollContent: {},
+  scrollContent: { paddingTop: 20 },
   header: {
     alignItems: 'center',
     paddingTop: 60,
@@ -388,8 +484,59 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 12,
   },
-  miniGamesSectionSpacing: {
-    marginTop: 20,
+  gamesHeaderContainer: {
+    alignItems: 'center',
+    paddingTop: 20,
+    paddingBottom: 25,
+    paddingHorizontal: 20,
+  },
+  gamesHeaderText: {
+    color: '#CCCCCC',
+    fontSize: 18,
+    textAlign: 'center',
+    fontWeight: '500',
+    letterSpacing: 0.5,
+  },
+  gameSection: {
+    paddingHorizontal: 20,
+    marginBottom: 30,
+  },
+  gameSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  gameSectionEmoji: {
+    fontSize: 24,
+    marginRight: 12,
+  },
+  gameSectionTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+  },
+  comingSoonCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 30,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    borderStyle: 'dashed',
+  },
+  comingSoonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  comingSoonSubtext: {
+    color: '#AAAAAA',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   sectionLine: {
     flex: 1,

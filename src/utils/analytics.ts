@@ -150,6 +150,51 @@ export const logWidgetInteraction = async (
   }
 };
 
+// Log widget added to homescreen
+export const logWidgetAdded = async (
+  widgetType: 'driver1' | 'driver2' | 'team',
+  widgetName: string,
+  user?: { id: string; name: string } | null
+) => {
+  try {
+    if (__DEV__) {
+      console.log(
+        `📊 Analytics: Skipped in dev mode - logWidgetAdded called - ${widgetType}: ${widgetName}`
+      );
+      return;
+    }
+
+    if (!user) {
+      console.log('📊 Analytics: No user provided for widget added logging');
+      return;
+    }
+
+    // Log to Firebase Analytics
+    await analytics().logEvent('widget_added', {
+      widget_type: widgetType,
+      widget_name: widgetName,
+      timestamp: Date.now(),
+    });
+
+    // Log to Firebase Realtime Database
+    const uniqueKey = generateUniqueKey();
+    const eventRef = ref(database, `analytics/${user.id}/${uniqueKey}`);
+
+    const newEvent: AnalyticsEvent = {
+      screenName: `widget_added_${widgetType}_${widgetName}`,
+      dateTime: Date.now(),
+    };
+
+    await set(eventRef, newEvent);
+
+    console.log(
+      `📊 Analytics: Widget added logged - ${widgetType}: ${widgetName}`
+    );
+  } catch (error) {
+    console.error('❌ Analytics: Failed to log widget added:', error);
+  }
+};
+
 // Widget click tracking for analytics database
 export const logWidgetClick = async (
   widgetType: string,

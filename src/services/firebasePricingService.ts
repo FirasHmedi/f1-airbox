@@ -7,7 +7,7 @@ const DEFAULT_PRICE = 1.99;
 export interface PricingData {
   price: number;
   currency: string;
-  lastUpdated: string;
+  lastUpdated: number; // Numeric timestamp for consistency
 }
 
 /**
@@ -27,7 +27,7 @@ export const fetchPricingData = async (): Promise<PricingData> => {
       return {
         price,
         currency: 'USD',
-        lastUpdated: new Date().toISOString(),
+        lastUpdated: Date.now(), // Numeric timestamp for consistency
       };
     } else {
       console.log(
@@ -40,7 +40,7 @@ export const fetchPricingData = async (): Promise<PricingData> => {
       return {
         price: DEFAULT_PRICE,
         currency: 'USD',
-        lastUpdated: new Date().toISOString(),
+        lastUpdated: Date.now(), // Numeric timestamp for consistency
       };
     }
   } catch (error) {

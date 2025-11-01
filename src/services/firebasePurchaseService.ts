@@ -1,4 +1,4 @@
-import { get, ref, serverTimestamp, set } from 'firebase/database';
+import { get, ref, set } from 'firebase/database';
 import { Platform } from 'react-native';
 import { database } from '../config/firebase';
 
@@ -10,7 +10,7 @@ export interface PurchaseRecord {
   platform: string;
   appVersion: string;
   purchaseDate: number;
-  timestamp: any; // Firebase server timestamp
+  timestamp: number; // Numeric timestamp for consistency
   isActive: boolean;
   productId: string;
   price?: string;
@@ -59,7 +59,7 @@ export const storePurchaseInFirebase = async (
       platform: Platform.OS,
       appVersion: '1.0.0', // You can get this from package.json or app config
       purchaseDate: Date.now(),
-      timestamp: serverTimestamp(),
+      timestamp: Date.now(), // Use client-side timestamp for consistency
       isActive: true,
       productId,
       ...additionalData,

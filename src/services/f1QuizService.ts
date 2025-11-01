@@ -5,6 +5,7 @@
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
 import { getUserId } from './userIdService';
 
 // Firebase path for the quiz game
@@ -44,6 +45,9 @@ export const saveQuizAttempt = async (
 
     // Save updated array
     await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
 
     console.log(
       `✅ Quiz attempt saved for user ${userId}: ${score}/${totalQuestions} (attempt #${attempts.length})`

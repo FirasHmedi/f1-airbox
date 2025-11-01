@@ -5,6 +5,7 @@
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
 import { getUserId } from './userIdService';
 
 // Firebase paths for the pit stop game
@@ -99,6 +100,9 @@ export const savePitStopAttempt = async (time: number): Promise<boolean> => {
 
     // Save updated array
     await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
 
     console.log(
       `✅ Pit stop attempt saved for user ${userId}: ${time}ms (attempt #${attempts.length})`

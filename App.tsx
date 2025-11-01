@@ -18,7 +18,6 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
-import GamesScreen from './src/screens/GamesScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import StandingsScreen from './src/screens/StandingsScreen';
@@ -60,23 +59,6 @@ const SettingsScreenWrapper = ({
   }, [analytics, currentUser]);
 
   return <SettingsScreen />;
-};
-
-const GamesScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  React.useEffect(() => {
-    if (currentUser) {
-      console.log('📊 Analytics: Games screen viewed');
-      analytics.logScreenView('Games');
-    }
-  }, [analytics, currentUser]);
-
-  return <GamesScreen />;
 };
 
 const WidgetsScreenWrapper = ({
@@ -248,8 +230,6 @@ function MainTabNavigator() {
             iconName = 'home';
           } else if (route.name === 'Widgets') {
             iconName = 'widgets';
-          } else if (route.name === 'Games') {
-            iconName = 'sports-esports';
           }
           // Settings icon removed since it's not shown in tab bar
           return (
@@ -284,13 +264,6 @@ function MainTabNavigator() {
         options={{ tabBarLabel: 'Home' }}
         component={() => (
           <HomeStack analytics={analytics} currentUser={currentUser} />
-        )}
-      />
-      <Tab.Screen
-        name="Games"
-        options={{ tabBarLabel: 'Games' }}
-        component={() => (
-          <GamesScreenWrapper analytics={analytics} currentUser={currentUser} />
         )}
       />
       <Tab.Screen

@@ -87,7 +87,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
               const success = await storePurchaseData(purchase.purchaseToken);
               if (success) {
                 setCustomKey('pro_user', true);
-                setCustomKey('purchase_date', new Date().toISOString());
+                setCustomKey('purchase_date', Date.now().toString());
                 logEvent(
                   `IAP: Purchase processed successfully - Product: ${purchase.productId}, Transaction: ${purchase.transactionId}, Date: ${purchase.transactionDate}`
                 );
@@ -259,7 +259,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           const success = await storePurchaseData(purchase.purchaseToken);
           if (success) {
             setCustomKey('pro_user', true);
-            setCustomKey('purchase_date', new Date().toISOString());
+            setCustomKey('purchase_date', Date.now().toString());
             logEvent(
               `IAP: Purchase successful - Product: ${
                 purchase.productId

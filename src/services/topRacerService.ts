@@ -5,6 +5,7 @@
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
 import { getUserId } from './userIdService';
 
 // Firebase paths for the top racer game
@@ -109,6 +110,9 @@ export const saveRaceScore = async (
 
     // Save updated array
     await set(userScoresRef, scores);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
 
     console.log(
       `✅ Race score saved for user ${userId}: ${score} (attempt #${scores.length})`

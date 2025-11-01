@@ -99,7 +99,7 @@ const createRandomUser = async (): Promise<User> => {
   return {
     id: userId,
     name: userName,
-    createdAt: new Date().toISOString(),
+    createdAt: Date.now(), // Numeric timestamp for consistency
   };
 };
 
