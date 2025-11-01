@@ -40,6 +40,9 @@ class AdMobService {
       await mobileAds().initialize();
       this.isInitialized = true;
     } catch (error) {
+      if (__DEV__) {
+        console.error('[AdMob] Failed to initialize:', error);
+      }
       throw new Error('Failed to initialize AdMob');
     }
   }

@@ -14,11 +14,6 @@ import { AdEventType, InterstitialAd } from 'react-native-google-mobile-ads';
 import { useAd } from '../contexts/AdContext';
 import { adMobService } from '../services/adMobService';
 
-// Test ad unit IDs for fallback when production ads have no fill
-const TEST_AD_UNITS = {
-  interstitialAdUnitId: 'ca-app-pub-3940256099942544/1033173712',
-};
-
 interface AdInterstitialProps {
   onAdLoaded?: () => void;
   onAdFailedToLoad?: (error: any) => void;
@@ -41,10 +36,6 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
     // Use ref to track current loaded state for closure access
     const isLoadedRef = useRef(false);
     const interstitialAdRef = useRef<InterstitialAd | null>(null);
-    const [currentAdUnitId, setCurrentAdUnitId] = useState(
-      adMobService.getInterstitialAdUnitId()
-    );
-    const [hasTriedFallback, setHasTriedFallback] = useState(false);
 
     useEffect(() => {
       // Initialize AdMob if not already done
@@ -52,8 +43,11 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         adMobService.initialize().catch(() => {});
       }
 
+      // Get the production ad unit ID
+      const adUnitId = adMobService.getInterstitialAdUnitId();
+
       // Create interstitial ad
-      const ad = InterstitialAd.createForAdRequest(currentAdUnitId, {
+      const ad = InterstitialAd.createForAdRequest(adUnitId, {
         requestNonPersonalizedAdsOnly: false,
       });
 
@@ -74,7 +68,8 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
           const errorString = JSON.stringify(error || {});
           const errorMessage =
             error?.message || error?.toString() || errorString || '';
-          const errorCode = error?.code || error?.nativeErrorCode || '';
+          const errorAny = error as any;
+          const errorCode = errorAny?.code || errorAny?.nativeErrorCode || '';
 
           const isNoFillError =
             errorCode === 'error-code-no-fill' ||
@@ -86,20 +81,8 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
             errorMessage.includes('lack of ad inventory') ||
             errorString.includes('error-code-no-fill');
 
-          // If production ad has no fill, try test ad as fallback
-          if (
-            isNoFillError &&
-            !hasTriedFallback &&
-            currentAdUnitId !== TEST_AD_UNITS.interstitialAdUnitId
-          ) {
-            setHasTriedFallback(true);
-            setCurrentAdUnitId(TEST_AD_UNITS.interstitialAdUnitId);
-            // Clean up current ad and create new one with test unit
-            return;
-          }
-
+          // Only handle real errors, not "no fill" which is normal
           if (!isNoFillError) {
-            // Only handle real errors, not "no fill" which is normal
             onAdFailedToLoad?.(error);
           }
 
@@ -140,7 +123,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         interstitialAdRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [showInterstitialAd, currentAdUnitId]);
+    }, [showInterstitialAd]);
 
     /**
      * Show the interstitial ad
