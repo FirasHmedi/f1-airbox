@@ -327,9 +327,7 @@ export const resetAnalyticsData = async () => {
 };
 
 // Enable analytics (enabled only in production)
-export const setAnalyticsCollectionEnabled = async (
-  enabled: boolean = true
-) => {
+export const setAnalyticsCollectionEnabled = async () => {
   try {
     if (__DEV__) {
       await analytics().setAnalyticsCollectionEnabled(false);

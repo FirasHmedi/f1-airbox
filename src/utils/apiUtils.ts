@@ -234,7 +234,7 @@ export const parseRaceCalendarFromHTML = (html: string): RaceResult[] => {
   const raceCards =
     html.match(/<li class="rounded p-4 shadow[^>]*>[\s\S]*?<\/li>/g) || [];
 
-  raceCards.forEach((card, index) => {
+  raceCards.forEach(card => {
     // Extract race number and country from header - updated regex
     const headerMatch = card.match(
       /<header>\s*(\d+)\. Round - ([^<]+)\s*<h2>\s*([^<]+)\s*<\/h2>\s*<\/header>/

@@ -37,12 +37,6 @@ const encodePurchaseToken = (token: string): string => {
     .replace(/[^a-zA-Z0-9_-]/g, '_'); // Replace any other non-alphanumeric chars
 };
 
-// Decode purchase token back to original (if needed)
-const decodePurchaseToken = (encodedToken: string): string => {
-  // Note: This is a one-way encoding for safety, we store the original token in the data
-  return encodedToken;
-};
-
 // Store purchase record in Firebase
 export const storePurchaseInFirebase = async (
   purchaseToken: string,

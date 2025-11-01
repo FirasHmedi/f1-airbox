@@ -76,7 +76,7 @@ const WidgetsScreen = () => {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   // Initialize services
-  const { isProUser: _isProUser, refreshProStatus } = useIAP();
+  const { refreshProStatus } = useIAP();
   const analytics = useAnalytics();
   const { userSelections } = useUserPreferences();
 

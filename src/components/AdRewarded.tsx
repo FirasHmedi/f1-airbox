@@ -26,8 +26,8 @@ const AdRewarded: React.FC<AdRewardedProps> = ({
   onAdOpened,
   onRewarded,
 }) => {
-  const [rewardedAd, setRewardedAd] = useState<RewardedAd | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [, setRewardedAd] = useState<RewardedAd | null>(null);
+  const [, setIsLoaded] = useState(false);
 
   useEffect(() => {
     // Initialize AdMob if not already done
@@ -90,33 +90,6 @@ const AdRewarded: React.FC<AdRewardedProps> = ({
       unsubscribeRewarded();
     };
   }, []);
-
-  /**
-   * Show the rewarded ad
-   */
-  const showAd = async (): Promise<boolean> => {
-    if (!rewardedAd || !isLoaded) {
-      console.log('⚠️ Rewarded ad not ready');
-      return false;
-    }
-
-    try {
-      await rewardedAd.show();
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to show rewarded ad:', error);
-      return false;
-    }
-  };
-
-  /**
-   * Load a new rewarded ad
-   */
-  const loadAd = (): void => {
-    if (rewardedAd) {
-      rewardedAd.load();
-    }
-  };
 
   // Note: showAd and loadAd methods are not exposed via ref
   // If you need to call them, use the onAdLoaded callback or store a reference to the component

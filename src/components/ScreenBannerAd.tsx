@@ -13,10 +13,7 @@ interface ScreenBannerAdProps {
   style?: any;
 }
 
-const ScreenBannerAd: React.FC<ScreenBannerAdProps> = ({
-  screenName = 'Screen',
-  style,
-}) => {
+const ScreenBannerAd: React.FC<ScreenBannerAdProps> = ({ style }) => {
   const { shouldShowBanner } = useBannerAd();
 
   if (!shouldShowBanner) {

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Dimensions,
   Linking,
   Modal,
   ScrollView,
@@ -14,8 +13,6 @@ interface WidgetInstructionModalProps {
   visible: boolean;
   onClose: () => void;
 }
-
-const { width } = Dimensions.get('window');
 
 const WidgetInstructionModal: React.FC<WidgetInstructionModalProps> = ({
   visible,

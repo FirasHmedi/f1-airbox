@@ -1,5 +1,4 @@
 const fs = require('fs');
-const path = require('path');
 
 // Read the backup files
 const driversBackup = JSON.parse(

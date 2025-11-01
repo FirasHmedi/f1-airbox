@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
@@ -64,6 +64,11 @@ const SettingsScreenWrapper = ({
   return <SettingsScreen />;
 };
 
+// Shared ad cooldown across all screens (2 minutes)
+const AD_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes
+// Module-level variable to track last ad shown timestamp (not using useRef to avoid hooks at top level)
+let lastAdShownTimestamp = 0;
+
 const WidgetsScreenWrapper = ({
   analytics,
   currentUser,
@@ -73,42 +78,127 @@ const WidgetsScreenWrapper = ({
 }) => {
   const adInterstitialRef = useRef<AdInterstitialRef>(null);
   const { isAdMobReady, showInterstitialAd } = useAd();
+  const shouldShowAdRef = React.useRef(false);
 
   React.useEffect(() => {
     if (currentUser) {
       analytics.logScreenView('Widgets');
+    }
+  }, [analytics, currentUser]);
 
-      // Show full screen ad when entering widgets page
-      let retryCount = 0;
-      const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
+  // Show full screen ad when screen comes into focus (only if cooldown passed)
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!isAdMobReady || !showInterstitialAd) {
+        return;
+      }
 
-      const checkAndShowAd = () => {
-        if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-          const isLoaded =
-            adInterstitialRef.current.getIsLoaded?.() ||
-            adInterstitialRef.current.isLoaded;
-          if (isLoaded) {
-            adInterstitialRef.current.showAd().catch(() => {});
-          } else if (retryCount < maxRetries) {
-            retryCount++;
-            setTimeout(checkAndShowAd, 500);
-          }
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown period
+      }
+
+      shouldShowAdRef.current = true;
+
+      // Try to show ad immediately if loaded
+      const tryShowAd = () => {
+        if (
+          !shouldShowAdRef.current ||
+          !adInterstitialRef.current ||
+          !isAdMobReady ||
+          !showInterstitialAd
+        ) {
+          return false;
         }
+
+        const isLoaded =
+          adInterstitialRef.current.getIsLoaded?.() ||
+          adInterstitialRef.current.isLoaded;
+
+        if (isLoaded) {
+          // Check cooldown one more time before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
+            return false; // Cooldown still active
+          }
+
+          shouldShowAdRef.current = false; // Prevent showing again
+          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+          adInterstitialRef.current.showAd().catch(() => {
+            // On error, allow retry after a delay
+            setTimeout(() => {
+              shouldShowAdRef.current = true;
+            }, 2000);
+          });
+          return true;
+        }
+        return false;
       };
 
-      // Start checking after 3 seconds to give ad time to load
-      const timer = setTimeout(checkAndShowAd, 3000);
+      // Try immediately
+      if (tryShowAd()) {
+        return;
+      }
 
-      return () => clearTimeout(timer);
+      // Retry periodically
+      let retryCount = 0;
+      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
+      const retryInterval = setInterval(() => {
+        retryCount++;
+        if (
+          retryCount >= maxRetries ||
+          !shouldShowAdRef.current ||
+          tryShowAd()
+        ) {
+          clearInterval(retryInterval);
+        }
+      }, 500);
+
+      return () => {
+        shouldShowAdRef.current = false;
+        clearInterval(retryInterval);
+      };
+    }, [isAdMobReady, showInterstitialAd])
+  );
+
+  // Show ad when it loads (only if cooldown passed)
+  const handleAdLoaded = React.useCallback(() => {
+    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown
+      }
+
+      // Small delay to ensure ad is fully ready
+      setTimeout(() => {
+        if (
+          adInterstitialRef.current &&
+          (adInterstitialRef.current.getIsLoaded?.() ||
+            adInterstitialRef.current.isLoaded)
+        ) {
+          // Check cooldown again before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
+            shouldShowAdRef.current = false; // Prevent showing again
+            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+            adInterstitialRef.current.showAd().catch(() => {
+              // On error, allow retry
+              shouldShowAdRef.current = true;
+            });
+          }
+        }
+      }, 1000);
     }
-  }, [analytics, currentUser, isAdMobReady, showInterstitialAd]);
+  }, [isAdMobReady, showInterstitialAd]);
 
   return (
     <>
       <WidgetsScreen />
       <AdInterstitial
         ref={adInterstitialRef}
-        onAdLoaded={() => {}}
+        onAdLoaded={handleAdLoaded}
         onAdClosed={() => {
           // Reload ad after closing
           if (adInterstitialRef.current) {
@@ -128,15 +218,167 @@ const StandingsScreenWrapper = ({
   analytics: any;
   currentUser: any;
 }) => {
+  const adInterstitialRef = useRef<AdInterstitialRef>(null);
+  const { isAdMobReady, showInterstitialAd } = useAd();
+  const shouldShowAdRef = React.useRef(false);
+
   React.useEffect(() => {
     if (currentUser) {
-      console.log('📊 Analytics: Standings screen viewed');
       analytics.logScreenView('Standings');
     }
   }, [analytics, currentUser]);
 
-  return <StandingsScreen />;
+  // Show full screen ad when screen comes into focus (only if cooldown passed)
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!isAdMobReady || !showInterstitialAd) {
+        return;
+      }
+
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown period
+      }
+
+      shouldShowAdRef.current = true;
+
+      // Try to show ad immediately if loaded
+      const tryShowAd = () => {
+        if (
+          !shouldShowAdRef.current ||
+          !adInterstitialRef.current ||
+          !isAdMobReady ||
+          !showInterstitialAd
+        ) {
+          return false;
+        }
+
+        const isLoaded =
+          adInterstitialRef.current.getIsLoaded?.() ||
+          adInterstitialRef.current.isLoaded;
+
+        if (isLoaded) {
+          // Check cooldown one more time before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
+            return false; // Cooldown still active
+          }
+
+          shouldShowAdRef.current = false; // Prevent showing again
+          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+          adInterstitialRef.current.showAd().catch(() => {
+            // On error, allow retry after a delay
+            setTimeout(() => {
+              shouldShowAdRef.current = true;
+            }, 2000);
+          });
+          return true;
+        }
+        return false;
+      };
+
+      // Try immediately
+      if (tryShowAd()) {
+        return;
+      }
+
+      // Retry periodically
+      let retryCount = 0;
+      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
+      const retryInterval = setInterval(() => {
+        retryCount++;
+        if (
+          retryCount >= maxRetries ||
+          !shouldShowAdRef.current ||
+          tryShowAd()
+        ) {
+          clearInterval(retryInterval);
+        }
+      }, 500);
+
+      return () => {
+        shouldShowAdRef.current = false;
+        clearInterval(retryInterval);
+      };
+    }, [isAdMobReady, showInterstitialAd])
+  );
+
+  // Show ad when it loads (only if cooldown passed)
+  const handleAdLoaded = React.useCallback(() => {
+    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown
+      }
+
+      // Small delay to ensure ad is fully ready
+      setTimeout(() => {
+        if (
+          adInterstitialRef.current &&
+          (adInterstitialRef.current.getIsLoaded?.() ||
+            adInterstitialRef.current.isLoaded)
+        ) {
+          // Check cooldown again before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
+            shouldShowAdRef.current = false; // Prevent showing again
+            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+            adInterstitialRef.current.showAd().catch(() => {
+              // On error, allow retry
+              shouldShowAdRef.current = true;
+            });
+          }
+        }
+      }, 1000);
+    }
+  }, [isAdMobReady, showInterstitialAd]);
+
+  return (
+    <>
+      <StandingsScreen />
+      <AdInterstitial
+        ref={adInterstitialRef}
+        onAdLoaded={handleAdLoaded}
+        onAdClosed={() => {
+          // Reload ad after closing
+          if (adInterstitialRef.current) {
+            adInterstitialRef.current.loadAd();
+          }
+        }}
+        onAdFailedToLoad={() => {}}
+      />
+    </>
+  );
 };
+
+// Helper components for GamesStack screens
+const GamesMainScreen = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => <GameScreenWrapper analytics={analytics} currentUser={currentUser} />;
+
+const SettingsScreenInStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => <SettingsScreenWrapper analytics={analytics} currentUser={currentUser} />;
+
+const StandingsScreenInStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => (
+  <StandingsScreenWrapper analytics={analytics} currentUser={currentUser} />
+);
 
 // Games Stack Navigator that includes Settings and Standings
 const GamesStack = ({
@@ -146,32 +388,34 @@ const GamesStack = ({
   analytics: any;
   currentUser: any;
 }) => {
+  const GamesMainComponent = React.useMemo(
+    () => () =>
+      <GamesMainScreen analytics={analytics} currentUser={currentUser} />,
+    [analytics, currentUser]
+  );
+
+  const SettingsComponent = React.useMemo(
+    () => () =>
+      <SettingsScreenInStack analytics={analytics} currentUser={currentUser} />,
+    [analytics, currentUser]
+  );
+
+  const StandingsComponent = React.useMemo(
+    () => () =>
+      (
+        <StandingsScreenInStack
+          analytics={analytics}
+          currentUser={currentUser}
+        />
+      ),
+    [analytics, currentUser]
+  );
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen
-        name="GamesMain"
-        component={() => (
-          <GameScreenWrapper analytics={analytics} currentUser={currentUser} />
-        )}
-      />
-      <Stack.Screen
-        name="Settings"
-        component={() => (
-          <SettingsScreenWrapper
-            analytics={analytics}
-            currentUser={currentUser}
-          />
-        )}
-      />
-      <Stack.Screen
-        name="Standings"
-        component={() => (
-          <StandingsScreenWrapper
-            analytics={analytics}
-            currentUser={currentUser}
-          />
-        )}
-      />
+      <Stack.Screen name="GamesMain" component={GamesMainComponent} />
+      <Stack.Screen name="Settings" component={SettingsComponent} />
+      <Stack.Screen name="Standings" component={StandingsComponent} />
     </Stack.Navigator>
   );
 };
@@ -211,9 +455,6 @@ function App() {
 }
 
 function AppContent() {
-  const analytics = useAnalytics();
-  const { currentUser } = useUser();
-
   return (
     <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
       <NavigationContainer
@@ -314,18 +555,24 @@ function MainTabNavigator() {
         <Tab.Screen
           name="Games"
           options={{ tabBarLabel: 'Games' }}
-          component={() => (
-            <GamesStack analytics={analytics} currentUser={currentUser} />
+          component={React.useMemo(
+            () => () =>
+              <GamesStack analytics={analytics} currentUser={currentUser} />,
+            [analytics, currentUser]
           )}
         />
         <Tab.Screen
           name="Widgets"
           options={{ tabBarLabel: 'Widgets' }}
-          component={() => (
-            <WidgetsScreenWrapper
-              analytics={analytics}
-              currentUser={currentUser}
-            />
+          component={React.useMemo(
+            () => () =>
+              (
+                <WidgetsScreenWrapper
+                  analytics={analytics}
+                  currentUser={currentUser}
+                />
+              ),
+            [analytics, currentUser]
           )}
         />
       </Tab.Navigator>

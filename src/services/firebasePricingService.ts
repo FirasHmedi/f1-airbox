@@ -63,10 +63,7 @@ export const fetchPricingData = async (): Promise<PricingData> => {
 /**
  * Get formatted price string
  */
-export const getFormattedPrice = (
-  price: number,
-  currency: string = 'USD'
-): string => {
+export const getFormattedPrice = (price: number): string => {
   return `$${price.toFixed(2)}`;
 };
 

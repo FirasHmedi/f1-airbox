@@ -115,9 +115,11 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           } catch (finishError) {
             logEvent('IAP: Failed to finish transaction');
           }
-        } catch (error) {
+        } catch (processError) {
           recordError(
-            error instanceof Error ? error : new Error(String(error))
+            processError instanceof Error
+              ? processError
+              : new Error(String(processError))
           );
           logEvent('IAP: Error processing purchase update');
         }
@@ -125,17 +127,19 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     );
 
     // Purchase error listener
-    subscriptionsRef.current.purchaseError = purchaseErrorListener(error => {
-      logEvent(
-        `IAP: Purchase error received - Code: ${error.code}, Message: ${error.message}, Product: ${error.productId}`
-      );
+    subscriptionsRef.current.purchaseError = purchaseErrorListener(
+      purchaseErr => {
+        logEvent(
+          `IAP: Purchase error received - Code: ${purchaseErr.code}, Message: ${purchaseErr.message}, Product: ${purchaseErr.productId}`
+        );
 
-      // Don't set error state for user cancellations
-      if (error.code !== 'user-cancelled') {
-        setError(error.message);
-        recordError(new Error(`Purchase error: ${error.message}`));
+        // Don't set error state for user cancellations
+        if (purchaseErr.code !== 'user-cancelled') {
+          setError(purchaseErr.message);
+          recordError(new Error(`Purchase error: ${purchaseErr.message}`));
+        }
       }
-    });
+    );
   };
 
   // Cleanup event listeners

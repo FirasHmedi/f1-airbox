@@ -823,6 +823,7 @@ function aggregateAnalytics(raw, usersById) {
       return 0;
     });
     return collected.map(e => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { epochMs, timestamp, date, time, ...rest } = e;
       return rest;
     });
@@ -1052,9 +1053,9 @@ async function main() {
 
     // Calculate total plays for each game
     const gameTotals = {};
-    for (const [gameType, gameData] of Object.entries(convertedData)) {
-      if (gameData.users) {
-        const totalPlays = Object.values(gameData.users).reduce(
+    for (const [gameType, gameTypeData] of Object.entries(convertedData)) {
+      if (gameTypeData.users) {
+        const totalPlays = Object.values(gameTypeData.users).reduce(
           (sum, userPlays) => {
             if (Array.isArray(userPlays)) {
               return sum + userPlays.length;

@@ -22,7 +22,6 @@ class FirebaseNewsService {
     try {
       const snapshot = await get(this.newsRef);
       if (snapshot.exists()) {
-        const newsData = snapshot.val();
         const newsItems: NewsItem[] = [];
 
         snapshot.forEach(childSnapshot => {
@@ -55,7 +54,6 @@ class FirebaseNewsService {
   subscribeToNews(callback: (news: NewsItem[]) => void): () => void {
     const listener = onValue(this.newsRef, snapshot => {
       if (snapshot.exists()) {
-        const newsData = snapshot.val();
         const newsItems: NewsItem[] = [];
 
         snapshot.forEach(childSnapshot => {

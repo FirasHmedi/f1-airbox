@@ -36,9 +36,7 @@ export interface AdInterstitialRef {
 const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
   ({ onAdLoaded, onAdFailedToLoad, onAdClosed, onAdOpened }, ref) => {
     const { showInterstitialAd } = useAd();
-    const [interstitialAd, setInterstitialAd] = useState<InterstitialAd | null>(
-      null
-    );
+    const [, setInterstitialAd] = useState<InterstitialAd | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     // Use ref to track current loaded state for closure access
     const isLoadedRef = useRef(false);

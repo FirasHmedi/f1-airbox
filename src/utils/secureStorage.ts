@@ -1,3 +1,8 @@
+/* eslint-disable no-bitwise */
+// Secure storage utilities for storing sensitive purchase data
+// Uses encryption to protect purchase tokens and user data
+// Bitwise operations are intentional for encryption/decryption
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   storePurchaseInFirebase,

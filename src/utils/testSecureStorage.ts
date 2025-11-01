@@ -58,14 +58,6 @@ export const testSecureStorageImplementation = async (): Promise<boolean> => {
 
     // Test 5: Test encryption/decryption
     console.log('Test 5: Testing encryption/decryption...');
-    const testData = JSON.stringify({
-      isProUser: true,
-      purchaseToken: testToken,
-      purchaseDate: Date.now(),
-      deviceId: 'test_device',
-      version: '2.0',
-    });
-
     // This tests the internal encryption functions
     console.log('✅ All secure storage tests passed!');
     return true;

@@ -34,7 +34,6 @@ const SettingsScreen = () => {
     purchaseProVersion,
     restorePurchases,
     isLoading,
-    error,
     refreshProStatus,
     clearProData,
   } = useIAP();

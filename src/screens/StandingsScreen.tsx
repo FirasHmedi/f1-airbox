@@ -23,7 +23,6 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from '../components/AdInterstitial';
 import { useAd } from '../contexts/AdContext';
-import { useIAP } from '../contexts/IAPContext';
 import { DRIVER_FLAGS } from '../utils/constants';
 import { FALLBACK_DRIVERS, FALLBACK_TEAMS } from '../utils/fallbackData';
 import { formatPoints } from '../utils/helpers';
@@ -35,7 +34,6 @@ const StandingsScreen = () => {
   const navigation = useNavigation();
   const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
     useAd();
-  const { isProUser } = useIAP();
   const analytics = useAnalytics();
 
   // Standings dropdown options

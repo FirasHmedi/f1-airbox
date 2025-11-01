@@ -28,6 +28,7 @@ export const extractUrls = (text: string): ExtractedUrl[] => {
  */
 export const isValidUrl = (string: string): boolean => {
   try {
+    // eslint-disable-next-line no-new
     new URL(string);
     return true;
   } catch (_) {
