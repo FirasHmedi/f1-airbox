@@ -667,6 +667,25 @@ const knownMappings = {
   e48f8122d780aaea: 'Logan2',
   // New mapping from latest analytics run (31-22-14)
   c0c4738f9b6fec42: 'Lane',
+  // New mappings from latest analytics run (02-10-08)
+  '63b2c9e8469128a0': 'Tracy',
+  '2c7630dcd3fe12e2': 'Alex1',
+  ffa026d1576cc684: 'Margie',
+  // New hex ID mappings
+  '467f9f52dd2822c9': 'Adrian',
+  '560b59bebc428784': 'Adelaide',
+  '928a298241ced5f0': 'Agatha',
+  '94843856b09fff62': 'Agnes',
+  c1f7928c39d2121f: 'Alfreda',
+  e166c215f5213aa5: 'Allison',
+  f35a714ca3a7c9cd: 'Alma',
+  // New f1_user mappings
+  f1_user_mgw5me97_qxh3z5mmo: 'Amanda',
+  f1_user_mgw6gl3a_m2v6l1rta: 'Amber',
+  f1_user_mgwc7859_z2fs4i9bd: 'Amparo',
+  f1_user_mgwnaxzo_uvijax7w7: 'Amy',
+  f1_user_mgxhmt4l_en704em2c: 'Anastasia',
+  f1_user_mgxlaxbr_odotwvm4z: 'Andrea',
 };
 
 // Map to store all ID to name mappings
