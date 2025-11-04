@@ -71,7 +71,8 @@ const AdBanner: React.FC<AdBannerProps> = ({
     setIsAdLoaded(false);
   };
 
-  if (!adUnitId) {
+  // Don't render if ad unit ID is not available or AdMob is not ready
+  if (!adUnitId || !isAdMobReady || !showBannerAd) {
     return null;
   }
 

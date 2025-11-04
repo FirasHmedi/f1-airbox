@@ -123,7 +123,13 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         interstitialAdRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [showInterstitialAd]);
+    }, [
+      showInterstitialAd,
+      onAdLoaded,
+      onAdFailedToLoad,
+      onAdClosed,
+      onAdOpened,
+    ]);
 
     /**
      * Show the interstitial ad

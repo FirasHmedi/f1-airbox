@@ -65,6 +65,7 @@ const SettingsScreenWrapper = ({
 };
 
 // Shared ad cooldown across all screens (2 minutes)
+// Note: Widgets screen has NO cooldown - ads show immediately on landing
 const AD_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes
 // Module-level variable to track last ad shown timestamp (not using useRef to avoid hooks at top level)
 let lastAdShownTimestamp = 0;
@@ -79,6 +80,7 @@ const WidgetsScreenWrapper = ({
   const adInterstitialRef = useRef<AdInterstitialRef>(null);
   const { isAdMobReady, showInterstitialAd } = useAd();
   const shouldShowAdRef = React.useRef(false);
+  const hasShownAdThisFocusRef = React.useRef(false); // Track if we've shown ad on this focus event
 
   React.useEffect(() => {
     if (currentUser) {
@@ -86,19 +88,15 @@ const WidgetsScreenWrapper = ({
     }
   }, [analytics, currentUser]);
 
-  // Show full screen ad when screen comes into focus (only if cooldown passed)
+  // Show full screen ad every time screen comes into focus (when navigating to it)
   useFocusEffect(
     React.useCallback(() => {
       if (!isAdMobReady || !showInterstitialAd) {
         return;
       }
 
-      // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
-        return; // Still in cooldown period
-      }
-
+      // Reset the flag when screen comes into focus (new navigation event)
+      hasShownAdThisFocusRef.current = false;
       shouldShowAdRef.current = true;
 
       // Try to show ad immediately if loaded
@@ -116,20 +114,14 @@ const WidgetsScreenWrapper = ({
           adInterstitialRef.current.getIsLoaded?.() ||
           adInterstitialRef.current.isLoaded;
 
-        if (isLoaded) {
-          // Check cooldown one more time before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
-            return false; // Cooldown still active
-          }
-
-          shouldShowAdRef.current = false; // Prevent showing again
-          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+        if (isLoaded && !hasShownAdThisFocusRef.current) {
+          // Show ad once per focus event
+          hasShownAdThisFocusRef.current = true;
+          shouldShowAdRef.current = false; // Prevent showing again on this focus
+          lastAdShownTimestamp = Date.now(); // Update global timestamp for other screens
           adInterstitialRef.current.showAd().catch(() => {
-            // On error, allow retry after a delay
-            setTimeout(() => {
-              shouldShowAdRef.current = true;
-            }, 2000);
+            // On error, allow retry on next focus
+            hasShownAdThisFocusRef.current = false;
           });
           return true;
         }
@@ -141,7 +133,7 @@ const WidgetsScreenWrapper = ({
         return;
       }
 
-      // Retry periodically
+      // Retry periodically (only for first landing)
       let retryCount = 0;
       const maxRetries = 40; // Max 20 seconds (40 * 500ms)
       const retryInterval = setInterval(() => {
@@ -162,13 +154,12 @@ const WidgetsScreenWrapper = ({
     }, [isAdMobReady, showInterstitialAd])
   );
 
-  // Show ad when it loads (only if cooldown passed)
+  // Show ad when it loads (every time screen is focused)
   const handleAdLoaded = React.useCallback(() => {
     if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-      // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
-        return; // Still in cooldown
+      // Only show if we haven't shown it yet on this focus event
+      if (hasShownAdThisFocusRef.current) {
+        return;
       }
 
       // Small delay to ensure ad is fully ready
@@ -176,20 +167,19 @@ const WidgetsScreenWrapper = ({
         if (
           adInterstitialRef.current &&
           (adInterstitialRef.current.getIsLoaded?.() ||
-            adInterstitialRef.current.isLoaded)
+            adInterstitialRef.current.isLoaded) &&
+          !hasShownAdThisFocusRef.current
         ) {
-          // Check cooldown again before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
-            shouldShowAdRef.current = false; // Prevent showing again
-            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
-            adInterstitialRef.current.showAd().catch(() => {
-              // On error, allow retry
-              shouldShowAdRef.current = true;
-            });
-          }
+          // Mark as shown and display (once per focus)
+          hasShownAdThisFocusRef.current = true;
+          shouldShowAdRef.current = false;
+          lastAdShownTimestamp = Date.now();
+          adInterstitialRef.current.showAd().catch(() => {
+            // On error, allow retry on next focus
+            hasShownAdThisFocusRef.current = false;
+          });
         }
-      }, 1000);
+      }, 500);
     }
   }, [isAdMobReady, showInterstitialAd]);
 

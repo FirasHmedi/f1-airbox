@@ -1,20 +1,17 @@
 /**
  * AdMob Service
  * Handles AdMob initialization and ad management for Airbox app
+ * Following react-native-google-mobile-ads v16 documentation:
+ * https://docs.page/invertase/react-native-google-mobile-ads
  */
 
-import mobileAds from 'react-native-google-mobile-ads';
+import mobileAds, { TestIds } from 'react-native-google-mobile-ads';
 
 // AdMob configuration
 const ADMOB_CONFIG = {
-  // Production App IDs
+  // Production App IDs (configured in app.json)
   androidAppId: 'ca-app-pub-2567837825648976~2858014155', // Production App ID
   iosAppId: 'ca-app-pub-3940256099942544~1458002511', // Test App ID (update when you get iOS App ID)
-
-  // Test Ad Unit IDs (replace with your actual Ad Unit IDs when ready)
-  testBannerAdUnitId: 'ca-app-pub-3940256099942544/6300978111',
-  testInterstitialAdUnitId: 'ca-app-pub-3940256099942544/1033173712',
-  testRewardedAdUnitId: 'ca-app-pub-3940256099942544/5224354917',
 };
 
 // Production Ad Unit IDs
@@ -34,6 +31,7 @@ class AdMobService {
 
   /**
    * Initialize AdMob
+   * According to react-native-google-mobile-ads v16 best practices
    */
   async initialize(): Promise<void> {
     if (this.isInitialized) {
@@ -41,24 +39,30 @@ class AdMobService {
     }
 
     try {
-      // Initialize AdMob
+      // Initialize AdMob SDK
+      // App IDs are configured in app.json, so no need to pass them here
       await mobileAds().initialize();
       this.isInitialized = true;
+      if (__DEV__) {
+        console.log('[AdMob] Successfully initialized');
+      }
     } catch (error) {
       if (__DEV__) {
         console.error('[AdMob] Failed to initialize:', error);
       }
-      throw new Error('Failed to initialize AdMob');
+      // Don't throw - allow app to continue without ads
+      this.isInitialized = false;
     }
   }
 
   /**
    * Get banner ad unit ID
-   * Uses test ad unit ID in development, production in production
+   * Uses official TestIds.BANNER in development, production in production
+   * Reference: https://docs.page/invertase/react-native-google-mobile-ads/getting-started#test-ads
    */
   getBannerAdUnitId(): string {
     if (__DEV__) {
-      return ADMOB_CONFIG.testBannerAdUnitId;
+      return TestIds.BANNER;
     }
     return PRODUCTION_AD_UNITS.bannerAdUnitId;
   }
@@ -66,11 +70,11 @@ class AdMobService {
   /**
    * Get banner ad unit ID for a specific screen
    * Uses screen-specific ID if available, otherwise falls back to default
-   * Uses test ad unit ID in development
+   * Uses official TestIds.BANNER in development
    */
   getBannerAdUnitIdForScreen(screenName?: string): string {
     if (__DEV__) {
-      return ADMOB_CONFIG.testBannerAdUnitId;
+      return TestIds.BANNER;
     }
     if (screenName && SCREEN_BANNER_AD_UNITS[screenName]) {
       return SCREEN_BANNER_AD_UNITS[screenName];
@@ -80,19 +84,25 @@ class AdMobService {
 
   /**
    * Get interstitial ad unit ID
-   * Uses test ad unit ID in development, production in production
+   * Uses official TestIds.INTERSTITIAL in development, production in production
+   * Reference: https://docs.page/invertase/react-native-google-mobile-ads/getting-started#test-ads
    */
   getInterstitialAdUnitId(): string {
     if (__DEV__) {
-      return ADMOB_CONFIG.testInterstitialAdUnitId;
+      return TestIds.INTERSTITIAL;
     }
     return PRODUCTION_AD_UNITS.interstitialAdUnitId;
   }
 
   /**
    * Get rewarded ad unit ID
+   * Uses official TestIds.REWARDED in development, production in production
+   * Reference: https://docs.page/invertase/react-native-google-mobile-ads/getting-started#test-ads
    */
   getRewardedAdUnitId(): string {
+    if (__DEV__) {
+      return TestIds.REWARDED;
+    }
     return PRODUCTION_AD_UNITS.rewardedAdUnitId;
   }
 
