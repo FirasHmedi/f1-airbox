@@ -6,6 +6,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useBannerAd } from '../hooks/useBannerAd';
+import { adMobService } from '../services/adMobService';
 import AdBanner from './AdBanner';
 
 interface ScreenBannerAdProps {
@@ -13,16 +14,23 @@ interface ScreenBannerAdProps {
   style?: any;
 }
 
-const ScreenBannerAd: React.FC<ScreenBannerAdProps> = ({ style }) => {
+const ScreenBannerAd: React.FC<ScreenBannerAdProps> = ({
+  screenName,
+  style,
+}) => {
   const { shouldShowBanner } = useBannerAd();
 
   if (!shouldShowBanner) {
     return null;
   }
 
+  // Get screen-specific ad unit ID
+  const adUnitId = adMobService.getBannerAdUnitIdForScreen(screenName);
+
   return (
     <View style={[styles.bannerAdContainer, style]}>
       <AdBanner
+        adUnitId={adUnitId}
         style={styles.bannerAd}
         onAdLoaded={() => {}}
         onAdFailedToLoad={() => {}}

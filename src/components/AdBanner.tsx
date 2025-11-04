@@ -13,6 +13,7 @@ import { logAdInteraction } from '../utils/analytics';
 interface AdBannerProps {
   size?: BannerAdSize;
   style?: any;
+  adUnitId?: string; // Optional: specific ad unit ID to use (overrides default)
   onAdLoaded?: () => void;
   onAdFailedToLoad?: (error: any) => void;
 }
@@ -20,6 +21,7 @@ interface AdBannerProps {
 const AdBanner: React.FC<AdBannerProps> = ({
   size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
   style,
+  adUnitId: propAdUnitId,
   onAdLoaded,
   onAdFailedToLoad,
 }) => {
@@ -33,10 +35,10 @@ const AdBanner: React.FC<AdBannerProps> = ({
       adMobService.initialize().catch(() => {});
     }
 
-    // Get the appropriate ad unit ID
-    const unitId = adMobService.getBannerAdUnitId();
+    // Use provided ad unit ID or get the default one
+    const unitId = propAdUnitId || adMobService.getBannerAdUnitId();
     setAdUnitId(unitId);
-  }, [showBannerAd, isAdMobReady]);
+  }, [showBannerAd, isAdMobReady, propAdUnitId]);
 
   const handleAdLoaded = () => {
     setIsAdLoaded(true);

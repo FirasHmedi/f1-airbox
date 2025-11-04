@@ -24,6 +24,11 @@ const PRODUCTION_AD_UNITS = {
   rewardedAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your rewarded ad unit ID
 };
 
+// Screen-specific banner ad unit IDs
+const SCREEN_BANNER_AD_UNITS: Record<string, string> = {
+  Widgets: 'ca-app-pub-2567837825648976/3172321804', // Widgets screen banner ad unit ID
+};
+
 class AdMobService {
   private isInitialized = false;
 
@@ -54,6 +59,21 @@ class AdMobService {
   getBannerAdUnitId(): string {
     if (__DEV__) {
       return ADMOB_CONFIG.testBannerAdUnitId;
+    }
+    return PRODUCTION_AD_UNITS.bannerAdUnitId;
+  }
+
+  /**
+   * Get banner ad unit ID for a specific screen
+   * Uses screen-specific ID if available, otherwise falls back to default
+   * Uses test ad unit ID in development
+   */
+  getBannerAdUnitIdForScreen(screenName?: string): string {
+    if (__DEV__) {
+      return ADMOB_CONFIG.testBannerAdUnitId;
+    }
+    if (screenName && SCREEN_BANNER_AD_UNITS[screenName]) {
+      return SCREEN_BANNER_AD_UNITS[screenName];
     }
     return PRODUCTION_AD_UNITS.bannerAdUnitId;
   }
