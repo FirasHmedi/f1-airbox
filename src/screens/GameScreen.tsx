@@ -112,22 +112,28 @@ const GameScreen = () => {
   // };
 
   const handleSettingsPress = () => {
-    // Track settings button click
-    analytics.logWidgetClick('settings_button', 'games_screen');
+    // Track navigation to settings
+    analytics.logCustomEvent('navigate_to_settings', {
+      from_screen: 'Games',
+    });
     // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   // const handleHubPress = () => {
   //   // Track hub button click
-  //   analytics.logWidgetClick('hub_button', 'games_screen');
+  //   analytics.logCustomEvent('navigate_to_hub', {
+  //     from_screen: 'Games',
+  //   });
   //   // Navigate to Info screen
   //   navigation.navigate('Info' as never);
   // };
 
   const handleTrophyPress = () => {
-    // Track trophy button click
-    analytics.logWidgetClick('trophy_button', 'games_screen');
+    // Track navigation to standings
+    analytics.logCustomEvent('navigate_to_standings', {
+      from_screen: 'Games',
+    });
     // Navigate to standalone Standings screen
     (navigation as any).navigate('Standings');
   };

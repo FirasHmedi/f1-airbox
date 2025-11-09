@@ -109,15 +109,19 @@ const KnowledgeGamesScreen = () => {
   }, [refreshProStatus]);
 
   const handleSettingsPress = () => {
-    // Track settings button click
-    analytics.logWidgetClick('settings_button', 'knowledge_games_screen');
+    // Track navigation to settings
+    analytics.logCustomEvent('navigate_to_settings', {
+      from_screen: 'KnowledgeGames',
+    });
     // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   const handleTrophyPress = () => {
-    // Track trophy button click
-    analytics.logWidgetClick('trophy_button', 'knowledge_games_screen');
+    // Track navigation to standings
+    analytics.logCustomEvent('navigate_to_standings', {
+      from_screen: 'KnowledgeGames',
+    });
     // Navigate to standalone Standings screen
     (navigation as any).navigate('Standings');
   };
