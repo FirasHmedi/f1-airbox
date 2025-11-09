@@ -14,6 +14,7 @@ import {
   F1Driver,
   getDriverAge,
   getRandomDriver,
+  saveDriverleAttempt,
   searchDrivers,
 } from '../services/f1DriverleService';
 
@@ -69,8 +70,12 @@ const F1DriverleCard: React.FC = () => {
     // Check win condition
     if (driver.name === targetDriver.name) {
       setGameState('won');
+      // Save attempt to Firebase
+      saveDriverleAttempt(newGuesses.length, true);
     } else if (newGuesses.length >= maxGuesses) {
       setGameState('lost');
+      // Save attempt to Firebase
+      saveDriverleAttempt(newGuesses.length, false);
     }
 
     // Clear search

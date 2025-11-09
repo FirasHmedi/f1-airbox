@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   generateYearOptions,
   getRandomTeammateQuestion,
+  saveTeammateTimelineAttempt,
   TeammateRelationship,
 } from '../services/f1TeammateTimelineService';
 
@@ -17,6 +18,17 @@ const F1TeammateTimelineCard: React.FC = () => {
   const [score, setScore] = useState(0);
   const [round, setRound] = useState(1);
   const maxRounds = 5;
+  const hasSavedRef = React.useRef(false);
+
+  // Save attempt when game completes
+  useEffect(() => {
+    if (gameState === 'complete' && !hasSavedRef.current) {
+      hasSavedRef.current = true;
+      saveTeammateTimelineAttempt(score);
+    } else if (gameState === 'idle') {
+      hasSavedRef.current = false;
+    }
+  }, [gameState, score]);
 
   const startGame = () => {
     setGameState('playing');

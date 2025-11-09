@@ -1,5 +1,9 @@
 // F1 Bingo Game Service - Match driver criteria in a bingo grid
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
 import { F1_DRIVERS, F1Driver } from './f1DriverleService';
 
 export interface BingoCriterion {
@@ -655,4 +659,57 @@ export const calculateScore = (matchCount: number, isWin: boolean): number => {
   let score = matchCount * 100;
   if (isWin) score += 500; // Bonus for bingo
   return score;
+};
+
+const USERS_PATH = 'games/bingo/users';
+
+/**
+ * Save a bingo attempt to the user's history
+ * @param matchCount The number of criteria matched
+ * @param isWin Whether the player got bingo
+ * @returns True if the attempt was saved successfully
+ */
+export const saveBingoAttempt = async (
+  matchCount: number,
+  isWin: boolean
+): Promise<boolean> => {
+  try {
+    console.log(
+      `🎯 Saving bingo attempt: ${matchCount} matches, won: ${isWin}`
+    );
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      matchCount: matchCount,
+      isWin: isWin,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Bingo attempt saved for user ${userId}: ${matchCount} matches, won: ${isWin} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save bingo attempt:', error);
+    return false;
+  }
 };

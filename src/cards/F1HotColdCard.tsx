@@ -16,6 +16,7 @@ import {
   getTemperatureLevel,
   getTemperatureText,
   HotColdQuestion,
+  saveHotColdAttempt,
   TemperatureLevel,
 } from '../services/f1HotColdService';
 
@@ -82,6 +83,12 @@ const F1HotColdCard: React.FC = () => {
     // Check if won
     if (guess === question.answer) {
       setGameState('won');
+      // Save attempt to Firebase
+      saveHotColdAttempt(newGuesses.length, true);
+    } else if (attempts + 1 >= maxAttempts) {
+      // Game over - out of attempts
+      // Save attempt to Firebase
+      saveHotColdAttempt(newGuesses.length, false);
     }
 
     setCurrentGuess('');

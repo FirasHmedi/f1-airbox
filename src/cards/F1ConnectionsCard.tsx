@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -14,6 +14,7 @@ import {
   findConnection,
   findShortestPath,
   getRandomChallenge,
+  saveConnectionsAttempt,
   TEAM_CONNECTIONS,
 } from '../services/f1ConnectionsService';
 
@@ -26,6 +27,18 @@ const F1ConnectionsCard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const hasSavedRef = React.useRef(false);
+
+  // Save attempt when game completes
+  useEffect(() => {
+    if (gameState === 'won' && !hasSavedRef.current && challenge) {
+      hasSavedRef.current = true;
+      const steps = currentChain.length - 1; // Number of steps (excluding start)
+      saveConnectionsAttempt(steps, true);
+    } else if (gameState === 'idle') {
+      hasSavedRef.current = false;
+    }
+  }, [gameState, currentChain, challenge]);
 
   const startNewGame = () => {
     const newChallenge = getRandomChallenge();
@@ -83,7 +96,10 @@ const F1ConnectionsCard: React.FC = () => {
   const handleUndo = () => {
     if (currentChain.length > 1) {
       setCurrentChain(currentChain.slice(0, -1));
-      setGameWon(false);
+      if (gameState === 'won') {
+        setGameState('playing');
+        hasSavedRef.current = false; // Allow saving again if they win after undo
+      }
     }
   };
 

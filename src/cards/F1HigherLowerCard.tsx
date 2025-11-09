@@ -5,6 +5,7 @@ import {
   DriverStats,
   getRandomDriverPair,
   getRandomStatCategory,
+  saveHigherLowerAttempt,
   STAT_LABELS,
   StatCategory,
 } from '../services/f1HigherLowerService';
@@ -62,6 +63,8 @@ const F1HigherLowerCard: React.FC = () => {
     } else {
       // GAME OVER on first wrong answer!
       setGameState('gameover');
+      // Save attempt to Firebase
+      saveHigherLowerAttempt(score);
     }
   };
 

@@ -22,6 +22,7 @@ import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import GameScreen from './src/screens/GameScreen';
+import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import StandingsScreen from './src/screens/StandingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
@@ -186,6 +187,148 @@ const WidgetsScreenWrapper = ({
   return (
     <>
       <WidgetsScreen />
+      <AdInterstitial
+        ref={adInterstitialRef}
+        onAdLoaded={handleAdLoaded}
+        onAdClosed={() => {
+          // Reload ad after closing
+          if (adInterstitialRef.current) {
+            adInterstitialRef.current.loadAd();
+          }
+        }}
+        onAdFailedToLoad={() => {}}
+      />
+    </>
+  );
+};
+
+const KnowledgeGamesScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  const adInterstitialRef = useRef<AdInterstitialRef>(null);
+  const { isAdMobReady, showInterstitialAd } = useAd();
+  const shouldShowAdRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (currentUser) {
+      analytics.logScreenView('KnowledgeGames');
+    }
+  }, [analytics, currentUser]);
+
+  // Show full screen ad when screen comes into focus (only if cooldown passed)
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!isAdMobReady || !showInterstitialAd) {
+        return;
+      }
+
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown period
+      }
+
+      shouldShowAdRef.current = true;
+
+      // Try to show ad immediately if loaded
+      const tryShowAd = () => {
+        if (
+          !shouldShowAdRef.current ||
+          !adInterstitialRef.current ||
+          !isAdMobReady ||
+          !showInterstitialAd
+        ) {
+          return false;
+        }
+
+        const isLoaded =
+          adInterstitialRef.current.getIsLoaded?.() ||
+          adInterstitialRef.current.isLoaded;
+
+        if (isLoaded) {
+          // Check cooldown one more time before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
+            return false; // Cooldown still active
+          }
+
+          shouldShowAdRef.current = false; // Prevent showing again
+          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+          adInterstitialRef.current.showAd().catch(() => {
+            // On error, allow retry after a delay
+            setTimeout(() => {
+              shouldShowAdRef.current = true;
+            }, 2000);
+          });
+          return true;
+        }
+        return false;
+      };
+
+      // Try immediately
+      if (tryShowAd()) {
+        return;
+      }
+
+      // Retry periodically
+      let retryCount = 0;
+      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
+      const retryInterval = setInterval(() => {
+        retryCount++;
+        if (
+          retryCount >= maxRetries ||
+          !shouldShowAdRef.current ||
+          tryShowAd()
+        ) {
+          clearInterval(retryInterval);
+        }
+      }, 500);
+
+      return () => {
+        shouldShowAdRef.current = false;
+        clearInterval(retryInterval);
+      };
+    }, [isAdMobReady, showInterstitialAd])
+  );
+
+  // Show ad when it loads (only if cooldown passed)
+  const handleAdLoaded = React.useCallback(() => {
+    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
+      // Check cooldown
+      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
+      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+        return; // Still in cooldown
+      }
+
+      // Small delay to ensure ad is fully ready
+      setTimeout(() => {
+        if (
+          adInterstitialRef.current &&
+          (adInterstitialRef.current.getIsLoaded?.() ||
+            adInterstitialRef.current.isLoaded)
+        ) {
+          // Check cooldown again before showing
+          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
+          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
+            shouldShowAdRef.current = false; // Prevent showing again
+            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+            adInterstitialRef.current.showAd().catch(() => {
+              // On error, allow retry
+              shouldShowAdRef.current = true;
+            });
+          }
+        }
+      }, 1000);
+    }
+  }, [isAdMobReady, showInterstitialAd]);
+
+  return (
+    <>
+      <KnowledgeGamesScreen />
       <AdInterstitial
         ref={adInterstitialRef}
         onAdLoaded={handleAdLoaded}
@@ -410,6 +553,91 @@ const GamesStack = ({
   );
 };
 
+// Helper components for KnowledgeGamesStack screens
+const KnowledgeGamesMainScreen = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => (
+  <KnowledgeGamesScreenWrapper
+    analytics={analytics}
+    currentUser={currentUser}
+  />
+);
+
+const SettingsScreenInKnowledgeStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => <SettingsScreenWrapper analytics={analytics} currentUser={currentUser} />;
+
+const StandingsScreenInKnowledgeStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => (
+  <StandingsScreenWrapper analytics={analytics} currentUser={currentUser} />
+);
+
+// Knowledge Games Stack Navigator that includes Settings and Standings
+const KnowledgeGamesStack = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  const KnowledgeGamesMainComponent = React.useMemo(
+    () => () =>
+      (
+        <KnowledgeGamesMainScreen
+          analytics={analytics}
+          currentUser={currentUser}
+        />
+      ),
+    [analytics, currentUser]
+  );
+
+  const SettingsComponent = React.useMemo(
+    () => () =>
+      (
+        <SettingsScreenInKnowledgeStack
+          analytics={analytics}
+          currentUser={currentUser}
+        />
+      ),
+    [analytics, currentUser]
+  );
+
+  const StandingsComponent = React.useMemo(
+    () => () =>
+      (
+        <StandingsScreenInKnowledgeStack
+          analytics={analytics}
+          currentUser={currentUser}
+        />
+      ),
+    [analytics, currentUser]
+  );
+
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen
+        name="KnowledgeGamesMain"
+        component={KnowledgeGamesMainComponent}
+      />
+      <Stack.Screen name="Settings" component={SettingsComponent} />
+      <Stack.Screen name="Standings" component={StandingsComponent} />
+    </Stack.Navigator>
+  );
+};
+
 function App() {
   // Ensure analytics is enabled only in production when app starts
   React.useEffect(() => {
@@ -512,6 +740,8 @@ function MainTabNavigator() {
               iconName = 'sports-esports';
             } else if (route.name === 'Widgets') {
               iconName = 'widgets';
+            } else if (route.name === 'KnowledgeGames') {
+              iconName = 'school';
             }
             // Settings icon removed since it's not shown in tab bar
             return (
@@ -548,6 +778,20 @@ function MainTabNavigator() {
           component={React.useMemo(
             () => () =>
               <GamesStack analytics={analytics} currentUser={currentUser} />,
+            [analytics, currentUser]
+          )}
+        />
+        <Tab.Screen
+          name="KnowledgeGames"
+          options={{ tabBarLabel: 'Knowledge games' }}
+          component={React.useMemo(
+            () => () =>
+              (
+                <KnowledgeGamesStack
+                  analytics={analytics}
+                  currentUser={currentUser}
+                />
+              ),
             [analytics, currentUser]
           )}
         />

@@ -1,5 +1,10 @@
 // F1 Teammate Timeline Game - Match drivers who were teammates
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface TeammateRelationship {
   driver1: string;
   driver2: string;
@@ -542,4 +547,52 @@ export const generateYearOptions = (correctYear: number): number[] => {
   }
 
   return options.sort(() => 0.5 - Math.random());
+};
+
+const USERS_PATH = 'games/teammatetimeline/users';
+
+/**
+ * Save a teammate timeline attempt to the user's history
+ * @param score The final score (number of correct answers)
+ * @returns True if the attempt was saved successfully
+ */
+export const saveTeammateTimelineAttempt = async (
+  score: number
+): Promise<boolean> => {
+  try {
+    console.log(`📅 Saving teammate timeline attempt: score ${score}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      score: score,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Teammate timeline attempt saved for user ${userId}: score ${score} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save teammate timeline attempt:', error);
+    return false;
+  }
 };

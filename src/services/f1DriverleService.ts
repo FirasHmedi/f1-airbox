@@ -1,5 +1,10 @@
 // F1 Driverle Game Service - ALL F1 drivers from 2000 onwards
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface F1Driver {
   name: string;
   team: string; // Last/most notable team they raced for
@@ -1234,4 +1239,55 @@ export const searchDrivers = (query: string): F1Driver[] => {
   return F1_DRIVERS.filter(driver =>
     driver.name.toLowerCase().includes(lowerQuery)
   ).slice(0, 10); // Limit to 10 results
+};
+
+const USERS_PATH = 'games/driverle/users';
+
+/**
+ * Save a driverle attempt to the user's history
+ * @param guesses The number of guesses used
+ * @param won Whether the player won
+ * @returns True if the attempt was saved successfully
+ */
+export const saveDriverleAttempt = async (
+  guesses: number,
+  won: boolean
+): Promise<boolean> => {
+  try {
+    console.log(`🤔 Saving driverle attempt: ${guesses} guesses, won: ${won}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      guesses: guesses,
+      won: won,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Driverle attempt saved for user ${userId}: ${guesses} guesses, won: ${won} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save driverle attempt:', error);
+    return false;
+  }
 };

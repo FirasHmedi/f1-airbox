@@ -1,5 +1,10 @@
 // F1 Hot/Cold Guessing Game Service - Guess the number with temperature feedback
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface HotColdQuestion {
   id: number;
   question: string;
@@ -637,4 +642,55 @@ export const getRandomQuestion = (): HotColdQuestion => {
 export const getDirectionHint = (guess: number, answer: number): string => {
   if (guess === answer) return 'Perfect!';
   return guess < answer ? '↑ Higher!' : '↓ Lower!';
+};
+
+const USERS_PATH = 'games/hotcold/users';
+
+/**
+ * Save a hot/cold attempt to the user's history
+ * @param guesses The number of guesses used
+ * @param won Whether the player won
+ * @returns True if the attempt was saved successfully
+ */
+export const saveHotColdAttempt = async (
+  guesses: number,
+  won: boolean
+): Promise<boolean> => {
+  try {
+    console.log(`🌡️ Saving hot/cold attempt: ${guesses} guesses, won: ${won}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      guesses: guesses,
+      won: won,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Hot/cold attempt saved for user ${userId}: ${guesses} guesses, won: ${won} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save hot/cold attempt:', error);
+    return false;
+  }
 };

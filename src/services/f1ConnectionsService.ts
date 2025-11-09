@@ -1,5 +1,10 @@
 // F1 Connections Game - Connect two drivers through shared teams/championships (Six Degrees style)
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface ConnectionNode {
   driver: string;
   connection: string; // "Mercedes 2013-2016", "World Champion 2007", etc.
@@ -193,4 +198,55 @@ export const findShortestPath = (start: string, end: string): string[] => {
   }
 
   return []; // No connection found
+};
+
+const USERS_PATH = 'games/connections/users';
+
+/**
+ * Save a connections attempt to the user's history
+ * @param steps The number of steps used to connect
+ * @param won Whether the player won
+ * @returns True if the attempt was saved successfully
+ */
+export const saveConnectionsAttempt = async (
+  steps: number,
+  won: boolean
+): Promise<boolean> => {
+  try {
+    console.log(`🔗 Saving connections attempt: ${steps} steps, won: ${won}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      steps: steps,
+      won: won,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Connections attempt saved for user ${userId}: ${steps} steps, won: ${won} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save connections attempt:', error);
+    return false;
+  }
 };

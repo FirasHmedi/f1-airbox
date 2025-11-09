@@ -1,5 +1,10 @@
 // F1 Wordle Game Service - Classic 5-letter word game with F1 theme
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 // Comprehensive list of F1-related 5-letter words
 export const F1_WORDS: string[] = [
   // Driver names (first or last names)
@@ -512,4 +517,55 @@ export const getRandomWord = (): string => {
 
 export const isValidWord = (word: string): boolean => {
   return VALID_F1_WORDS.includes(word.toUpperCase());
+};
+
+const USERS_PATH = 'games/wordle/users';
+
+/**
+ * Save a wordle attempt to the user's history
+ * @param guesses The number of guesses used
+ * @param won Whether the player won
+ * @returns True if the attempt was saved successfully
+ */
+export const saveWordleAttempt = async (
+  guesses: number,
+  won: boolean
+): Promise<boolean> => {
+  try {
+    console.log(`🏁 Saving wordle attempt: ${guesses} guesses, won: ${won}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      guesses: guesses,
+      won: won,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Wordle attempt saved for user ${userId}: ${guesses} guesses, won: ${won} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save wordle attempt:', error);
+    return false;
+  }
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -7,7 +7,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BingoCriterion, generateBingoGrid } from '../services/f1BingoService';
+import {
+  BingoCriterion,
+  calculateScore,
+  checkForBingo,
+  generateBingoGrid,
+  getMatchingCriteria,
+  saveBingoAttempt,
+} from '../services/f1BingoService';
 import { F1Driver, F1_DRIVERS } from '../services/f1DriverleService';
 
 type GameState = 'idle' | 'playing' | 'result';
@@ -21,6 +28,38 @@ const F1BingoCard: React.FC = () => {
     {}
   );
   const maxDrivers = 30;
+  const hasSavedRef = React.useRef(false);
+
+  // Save attempt when game completes
+  useEffect(() => {
+    if (
+      gameState === 'result' &&
+      !hasSavedRef.current &&
+      bingoGrid.length > 0
+    ) {
+      hasSavedRef.current = true;
+      // Calculate correct matches
+      let correctCount = 0;
+      bingoGrid.forEach(criterion => {
+        const assignedDriver = filledCells[criterion.id];
+        if (assignedDriver && criterion.checkMatch(assignedDriver)) {
+          correctCount++;
+        }
+      });
+      const isWin = checkForBingo(
+        bingoGrid
+          .filter(c => {
+            const assignedDriver = filledCells[c.id];
+            return assignedDriver && c.checkMatch(assignedDriver);
+          })
+          .map(c => c.id),
+        bingoGrid
+      );
+      saveBingoAttempt(correctCount, isWin);
+    } else if (gameState === 'idle') {
+      hasSavedRef.current = false;
+    }
+  }, [gameState, bingoGrid, filledCells]);
 
   const startNewGame = () => {
     const grid = generateBingoGrid();

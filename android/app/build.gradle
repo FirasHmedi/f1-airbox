@@ -84,8 +84,8 @@ android {
         applicationId "com.widgis.carswidgis"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15 // Increase for each release in play store
-        versionName "1.8.9" // Increase for each release in play store
+        versionCode 16 // Increase for each release in play store
+        versionName "2.0.0" // Increase for each release in play store
         
         // Enable multidex support
         multiDexEnabled true

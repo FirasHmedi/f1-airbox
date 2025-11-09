@@ -6,6 +6,7 @@ import {
   GuessResult,
   isValidWord,
   LetterState,
+  saveWordleAttempt,
 } from '../services/f1WordleService';
 
 const KEYBOARD_ROWS = [
@@ -82,8 +83,12 @@ const F1WordleCard: React.FC = () => {
     // Check win/lose conditions
     if (currentGuess === targetWord) {
       setGameState('won');
+      // Save attempt to Firebase
+      saveWordleAttempt(newGuesses.length, true);
     } else if (newGuesses.length >= maxGuesses) {
       setGameState('lost');
+      // Save attempt to Firebase
+      saveWordleAttempt(newGuesses.length, false);
     }
 
     setCurrentGuess('');

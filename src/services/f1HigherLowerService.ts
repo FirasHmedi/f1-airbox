@@ -1,5 +1,10 @@
 // F1 Higher or Lower Game - Compare driver statistics
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface DriverStats {
   name: string;
   flag: string;
@@ -292,5 +297,53 @@ export const compareStats = (
     return stat2 > stat1;
   } else {
     return stat2 < stat1;
+  }
+};
+
+const USERS_PATH = 'games/higherlower/users';
+
+/**
+ * Save a higher/lower attempt to the user's history
+ * @param score The final score (number of correct guesses)
+ * @returns True if the attempt was saved successfully
+ */
+export const saveHigherLowerAttempt = async (
+  score: number
+): Promise<boolean> => {
+  try {
+    console.log(`⬆️⬇️ Saving higher/lower attempt: score ${score}`);
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      score: score,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Higher/lower attempt saved for user ${userId}: score ${score} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save higher/lower attempt:', error);
+    return false;
   }
 };
