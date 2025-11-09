@@ -9,10 +9,20 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import F1BingoCard from '../cards/F1BingoCard';
+import F1ConnectionsCard from '../cards/F1ConnectionsCard';
+import F1DriverleCard from '../cards/F1DriverleCard';
+import F1HigherLowerCard from '../cards/F1HigherLowerCard';
+import F1HotColdCard from '../cards/F1HotColdCard';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1QuizCard from '../cards/F1QuizCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
+import F1TeammateTimelineCard from '../cards/F1TeammateTimelineCard';
+import F1WordleCard from '../cards/F1WordleCard';
+import PatternMemoryCard from '../cards/PatternMemoryCard';
+import SimonMemoryCard from '../cards/SimonMemoryCard';
+import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
 import AdInterstitial, {
   AdInterstitialRef,
@@ -223,6 +233,133 @@ const GameScreen = () => {
             </View>
             <View style={styles.cardSpacing}>
               <F1QuizCard />
+            </View>
+          </View>
+
+          {/* ========== NEW GAMES BELOW ========== */}
+
+          {/* F1 Driverle */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🤔</Text>
+              <Text style={styles.gameSectionTitle}>WHO'S THAT DRIVER?</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1DriverleCard />
+            </View>
+          </View>
+
+          {/* F1 Wordle */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🏁</Text>
+              <Text style={styles.gameSectionTitle}>F1 WORDLE</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1WordleCard />
+            </View>
+          </View>
+
+          {/* F1 Hot & Cold */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🌡️</Text>
+              <Text style={styles.gameSectionTitle}>HOT & COLD</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1HotColdCard />
+            </View>
+          </View>
+
+          {/* F1 Bingo */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🎯</Text>
+              <Text style={styles.gameSectionTitle}>F1 BINGO</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1BingoCard />
+            </View>
+          </View>
+
+          {/* Teammate Timeline */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>📅</Text>
+              <Text style={styles.gameSectionTitle}>TEAMMATE TIMELINE</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1TeammateTimelineCard />
+            </View>
+          </View>
+
+          {/* Higher or Lower */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>⬆️⬇️</Text>
+              <Text style={styles.gameSectionTitle}>HIGHER OR LOWER</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1HigherLowerCard />
+            </View>
+          </View>
+
+          {/* F1 Connections */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🔗</Text>
+              <Text style={styles.gameSectionTitle}>F1 CONNECTIONS</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <F1ConnectionsCard />
+            </View>
+          </View>
+
+          {/* Simon Memory */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🧠</Text>
+              <Text style={styles.gameSectionTitle}>SIMON MEMORY</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <SimonMemoryCard />
+            </View>
+          </View>
+
+          {/* Tap Precision */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🎯</Text>
+              <Text style={styles.gameSectionTitle}>TAP PRECISION</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <TapPrecisionCard />
+            </View>
+          </View>
+
+          {/* Pattern Memory */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🧩</Text>
+              <Text style={styles.gameSectionTitle}>PATTERN MEMORY</Text>
+            </View>
+            <View style={styles.cardSpacing}>
+              <PatternMemoryCard />
+            </View>
+          </View>
+
+          {/* Coming Soon */}
+          <View style={styles.gameSection}>
+            <View style={styles.gameSectionHeader}>
+              <Text style={styles.gameSectionEmoji}>🚀</Text>
+              <Text style={styles.gameSectionTitle}>COMING SOON</Text>
+            </View>
+            <View style={styles.comingSoonCard}>
+              <Text style={styles.comingSoonText}>🎮 More Games Coming!</Text>
+              <Text style={styles.comingSoonSubtext}>
+                New exciting F1 challenges and games are being developed.{'\n'}
+                Stay tuned for updates!
+              </Text>
             </View>
           </View>
 
