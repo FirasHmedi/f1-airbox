@@ -741,7 +741,7 @@ function MainTabNavigator() {
             } else if (route.name === 'Widgets') {
               iconName = 'widgets';
             } else if (route.name === 'KnowledgeGames') {
-              iconName = 'school';
+              iconName = 'quiz';
             }
             // Settings icon removed since it's not shown in tab bar
             return (
@@ -783,7 +783,7 @@ function MainTabNavigator() {
         />
         <Tab.Screen
           name="KnowledgeGames"
-          options={{ tabBarLabel: 'Knowledge games' }}
+          options={{ tabBarLabel: 'Quiz' }}
           component={React.useMemo(
             () => () =>
               (
