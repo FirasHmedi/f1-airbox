@@ -4,6 +4,7 @@ import {
   comparePatterns,
   countCorrectCells,
   generatePattern,
+  savePatternMemoryAttempt,
 } from '../services/patternMemoryService';
 
 type GameState = 'ready' | 'memorize' | 'recall' | 'result' | 'gameover';
@@ -79,6 +80,11 @@ const PatternMemoryCard: React.FC = () => {
         // Win condition: reached 16 active cells
         if (nextActive > 16) {
           setGameState('gameover');
+          // Save game attempt (completed all 16 cells)
+          savePatternMemoryAttempt(score + points, nextRound, 16, true).catch(
+            error =>
+              console.error('Failed to save Pattern Memory attempt:', error)
+          );
         } else {
           setNumActive(nextActive);
           playRound(nextRound, nextActive);
@@ -88,6 +94,10 @@ const PatternMemoryCard: React.FC = () => {
       // Wrong! Game over
       timeoutRef.current = setTimeout(() => {
         setGameState('gameover');
+        // Save game attempt
+        savePatternMemoryAttempt(score, round, numActive, false).catch(error =>
+          console.error('Failed to save Pattern Memory attempt:', error)
+        );
       }, 1500);
     }
   };

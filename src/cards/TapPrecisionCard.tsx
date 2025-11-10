@@ -15,6 +15,7 @@ import {
 import {
   calculateScore,
   generateTargets,
+  saveTapPrecisionAttempt,
   Target,
 } from '../services/tapPrecisionService';
 
@@ -69,6 +70,10 @@ const TapPrecisionCard: React.FC = () => {
       if (countdownRef.current) clearInterval(countdownRef.current);
       // Missed! Game over
       setGameState('gameover');
+      // Save game attempt
+      saveTapPrecisionAttempt(score, round).catch(error =>
+        console.error('Failed to save Tap Precision attempt:', error)
+      );
     }, 3000);
   };
 

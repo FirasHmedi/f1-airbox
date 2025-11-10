@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   checkSequence,
   generateSequence,
+  saveSimonMemoryAttempt,
   SIMON_BUTTONS,
   SimonColor,
 } from '../services/simonMemoryService';
@@ -89,6 +90,10 @@ const SimonMemoryCard: React.FC = () => {
       } else {
         // Wrong! Game over
         setGameState('gameover');
+        // Save game attempt
+        saveSimonMemoryAttempt(score, round, sequence.length).catch(error =>
+          console.error('Failed to save Simon Memory attempt:', error)
+        );
       }
     }
   };

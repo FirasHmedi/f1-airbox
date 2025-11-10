@@ -686,6 +686,58 @@ const knownMappings = {
   f1_user_mgwnaxzo_uvijax7w7: 'Amy',
   f1_user_mgxhmt4l_en704em2c: 'Anastasia',
   f1_user_mgxlaxbr_odotwvm4z: 'Andrea',
+  // New mappings from latest analytics run (10-13-54)
+  '62afdd512292c1d9': 'Maureen',
+  '37745fe93137f8b1': 'Connie1',
+  bd1920be5ed06730: 'Maureen1',
+  '3cb4108b7c92cbfe': 'Alfreda1',
+  '0a88ce2443e206c2': 'Indigo1',
+  '13528cfd78826804': 'Ana1',
+  '16b32358a1ac88b2': 'Annie',
+  '2abe658239575306': 'Quinn',
+  '2f2d1ce01c50f2ce': 'Madeline',
+  '37a071a67de063d3': 'Jessie',
+  '38bd126a495f4b00': 'Larry1',
+  '3d5873ca6838eb97': 'Julie',
+  '4d2eeb6374ca4932': 'Stacy',
+  '51d187ead3b47b19': 'Alexandra',
+  '53345b1abfb76eae': 'Julie1',
+  '608cfa378d4dabe4': 'Charlene',
+  '77e5c5acb40a8f27': 'Hilda',
+  '8e94760fd103e42e': 'Jessie1',
+  '909d68c8cacb2261': 'Carl',
+  '9ce4bd705e55b200': 'Jody',
+  b615c9d133762070: 'Randy',
+  baf2beebda12056a: 'Martha2',
+  bb3ff36d05977566: 'Adelaide1',
+  befd506b37a76898: 'Abby',
+  c9fbcbdc99adf4df: 'Thomas',
+  d239feda5b16a30a: 'Ashley',
+  fc2e86faa464f62e: 'Anna',
+  '3df8cdf593075951': 'Jodi',
+  b6144744b445c58a: 'James1',
+  eae513332de5d0f9: 'Lydia',
+  e356ce9237ff3169: 'Judy',
+  '8db85b3e41035daf': 'Noah2',
+  c1c8b7214d19a02d: 'Amber1',
+  '089e2d7c08b9477e': 'Geraldine1',
+  '300417c1939c2eec': 'Owen',
+  '49311ab8a2307489': 'Laura',
+  '77570a726d17a0f9': 'Nicole',
+  '7edaa4ac96c28f57': 'Wendy',
+  '880745d55fb86798': 'Felix',
+  '8ede416241c4d7ae': 'Evelyn1',
+  a542989748c265ff: 'Grace2',
+  ad482432a48dd4ee: 'Adelaide2',
+  b165b4c14a8e14bb: 'Maureen2',
+  c545c703baab4d6b: 'Joshua',
+  d787b9352434dd78: 'Francine',
+  ffd42e96f4013495: 'Carla',
+  // New f1_user mappings from latest run
+  f1_user_mgpaf891_vexaovnbn: 'Andrew',
+  f1_user_mgpn3ixf_afrpgigxu: 'Angela',
+  f1_user_mgxqz80q_jqyyus0tz: 'Anthony',
+  f1_user_mh6b16s2_92gjga8th: 'Arthur',
 };
 
 // Map to store all ID to name mappings
@@ -734,11 +786,12 @@ function generateRandomName(id) {
 function convertTimestampToDate(timestamp) {
   const date = new Date(timestamp);
   const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+  const month = String(adjustedDate.getUTCMonth() + 1).padStart(2, '0');
   const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
   const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
   const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
   const seconds = String(adjustedDate.getUTCSeconds()).padStart(2, '0');
-  return `${day} ${hours}:${minutes}:${seconds}`;
+  return `${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
 function processGameData(data, gameType = null) {

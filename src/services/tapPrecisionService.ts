@@ -1,5 +1,10 @@
 // Tap Precision Test Service - Tap targets before they disappear
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface Target {
   id: number;
   x: number; // Position X (percentage)
@@ -66,4 +71,57 @@ export const calculateScore = (
   const speedBonus = Math.floor((timeLeft / targetLifetime) * 50);
 
   return baseScore + speedBonus;
+};
+
+const USERS_PATH = 'games/tapPrecision/users';
+
+/**
+ * Save a Tap Precision attempt to the user's history
+ * @param score The final score
+ * @param round The round reached
+ * @returns True if the attempt was saved successfully
+ */
+export const saveTapPrecisionAttempt = async (
+  score: number,
+  round: number
+): Promise<boolean> => {
+  try {
+    console.log(
+      `🎯 Saving Tap Precision attempt: score=${score}, round=${round}`
+    );
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      score: score,
+      round: round,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Tap Precision attempt saved for user ${userId}: score=${score}, round=${round} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save Tap Precision attempt:', error);
+    return false;
+  }
 };

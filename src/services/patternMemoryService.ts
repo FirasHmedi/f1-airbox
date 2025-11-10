@@ -1,5 +1,10 @@
 // Pattern Memory Service - 4x4 grid pattern memory game
 
+import { get, ref, set } from 'firebase/database';
+import { database } from '../config/firebase';
+import { incrementTotalGamePlays } from '../utils/storage';
+import { getUserId } from './userIdService';
+
 export interface PatternCell {
   row: number;
   col: number;
@@ -57,4 +62,63 @@ export const countCorrectCells = (
     }
   }
   return correct;
+};
+
+const USERS_PATH = 'games/patternMemory/users';
+
+/**
+ * Save a Pattern Memory attempt to the user's history
+ * @param score The final score
+ * @param round The round reached
+ * @param numActive The number of active cells reached
+ * @param completed Whether the player completed all 16 cells
+ * @returns True if the attempt was saved successfully
+ */
+export const savePatternMemoryAttempt = async (
+  score: number,
+  round: number,
+  numActive: number,
+  completed: boolean
+): Promise<boolean> => {
+  try {
+    console.log(
+      `🧩 Saving Pattern Memory attempt: score=${score}, round=${round}, numActive=${numActive}, completed=${completed}`
+    );
+
+    const userId = await getUserId();
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Get existing attempts
+    const snapshot = await get(userAttemptsRef);
+    let attempts = [];
+
+    if (snapshot.exists()) {
+      attempts = snapshot.val() || [];
+    }
+
+    // Add new attempt to array
+    const newAttempt = {
+      score: score,
+      round: round,
+      numActive: numActive,
+      completed: completed,
+      timestamp: Date.now(),
+    };
+
+    attempts.push(newAttempt);
+
+    // Save updated array
+    await set(userAttemptsRef, attempts);
+
+    // Increment total game plays
+    await incrementTotalGamePlays();
+
+    console.log(
+      `✅ Pattern Memory attempt saved for user ${userId}: score=${score}, round=${round} (attempt #${attempts.length})`
+    );
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to save Pattern Memory attempt:', error);
+    return false;
+  }
 };
