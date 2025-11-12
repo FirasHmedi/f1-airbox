@@ -2008,33 +2008,35 @@
       }
     ],
     "raceSchedule": {
-      "race_number": 21,
-      "track_name": "Autódromo José Carlos Pace",
-      "country": "Brazil",
-      "circuit_short_name": "Interlagos",
-      "event_interval": "07 - 09 NOV",
+      "race_number": 22,
+      "track_name": "Las Vegas Strip Circuit",
+      "country": "United States",
+      "circuit_short_name": "Las Vegas",
+      "event_interval": "20 - 22 NOV",
       "practice_times": [
         {
           "session": "Practice 1",
-          "date_start": "2025-11-07T14:30:00Z",
-          "date_end": "2025-11-07T15:30:00Z"
+          "date_start": "2025-11-20T06:00:00Z",
+          "date_end": "2025-11-20T07:00:00Z"
+        },
+        {
+          "session": "Practice 2",
+          "date_start": "2025-11-20T10:00:00Z",
+          "date_end": "2025-11-20T11:00:00Z"
+        },
+        {
+          "session": "Practice 3",
+          "date_start": "2025-11-21T06:00:00Z",
+          "date_end": "2025-11-21T07:00:00Z"
         }
       ],
       "quali_time": {
-        "date_start": "2025-11-08T18:00:00Z",
-        "date_end": "2025-11-08T19:00:00Z"
-      },
-      "sprint_time": {
-        "date_start": "2025-11-08T14:00:00Z",
-        "date_end": "2025-11-08T15:00:00Z"
-      },
-      "sprint_quali_time": {
-        "date_start": "2025-11-07T18:30:00Z",
-        "date_end": "2025-11-07T19:14:00Z"
+        "date_start": "2025-11-21T10:00:00Z",
+        "date_end": "2025-11-21T11:00:00Z"
       },
       "race_time": {
-        "date_start": "2025-11-09T17:00:00Z",
-        "date_end": "2025-11-09T19:00:00Z"
+        "date_start": "2025-11-22T06:00:00Z",
+        "date_end": "2025-11-22T08:00:00Z"
       }
     }
   }
