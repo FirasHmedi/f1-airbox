@@ -1,0 +1,206 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "error": "Error",
+    "success": "Success",
+    "retry": "Retry",
+    "play": "Play",
+    "start": "START",
+    "playAgain": "PLAY AGAIN",
+    "tryAgain": "TRY AGAIN",
+    "submit": "SUBMIT",
+    "next": "Next",
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "done": "Done",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "app": {
+    "games": "Games",
+    "widgets": "Widgets",
+    "quiz": "Quiz"
+  },
+  "settings": {
+    "title": "Settings",
+    "supportText": "Support my app to keep it going! 😊",
+    "proActive": "PRO ACTIVE ✓",
+    "preferences": "Preferences",
+    "preferencesDescription": "Tap anytime to change your favorite driver or team on your dashboard.",
+    "clearPreferences": "Clear Preferences",
+    "instructions": "Instructions",
+    "howToAddWidgets": "How to Add Widgets",
+    "widgetInstructionsSubtitle": "Step-by-step guide with video tutorial",
+    "contactUs": "Contact us",
+    "contactUsDescription": "Reach out to us through any of these channels",
+    "rateUs": "Rate us",
+    "termsOfUse": "Terms of Use",
+    "privacyPolicy": "Privacy Policy",
+    "clearLocalStorage": "Clear Local Storage",
+    "clearAllData": "Clear All Data",
+    "clearAllDataMessage": "This will delete all local storage data including:\n• User preferences\n• Game plays history\n• Best scores\n• All app settings\n\nThis action cannot be undone. Are you sure?",
+    "clearAll": "Clear All",
+    "allDataCleared": "All local storage data has been cleared.",
+    "clearDataError": "Failed to clear local storage. Please try again.",
+    "testGetPro": "Test Get Pro",
+    "clearProData": "Clear Pro Data",
+    "debugInformation": "Debug Information",
+    "edit": "Edit",
+    "language": "Language",
+    "languageDescription": "Select your preferred language"
+  },
+  "gameScreen": {
+    "pitStopChallenge": "PIT STOP CHALLENGE",
+    "racersEdge": "RACER'S EDGE",
+    "reactionGrid": "REACTION GRID",
+    "startReaction": "START REACTION",
+    "simonMemory": "SIMON MEMORY",
+    "tapPrecision": "TAP PRECISION",
+    "patternMemory": "PATTERN MEMORY",
+    "comingSoon": "COMING SOON",
+    "moreGamesComing": "🎮 More Games Coming!",
+    "newGamesDescription": "New exciting F1 challenges and games are being developed.\nStay tuned for updates!",
+    "pro": "PRO ✓"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Set widgets in Homescreen",
+    "raceInformation": "RACE INFORMATION",
+    "driversTeams": "DRIVERS & TEAMS",
+    "f1Legends": "F1 LEGENDS",
+    "inspiration": "INSPIRATION",
+    "f1News": "F1 NEWS",
+    "media": "MEDIA"
+  },
+  "knowledgeGamesScreen": {
+    "f1Wordle": "F1 WORDLE",
+    "f1Driverle": "F1 DRIVERLE",
+    "f1Quiz": "F1 QUIZ",
+    "f1Bingo": "F1 BINGO",
+    "f1Connections": "F1 CONNECTIONS",
+    "f1HigherLower": "F1 HIGHER LOWER",
+    "f1HotCold": "F1 HOT COLD",
+    "f1TeammateTimeline": "F1 TEAMMATE TIMELINE"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "loadingLeaderboard": "Loading leaderboard...",
+    "noPlayersYet": "No players yet",
+    "beFirstToPlay": "Be the first to play and appear on the leaderboard!",
+    "plays": "Plays",
+    "level": "lvl"
+  },
+  "levelUp": {
+    "levelUp": "LEVEL UP!",
+    "top5": "Top 5",
+    "top10": "Top 10",
+    "top20": "Top 20",
+    "top30": "Top 30",
+    "top40": "Top 40",
+    "top50": "Top 50",
+    "top100": "Top 100",
+    "top200": "Top 200",
+    "top300": "Top 300",
+    "top400": "Top 400",
+    "top500": "Top 500"
+  },
+  "pro": {
+    "goPro": "Go PRO",
+    "goProPrice": "Go PRO - {{price}}",
+    "proActive": "PRO ACTIVE ✓",
+    "restorePurchase": "Restore Purchase",
+    "allF1Drivers": "All F1 Drivers",
+    "allF1Teams": "All F1 Teams",
+    "f1Legends": "F1 Legends",
+    "noAds": "No Ads"
+  },
+  "games": {
+    "patternMemory": {
+      "title": "🧩 PATTERN MEMORY",
+      "challenge": "Pattern Memory Challenge",
+      "round": "Round",
+      "cells": "Cells",
+      "score": "Score"
+    },
+    "tapPrecision": {
+      "title": "🎯 TAP PRECISION",
+      "subtitle": "Tap targets before they vanish!",
+      "test": "Precision Test",
+      "round": "Round",
+      "targets": "Targets",
+      "score": "Score",
+      "gameOver": "🏁 Game Over!",
+      "reachedRound": "Reached Round {{round}}"
+    },
+    "simonMemory": {
+      "title": "🧠 SIMON MEMORY",
+      "subtitle": "Remember and repeat the sequence!",
+      "challenge": "Memory Challenge",
+      "round": "Round",
+      "score": "Score",
+      "length": "Length",
+      "gameOver": "🏁 Game Over!",
+      "reachedRound": "Reached Round {{round}}"
+    },
+    "f1Bingo": {
+      "title": "🎯 F1 BINGO",
+      "howToPlay": "How to Play"
+    },
+    "f1PitStop": {
+      "title": "🔧 PIT STOP CHALLENGE",
+      "ready": "Ready?",
+      "gameOver": "Game Over!",
+      "finalTime": "Final Time",
+      "bestTime": "Best Time"
+    },
+    "f1ReactionGrid": {
+      "title": "⚡ REACTION GRID",
+      "ready": "Ready?",
+      "gameOver": "Game Over!",
+      "finalScore": "Final Score",
+      "bestScore": "Best Score"
+    },
+    "f1StartGame": {
+      "title": "🏁 START REACTION",
+      "ready": "Ready?",
+      "gameOver": "Game Over!",
+      "finalTime": "Final Time",
+      "bestTime": "Best Time"
+    },
+    "topRacer": {
+      "title": "🏁 RACER'S EDGE",
+      "ready": "Ready?",
+      "gameOver": "Game Over!",
+      "finalScore": "Final Score",
+      "bestScore": "Best Score"
+    }
+  },
+  "modals": {
+    "premiumSubscription": {
+      "title": "Go PRO",
+      "processing": "Processing..."
+    },
+    "editUserName": {
+      "title": "Edit User Name",
+      "placeholder": "Enter your name",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "widgetInstructions": {
+      "title": "How to Add Widgets",
+      "step1": "Step 1",
+      "step2": "Step 2",
+      "step3": "Step 3"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Network error. Please check your connection.",
+    "purchaseFailed": "Purchase failed. Please try again.",
+    "restoreFailed": "Restore failed. Please try again."
+  }
+}

@@ -20,6 +20,7 @@ import {
 } from 'react-native-safe-area-context';
 import { useUsers } from '../contexts/UsersContext';
 import { User } from '../services/userService';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface LeaderboardUser extends User {
   rank: number;
@@ -34,6 +35,7 @@ const processUsers = (users: User[]): LeaderboardUser[] => {
 };
 
 const LeaderboardScreen = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { users: rawUsers, loading } = useUsers();
@@ -55,10 +57,14 @@ const LeaderboardScreen = () => {
           <Text style={styles.nameText} numberOfLines={1}>
             {item.name}
           </Text>
-          <Text style={styles.playsText}>Plays {item.totalGamePlays ?? 0}</Text>
+          <Text style={styles.playsText}>
+            {t('leaderboard.plays')} {item.totalGamePlays ?? 0}
+          </Text>
         </View>
         <View style={styles.levelContainer}>
-          <Text style={styles.levelText}>lvl {item.level}</Text>
+          <Text style={styles.levelText}>
+            {t('leaderboard.level')} {item.level}
+          </Text>
         </View>
       </View>
     );
@@ -71,12 +77,14 @@ const LeaderboardScreen = () => {
           <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
             <MaterialIcons name="close" size={32} color="#FFFFFF" />
           </TouchableOpacity>
-          <Text style={styles.title}>Leaderboard</Text>
+          <Text style={styles.title}>{t('leaderboard.title')}</Text>
           <View style={styles.closeButtonPlaceholder} />
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#E10600" />
-          <Text style={styles.loadingText}>Loading leaderboard...</Text>
+          <Text style={styles.loadingText}>
+            {t('leaderboard.loadingLeaderboard')}
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -88,16 +96,16 @@ const LeaderboardScreen = () => {
         <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
           <MaterialIcons name="close" size={32} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={styles.title}>Leaderboard</Text>
+        <Text style={styles.title}>{t('leaderboard.title')}</Text>
         <View style={styles.closeButtonPlaceholder} />
       </View>
 
       {users.length === 0 ? (
         <View style={styles.emptyContainer}>
           <MaterialIcons name="emoji-events" size={64} color="#666" />
-          <Text style={styles.emptyText}>No players yet</Text>
+          <Text style={styles.emptyText}>{t('leaderboard.noPlayersYet')}</Text>
           <Text style={styles.emptySubtext}>
-            Be the first to play and appear on the leaderboard!
+            {t('leaderboard.beFirstToPlay')}
           </Text>
         </View>
       ) : (

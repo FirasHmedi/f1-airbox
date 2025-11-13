@@ -16,8 +16,10 @@ import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
 import { useUser } from '../contexts/UserContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
+import { useTranslation } from '../hooks/useTranslation';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import EditUserNameModal from '../modal/EditUserNameModal';
+import LanguageSelectorModal from '../modal/LanguageSelectorModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
@@ -35,6 +37,7 @@ import { DriverItem, TeamItem } from '../utils/types';
 const SettingsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const {
     isProUser,
@@ -64,6 +67,7 @@ const SettingsScreen = () => {
     useState(false);
   const [isEditUserNameModalVisible, setIsEditUserNameModalVisible] =
     useState(false);
+  const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [, setPrice] = useState<number>(1.99);
 
   // Fetch dynamic pricing on component mount
@@ -141,45 +145,35 @@ const SettingsScreen = () => {
   };
 
   const handleClearLocalStorage = () => {
-    Alert.alert(
-      'Clear All Data',
-      'This will delete all local storage data including:\n• User preferences\n• Game plays history\n• Best scores\n• All app settings\n\nThis action cannot be undone. Are you sure?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+    Alert.alert(t('settings.clearAllData'), t('settings.clearAllDataMessage'), [
+      {
+        text: t('common.cancel'),
+        style: 'cancel',
+      },
+      {
+        text: t('settings.clearAll'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            logEvent('SettingsScreen: Clear localStorage pressed');
+            await clearAllLocalStorage();
+            // Refresh user and preferences after clearing
+            await refreshUser();
+            await clearUserSelections();
+            Alert.alert(t('common.success'), t('settings.allDataCleared'));
+          } catch (clearError) {
+            console.error('Failed to clear localStorage:', clearError);
+            recordError(
+              clearError instanceof Error
+                ? clearError
+                : new Error(String(clearError))
+            );
+            logEvent('SettingsScreen: Clear localStorage failed');
+            Alert.alert(t('common.error'), t('settings.clearDataError'));
+          }
         },
-        {
-          text: 'Clear All',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              logEvent('SettingsScreen: Clear localStorage pressed');
-              await clearAllLocalStorage();
-              // Refresh user and preferences after clearing
-              await refreshUser();
-              await clearUserSelections();
-              Alert.alert(
-                'Success',
-                'All local storage data has been cleared.'
-              );
-            } catch (clearError) {
-              console.error('Failed to clear localStorage:', clearError);
-              recordError(
-                clearError instanceof Error
-                  ? clearError
-                  : new Error(String(clearError))
-              );
-              logEvent('SettingsScreen: Clear localStorage failed');
-              Alert.alert(
-                'Error',
-                'Failed to clear local storage. Please try again.'
-              );
-            }
-          },
-        },
-      ]
-    );
+      },
+    ]);
   };
 
   // Contact handlers
@@ -314,6 +308,16 @@ const SettingsScreen = () => {
     setIsEditUserNameModalVisible(false);
   };
 
+  // Language selector handlers
+  const handleLanguagePress = () => {
+    setIsLanguageModalVisible(true);
+    logEvent('SettingsScreen: Language selector pressed');
+  };
+
+  const handleCloseLanguageModal = () => {
+    setIsLanguageModalVisible(false);
+  };
+
   const handleSaveUserName = async (newName: string) => {
     try {
       await userService.updateUserName(newName);
@@ -340,15 +344,13 @@ const SettingsScreen = () => {
       >
         {/* Settings Title */}
         <View style={styles.settingsTitleContainer}>
-          <Text style={styles.settingsTitle}>Settings</Text>
+          <Text style={styles.settingsTitle}>{t('settings.title')}</Text>
         </View>
 
         {/* Purchase Section for Non-Pro Users */}
         {!isProUser && (
           <View style={styles.purchaseSection}>
-            <Text style={styles.supportText}>
-              Support my app to keep it going! 😊
-            </Text>
+            <Text style={styles.supportText}>{t('settings.supportText')}</Text>
             <ProButton
               onPress={purchaseProVersion}
               variant="home"
@@ -364,7 +366,7 @@ const SettingsScreen = () => {
           <View style={styles.statusContainer}>
             <View style={styles.proStatusRow}>
               <View style={[styles.statusBadge, styles.proBadge]}>
-                <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
+                <Text style={styles.statusText}>{t('settings.proActive')}</Text>
               </View>
               {currentUser && (
                 <View style={styles.userNameRow}>
@@ -390,7 +392,9 @@ const SettingsScreen = () => {
               onPress={handleTestGetPro}
               disabled={isLoading}
             >
-              <Text style={styles.clearButtonText}>Test Get Pro</Text>
+              <Text style={styles.clearButtonText}>
+                {t('settings.testGetPro')}
+              </Text>
             </TouchableOpacity>
           )}
 
@@ -401,17 +405,23 @@ const SettingsScreen = () => {
               onPress={handleClearProData}
               disabled={isLoading}
             >
-              <Text style={styles.clearButtonText}>Clear Pro Data</Text>
+              <Text style={styles.clearButtonText}>
+                {t('settings.clearProData')}
+              </Text>
             </TouchableOpacity>
           )}
 
           {/* Clear LocalStorage Button */}
-          <TouchableOpacity
-            style={[styles.clearButton, styles.clearStorageButton]}
-            onPress={handleClearLocalStorage}
-          >
-            <Text style={styles.clearButtonText}>Clear Local Storage</Text>
-          </TouchableOpacity>
+          {__DEV__ && (
+            <TouchableOpacity
+              style={[styles.clearButton, styles.clearStorageButton]}
+              onPress={handleClearLocalStorage}
+            >
+              <Text style={styles.clearButtonText}>
+                {t('settings.clearLocalStorage')}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* IAP Debug Card - Only in development */}
@@ -421,7 +431,9 @@ const SettingsScreen = () => {
               style={styles.sectionHeader}
               onPress={toggleDebug}
             >
-              <Text style={styles.sectionTitle}>Debug Information</Text>
+              <Text style={styles.sectionTitle}>
+                {t('settings.debugInformation')}
+              </Text>
               <Text style={styles.expandIcon}>
                 {isDebugExpanded ? '▼' : '▶'}
               </Text>
@@ -433,10 +445,9 @@ const SettingsScreen = () => {
 
         {/* Preferences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preferences</Text>
+          <Text style={styles.sectionTitle}>{t('settings.preferences')}</Text>
           <Text style={styles.sectionDescription}>
-            Tap anytime to change your favorite driver or team on your
-            dashboard.
+            {t('settings.preferencesDescription')}
           </Text>
           <View style={styles.teamButtons}>
             {/* Driver 1 */}
@@ -539,7 +550,7 @@ const SettingsScreen = () => {
               disabled={isLoading}
             >
               <Text style={styles.clearPreferencesButtonText}>
-                Clear Preferences
+                {t('settings.clearPreferences')}
               </Text>
             </TouchableOpacity>
           )}
@@ -547,7 +558,7 @@ const SettingsScreen = () => {
 
         {/* Widget Instructions */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}> Instructions</Text>
+          <Text style={styles.sectionTitle}> {t('settings.instructions')}</Text>
           <TouchableOpacity
             style={styles.widgetInstructionButton}
             onPress={handleWidgetInstructionPress}
@@ -556,10 +567,10 @@ const SettingsScreen = () => {
               <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
               <View style={styles.widgetInstructionButtonText}>
                 <Text style={styles.widgetInstructionButtonTitle}>
-                  How to Add Widgets
+                  {t('settings.howToAddWidgets')}
                 </Text>
                 <Text style={styles.widgetInstructionButtonSubtitle}>
-                  Step-by-step guide with video tutorial
+                  {t('settings.widgetInstructionsSubtitle')}
                 </Text>
               </View>
               <MaterialIcons
@@ -572,11 +583,38 @@ const SettingsScreen = () => {
           </TouchableOpacity>
         </View>
 
+        {/* Language Selector */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+          <TouchableOpacity
+            style={styles.languageButton}
+            onPress={handleLanguagePress}
+          >
+            <View style={styles.languageButtonContent}>
+              <MaterialIcons name="language" size={24} color="#FFFFFF" />
+              <View style={styles.languageButtonText}>
+                <Text style={styles.languageButtonTitle}>
+                  {t('settings.language')}
+                </Text>
+                <Text style={styles.languageButtonSubtitle}>
+                  {t('settings.languageDescription')}
+                </Text>
+              </View>
+              <MaterialIcons
+                name="chevron-right"
+                size={32}
+                color="#FF4D4D"
+                style={styles.languageButtonArrow}
+              />
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {/* Contact us */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Contact us</Text>
+          <Text style={styles.sectionTitle}>{t('settings.contactUs')}</Text>
           <Text style={styles.sectionDescription}>
-            Reach out to us through any of these channels
+            {t('settings.contactUsDescription')}
           </Text>
 
           {/* Contact Icons */}
@@ -614,7 +652,7 @@ const SettingsScreen = () => {
         {/* Rate us */}
         <View style={styles.section}>
           <View style={styles.rateUsHeader}>
-            <Text style={styles.rateUsTitle}>Rate us</Text>
+            <Text style={styles.rateUsTitle}>{t('settings.rateUs')}</Text>
             <TouchableOpacity
               style={styles.rateUsIconButton}
               onPress={handleRateUsPress}
@@ -628,11 +666,15 @@ const SettingsScreen = () => {
         <View style={styles.section}>
           <View style={styles.legalLinksContainer}>
             <TouchableOpacity onPress={handleTermsPress}>
-              <Text style={styles.legalLinkText}>Terms of Use</Text>
+              <Text style={styles.legalLinkText}>
+                {t('settings.termsOfUse')}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={handlePrivacyPress}>
-              <Text style={styles.legalLinkText}>Privacy Policy</Text>
+              <Text style={styles.legalLinkText}>
+                {t('settings.privacyPolicy')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -685,6 +727,12 @@ const SettingsScreen = () => {
           onClose={handleCloseEditUserNameModal}
           currentUserName={currentUser?.name || ''}
           onSave={handleSaveUserName}
+        />
+
+        {/* Language Selector Modal */}
+        <LanguageSelectorModal
+          visible={isLanguageModalVisible}
+          onClose={handleCloseLanguageModal}
         />
       </ScrollView>
     </View>
@@ -1100,6 +1148,40 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
   },
   widgetInstructionButtonArrow: {
+    shadowColor: 'rgba(0, 0, 0, 0.3)',
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  // Language button styles
+  languageButton: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginTop: 15,
+  },
+  languageButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+  },
+  languageButtonText: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  languageButtonTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 3,
+  },
+  languageButtonSubtitle: {
+    fontSize: 12,
+    color: '#CCCCCC',
+  },
+  languageButtonArrow: {
     shadowColor: 'rgba(0, 0, 0, 0.3)',
     shadowOffset: { width: 1, height: 1 },
     shadowOpacity: 0.5,

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useIAP } from '../contexts/IAPContext';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getCurrentPrice,
   getFormattedPrice,
@@ -24,6 +25,7 @@ const ProButton: React.FC<ProButtonProps> = ({
   onRestorePress,
   showRestoreButton = false,
 }) => {
+  const { t } = useTranslation();
   const { isProUser } = useIAP();
   const [price, setPrice] = useState<number>(1.99);
 
@@ -53,7 +55,7 @@ const ProButton: React.FC<ProButtonProps> = ({
     return (
       <View style={styles.proStatusContainer}>
         <View style={styles.proStatusBadge}>
-          <Text style={styles.proStatusText}>PRO ACTIVE ✓</Text>
+          <Text style={styles.proStatusText}>{t('pro.proActive')}</Text>
         </View>
       </View>
     );
@@ -73,10 +75,8 @@ const ProButton: React.FC<ProButtonProps> = ({
       >
         <Text style={textStyle}>
           {isLoading
-            ? 'Processing...'
-            : isProVariant
-            ? `Go PRO - ${getFormattedPrice(price)}`
-            : `Go PRO - ${getFormattedPrice(price)}`}
+            ? t('common.processing')
+            : t('pro.goProPrice', { price: getFormattedPrice(price) })}
         </Text>
       </TouchableOpacity>
 
@@ -86,7 +86,9 @@ const ProButton: React.FC<ProButtonProps> = ({
           onPress={onRestorePress}
           activeOpacity={0.7}
         >
-          <Text style={styles.restoreButtonText}>Restore Purchase</Text>
+          <Text style={styles.restoreButtonText}>
+            {t('pro.restorePurchase')}
+          </Text>
         </TouchableOpacity>
       )}
     </View>

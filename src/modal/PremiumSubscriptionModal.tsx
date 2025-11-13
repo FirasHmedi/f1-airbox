@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useIAP } from '../contexts/IAPContext';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getCurrentPrice,
   getFormattedPrice,
@@ -26,6 +27,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
   visible,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { purchaseProVersion, restorePurchases, isLoading } = useIAP();
   const [price, setPrice] = useState<number>(1.99);
 
@@ -63,10 +65,10 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
   };
 
   const premiumFeatures = [
-    'All F1 Drivers',
-    'All F1 Teams',
-    'F1 Legends',
-    'No Ads',
+    t('pro.allF1Drivers'),
+    t('pro.allF1Teams'),
+    t('pro.f1Legends'),
+    t('pro.noAds'),
   ];
 
   return (
@@ -88,7 +90,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Text style={styles.title}>Go PRO</Text>
+          <Text style={styles.title}>{t('pro.goPro')}</Text>
 
           {/* Features Grid - 2 columns */}
           <View style={styles.featuresContainer}>
@@ -109,8 +111,8 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
           >
             <Text style={styles.purchaseButtonText}>
               {isLoading
-                ? 'Processing...'
-                : `Go PRO - ${getFormattedPrice(price)}`}
+                ? t('common.processing')
+                : t('pro.goProPrice', { price: getFormattedPrice(price) })}
             </Text>
           </TouchableOpacity>
 
@@ -122,7 +124,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
             activeOpacity={0.7}
           >
             <Text style={styles.restoreLinkText}>
-              {isLoading ? 'Processing...' : 'Restore Purchase'}
+              {isLoading ? t('common.processing') : t('pro.restorePurchase')}
             </Text>
           </TouchableOpacity>
 

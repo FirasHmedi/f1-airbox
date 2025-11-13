@@ -6,6 +6,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import Sound from 'react-native-sound';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface LevelUpCelebrationProps {
   visible: boolean;
@@ -15,19 +16,22 @@ interface LevelUpCelebrationProps {
 }
 
 // Calculate rank tier based on rank
-const getRankTier = (rank: number | null): string | null => {
+const getRankTier = (
+  rank: number | null,
+  t: (key: string) => string
+): string | null => {
   if (!rank) return null;
-  if (rank <= 5) return 'Top 5';
-  if (rank <= 10) return 'Top 10';
-  if (rank <= 20) return 'Top 20';
-  if (rank <= 30) return 'Top 30';
-  if (rank <= 40) return 'Top 40';
-  if (rank <= 50) return 'Top 50';
-  if (rank <= 100) return 'Top 100';
-  if (rank <= 200) return 'Top 200';
-  if (rank <= 300) return 'Top 300';
-  if (rank <= 400) return 'Top 400';
-  if (rank <= 500) return 'Top 500';
+  if (rank <= 5) return t('levelUp.top5');
+  if (rank <= 10) return t('levelUp.top10');
+  if (rank <= 20) return t('levelUp.top20');
+  if (rank <= 30) return t('levelUp.top30');
+  if (rank <= 40) return t('levelUp.top40');
+  if (rank <= 50) return t('levelUp.top50');
+  if (rank <= 100) return t('levelUp.top100');
+  if (rank <= 200) return t('levelUp.top200');
+  if (rank <= 300) return t('levelUp.top300');
+  if (rank <= 400) return t('levelUp.top400');
+  if (rank <= 500) return t('levelUp.top500');
   return null;
 };
 
@@ -39,7 +43,8 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
   userRank,
   onAnimationComplete,
 }) => {
-  const rankTier = getRankTier(userRank);
+  const { t } = useTranslation();
+  const rankTier = getRankTier(userRank, t);
   const soundRef = useRef<Sound | null>(null);
 
   useEffect(() => {
@@ -96,7 +101,7 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
     <View style={styles.overlay} pointerEvents="none">
       {/* Level up message */}
       <View style={styles.container}>
-        <Text style={styles.levelUpText}>LEVEL UP!</Text>
+        <Text style={styles.levelUpText}>{t('levelUp.levelUp')}</Text>
         <View style={styles.levelContainer}>
           <Text style={styles.levelNumber} numberOfLines={1}>
             {newLevel}

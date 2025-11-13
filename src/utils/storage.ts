@@ -11,6 +11,7 @@ const STORAGE_KEYS = {
   GO_PRO_MODAL_SHOWN: 'go_pro_modal_shown',
   F1_START_GAME_BEST: 'f1_start_game_best_time',
   TOTAL_GAME_PLAYS: 'total_game_plays',
+  APP_LANGUAGE: 'app_language',
 } as const;
 
 export const saveUserSelections = async (
@@ -237,5 +238,28 @@ export const resetTotalGamePlays = async (): Promise<void> => {
     await AsyncStorage.removeItem(STORAGE_KEYS.TOTAL_GAME_PLAYS);
   } catch (error) {
     console.error('Failed to reset total game plays:', error);
+  }
+};
+
+/**
+ * Save app language preference
+ */
+export const saveAppLanguage = async (language: string): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.APP_LANGUAGE, language);
+  } catch (error) {
+    console.error('Failed to save app language:', error);
+  }
+};
+
+/**
+ * Get saved app language preference
+ */
+export const getAppLanguage = async (): Promise<string | null> => {
+  try {
+    return await AsyncStorage.getItem(STORAGE_KEYS.APP_LANGUAGE);
+  } catch (error) {
+    console.error('Failed to get app language:', error);
+    return null;
   }
 };

@@ -4,6 +4,7 @@ import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
+import { useTranslation } from './src/hooks/useTranslation';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -647,6 +648,7 @@ function MainTabNavigator() {
   const analytics = useAnalytics();
   const { currentUser } = useUser();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   return (
     <View style={{ flex: 1 }}>
@@ -703,7 +705,7 @@ function MainTabNavigator() {
       >
         <Tab.Screen
           name="Games"
-          options={{ tabBarLabel: 'Games' }}
+          options={{ tabBarLabel: t('app.games') }}
           component={React.useMemo(
             () => () =>
               <GamesStack analytics={analytics} currentUser={currentUser} />,
@@ -712,7 +714,7 @@ function MainTabNavigator() {
         />
         <Tab.Screen
           name="KnowledgeGames"
-          options={{ tabBarLabel: 'Quiz' }}
+          options={{ tabBarLabel: t('app.quiz') }}
           component={React.useMemo(
             () => () =>
               (
@@ -726,7 +728,7 @@ function MainTabNavigator() {
         />
         <Tab.Screen
           name="Widgets"
-          options={{ tabBarLabel: 'Widgets' }}
+          options={{ tabBarLabel: t('app.widgets') }}
           component={React.useMemo(
             () => () =>
               (

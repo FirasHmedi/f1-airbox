@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from '../hooks/useTranslation';
 import { fetchNews } from '../api/news';
 import { fetchQuotes } from '../api/quotes';
 import {
@@ -59,6 +60,7 @@ type QuoteCardData = {
 };
 
 const WidgetsScreen = () => {
+  const { t } = useTranslation();
   const [quotes, setQuotes] = useState<QuoteCardData>(MOCK_QUOTE_DATA);
   const [, setQuotesLoading] = useState(false);
   const [news, setNews] = useState<News>(MOCK_NEWS_DATA);
@@ -242,7 +244,9 @@ const WidgetsScreen = () => {
 
       {/* Subtitle */}
       <View style={styles.subtitleContainer}>
-        <Text style={styles.subtitle}>Set widgets in Homescreen</Text>
+        <Text style={styles.subtitle}>
+          {t('widgetsScreen.setWidgetsHomescreen')}
+        </Text>
       </View>
 
       <ScrollView
@@ -254,7 +258,9 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏁</Text>
-            <Text style={styles.sectionTitle}>RACE INFORMATION</Text>
+            <Text style={styles.sectionTitle}>
+              {t('widgetsScreen.raceInformation')}
+            </Text>
           </View>
           <View style={styles.raceCardsContainer}>
             <View style={styles.raceCardWrapper}>
@@ -279,7 +285,9 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>🏎️</Text>
-            <Text style={styles.sectionTitle}>DRIVERS & TEAMS</Text>
+            <Text style={styles.sectionTitle}>
+              {t('widgetsScreen.driversTeams')}
+            </Text>
           </View>
           <View style={styles.cardSpacing}>
             <TeamCard teamData={teamData} />
@@ -304,7 +312,9 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>👑</Text>
-            <Text style={styles.sectionTitle}>F1 LEGENDS</Text>
+            <Text style={styles.sectionTitle}>
+              {t('widgetsScreen.f1Legends')}
+            </Text>
           </View>
           <View style={styles.cardSpacing}>
             <LegendCard
@@ -324,7 +334,9 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>💬</Text>
-            <Text style={styles.sectionTitle}>INSPIRATION</Text>
+            <Text style={styles.sectionTitle}>
+              {t('widgetsScreen.inspiration')}
+            </Text>
           </View>
           <View>
             <QuoteCard
@@ -338,7 +350,7 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>📰</Text>
-            <Text style={styles.sectionTitle}>F1 NEWS</Text>
+            <Text style={styles.sectionTitle}>{t('widgetsScreen.f1News')}</Text>
           </View>
           <View>
             <NewsCard
@@ -352,7 +364,7 @@ const WidgetsScreen = () => {
         <View style={[styles.section, styles.sectionSpacing]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionEmoji}>📸</Text>
-            <Text style={styles.sectionTitle}>MEDIA</Text>
+            <Text style={styles.sectionTitle}>{t('widgetsScreen.media')}</Text>
           </View>
           <View>
             <ImageCard
@@ -372,7 +384,7 @@ const WidgetsScreen = () => {
               <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
               <View style={styles.widgetInstructionButtonText}>
                 <Text style={styles.widgetInstructionButtonTitle}>
-                  How to Add Widgets
+                  {t('settings.howToAddWidgets')}
                 </Text>
               </View>
               <MaterialIcons

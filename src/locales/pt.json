@@ -1,0 +1,206 @@
+{
+  "common": {
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "loading": "Carregando...",
+    "processing": "Processando...",
+    "error": "Erro",
+    "success": "Sucesso",
+    "retry": "Tentar novamente",
+    "play": "Jogar",
+    "start": "COMEÇAR",
+    "playAgain": "JOGAR NOVAMENTE",
+    "tryAgain": "TENTAR NOVAMENTE",
+    "submit": "ENVIAR",
+    "next": "Próximo",
+    "back": "Voltar",
+    "continue": "Continuar",
+    "skip": "Pular",
+    "done": "Concluído",
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "app": {
+    "games": "Jogos",
+    "widgets": "Widgets",
+    "quiz": "Quiz"
+  },
+  "settings": {
+    "title": "Configurações",
+    "supportText": "Apoie meu aplicativo para mantê-lo funcionando! 😊",
+    "proActive": "PRO ATIVO ✓",
+    "preferences": "Preferências",
+    "preferencesDescription": "Toque a qualquer momento para alterar seu piloto ou equipe favorito no seu painel.",
+    "clearPreferences": "Limpar Preferências",
+    "instructions": "Instruções",
+    "howToAddWidgets": "Como Adicionar Widgets",
+    "widgetInstructionsSubtitle": "Guia passo a passo com tutorial em vídeo",
+    "contactUs": "Entre em contato",
+    "contactUsDescription": "Entre em contato conosco através de qualquer um desses canais",
+    "rateUs": "Avalie-nos",
+    "termsOfUse": "Termos de Uso",
+    "privacyPolicy": "Política de Privacidade",
+    "clearLocalStorage": "Limpar Armazenamento Local",
+    "clearAllData": "Limpar Todos os Dados",
+    "clearAllDataMessage": "Isso excluirá todos os dados do armazenamento local, incluindo:\n• Preferências do usuário\n• Histórico de partidas\n• Melhores pontuações\n• Todas as configurações do aplicativo\n\nEsta ação não pode ser desfeita. Tem certeza?",
+    "clearAll": "Limpar Tudo",
+    "allDataCleared": "Todos os dados do armazenamento local foram limpos.",
+    "clearDataError": "Falha ao limpar o armazenamento local. Por favor, tente novamente.",
+    "testGetPro": "Testar Obter Pro",
+    "clearProData": "Limpar Dados Pro",
+    "debugInformation": "Informações de Depuração",
+    "edit": "Editar",
+    "language": "Idioma",
+    "languageDescription": "Selecione seu idioma preferido"
+  },
+  "gameScreen": {
+    "pitStopChallenge": "DESAFIO DE PIT STOP",
+    "racersEdge": "VANTAGEM DO PILOTO",
+    "reactionGrid": "GRADE DE REAÇÃO",
+    "startReaction": "REAÇÃO DE INÍCIO",
+    "simonMemory": "MEMÓRIA SIMON",
+    "tapPrecision": "PRECISÃO DE TOQUE",
+    "patternMemory": "MEMÓRIA DE PADRÕES",
+    "comingSoon": "EM BREVE",
+    "moreGamesComing": "🎮 Mais Jogos em Breve!",
+    "newGamesDescription": "Novos desafios e jogos emocionantes de F1 estão sendo desenvolvidos.\nFique atento para atualizações!",
+    "pro": "PRO ✓"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Configurar widgets na tela inicial",
+    "raceInformation": "INFORMAÇÕES DA CORRIDA",
+    "driversTeams": "PILOTOS E EQUIPES",
+    "f1Legends": "LENDAS DA F1",
+    "inspiration": "INSPIRAÇÃO",
+    "f1News": "NOTÍCIAS DA F1",
+    "media": "MÍDIA"
+  },
+  "knowledgeGamesScreen": {
+    "f1Wordle": "F1 WORDLE",
+    "f1Driverle": "F1 DRIVERLE",
+    "f1Quiz": "F1 QUIZ",
+    "f1Bingo": "F1 BINGO",
+    "f1Connections": "F1 CONEXÕES",
+    "f1HigherLower": "F1 MAIOR MENOR",
+    "f1HotCold": "F1 QUENTE FRIO",
+    "f1TeammateTimeline": "LINHA DO TEMPO DE COMPANHEIROS F1"
+  },
+  "leaderboard": {
+    "title": "Classificação",
+    "loadingLeaderboard": "Carregando classificação...",
+    "noPlayersYet": "Ainda não há jogadores",
+    "beFirstToPlay": "Seja o primeiro a jogar e aparecer na classificação!",
+    "plays": "Partidas",
+    "level": "nível"
+  },
+  "levelUp": {
+    "levelUp": "SUBIR DE NÍVEL!",
+    "top5": "Top 5",
+    "top10": "Top 10",
+    "top20": "Top 20",
+    "top30": "Top 30",
+    "top40": "Top 40",
+    "top50": "Top 50",
+    "top100": "Top 100",
+    "top200": "Top 200",
+    "top300": "Top 300",
+    "top400": "Top 400",
+    "top500": "Top 500"
+  },
+  "pro": {
+    "goPro": "Torne-se PRO",
+    "goProPrice": "Torne-se PRO - {{price}}",
+    "proActive": "PRO ATIVO ✓",
+    "restorePurchase": "Restaurar Compra",
+    "allF1Drivers": "Todos os Pilotos da F1",
+    "allF1Teams": "Todas as Equipes da F1",
+    "f1Legends": "Lendas da F1",
+    "noAds": "Sem Anúncios"
+  },
+  "games": {
+    "patternMemory": {
+      "title": "🧩 MEMÓRIA DE PADRÕES",
+      "challenge": "Desafio de Memória de Padrões",
+      "round": "Rodada",
+      "cells": "Células",
+      "score": "Pontuação"
+    },
+    "tapPrecision": {
+      "title": "🎯 PRECISÃO DE TOQUE",
+      "subtitle": "Toque nos alvos antes que desapareçam!",
+      "test": "Teste de Precisão",
+      "round": "Rodada",
+      "targets": "Alvos",
+      "score": "Pontuação",
+      "gameOver": "🏁 Fim de Jogo!",
+      "reachedRound": "Alcançada Rodada {{round}}"
+    },
+    "simonMemory": {
+      "title": "🧠 MEMÓRIA SIMON",
+      "subtitle": "Lembre-se e repita a sequência!",
+      "challenge": "Desafio de Memória",
+      "round": "Rodada",
+      "score": "Pontuação",
+      "length": "Comprimento",
+      "gameOver": "🏁 Fim de Jogo!",
+      "reachedRound": "Alcançada Rodada {{round}}"
+    },
+    "f1Bingo": {
+      "title": "🎯 F1 BINGO",
+      "howToPlay": "Como Jogar"
+    },
+    "f1PitStop": {
+      "title": "🔧 DESAFIO DE PIT STOP",
+      "ready": "Pronto?",
+      "gameOver": "Fim de Jogo!",
+      "finalTime": "Tempo Final",
+      "bestTime": "Melhor Tempo"
+    },
+    "f1ReactionGrid": {
+      "title": "⚡ GRADE DE REAÇÃO",
+      "ready": "Pronto?",
+      "gameOver": "Fim de Jogo!",
+      "finalScore": "Pontuação Final",
+      "bestScore": "Melhor Pontuação"
+    },
+    "f1StartGame": {
+      "title": "🏁 REAÇÃO DE INÍCIO",
+      "ready": "Pronto?",
+      "gameOver": "Fim de Jogo!",
+      "finalTime": "Tempo Final",
+      "bestTime": "Melhor Tempo"
+    },
+    "topRacer": {
+      "title": "🏁 VANTAGEM DO PILOTO",
+      "ready": "Pronto?",
+      "gameOver": "Fim de Jogo!",
+      "finalScore": "Pontuação Final",
+      "bestScore": "Melhor Pontuação"
+    }
+  },
+  "modals": {
+    "premiumSubscription": {
+      "title": "Torne-se PRO",
+      "processing": "Processando..."
+    },
+    "editUserName": {
+      "title": "Editar Nome de Usuário",
+      "placeholder": "Digite seu nome",
+      "save": "Salvar",
+      "cancel": "Cancelar"
+    },
+    "widgetInstructions": {
+      "title": "Como Adicionar Widgets",
+      "step1": "Passo 1",
+      "step2": "Passo 2",
+      "step3": "Passo 3"
+    }
+  },
+  "errors": {
+    "generic": "Algo deu errado. Por favor, tente novamente.",
+    "network": "Erro de rede. Por favor, verifique sua conexão.",
+    "purchaseFailed": "A compra falhou. Por favor, tente novamente.",
+    "restoreFailed": "A restauração falhou. Por favor, tente novamente."
+  }
+}

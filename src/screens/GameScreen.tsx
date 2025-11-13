@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from '../hooks/useTranslation';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
@@ -35,6 +36,7 @@ const GameScreen = () => {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
@@ -192,7 +194,7 @@ const GameScreen = () => {
             {/* PRO Status Badge */}
             {isProUser && (
               <View style={styles.proStatusBadge}>
-                <Text style={styles.proStatusText}>PRO ✓</Text>
+                <Text style={styles.proStatusText}>{t('gameScreen.pro')}</Text>
               </View>
             )}
             <View style={styles.goProButtonContainer}>
@@ -234,7 +236,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🔧</Text>
-              <Text style={styles.gameSectionTitle}>PIT STOP CHALLENGE</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.pitStopChallenge')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <F1PitStopCard />
@@ -245,7 +249,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🏁</Text>
-              <Text style={styles.gameSectionTitle}>RACER'S EDGE</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.racersEdge')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <TopRacerCard />
@@ -256,7 +262,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>⚡</Text>
-              <Text style={styles.gameSectionTitle}>REACTION GRID</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.reactionGrid')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <F1ReactionGridCard />
@@ -267,7 +275,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🏁</Text>
-              <Text style={styles.gameSectionTitle}>START REACTION</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.startReaction')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <F1StartGameCard />
@@ -278,7 +288,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🧠</Text>
-              <Text style={styles.gameSectionTitle}>SIMON MEMORY</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.simonMemory')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <SimonMemoryCard />
@@ -289,7 +301,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🎯</Text>
-              <Text style={styles.gameSectionTitle}>TAP PRECISION</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.tapPrecision')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <TapPrecisionCard />
@@ -300,7 +314,9 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🧩</Text>
-              <Text style={styles.gameSectionTitle}>PATTERN MEMORY</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.patternMemory')}
+              </Text>
             </View>
             <View style={styles.cardSpacing}>
               <PatternMemoryCard />
@@ -311,13 +327,16 @@ const GameScreen = () => {
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
               <Text style={styles.gameSectionEmoji}>🚀</Text>
-              <Text style={styles.gameSectionTitle}>COMING SOON</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('gameScreen.comingSoon')}
+              </Text>
             </View>
             <View style={styles.comingSoonCard}>
-              <Text style={styles.comingSoonText}>🎮 More Games Coming!</Text>
+              <Text style={styles.comingSoonText}>
+                {t('gameScreen.moreGamesComing')}
+              </Text>
               <Text style={styles.comingSoonSubtext}>
-                New exciting F1 challenges and games are being developed.{'\n'}
-                Stay tuned for updates!
+                {t('gameScreen.newGamesDescription')}
               </Text>
             </View>
           </View>
