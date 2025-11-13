@@ -21,11 +21,11 @@ import {
 } from './src/contexts/AnalyticsContext';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { LevelProvider, useLevel } from './src/contexts/LevelContext';
-import { UsersProvider } from './src/contexts/UsersContext';
 import { NetworkProvider } from './src/contexts/NetworkContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
+import { UsersProvider, useUsers } from './src/contexts/UsersContext';
 import GameScreen from './src/screens/GameScreen';
 import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
@@ -564,6 +564,7 @@ function App() {
                     <LevelProvider>
                       <AdProvider>
                         <AnalyticsProvider>
+                          <AppInitializer />
                           <AppContent />
                         </AnalyticsProvider>
                       </AdProvider>
@@ -577,6 +578,18 @@ function App() {
       </SafeAreaProvider>
     </ErrorBoundary>
   );
+}
+
+// Component to fetch users once at app start
+function AppInitializer() {
+  const { refreshUsers } = useUsers();
+
+  React.useEffect(() => {
+    // Fetch users once when app starts
+    refreshUsers();
+  }, [refreshUsers]);
+
+  return null;
 }
 
 function AppContent() {

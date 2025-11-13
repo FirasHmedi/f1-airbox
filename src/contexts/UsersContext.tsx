@@ -4,15 +4,14 @@
  * Shared between LevelContext and LeaderboardScreen
  */
 
+import { get, ref } from 'firebase/database';
 import React, {
   createContext,
   ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useState,
 } from 'react';
-import { get, ref } from 'firebase/database';
 import { database } from '../config/firebase';
 import { User } from '../services/userService';
 
@@ -106,10 +105,7 @@ export const UsersProvider: React.FC<UsersProviderProps> = ({ children }) => {
     }
   }, []);
 
-  // Fetch users once on mount
-  useEffect(() => {
-    refreshUsers();
-  }, [refreshUsers]);
+  // Users are now fetched in App.tsx, not here
 
   const value: UsersContextType = {
     users,

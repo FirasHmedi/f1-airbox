@@ -42,17 +42,6 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
   const rankTier = getRankTier(userRank);
   const soundRef = useRef<Sound | null>(null);
 
-  // Debug logging
-  React.useEffect(() => {
-    if (visible) {
-      console.log('LevelUpCelebration visible:', {
-        newLevel,
-        userRank,
-        rankTier,
-      });
-    }
-  }, [visible, newLevel, userRank, rankTier]);
-
   useEffect(() => {
     if (visible) {
       // Play celebration sound
@@ -109,7 +98,9 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
       <View style={styles.container}>
         <Text style={styles.levelUpText}>LEVEL UP!</Text>
         <View style={styles.levelContainer}>
-          <Text style={styles.levelNumber}>{newLevel}</Text>
+          <Text style={styles.levelNumber} numberOfLines={1}>
+            {newLevel}
+          </Text>
         </View>
         {rankTier && <Text style={styles.rankTierText}>{rankTier}</Text>}
       </View>
