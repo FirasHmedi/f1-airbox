@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchNews } from '../api/news';
 import { fetchQuotes } from '../api/quotes';
 import {
@@ -25,7 +26,6 @@ import QuoteCard from '../cards/QuoteCard';
 import RaceCountdownCard from '../cards/RaceCountdownCard';
 import RaceScheduleCard from '../cards/RaceScheduleCard';
 import TeamCard from '../cards/TeamCard';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
@@ -48,6 +48,7 @@ import {
   MOCK_LEGEND_TEAM_DATA,
   MOCK_NEWS_DATA,
   MOCK_QUOTE_DATA,
+  MOCK_RACE_SCHEDULE,
   MOCK_TEAM_DATA,
 } from '../utils/constants';
 
@@ -62,7 +63,10 @@ const WidgetsScreen = () => {
   const [, setQuotesLoading] = useState(false);
   const [news, setNews] = useState<News>(MOCK_NEWS_DATA);
   const [, setNewsLoading] = useState(false);
-  const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(null);
+  // Initialize with Las Vegas as default race
+  const [raceSchedule, setRaceSchedule] = useState<RaceSchedule | null>(
+    MOCK_RACE_SCHEDULE
+  );
   const [countdownData, setCountdownData] = useState<{
     days: string;
     hours: string;
@@ -79,6 +83,7 @@ const WidgetsScreen = () => {
   const { refreshProStatus } = useIAP();
   const analytics = useAnalytics();
   const { userSelections } = useUserPreferences();
+  const insets = useSafeAreaInsets();
 
   // Ad context - not used here, handled in App.tsx
 
@@ -159,6 +164,7 @@ const WidgetsScreen = () => {
         fetchWidgetsTeams(),
       ]);
 
+      // Always set race schedule (will default to Las Vegas if fetch fails)
       if (scheduleData) {
         setRaceSchedule(scheduleData);
         // Calculate countdown from race schedule
@@ -231,7 +237,7 @@ const WidgetsScreen = () => {
   }, [raceSchedule]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
 
       {/* Subtitle */}
@@ -394,9 +400,6 @@ const WidgetsScreen = () => {
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
-
-      {/* Banner Ad */}
-      <ScreenBannerAd screenName="Widgets" />
     </View>
   );
 };

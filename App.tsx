@@ -12,19 +12,22 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import OfflineModal from './src/components/OfflineModal';
 import { AdProvider, useAd } from './src/contexts/AdContext';
 import {
   AnalyticsProvider,
   useAnalytics,
 } from './src/contexts/AnalyticsContext';
 import { IAPProvider } from './src/contexts/IAPContext';
+import { LevelProvider } from './src/contexts/LevelContext';
+import { NetworkProvider } from './src/contexts/NetworkContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import GameScreen from './src/screens/GameScreen';
 import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import StandingsScreen from './src/screens/StandingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 
@@ -65,11 +68,7 @@ const SettingsScreenWrapper = ({
   return <SettingsScreen />;
 };
 
-// Shared ad cooldown across all screens (2 minutes)
-// Note: Widgets screen has NO cooldown - ads show immediately on landing
-const AD_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes
-// Module-level variable to track last ad shown timestamp (not using useRef to avoid hooks at top level)
-let lastAdShownTimestamp = 0;
+// Note: Cooldown is now managed centrally in AdContext (90 seconds)
 
 const WidgetsScreenWrapper = ({
   analytics,
@@ -79,7 +78,12 @@ const WidgetsScreenWrapper = ({
   currentUser: any;
 }) => {
   const adInterstitialRef = useRef<AdInterstitialRef>(null);
-  const { isAdMobReady, showInterstitialAd } = useAd();
+  const {
+    isAdMobReady,
+    showInterstitialAd,
+    canShowInterstitialAd,
+    recordInterstitialAdShown,
+  } = useAd();
   const shouldShowAdRef = React.useRef(false);
   const hasShownAdThisFocusRef = React.useRef(false); // Track if we've shown ad on this focus event
 
@@ -94,6 +98,11 @@ const WidgetsScreenWrapper = ({
     React.useCallback(() => {
       if (!isAdMobReady || !showInterstitialAd) {
         return;
+      }
+
+      // Check cooldown before showing ad
+      if (!canShowInterstitialAd()) {
+        return; // Still in cooldown period
       }
 
       // Reset the flag when screen comes into focus (new navigation event)
@@ -111,6 +120,11 @@ const WidgetsScreenWrapper = ({
           return false;
         }
 
+        // Check cooldown one more time before showing
+        if (!canShowInterstitialAd()) {
+          return false; // Cooldown still active
+        }
+
         const isLoaded =
           adInterstitialRef.current.getIsLoaded?.() ||
           adInterstitialRef.current.isLoaded;
@@ -119,7 +133,7 @@ const WidgetsScreenWrapper = ({
           // Show ad once per focus event
           hasShownAdThisFocusRef.current = true;
           shouldShowAdRef.current = false; // Prevent showing again on this focus
-          lastAdShownTimestamp = Date.now(); // Update global timestamp for other screens
+          recordInterstitialAdShown(); // Update cooldown timestamp
           adInterstitialRef.current.showAd().catch(() => {
             // On error, allow retry on next focus
             hasShownAdThisFocusRef.current = false;
@@ -152,7 +166,12 @@ const WidgetsScreenWrapper = ({
         shouldShowAdRef.current = false;
         clearInterval(retryInterval);
       };
-    }, [isAdMobReady, showInterstitialAd])
+    }, [
+      isAdMobReady,
+      showInterstitialAd,
+      canShowInterstitialAd,
+      recordInterstitialAdShown,
+    ])
   );
 
   // Show ad when it loads (every time screen is focused)
@@ -163,6 +182,11 @@ const WidgetsScreenWrapper = ({
         return;
       }
 
+      // Check cooldown
+      if (!canShowInterstitialAd()) {
+        return; // Still in cooldown
+      }
+
       // Small delay to ensure ad is fully ready
       setTimeout(() => {
         if (
@@ -171,10 +195,15 @@ const WidgetsScreenWrapper = ({
             adInterstitialRef.current.isLoaded) &&
           !hasShownAdThisFocusRef.current
         ) {
+          // Check cooldown again before showing
+          if (!canShowInterstitialAd()) {
+            return; // Cooldown still active
+          }
+
           // Mark as shown and display (once per focus)
           hasShownAdThisFocusRef.current = true;
           shouldShowAdRef.current = false;
-          lastAdShownTimestamp = Date.now();
+          recordInterstitialAdShown(); // Update cooldown timestamp
           adInterstitialRef.current.showAd().catch(() => {
             // On error, allow retry on next focus
             hasShownAdThisFocusRef.current = false;
@@ -182,7 +211,12 @@ const WidgetsScreenWrapper = ({
         }
       }, 500);
     }
-  }, [isAdMobReady, showInterstitialAd]);
+  }, [
+    isAdMobReady,
+    showInterstitialAd,
+    canShowInterstitialAd,
+    recordInterstitialAdShown,
+  ]);
 
   return (
     <>
@@ -210,7 +244,12 @@ const KnowledgeGamesScreenWrapper = ({
   currentUser: any;
 }) => {
   const adInterstitialRef = useRef<AdInterstitialRef>(null);
-  const { isAdMobReady, showInterstitialAd } = useAd();
+  const {
+    isAdMobReady,
+    showInterstitialAd,
+    canShowInterstitialAd,
+    recordInterstitialAdShown,
+  } = useAd();
   const shouldShowAdRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -227,8 +266,7 @@ const KnowledgeGamesScreenWrapper = ({
       }
 
       // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+      if (!canShowInterstitialAd()) {
         return; // Still in cooldown period
       }
 
@@ -245,19 +283,18 @@ const KnowledgeGamesScreenWrapper = ({
           return false;
         }
 
+        // Check cooldown one more time before showing
+        if (!canShowInterstitialAd()) {
+          return false; // Cooldown still active
+        }
+
         const isLoaded =
           adInterstitialRef.current.getIsLoaded?.() ||
           adInterstitialRef.current.isLoaded;
 
         if (isLoaded) {
-          // Check cooldown one more time before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
-            return false; // Cooldown still active
-          }
-
           shouldShowAdRef.current = false; // Prevent showing again
-          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+          recordInterstitialAdShown(); // Update cooldown timestamp
           adInterstitialRef.current.showAd().catch(() => {
             // On error, allow retry after a delay
             setTimeout(() => {
@@ -292,15 +329,19 @@ const KnowledgeGamesScreenWrapper = ({
         shouldShowAdRef.current = false;
         clearInterval(retryInterval);
       };
-    }, [isAdMobReady, showInterstitialAd])
+    }, [
+      isAdMobReady,
+      showInterstitialAd,
+      canShowInterstitialAd,
+      recordInterstitialAdShown,
+    ])
   );
 
   // Show ad when it loads (only if cooldown passed)
   const handleAdLoaded = React.useCallback(() => {
     if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
       // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
+      if (!canShowInterstitialAd()) {
         return; // Still in cooldown
       }
 
@@ -312,10 +353,9 @@ const KnowledgeGamesScreenWrapper = ({
             adInterstitialRef.current.isLoaded)
         ) {
           // Check cooldown again before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
+          if (canShowInterstitialAd()) {
             shouldShowAdRef.current = false; // Prevent showing again
-            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
+            recordInterstitialAdShown(); // Update cooldown timestamp
             adInterstitialRef.current.showAd().catch(() => {
               // On error, allow retry
               shouldShowAdRef.current = true;
@@ -324,153 +364,16 @@ const KnowledgeGamesScreenWrapper = ({
         }
       }, 1000);
     }
-  }, [isAdMobReady, showInterstitialAd]);
+  }, [
+    isAdMobReady,
+    showInterstitialAd,
+    canShowInterstitialAd,
+    recordInterstitialAdShown,
+  ]);
 
   return (
     <>
       <KnowledgeGamesScreen />
-      <AdInterstitial
-        ref={adInterstitialRef}
-        onAdLoaded={handleAdLoaded}
-        onAdClosed={() => {
-          // Reload ad after closing
-          if (adInterstitialRef.current) {
-            adInterstitialRef.current.loadAd();
-          }
-        }}
-        onAdFailedToLoad={() => {}}
-      />
-    </>
-  );
-};
-
-const StandingsScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  const adInterstitialRef = useRef<AdInterstitialRef>(null);
-  const { isAdMobReady, showInterstitialAd } = useAd();
-  const shouldShowAdRef = React.useRef(false);
-
-  React.useEffect(() => {
-    if (currentUser) {
-      analytics.logScreenView('Standings');
-    }
-  }, [analytics, currentUser]);
-
-  // Show full screen ad when screen comes into focus (only if cooldown passed)
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!isAdMobReady || !showInterstitialAd) {
-        return;
-      }
-
-      // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
-        return; // Still in cooldown period
-      }
-
-      shouldShowAdRef.current = true;
-
-      // Try to show ad immediately if loaded
-      const tryShowAd = () => {
-        if (
-          !shouldShowAdRef.current ||
-          !adInterstitialRef.current ||
-          !isAdMobReady ||
-          !showInterstitialAd
-        ) {
-          return false;
-        }
-
-        const isLoaded =
-          adInterstitialRef.current.getIsLoaded?.() ||
-          adInterstitialRef.current.isLoaded;
-
-        if (isLoaded) {
-          // Check cooldown one more time before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd < AD_COOLDOWN_MS) {
-            return false; // Cooldown still active
-          }
-
-          shouldShowAdRef.current = false; // Prevent showing again
-          lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
-          adInterstitialRef.current.showAd().catch(() => {
-            // On error, allow retry after a delay
-            setTimeout(() => {
-              shouldShowAdRef.current = true;
-            }, 2000);
-          });
-          return true;
-        }
-        return false;
-      };
-
-      // Try immediately
-      if (tryShowAd()) {
-        return;
-      }
-
-      // Retry periodically
-      let retryCount = 0;
-      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
-      const retryInterval = setInterval(() => {
-        retryCount++;
-        if (
-          retryCount >= maxRetries ||
-          !shouldShowAdRef.current ||
-          tryShowAd()
-        ) {
-          clearInterval(retryInterval);
-        }
-      }, 500);
-
-      return () => {
-        shouldShowAdRef.current = false;
-        clearInterval(retryInterval);
-      };
-    }, [isAdMobReady, showInterstitialAd])
-  );
-
-  // Show ad when it loads (only if cooldown passed)
-  const handleAdLoaded = React.useCallback(() => {
-    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-      // Check cooldown
-      const timeSinceLastAd = Date.now() - lastAdShownTimestamp;
-      if (timeSinceLastAd < AD_COOLDOWN_MS) {
-        return; // Still in cooldown
-      }
-
-      // Small delay to ensure ad is fully ready
-      setTimeout(() => {
-        if (
-          adInterstitialRef.current &&
-          (adInterstitialRef.current.getIsLoaded?.() ||
-            adInterstitialRef.current.isLoaded)
-        ) {
-          // Check cooldown again before showing
-          const currentTimeSinceLastAd = Date.now() - lastAdShownTimestamp;
-          if (currentTimeSinceLastAd >= AD_COOLDOWN_MS) {
-            shouldShowAdRef.current = false; // Prevent showing again
-            lastAdShownTimestamp = Date.now(); // Update cooldown timestamp
-            adInterstitialRef.current.showAd().catch(() => {
-              // On error, allow retry
-              shouldShowAdRef.current = true;
-            });
-          }
-        }
-      }, 1000);
-    }
-  }, [isAdMobReady, showInterstitialAd]);
-
-  return (
-    <>
-      <StandingsScreen />
       <AdInterstitial
         ref={adInterstitialRef}
         onAdLoaded={handleAdLoaded}
@@ -503,15 +406,13 @@ const SettingsScreenInStack = ({
   currentUser: any;
 }) => <SettingsScreenWrapper analytics={analytics} currentUser={currentUser} />;
 
-const StandingsScreenInStack = ({
+const LeaderboardScreenInStack = ({
   analytics,
   currentUser,
 }: {
   analytics: any;
   currentUser: any;
-}) => (
-  <StandingsScreenWrapper analytics={analytics} currentUser={currentUser} />
-);
+}) => <LeaderboardScreen />;
 
 // Games Stack Navigator that includes Settings and Standings
 const GamesStack = ({
@@ -533,10 +434,10 @@ const GamesStack = ({
     [analytics, currentUser]
   );
 
-  const StandingsComponent = React.useMemo(
+  const LeaderboardComponent = React.useMemo(
     () => () =>
       (
-        <StandingsScreenInStack
+        <LeaderboardScreenInStack
           analytics={analytics}
           currentUser={currentUser}
         />
@@ -548,7 +449,7 @@ const GamesStack = ({
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="GamesMain" component={GamesMainComponent} />
       <Stack.Screen name="Settings" component={SettingsComponent} />
-      <Stack.Screen name="Standings" component={StandingsComponent} />
+      <Stack.Screen name="Leaderboard" component={LeaderboardComponent} />
     </Stack.Navigator>
   );
 };
@@ -575,15 +476,13 @@ const SettingsScreenInKnowledgeStack = ({
   currentUser: any;
 }) => <SettingsScreenWrapper analytics={analytics} currentUser={currentUser} />;
 
-const StandingsScreenInKnowledgeStack = ({
+const LeaderboardScreenInKnowledgeStack = ({
   analytics,
   currentUser,
 }: {
   analytics: any;
   currentUser: any;
-}) => (
-  <StandingsScreenWrapper analytics={analytics} currentUser={currentUser} />
-);
+}) => <LeaderboardScreen />;
 
 // Knowledge Games Stack Navigator that includes Settings and Standings
 const KnowledgeGamesStack = ({
@@ -615,10 +514,10 @@ const KnowledgeGamesStack = ({
     [analytics, currentUser]
   );
 
-  const StandingsComponent = React.useMemo(
+  const LeaderboardComponent = React.useMemo(
     () => () =>
       (
-        <StandingsScreenInKnowledgeStack
+        <LeaderboardScreenInKnowledgeStack
           analytics={analytics}
           currentUser={currentUser}
         />
@@ -633,7 +532,7 @@ const KnowledgeGamesStack = ({
         component={KnowledgeGamesMainComponent}
       />
       <Stack.Screen name="Settings" component={SettingsComponent} />
-      <Stack.Screen name="Standings" component={StandingsComponent} />
+      <Stack.Screen name="Leaderboard" component={LeaderboardComponent} />
     </Stack.Navigator>
   );
 };
@@ -654,19 +553,23 @@ function App() {
     <ErrorBoundary>
       <SafeAreaProvider testID="app-root">
         <StatusBar barStyle={'dark-content'} />
-        <UserProvider>
-          <IAPProvider>
-            <NotificationProvider>
-              <UserPreferencesProvider>
-                <AdProvider>
-                  <AnalyticsProvider>
-                    <AppContent />
-                  </AnalyticsProvider>
-                </AdProvider>
-              </UserPreferencesProvider>
-            </NotificationProvider>
-          </IAPProvider>
-        </UserProvider>
+        <NetworkProvider>
+          <UserProvider>
+            <IAPProvider>
+              <NotificationProvider>
+                <UserPreferencesProvider>
+                  <LevelProvider>
+                    <AdProvider>
+                      <AnalyticsProvider>
+                        <AppContent />
+                      </AnalyticsProvider>
+                    </AdProvider>
+                  </LevelProvider>
+                </UserPreferencesProvider>
+              </NotificationProvider>
+            </IAPProvider>
+          </UserProvider>
+        </NetworkProvider>
       </SafeAreaProvider>
     </ErrorBoundary>
   );
@@ -710,6 +613,7 @@ function AppContent() {
           <Stack.Screen name="MainTabs" component={MainTabNavigator} />
         </Stack.Navigator>
       </NavigationContainer>
+      <OfflineModal />
     </View>
   );
 }
@@ -727,8 +631,8 @@ function MainTabNavigator() {
           tabBarStyle: {
             backgroundColor: 'black',
             borderTopWidth: 0,
-            height: 36 + insets.bottom, // Further reduced height
-            paddingBottom: Math.max(insets.bottom - 4, 0), // Further reduced bottom padding
+            height: 36 + insets.bottom + 12, // Increased height to accommodate bottom padding
+            paddingBottom: insets.bottom + 12, // Added bottom padding
             paddingTop: 0,
             paddingHorizontal: 0,
             elevation: 0,

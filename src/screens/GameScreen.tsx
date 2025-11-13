@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
@@ -20,16 +21,19 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from '../components/AdInterstitial';
 import GoProButton from '../components/GoProButton';
+import LevelDisplay from '../components/LevelDisplay';
 import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
+import { useLevel } from '../contexts/LevelContext';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import { getTotalGamePlays } from '../utils/storage';
 
 const GameScreen = () => {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
@@ -38,11 +42,25 @@ const GameScreen = () => {
   const analytics = useAnalytics();
 
   // Ad context
-  const { isAdMobReady, showInterstitialAd: shouldShowInterstitialAd } =
-    useAd();
+  const {
+    isAdMobReady,
+    showInterstitialAd: shouldShowInterstitialAd,
+    canShowInterstitialAd,
+    recordInterstitialAdShown,
+  } = useAd();
+
+  // Level context
+  const { levelInfo, refreshLevel } = useLevel();
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
+
+  // Refresh level info when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      refreshLevel();
+    }, [refreshLevel])
+  );
 
   // Refresh pro status when GameScreen comes into focus
   useFocusEffect(
@@ -62,8 +80,13 @@ const GameScreen = () => {
         try {
           const totalPlays = await getTotalGamePlays();
 
-          // Show ad after every 4 games
+          // Show ad after every 4 games (only if cooldown passed)
           if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
+            // Check cooldown before showing ad
+            if (!canShowInterstitialAd()) {
+              return; // Still in cooldown period
+            }
+
             let retryCount = 0;
             const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
 
@@ -72,11 +95,17 @@ const GameScreen = () => {
                 return;
               }
 
+              // Check cooldown again before showing
+              if (!canShowInterstitialAd()) {
+                return; // Cooldown still active
+              }
+
               // Check if ad is loaded
               if (
                 interstitialAdRef.current?.getIsLoaded?.() ||
                 interstitialAdRef.current?.isLoaded
               ) {
+                recordInterstitialAdShown(); // Update cooldown timestamp
                 interstitialAdRef.current.showAd().then(() => {
                   // Reload ad after showing
                   if (interstitialAdRef.current) {
@@ -99,7 +128,13 @@ const GameScreen = () => {
       };
 
       checkAndShowAd();
-    }, [refreshProStatus, isAdMobReady, shouldShowInterstitialAd])
+    }, [
+      refreshProStatus,
+      isAdMobReady,
+      shouldShowInterstitialAd,
+      canShowInterstitialAd,
+      recordInterstitialAdShown,
+    ])
   );
 
   // Refresh pro status on component mount
@@ -130,16 +165,16 @@ const GameScreen = () => {
   // };
 
   const handleTrophyPress = () => {
-    // Track navigation to standings
-    analytics.logCustomEvent('navigate_to_standings', {
+    // Track navigation to leaderboard
+    analytics.logCustomEvent('navigate_to_leaderboard', {
       from_screen: 'Games',
     });
-    // Navigate to standalone Standings screen
-    (navigation as any).navigate('Standings');
+    // Navigate to Leaderboard screen
+    (navigation as any).navigate('Leaderboard');
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
       {/* Header with PRO Status, Go Pro, and Settings Buttons */}
@@ -157,12 +192,20 @@ const GameScreen = () => {
             </View>
           </View>
           <View style={styles.headerRightButtons}>
-            <TouchableOpacity
-              style={styles.trophyButton}
-              onPress={handleTrophyPress}
-            >
-              <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
-            </TouchableOpacity>
+            <View style={styles.trophyContainer}>
+              {levelInfo && (
+                <LevelDisplay
+                  levelInfo={levelInfo}
+                  style={styles.levelDisplay}
+                />
+              )}
+              <TouchableOpacity
+                style={styles.trophyButton}
+                onPress={handleTrophyPress}
+              >
+                <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity
               style={styles.settingsButton}
               onPress={handleSettingsPress}
@@ -552,11 +595,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  trophyContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 8,
+  },
   trophyButton: {
     padding: 8,
     borderRadius: 8,
-    marginRight: 8,
     // Removed background color for transparency
+  },
+  levelDisplay: {
+    // No additional margin needed
   },
   settingsButton: {
     padding: 8,

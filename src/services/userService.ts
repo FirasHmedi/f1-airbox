@@ -15,6 +15,8 @@ export interface User {
   name: string;
   createdAt: string;
   hasSetUsername?: boolean; // Track if user has explicitly set their username
+  level?: number; // User's current level
+  totalGamePlays?: number; // Total number of games played
 }
 
 // Storage key for user data
@@ -22,29 +24,19 @@ const USER_STORAGE_KEY = 'f1_widgi_user_data';
 
 // F1-themed names for random generation (max 15 chars) - 50 names
 const F1_THEMED_NAMES = [
-  'Speed Demon',
-  'Pit Legend',
-  'Checkered',
+  'Speed',
   'Racing',
   'Turbo',
-  'Formula Fan',
-  'Track Master',
   'Rocket',
-  'Speed King',
-  'Pit Crew',
   'Rookie',
-  'Track Titan',
   'Speedster',
   'Rebel',
-  'Pit Pro',
   'Warrior',
   'Machine',
   'Racer',
-  'Pit Stop',
   'Legend',
   'Bullet',
   'Rival',
-  'Pit King',
   'Champion',
   'Thunder',
   'Chief',
@@ -52,26 +44,7 @@ const F1_THEMED_NAMES = [
   'Titan',
   'Pro',
   'King',
-  'Speed Ace',
-  'Track Hero',
-  'Pit Boss',
-  'Racing Star',
-  'Speed Demon',
-  'Track Legend',
-  'Pit Master',
-  'Racing Pro',
-  'Speed King',
-  'Track Ace',
-  'Pit Star',
-  'Racing Hero',
-  'Speed Boss',
-  'Track Pro',
-  'Pit Ace',
-  'Racing King',
-  'Speed Star',
-  'Track Boss',
-  'Pit Hero',
-  'Racing Ace',
+  'Ace',
 ];
 
 // Use only F1-themed names (50 total)
@@ -82,11 +55,10 @@ const ALL_NAMES = F1_THEMED_NAMES;
  */
 const generateUserName = (): string => {
   const randomName = ALL_NAMES[Math.floor(Math.random() * ALL_NAMES.length)];
-  const randomNumber = Math.floor(Math.random() * 99) + 1;
+  const randomNumber = Math.floor(Math.random() * 999) + 1;
   const fullName = `${randomName}${randomNumber}`;
 
-  // Ensure max 15 characters
-  return fullName.length > 15 ? fullName.substring(0, 15) : fullName;
+  return fullName;
 };
 
 /**
@@ -99,7 +71,9 @@ const createRandomUser = async (): Promise<User> => {
   return {
     id: userId,
     name: userName,
-    createdAt: Date.now(), // Numeric timestamp for consistency
+    createdAt: Date.now().toString(), // Timestamp as string
+    level: 1, // Start at level 1
+    totalGamePlays: 0, // Start with 0 games played
   };
 };
 
@@ -173,6 +147,9 @@ const saveUserToFirebase = async (user: User): Promise<void> => {
       id: user.id,
       name: user.name,
       createdAt: user.createdAt,
+      hasSetUsername: user.hasSetUsername || false,
+      level: user.level ?? 1,
+      totalGamePlays: user.totalGamePlays ?? 0,
     });
     console.log('✅ User data saved to Firebase');
   } catch (error) {
@@ -253,7 +230,44 @@ class UserService {
         const deviceId = await getUserId();
         const existsInFirebase = await checkUserExistsInFirebase(deviceId);
 
-        if (!existsInFirebase) {
+        if (existsInFirebase) {
+          // Sync level and totalGamePlays from Firebase if available
+          const firebaseUser = await loadUserFromFirebase(deviceId);
+          if (
+            firebaseUser &&
+            (firebaseUser.level !== undefined ||
+              firebaseUser.totalGamePlays !== undefined)
+          ) {
+            // Update local user with Firebase data
+            user.level = firebaseUser.level ?? user.level ?? 1;
+            user.totalGamePlays =
+              firebaseUser.totalGamePlays ?? user.totalGamePlays ?? 0;
+            await saveUserToStorage(user);
+
+            // Sync totalGamePlays to AsyncStorage if different
+            try {
+              const { getTotalGamePlays } = await import('../utils/storage');
+              const currentAsyncStoragePlays = await getTotalGamePlays();
+              if (currentAsyncStoragePlays !== user.totalGamePlays) {
+                const AsyncStorage = (
+                  await import('@react-native-async-storage/async-storage')
+                ).default;
+                await AsyncStorage.setItem(
+                  'total_game_plays',
+                  (user.totalGamePlays ?? 0).toString()
+                );
+                console.log(
+                  `🔄 Synced totalGamePlays from Firebase: ${user.totalGamePlays}`
+                );
+              }
+            } catch (syncError) {
+              console.error(
+                'Failed to sync totalGamePlays to AsyncStorage:',
+                syncError
+              );
+            }
+          }
+        } else {
           // User not in Firebase, save it
           console.log('💾 User not in Firebase, syncing...');
           await saveUserToFirebase(user);
@@ -321,6 +335,34 @@ class UserService {
     } catch (error) {
       console.error('❌ Failed to update user name:', error);
       throw new Error('Failed to update user name');
+    }
+  }
+
+  /**
+   * Update user level and total game plays
+   */
+  async updateLevelAndGamePlays(
+    level: number,
+    totalGamePlays: number
+  ): Promise<User> {
+    if (!this.currentUser) {
+      throw new Error('No current user to update');
+    }
+
+    try {
+      const updatedUser: User = {
+        ...this.currentUser,
+        level,
+        totalGamePlays,
+      };
+
+      await saveUserToStorage(updatedUser);
+      await saveUserToFirebase(updatedUser); // Update in Firebase
+      this.currentUser = updatedUser;
+      return updatedUser;
+    } catch (error) {
+      console.error('❌ Failed to update level and game plays:', error);
+      throw new Error('Failed to update level and game plays');
     }
   }
 

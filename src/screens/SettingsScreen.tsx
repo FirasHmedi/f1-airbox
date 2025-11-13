@@ -9,16 +9,20 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IAPDebugCard from '../cards/IAPDebugCard';
 import ProButton from '../cards/ProButton';
 import { useIAP } from '../contexts/IAPContext';
+import { useUser } from '../contexts/UserContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
+import EditUserNameModal from '../modal/EditUserNameModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
 import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import { getCurrentPrice } from '../services/firebasePricingService';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
+import userService from '../services/userService';
 import { TEAM_COLORS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
 import { simulatePurchase } from '../utils/testSecureStorage';
@@ -28,6 +32,7 @@ import { DriverItem, TeamItem } from '../utils/types';
 
 const SettingsScreen = () => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   const {
     isProUser,
@@ -37,6 +42,9 @@ const SettingsScreen = () => {
     refreshProStatus,
     clearProData,
   } = useIAP();
+
+  // User context
+  const { currentUser, refreshUser } = useUser();
 
   // User preferences context
   const { userSelections, setUserSelections, clearUserSelections } =
@@ -51,6 +59,8 @@ const SettingsScreen = () => {
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
   const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
+    useState(false);
+  const [isEditUserNameModalVisible, setIsEditUserNameModalVisible] =
     useState(false);
   const [, setPrice] = useState<number>(1.99);
 
@@ -250,8 +260,31 @@ const SettingsScreen = () => {
     navigation.goBack();
   };
 
+  // Edit user name handlers
+  const handleEditUserNamePress = () => {
+    setIsEditUserNameModalVisible(true);
+    logEvent('SettingsScreen: Edit user name pressed');
+  };
+
+  const handleCloseEditUserNameModal = () => {
+    setIsEditUserNameModalVisible(false);
+  };
+
+  const handleSaveUserName = async (newName: string) => {
+    try {
+      await userService.updateUserName(newName);
+      await refreshUser(); // Refresh user context
+      logEvent('SettingsScreen: User name saved');
+    } catch (error) {
+      console.error('Failed to save user name:', error);
+      recordError(error instanceof Error ? error : new Error(String(error)));
+      logEvent('SettingsScreen: User name save failed');
+      throw error; // Re-throw to let modal handle it
+    }
+  };
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Close Button */}
       <TouchableOpacity style={styles.closeButton} onPress={handleClosePress}>
         <MaterialIcons name="close" size={32} color="#FFFFFF" />
@@ -285,8 +318,21 @@ const SettingsScreen = () => {
         {/* Pro Status Section for Pro Users */}
         {isProUser && (
           <View style={styles.statusContainer}>
-            <View style={[styles.statusBadge, styles.proBadge]}>
-              <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
+            <View style={styles.proStatusRow}>
+              <View style={[styles.statusBadge, styles.proBadge]}>
+                <Text style={styles.statusText}>PRO ACTIVE ✓</Text>
+              </View>
+              {currentUser && (
+                <View style={styles.userNameRow}>
+                  <Text style={styles.userNameText}>{currentUser.name}</Text>
+                  <TouchableOpacity
+                    style={styles.editButton}
+                    onPress={handleEditUserNamePress}
+                  >
+                    <MaterialIcons name="edit" size={18} color="#CCCCCC" />
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -580,6 +626,14 @@ const SettingsScreen = () => {
           visible={isWidgetInstructionModalVisible}
           onClose={handleCloseWidgetInstructionModal}
         />
+
+        {/* Edit User Name Modal */}
+        <EditUserNameModal
+          visible={isEditUserNameModalVisible}
+          onClose={handleCloseEditUserNameModal}
+          currentUserName={currentUser?.name || ''}
+          onSave={handleSaveUserName}
+        />
       </ScrollView>
     </View>
   );
@@ -589,7 +643,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0a0a0a',
-    paddingTop: 40,
   },
   closeButton: {
     position: 'absolute',
@@ -801,11 +854,28 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
   },
+  proStatusRow: {
+    alignItems: 'center',
+    gap: 12,
+  },
   statusBadge: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 2,
+  },
+  userNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  userNameText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  editButton: {
+    padding: 4,
   },
   proBadge: {
     backgroundColor: '#4CAF50',

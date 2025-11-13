@@ -8,6 +8,7 @@ import {
   DriverStanding,
   RaceSchedule,
 } from '../utils/types';
+import { MOCK_RACE_SCHEDULE } from '../utils/constants';
 
 export async function fetchRaceSchedule(): Promise<RaceSchedule | null> {
   try {
@@ -15,7 +16,8 @@ export async function fetchRaceSchedule(): Promise<RaceSchedule | null> {
     const raceSchedule = await fetchRaceScheduleFromFirebase();
 
     if (!raceSchedule) {
-      throw new Error('No race schedule found');
+      console.log('⚠️ No race schedule found, using Las Vegas as default');
+      return MOCK_RACE_SCHEDULE;
     }
 
     console.log(
@@ -24,7 +26,9 @@ export async function fetchRaceSchedule(): Promise<RaceSchedule | null> {
     return raceSchedule;
   } catch (error) {
     console.error('Failed to fetch race schedule:', error);
-    throw error;
+    console.log('⚠️ Using Las Vegas as default race schedule');
+    // Return Las Vegas as default when fetch fails
+    return MOCK_RACE_SCHEDULE;
   }
 }
 

@@ -67,6 +67,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
     purchaseError?: EventSubscription;
   }>({});
 
+  // Ref to track connection status for reliable checking
+  const connectedRef = useRef(false);
+
   // Setup event listeners
   const setupEventListeners = (): void => {
     // Purchase update listener
@@ -166,6 +169,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (result) {
         setConnected(true);
+        connectedRef.current = true;
         setCustomKey('iap_connected', true);
         logEvent(
           `IAP: Connection successful - Result: ${result}, Timestamp: ${new Date().toISOString()}`
@@ -182,6 +186,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       } else {
         setConnected(false);
+        connectedRef.current = false;
         setCustomKey('iap_connected', false);
         logEvent('IAP: Connection failed');
       }
@@ -189,6 +194,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       setConnected(false);
+      connectedRef.current = false;
       setCustomKey('iap_connected', false);
       recordError(err instanceof Error ? err : new Error(errorMessage));
       logEvent(`IAP: Initialization error - ${errorMessage}`);
@@ -247,14 +253,75 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setError(null);
       logEvent('IAP: Starting purchase');
 
-      const result = await requestPurchase({
-        request: {
-          android: {
-            skus: [ANDROID_PRODUCT_IDS.PRO_VERSION],
+      // Ensure billing client is connected before attempting purchase
+      if (!connectedRef.current) {
+        logEvent('IAP: Billing client not connected, initializing...');
+
+        // Try to initialize if not already initialized
+        if (!isInitialized) {
+          await initializeIAP();
+        }
+
+        // Wait for connection with timeout (using ref for reliable checking)
+        const maxWaitTime = 5000; // 5 seconds
+        const checkInterval = 100; // Check every 100ms
+        let waited = 0;
+
+        while (!connectedRef.current && waited < maxWaitTime) {
+          await new Promise(resolve => setTimeout(resolve, checkInterval));
+          waited += checkInterval;
+        }
+
+        if (!connectedRef.current) {
+          const errorMsg =
+            'Billing service is not available. Please try again later.';
+          setError(errorMsg);
+          logEvent('IAP: Purchase failed - Billing client not connected');
+          throw new Error(errorMsg);
+        }
+      }
+
+      logEvent('IAP: Billing client connected, proceeding with purchase');
+
+      let result;
+      try {
+        result = await requestPurchase({
+          request: {
+            android: {
+              skus: [ANDROID_PRODUCT_IDS.PRO_VERSION],
+            },
           },
-        },
-        type: 'in-app',
-      });
+          type: 'in-app',
+        });
+      } catch (purchaseError) {
+        // Handle specific billing errors
+        const errorMessage =
+          purchaseError instanceof Error
+            ? purchaseError.message
+            : String(purchaseError);
+
+        // Check for NullPointerException or ProxyBillingActivity errors
+        if (
+          errorMessage.includes('NullPointerException') ||
+          errorMessage.includes('ProxyBillingActivity') ||
+          errorMessage.includes('PendingIntent') ||
+          errorMessage.includes('getIntentSender')
+        ) {
+          const billingError =
+            'Billing service is not ready. Please wait a moment and try again.';
+          setError(billingError);
+          logEvent(`IAP: Billing service error - ${errorMessage}`);
+          recordError(
+            purchaseError instanceof Error
+              ? purchaseError
+              : new Error(errorMessage)
+          );
+          throw new Error(billingError);
+        }
+
+        // Re-throw other errors
+        throw purchaseError;
+      }
 
       if (result && Array.isArray(result) && result.length > 0) {
         const purchase = result[0];
@@ -306,6 +373,36 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsLoading(true);
       setError(null);
       logEvent('IAP: Starting restore purchases');
+
+      // Ensure billing client is connected before attempting restore
+      if (!connectedRef.current) {
+        logEvent('IAP: Billing client not connected, initializing...');
+
+        // Try to initialize if not already initialized
+        if (!isInitialized) {
+          await initializeIAP();
+        }
+
+        // Wait for connection with timeout (using ref for reliable checking)
+        const maxWaitTime = 5000; // 5 seconds
+        const checkInterval = 100; // Check every 100ms
+        let waited = 0;
+
+        while (!connectedRef.current && waited < maxWaitTime) {
+          await new Promise(resolve => setTimeout(resolve, checkInterval));
+          waited += checkInterval;
+        }
+
+        if (!connectedRef.current) {
+          const errorMsg =
+            'Billing service is not available. Please try again later.';
+          setError(errorMsg);
+          logEvent('IAP: Restore failed - Billing client not connected');
+          throw new Error(errorMsg);
+        }
+      }
+
+      logEvent('IAP: Billing client connected, proceeding with restore');
 
       const purchases = await getAvailablePurchases();
 
