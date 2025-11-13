@@ -13,12 +13,15 @@ import React, {
 } from 'react';
 import { calculateLevel, LevelInfo } from '../utils/levelUtils';
 import { getTotalGamePlays } from '../utils/storage';
+import { useUser } from './UserContext';
+import { useUsers } from './UsersContext';
 
 interface LevelContextType {
   levelInfo: LevelInfo | null;
   refreshLevel: () => Promise<void>;
   showLevelUp: boolean;
   newLevel: number | null;
+  userRank: number | null;
   dismissLevelUp: () => void;
 }
 
@@ -32,10 +35,36 @@ interface LevelProviderProps {
 let globalRefreshLevel: (() => Promise<void>) | null = null;
 
 export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
+  const { currentUser } = useUser();
+  const { users } = useUsers();
   const [levelInfo, setLevelInfo] = useState<LevelInfo | null>(null);
   const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [newLevel, setNewLevel] = useState<number | null>(null);
+  const [userRank, setUserRank] = useState<number | null>(null);
+
+  // Function to calculate user rank from shared users data
+  const calculateUserRank = useCallback((): number | null => {
+    if (!currentUser?.id || users.length === 0) {
+      console.log('Cannot calculate rank: currentUser or users missing', {
+        hasCurrentUser: !!currentUser?.id,
+        usersCount: users.length,
+      });
+      return null;
+    }
+
+    // Users are already sorted by level and totalGamePlays from UsersContext
+    const rank = users.findIndex(user => user.id === currentUser.id) + 1;
+    const calculatedRank = rank > 0 ? rank : null;
+    console.log(
+      'Calculated user rank:',
+      calculatedRank,
+      'out of',
+      users.length,
+      'users'
+    );
+    return calculatedRank;
+  }, [currentUser, users]);
 
   const refreshLevel = useCallback(async () => {
     try {
@@ -46,6 +75,7 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
       if (previousLevel !== null && info.level > previousLevel) {
         setNewLevel(info.level);
         setShowLevelUp(true);
+        // Rank will be calculated automatically via useEffect when users are available
       }
 
       // Update previous level and current level info
@@ -60,12 +90,24 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
         setPreviousLevel(fallbackInfo.level);
       }
     }
-  }, [previousLevel]);
+  }, [previousLevel, calculateUserRank]);
 
   const dismissLevelUp = useCallback(() => {
     setShowLevelUp(false);
     setNewLevel(null);
+    setUserRank(null);
   }, []);
+
+  // Recalculate rank when users are loaded and we have a level up showing
+  useEffect(() => {
+    if (showLevelUp && users.length > 0 && currentUser?.id) {
+      const rank = calculateUserRank();
+      if (rank !== null && userRank !== rank) {
+        console.log('Updating user rank from useEffect:', rank);
+        setUserRank(rank);
+      }
+    }
+  }, [users, showLevelUp, currentUser, calculateUserRank, userRank]);
 
   // Store global refresh function
   useEffect(() => {
@@ -100,6 +142,7 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
     refreshLevel,
     showLevelUp,
     newLevel,
+    userRank,
     dismissLevelUp,
   };
 

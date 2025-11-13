@@ -51,8 +51,14 @@ const GameScreen = () => {
   } = useAd();
 
   // Level context
-  const { levelInfo, refreshLevel, showLevelUp, newLevel, dismissLevelUp } =
-    useLevel();
+  const {
+    levelInfo,
+    refreshLevel,
+    showLevelUp,
+    newLevel,
+    userRank,
+    dismissLevelUp,
+  } = useLevel();
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
@@ -328,6 +334,7 @@ const GameScreen = () => {
       <LevelUpCelebration
         visible={showLevelUp}
         newLevel={newLevel || levelInfo?.level || 1}
+        userRank={userRank}
         onAnimationComplete={dismissLevelUp}
       />
 

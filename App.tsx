@@ -21,6 +21,7 @@ import {
 } from './src/contexts/AnalyticsContext';
 import { IAPProvider } from './src/contexts/IAPContext';
 import { LevelProvider, useLevel } from './src/contexts/LevelContext';
+import { UsersProvider } from './src/contexts/UsersContext';
 import { NetworkProvider } from './src/contexts/NetworkContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
@@ -556,19 +557,21 @@ function App() {
         <StatusBar barStyle={'dark-content'} />
         <NetworkProvider>
           <UserProvider>
-            <IAPProvider>
-              <NotificationProvider>
-                <UserPreferencesProvider>
-                  <LevelProvider>
-                    <AdProvider>
-                      <AnalyticsProvider>
-                        <AppContent />
-                      </AnalyticsProvider>
-                    </AdProvider>
-                  </LevelProvider>
-                </UserPreferencesProvider>
-              </NotificationProvider>
-            </IAPProvider>
+            <UsersProvider>
+              <IAPProvider>
+                <NotificationProvider>
+                  <UserPreferencesProvider>
+                    <LevelProvider>
+                      <AdProvider>
+                        <AnalyticsProvider>
+                          <AppContent />
+                        </AnalyticsProvider>
+                      </AdProvider>
+                    </LevelProvider>
+                  </UserPreferencesProvider>
+                </NotificationProvider>
+              </IAPProvider>
+            </UsersProvider>
           </UserProvider>
         </NetworkProvider>
       </SafeAreaProvider>
@@ -577,7 +580,7 @@ function App() {
 }
 
 function AppContent() {
-  const { showLevelUp, newLevel, dismissLevelUp } = useLevel();
+  const { showLevelUp, newLevel, userRank, dismissLevelUp } = useLevel();
 
   return (
     <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
@@ -620,6 +623,7 @@ function AppContent() {
       <LevelUpCelebration
         visible={showLevelUp}
         newLevel={newLevel || 1}
+        userRank={userRank}
         onAnimationComplete={dismissLevelUp}
       />
     </View>

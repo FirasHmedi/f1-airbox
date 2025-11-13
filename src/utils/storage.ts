@@ -46,6 +46,20 @@ export const clearUserSelections = async (): Promise<void> => {
   }
 };
 
+/**
+ * Clear all localStorage data (AsyncStorage)
+ * WARNING: This will remove all stored data including user preferences, game plays, etc.
+ */
+export const clearAllLocalStorage = async (): Promise<void> => {
+  try {
+    await AsyncStorage.clear();
+    console.log('All localStorage data cleared successfully');
+  } catch (error) {
+    console.error('Failed to clear all localStorage:', error);
+    throw error;
+  }
+};
+
 export const setGoProModalShown = async (): Promise<void> => {
   try {
     await AsyncStorage.setItem(STORAGE_KEYS.GO_PRO_MODAL_SHOWN, 'true');

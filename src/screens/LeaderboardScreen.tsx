@@ -4,9 +4,8 @@
  */
 
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { get, ref } from 'firebase/database';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import React from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -19,110 +18,28 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { database } from '../config/firebase';
-import { useUser } from '../contexts/UserContext';
+import { useUsers } from '../contexts/UsersContext';
 import { User } from '../services/userService';
 
 interface LeaderboardUser extends User {
   rank: number;
 }
 
-// Process users data: sort by level and assign ranks
+// Process users data: assign ranks (users are already sorted from UsersContext)
 const processUsers = (users: User[]): LeaderboardUser[] => {
-  return users
-    .map(user => ({
-      ...user,
-      level: user.level ?? 1,
-      totalGamePlays: user.totalGamePlays ?? 0,
-    }))
-    .filter(user => (user.totalGamePlays ?? 0) > 0) // Filter out users with 0 plays
-    .sort((a, b) => {
-      // Sort by level (descending), then by totalGamePlays (descending)
-      if (b.level! !== a.level!) {
-        return b.level! - a.level!;
-      }
-      return b.totalGamePlays! - a.totalGamePlays!;
-    })
-    .map((user, index) => ({
-      ...user,
-      rank: index + 1,
-    }));
+  return users.map((user, index) => ({
+    ...user,
+    rank: index + 1,
+  }));
 };
 
 const LeaderboardScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { currentUser } = useUser();
-  const [users, setUsers] = useState<LeaderboardUser[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { users: rawUsers, loading } = useUsers();
 
-  const fetchLeaderboard = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const usersRef = ref(database, 'users');
-      const snapshot = await get(usersRef);
-
-      if (!snapshot.exists()) {
-        setUsers([]);
-        setLoading(false);
-        return;
-      }
-
-      const usersData = snapshot.val() as Record<string, User>;
-
-      // Use Object.entries to preserve Firebase keys (user IDs)
-      const rawUsers = Object.entries(usersData)
-        .map(([userId, user]) => {
-          // Ensure user has id field (use Firebase key if missing)
-          if (user && typeof user === 'object') {
-            return {
-              ...user,
-              id: user.id || userId, // Use Firebase key as fallback for id
-              // Ensure name exists, use userName as fallback, then default
-              name:
-                user.name ||
-                (user as any).userName ||
-                `User_${userId.substring(0, 8)}`,
-            };
-          }
-          return null;
-        })
-        .filter((user): user is User => {
-          if (user === null) return false;
-          if (typeof user !== 'object') return false;
-          if (!user.id) {
-            return false;
-          }
-          // Check if name exists (after fallback to userName)
-          const displayName = user.name || (user as any).userName;
-          if (!displayName || displayName.trim() === '') {
-            return false;
-          }
-          return true;
-        });
-
-      const usersArray = processUsers(rawUsers);
-      setUsers(usersArray);
-    } catch (err) {
-      console.error('Failed to fetch leaderboard:', err);
-      setError('Failed to load leaderboard');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchLeaderboard();
-  }, [fetchLeaderboard]);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchLeaderboard();
-    }, [fetchLeaderboard])
-  );
+  // Process users with ranks (users are already sorted from UsersContext)
+  const users = processUsers(rawUsers);
 
   const handleClose = () => {
     navigation.goBack();
@@ -160,29 +77,6 @@ const LeaderboardScreen = () => {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#E10600" />
           <Text style={styles.loadingText}>Loading leaderboard...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (error) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-            <MaterialIcons name="close" size={32} color="#FFFFFF" />
-          </TouchableOpacity>
-          <Text style={styles.title}>Leaderboard</Text>
-          <View style={styles.closeButtonPlaceholder} />
-        </View>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity
-            style={styles.retryButton}
-            onPress={fetchLeaderboard}
-          >
-            <Text style={styles.retryButtonText}>Retry</Text>
-          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );

@@ -2,6 +2,7 @@ import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   Linking,
   ScrollView,
   StyleSheet,
@@ -25,6 +26,7 @@ import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import userService from '../services/userService';
 import { TEAM_COLORS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
+import { clearAllLocalStorage } from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem } from '../utils/types';
 
@@ -136,6 +138,48 @@ const SettingsScreen = () => {
       logEvent('SettingsScreen: Clear preferences failed');
       // Error logged - no popup needed
     }
+  };
+
+  const handleClearLocalStorage = () => {
+    Alert.alert(
+      'Clear All Data',
+      'This will delete all local storage data including:\n• User preferences\n• Game plays history\n• Best scores\n• All app settings\n\nThis action cannot be undone. Are you sure?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              logEvent('SettingsScreen: Clear localStorage pressed');
+              await clearAllLocalStorage();
+              // Refresh user and preferences after clearing
+              await refreshUser();
+              await clearUserSelections();
+              Alert.alert(
+                'Success',
+                'All local storage data has been cleared.'
+              );
+            } catch (clearError) {
+              console.error('Failed to clear localStorage:', clearError);
+              recordError(
+                clearError instanceof Error
+                  ? clearError
+                  : new Error(String(clearError))
+              );
+              logEvent('SettingsScreen: Clear localStorage failed');
+              Alert.alert(
+                'Error',
+                'Failed to clear local storage. Please try again.'
+              );
+            }
+          },
+        },
+      ]
+    );
   };
 
   // Contact handlers
@@ -360,6 +404,14 @@ const SettingsScreen = () => {
               <Text style={styles.clearButtonText}>Clear Pro Data</Text>
             </TouchableOpacity>
           )}
+
+          {/* Clear LocalStorage Button */}
+          <TouchableOpacity
+            style={[styles.clearButton, styles.clearStorageButton]}
+            onPress={handleClearLocalStorage}
+          >
+            <Text style={styles.clearButtonText}>Clear Local Storage</Text>
+          </TouchableOpacity>
         </View>
 
         {/* IAP Debug Card - Only in development */}
@@ -966,6 +1018,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 8,
     marginTop: 10,
+  },
+  clearStorageButton: {
+    backgroundColor: '#E10600',
+    marginTop: 15,
   },
   clearButtonText: {
     color: '#FFFFFF',
