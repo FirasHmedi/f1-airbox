@@ -141,7 +141,7 @@ const LeaderboardScreen = () => {
           <Text style={styles.playsText}>Plays {item.totalGamePlays ?? 0}</Text>
         </View>
         <View style={styles.levelContainer}>
-          <Text style={styles.levelText}>Level {item.level}</Text>
+          <Text style={styles.levelText}>lvl {item.level}</Text>
         </View>
       </View>
     );

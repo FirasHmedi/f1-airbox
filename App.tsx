@@ -12,6 +12,7 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import LevelUpCelebration from './src/components/LevelUpCelebration';
 import OfflineModal from './src/components/OfflineModal';
 import { AdProvider, useAd } from './src/contexts/AdContext';
 import {
@@ -19,7 +20,7 @@ import {
   useAnalytics,
 } from './src/contexts/AnalyticsContext';
 import { IAPProvider } from './src/contexts/IAPContext';
-import { LevelProvider } from './src/contexts/LevelContext';
+import { LevelProvider, useLevel } from './src/contexts/LevelContext';
 import { NetworkProvider } from './src/contexts/NetworkContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
@@ -576,6 +577,8 @@ function App() {
 }
 
 function AppContent() {
+  const { showLevelUp, newLevel, dismissLevelUp } = useLevel();
+
   return (
     <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
       <NavigationContainer
@@ -614,6 +617,11 @@ function AppContent() {
         </Stack.Navigator>
       </NavigationContainer>
       <OfflineModal />
+      <LevelUpCelebration
+        visible={showLevelUp}
+        newLevel={newLevel || 1}
+        onAnimationComplete={dismissLevelUp}
+      />
     </View>
   );
 }

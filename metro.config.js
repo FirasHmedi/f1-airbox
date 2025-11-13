@@ -10,7 +10,7 @@ const defaultConfig = getDefaultConfig(__dirname);
 
 const config = {
   resolver: {
-    assetExts: [...defaultConfig.resolver.assetExts, 'webp'],
+    assetExts: [...defaultConfig.resolver.assetExts, 'webp', 'mp3', 'wav'],
   },
   transformer: {
     // Prevent conversion of webp to png during bundling
