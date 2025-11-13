@@ -1,17 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
   Dimensions,
   Image,
-  Modal,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestScore,
   saveRaceScore,
@@ -23,15 +21,15 @@ const STORAGE_KEY = 'top_racer_best_score';
 // Game constants
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SCREEN_HEIGHT = Dimensions.get('window').height;
-const GAME_WIDTH = Math.min(SCREEN_WIDTH - 80, 350);
-const NORMAL_GAME_HEIGHT = 300; // Reduced from 400 to 300
+const GAME_WIDTH = SCREEN_WIDTH - 40; // Use almost full width with small padding
+const NORMAL_GAME_HEIGHT = SCREEN_HEIGHT - 200; // Full height minus controls
 const FULLSCREEN_GAME_HEIGHT = SCREEN_HEIGHT - 150; // Full screen height minus controls
 const FULLSCREEN_GAME_WIDTH = SCREEN_WIDTH;
 const FULLSCREEN_ROAD_WIDTH = FULLSCREEN_GAME_WIDTH * 0.7;
 const FULLSCREEN_ROAD_LEFT =
   (FULLSCREEN_GAME_WIDTH - FULLSCREEN_ROAD_WIDTH) / 2;
-const ROAD_WIDTH = GAME_WIDTH * 0.8;
-const ROAD_LEFT = (GAME_WIDTH - ROAD_WIDTH) / 2;
+const ROAD_WIDTH = GAME_WIDTH * 0.85; // Use 85% of game width for road
+const ROAD_LEFT = (GAME_WIDTH - ROAD_WIDTH) / 2 + 20; // Shift road to the right
 
 const PLAYER_SIZE = 60; // Reduced from 75 to 60
 const VEHICLE_SIZE = 36; // Reduced from 45 to 36
@@ -62,6 +60,7 @@ interface Vehicle {
 }
 
 const TopRacerCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
   const [level, setLevel] = useState(1);
@@ -70,7 +69,7 @@ const TopRacerCard: React.FC = () => {
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
   const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isFullScreen] = useState(false);
   const [isSlowedDown, setIsSlowedDown] = useState(false);
 
   const playerLaneRef = useRef(1);
@@ -99,7 +98,6 @@ const TopRacerCard: React.FC = () => {
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-     
   }, []);
 
   const loadPersonalBest = async () => {
@@ -485,9 +483,6 @@ const TopRacerCard: React.FC = () => {
       slowdownTimerRef.current = null;
     }
 
-    // Automatically go fullscreen when starting
-    setIsFullScreen(true);
-
     playerX.setValue(lanePositionsRef.current[1]);
     roadOffset.setValue(0);
 
@@ -631,36 +626,17 @@ const TopRacerCard: React.FC = () => {
     }
   }, [isFullScreen, gameHeight]);
 
-  const closeFullScreen = () => {
-    // End the game when closing fullscreen
-    if (gameState === 'playing') {
-      endGame();
-    }
-    setIsFullScreen(false);
-  };
-
   const gameContent = (
-    <View style={[styles.card, isFullScreen && styles.fullScreenCard]}>
+    <View style={styles.card}>
       {/* Game Area */}
       <View
         style={[
           styles.gameContainer,
           {
             height: gameHeight,
-            width: isFullScreen ? FULLSCREEN_GAME_WIDTH : '100%',
           },
         ]}
       >
-        {/* Close button - Only visible in fullscreen */}
-        {isFullScreen && (
-          <TouchableOpacity
-            style={styles.fullScreenToggleButton}
-            onPress={closeFullScreen}
-          >
-            <Text style={styles.fullScreenToggleButtonText}>✕</Text>
-          </TouchableOpacity>
-        )}
-
         {/* Road */}
         <View
           style={[
@@ -753,9 +729,14 @@ const TopRacerCard: React.FC = () => {
           )}
 
           {gameState === 'playing' && (
-            <View style={styles.playingUI}>
-              <Text style={styles.scoreText}>Score: {score}</Text>
-              <Text style={styles.levelText}>Level: {level}</Text>
+            <>
+              {/* Level and Score stacked at top left */}
+              <View style={styles.statsColumn}>
+                <Text style={styles.levelText}>Level: {level}</Text>
+                <Text style={styles.scoreText}>Score: {score}</Text>
+              </View>
+
+              {/* Slowdown indicator */}
               {isSlowedDown && (
                 <View style={styles.slowdownIndicator}>
                   <Text style={styles.slowdownIndicatorText}>
@@ -763,7 +744,23 @@ const TopRacerCard: React.FC = () => {
                   </Text>
                 </View>
               )}
-            </View>
+
+              {/* Controls at bottom */}
+              <View style={styles.controls}>
+                <TouchableOpacity
+                  style={styles.controlButton}
+                  onPress={moveLeft}
+                >
+                  <Text style={styles.controlButtonText}>◀</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.controlButton}
+                  onPress={moveRight}
+                >
+                  <Text style={styles.controlButtonText}>▶</Text>
+                </TouchableOpacity>
+              </View>
+            </>
           )}
 
           {gameState === 'game_over' && (
@@ -788,83 +785,39 @@ const TopRacerCard: React.FC = () => {
         </View>
       </View>
 
-      {/* Controls */}
-      {gameState === 'playing' && (
-        <View style={styles.controls}>
-          <TouchableOpacity style={styles.controlButton} onPress={moveLeft}>
-            <Text style={styles.controlButtonText}>◀</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.controlButton} onPress={moveRight}>
-            <Text style={styles.controlButtonText}>▶</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
       {/* Stats */}
-      {!isFullScreen && (
-        <View style={styles.statsContainer}>
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>Your Best</Text>
-            {isLoadingPersonal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
-            ) : (
-              <Text style={styles.statValue}>
-                {personalBest !== null ? personalBest : '---'}
-              </Text>
-            )}
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>Global Best</Text>
-            {isLoadingGlobal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
-            ) : (
-              <Text style={styles.statValue}>
-                {globalBest !== null ? globalBest : '---'}
-              </Text>
-            )}
-          </View>
+      <View style={styles.statsContainer}>
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>Your Best</Text>
+          <Text style={styles.statValue}>
+            {personalBest !== null ? personalBest : '---'}
+          </Text>
         </View>
-      )}
+        <View style={styles.divider} />
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>Global Best</Text>
+          <Text style={styles.statValue}>
+            {globalBest !== null ? globalBest : '---'}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 
-  return (
-    <>
-      {!isFullScreen && <View style={styles.cardContainer}>{gameContent}</View>}
-
-      {/* Full Screen Modal */}
-      <Modal
-        visible={isFullScreen}
-        animationType="fade"
-        transparent={false}
-        onRequestClose={closeFullScreen}
-      >
-        <StatusBar hidden />
-        <View style={styles.fullScreenContainer}>{gameContent}</View>
-      </Modal>
-    </>
-  );
+  return <View style={styles.cardContainer}>{gameContent}</View>;
 };
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#8A2BE2',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#000000',
   },
   card: {
+    flex: 1,
     backgroundColor: '#000000',
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 2,
-    borderColor: '#8A2BE2',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: 60,
   },
   gameContainer: {
     width: '100%',
@@ -872,8 +825,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: 10,
-    alignSelf: 'center',
   },
   road: {
     position: 'absolute',
@@ -966,19 +917,20 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
-  playingUI: {
+  statsColumn: {
     position: 'absolute',
-    top: 65,
-    left: 15,
-    right: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    top: 0,
+    right: 10,
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: 8,
+    zIndex: 10,
   },
   scoreText: {
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -987,7 +939,7 @@ const styles = StyleSheet.create({
     color: '#8A2BE2',
     fontSize: 18,
     fontWeight: 'bold',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -1036,10 +988,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   controls: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 120,
-    marginBottom: 10,
+    zIndex: 10,
+    paddingBottom: 10,
   },
   controlButton: {
     width: 70,

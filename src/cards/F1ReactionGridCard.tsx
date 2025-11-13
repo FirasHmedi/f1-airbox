@@ -13,6 +13,7 @@ import {
   State,
   TapGestureHandler,
 } from 'react-native-gesture-handler';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestScore,
   saveReactionGridAttempt,
@@ -22,8 +23,8 @@ import {
 const STORAGE_KEY = 'f1_reaction_grid_best_score';
 
 // Game settings
-const GRID_ROWS = 4;
-const GRID_COLS = 4;
+const GRID_ROWS = 6;
+const GRID_COLS = 6;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
 // const GAME_DURATION = 30000; // 30 seconds
 const LIGHT_DURATION = 1200; // Button stays lit for 1.2 seconds
@@ -34,6 +35,7 @@ const LIGHT_INTERVAL = 1300; // New buttons light up every 1.3 seconds (after pr
 type GameState = 'idle' | 'playing' | 'result';
 
 const F1ReactionGridCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(30);
@@ -70,7 +72,6 @@ const F1ReactionGridCard: React.FC = () => {
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-     
   }, []);
 
   const loadPersonalBest = async () => {
@@ -565,23 +566,14 @@ const F1ReactionGridCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#0080FF',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#000000',
   },
   card: {
+    flex: 1,
     backgroundColor: '#000000',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 340,
-    borderWidth: 2,
-    borderColor: '#0080FF',
+    justifyContent: 'center',
   },
   timerContainer: {
     alignItems: 'center',
@@ -619,8 +611,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonWrapper: {
-    width: 55,
-    height: 55,
+    width: 45,
+    height: 45,
     borderRadius: 8,
     borderWidth: 2,
     borderColor: '#333333',

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   generateYearOptions,
   getRandomTeammateQuestion,
@@ -10,6 +11,7 @@ import {
 type GameState = 'idle' | 'playing' | 'complete';
 
 const F1TeammateTimelineCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [question, setQuestion] = useState<TeammateRelationship | null>(null);
   const [yearOptions, setYearOptions] = useState<number[]>([]);
@@ -92,7 +94,9 @@ const F1TeammateTimelineCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>📅 TEAMMATE TIMELINE</Text>
+          <Text style={styles.title}>
+            {t('knowledgeGamesScreen.teammateTimeline')}
+          </Text>
           <Text style={styles.subtitle}>When were they teammates?</Text>
           {gameState === 'playing' && (
             <Text style={styles.roundText}>
@@ -112,7 +116,7 @@ const F1TeammateTimelineCard: React.FC = () => {
               the end!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -191,7 +195,9 @@ const F1TeammateTimelineCard: React.FC = () => {
               style={styles.playAgainButton}
               onPress={handleRestart}
             >
-              <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('common.playAgain')}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -202,20 +208,14 @@ const F1TeammateTimelineCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#9B59B6',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 400,
-    borderWidth: 2,
-    borderColor: '#9B59B6',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   checkSequence,
   generateSequence,
@@ -11,6 +12,7 @@ import {
 type GameState = 'ready' | 'showing' | 'playing' | 'result' | 'gameover';
 
 const SimonMemoryCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('ready');
   const [sequence, setSequence] = useState<SimonColor[]>([]);
   const [userSequence, setUserSequence] = useState<SimonColor[]>([]);
@@ -103,20 +105,22 @@ const SimonMemoryCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🧠 SIMON MEMORY</Text>
-          <Text style={styles.subtitle}>Remember and repeat the sequence!</Text>
+          <Text style={styles.title}>{t('games.simonMemory.title')}</Text>
+          <Text style={styles.subtitle}>{t('games.simonMemory.subtitle')}</Text>
         </View>
 
         {gameState === 'ready' && (
           <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>Memory Challenge</Text>
+            <Text style={styles.readyTitle}>
+              {t('games.simonMemory.challenge')}
+            </Text>
             <Text style={styles.readyText}>
               • Watch the sequence of colors{'\n'}• Repeat it in the same order
               {'\n'}• Sequence gets longer each round{'\n'}• One mistake = Game
               Over!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>START</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -126,15 +130,21 @@ const SimonMemoryCard: React.FC = () => {
             {/* Score */}
             <View style={styles.scoreContainer}>
               <View style={styles.scoreItem}>
-                <Text style={styles.scoreLabel}>Round</Text>
+                <Text style={styles.scoreLabel}>
+                  {t('games.simonMemory.round')}
+                </Text>
                 <Text style={styles.scoreValue}>{round}</Text>
               </View>
               <View style={styles.scoreItem}>
-                <Text style={styles.scoreLabel}>Score</Text>
+                <Text style={styles.scoreLabel}>
+                  {t('games.simonMemory.score')}
+                </Text>
                 <Text style={styles.scoreValue}>{score}</Text>
               </View>
               <View style={styles.scoreItem}>
-                <Text style={styles.scoreLabel}>Length</Text>
+                <Text style={styles.scoreLabel}>
+                  {t('games.simonMemory.length')}
+                </Text>
                 <Text style={styles.scoreValue}>{sequence.length}</Text>
               </View>
             </View>
@@ -193,9 +203,13 @@ const SimonMemoryCard: React.FC = () => {
 
         {gameState === 'gameover' && (
           <View style={styles.gameOverContainer}>
-            <Text style={styles.gameOverTitle}>🏁 Game Over!</Text>
+            <Text style={styles.gameOverTitle}>
+              {t('games.simonMemory.gameOver')}
+            </Text>
             <Text style={styles.finalScore}>{score}</Text>
-            <Text style={styles.roundText}>Reached Round {round}</Text>
+            <Text style={styles.roundText}>
+              {t('games.simonMemory.reachedRound', { round })}
+            </Text>
             <Text style={styles.sequenceText}>
               Sequence length: {sequence.length}
             </Text>
@@ -203,7 +217,9 @@ const SimonMemoryCard: React.FC = () => {
               style={styles.playAgainButton}
               onPress={startGame}
             >
-              <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('common.playAgain')}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -214,20 +230,14 @@ const SimonMemoryCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#9C27B0',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 500,
-    borderWidth: 2,
-    borderColor: '#9C27B0',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

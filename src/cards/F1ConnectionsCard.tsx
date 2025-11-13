@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   ConnectionChallenge,
   findConnection,
@@ -21,6 +22,7 @@ import {
 type GameState = 'idle' | 'playing' | 'won';
 
 const F1ConnectionsCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [challenge, setChallenge] = useState<ConnectionChallenge | null>(null);
   const [currentChain, setCurrentChain] = useState<string[]>([]);
@@ -127,15 +129,19 @@ const F1ConnectionsCard: React.FC = () => {
   return (
     <View style={styles.cardContainer}>
       <ScrollView
-        style={styles.card}
+        style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.card}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>🔗 F1 CONNECTIONS</Text>
-          <Text style={styles.subtitle}>Connect drivers through teams!</Text>
-        </View>
+        {/* Header - Only show when playing */}
+        {gameState !== 'idle' && (
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.f1Connections')}
+            </Text>
+            <Text style={styles.subtitle}>Connect drivers through teams!</Text>
+          </View>
+        )}
 
         {/* Challenge */}
         {gameState !== 'idle' && challenge && (
@@ -187,6 +193,10 @@ const F1ConnectionsCard: React.FC = () => {
         {/* Idle/Win/Actions */}
         {gameState === 'idle' ? (
           <View style={styles.idleContainer}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.f1Connections')}
+            </Text>
+            <Text style={styles.subtitle}>Connect drivers through teams!</Text>
             <Text style={styles.idleTitle}>How to Play</Text>
             <Text style={styles.idleText}>
               • Connect two F1 drivers through teammates{'\n'}• Start with one
@@ -196,7 +206,7 @@ const F1ConnectionsCard: React.FC = () => {
               optimal path length)
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         ) : gameState === 'won' ? (
@@ -304,22 +314,18 @@ const F1ConnectionsCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#8E44AD',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
+    flexGrow: 1,
     padding: 20,
-    borderWidth: 2,
-    borderColor: '#8E44AD',
-  },
-  scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 40,
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
@@ -335,6 +341,8 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 13,
     marginTop: 5,
+    marginBottom: 20,
+    textAlign: 'center',
   },
   challengeContainer: {
     backgroundColor: '#0a0a0a',
@@ -555,14 +563,17 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   idleContainer: {
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
   },
   idleTitle: {
     color: '#FFFFFF',
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 20,
+    marginTop: 30,
   },
   idleText: {
     color: '#CCCCCC',

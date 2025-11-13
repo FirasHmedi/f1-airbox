@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   comparePatterns,
   countCorrectCells,
@@ -10,6 +11,7 @@ import {
 type GameState = 'ready' | 'memorize' | 'recall' | 'result' | 'gameover';
 
 const PatternMemoryCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('ready');
   const [correctPattern, setCorrectPattern] = useState<boolean[][]>([]);
   const [userPattern, setUserPattern] = useState<boolean[][]>([]);
@@ -41,9 +43,9 @@ const PatternMemoryCard: React.FC = () => {
     setCorrectPattern(pattern);
 
     // Initialize empty user pattern
-    const emptyPattern: boolean[][] = Array(4)
+    const emptyPattern: boolean[][] = Array(6)
       .fill(null)
-      .map(() => Array(4).fill(false));
+      .map(() => Array(6).fill(false));
     setUserPattern(emptyPattern);
 
     // After memorize time, let user recall
@@ -129,7 +131,7 @@ const PatternMemoryCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🧩 PATTERN MEMORY</Text>
+          <Text style={styles.title}>{t('games.patternMemory.title')}</Text>
           <Text style={styles.subtitle}>
             Memorize and recreate the pattern!
           </Text>
@@ -137,14 +139,16 @@ const PatternMemoryCard: React.FC = () => {
 
         {gameState === 'ready' && (
           <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>Pattern Memory Challenge</Text>
+            <Text style={styles.readyTitle}>
+              {t('games.patternMemory.challenge')}
+            </Text>
             <Text style={styles.readyText}>
-              • 4×4 grid shown for 3 seconds{'\n'}• Recreate the pattern from
-              memory{'\n'}• Starts with 3 cells, goes up to 16{'\n'}• One
+              • 6×6 grid shown for 3 seconds{'\n'}• Recreate the pattern from
+              memory{'\n'}• Starts with 3 cells, goes up to 36{'\n'}• One
               mistake = Game Over!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>START</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -156,15 +160,21 @@ const PatternMemoryCard: React.FC = () => {
             {/* Stats */}
             <View style={styles.statsContainer}>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Round</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.patternMemory.round')}
+                </Text>
                 <Text style={styles.statValue}>{round}</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Cells</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.patternMemory.cells')}
+                </Text>
                 <Text style={styles.statValue}>{numActive}</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Score</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.patternMemory.score')}
+                </Text>
                 <Text style={styles.statValue}>{score}</Text>
               </View>
             </View>
@@ -193,7 +203,9 @@ const PatternMemoryCard: React.FC = () => {
                 style={styles.submitButton}
                 onPress={handleSubmit}
               >
-                <Text style={styles.submitButtonText}>SUBMIT</Text>
+                <Text style={styles.submitButtonText}>
+                  {t('common.submit')}
+                </Text>
               </TouchableOpacity>
             )}
           </>
@@ -214,7 +226,9 @@ const PatternMemoryCard: React.FC = () => {
               style={styles.playAgainButton}
               onPress={startGame}
             >
-              <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('common.playAgain')}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -225,20 +239,14 @@ const PatternMemoryCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#00BCD4',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 550,
-    borderWidth: 2,
-    borderColor: '#00BCD4',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
@@ -326,8 +334,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   gridCell: {
-    width: 70,
-    height: 70,
+    width: 48,
+    height: 48,
     backgroundColor: '#2a2a2a',
     borderRadius: 8,
     borderWidth: 2,

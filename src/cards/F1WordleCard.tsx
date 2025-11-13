@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   checkGuess,
   getRandomWord,
@@ -18,6 +19,7 @@ const KEYBOARD_ROWS = [
 type GameState = 'idle' | 'playing' | 'won' | 'lost';
 
 const F1WordleCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [targetWord, setTargetWord] = useState('');
   const [guesses, setGuesses] = useState<GuessResult[][]>([]);
@@ -184,7 +186,7 @@ const F1WordleCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🏁 F1 WORDLE</Text>
+          <Text style={styles.title}>{t('knowledgeGamesScreen.f1Wordle')}</Text>
           <Text style={styles.subtitle}>Guess the 5-letter F1 word!</Text>
         </View>
 
@@ -199,7 +201,7 @@ const F1WordleCard: React.FC = () => {
               F1-related!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -250,14 +252,18 @@ const F1WordleCard: React.FC = () => {
                   style={styles.playAgainButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+                  <Text style={styles.playAgainButtonText}>
+                    {t('common.playAgain')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {gameState === 'lost' && (
               <View style={styles.resultContainer}>
-                <Text style={styles.resultTitle}>😔 Game Over</Text>
+                <Text style={styles.resultTitle}>
+                  😔 {t('common.gameOver')}
+                </Text>
                 <Text style={styles.resultText}>
                   The word was: {targetWord}
                 </Text>
@@ -281,23 +287,14 @@ const F1WordleCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#6AAA64',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#121213',
   },
   card: {
+    flex: 1,
     backgroundColor: '#121213',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 550,
-    borderWidth: 2,
-    borderColor: '#6AAA64',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

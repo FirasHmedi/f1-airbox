@@ -752,23 +752,14 @@ const F1QuizCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#00FF00',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#000000',
   },
   card: {
+    flex: 1,
     backgroundColor: '#000000',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 340,
-    borderWidth: 2,
-    borderColor: '#00FF00',
+    justifyContent: 'center',
   },
   mainDisplay: {
     alignItems: 'center',

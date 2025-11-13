@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getDirectionHint,
   getRandomQuestion,
@@ -29,6 +30,7 @@ interface GuessHistory {
 type GameState = 'idle' | 'playing' | 'won';
 
 const F1HotColdCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [question, setQuestion] = useState<HotColdQuestion | null>(null);
   const [currentGuess, setCurrentGuess] = useState('');
@@ -150,7 +152,7 @@ const F1HotColdCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🌡️ F1 HOT & COLD</Text>
+          <Text style={styles.title}>{t('knowledgeGamesScreen.hotCold')}</Text>
           <Text style={styles.subtitle}>Guess the number!</Text>
           {gameState !== 'idle' && question && (
             <Text style={styles.attemptsText}>
@@ -171,7 +173,7 @@ const F1HotColdCard: React.FC = () => {
               {'\n'}• {maxAttempts} attempts to find the answer!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -241,7 +243,9 @@ const F1HotColdCard: React.FC = () => {
                   style={styles.playAgainButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>NEXT QUESTION</Text>
+                  <Text style={styles.playAgainButtonText}>
+                    {t('common.next')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -276,7 +280,7 @@ const F1HotColdCard: React.FC = () => {
                 style={styles.skipButton}
                 onPress={startNewGame}
               >
-                <Text style={styles.skipButtonText}>SKIP QUESTION</Text>
+                <Text style={styles.skipButtonText}>{t('common.skip')}</Text>
               </TouchableOpacity>
             )}
           </>
@@ -288,23 +292,14 @@ const F1HotColdCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FF6B00',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 500,
-    borderWidth: 2,
-    borderColor: '#FF6B00',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

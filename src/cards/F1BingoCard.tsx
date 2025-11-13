@@ -7,12 +7,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   BingoCriterion,
-  calculateScore,
   checkForBingo,
   generateBingoGrid,
-  getMatchingCriteria,
   saveBingoAttempt,
 } from '../services/f1BingoService';
 import { F1Driver, F1_DRIVERS } from '../services/f1DriverleService';
@@ -20,6 +19,7 @@ import { F1Driver, F1_DRIVERS } from '../services/f1DriverleService';
 type GameState = 'idle' | 'playing' | 'result';
 
 const F1BingoCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [bingoGrid, setBingoGrid] = useState<BingoCriterion[]>([]);
   const [driverPool, setDriverPool] = useState<F1Driver[]>([]);
@@ -221,21 +221,31 @@ const F1BingoCard: React.FC = () => {
   return (
     <View style={styles.cardContainer}>
       <ScrollView
-        style={styles.card}
+        style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.card}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>🎯 F1 BINGO</Text>
-          <Text style={styles.subtitle}>
-            Assign each driver to ONE category!
-          </Text>
-        </View>
+        {/* Header - Only show when playing */}
+        {gameState !== 'idle' && (
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.f1Bingo')}
+            </Text>
+            <Text style={styles.subtitle}>
+              Assign each driver to ONE category!
+            </Text>
+          </View>
+        )}
 
         {/* Idle Screen */}
         {gameState === 'idle' && (
           <View style={styles.idleContainer}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.f1Bingo')}
+            </Text>
+            <Text style={styles.subtitle}>
+              Assign each driver to ONE category!
+            </Text>
             <Text style={styles.idleTitle}>How to Play</Text>
             <Text style={styles.idleText}>
               • You'll see a 4x4 grid of categories{'\n'}• Each driver appears
@@ -245,7 +255,7 @@ const F1BingoCard: React.FC = () => {
               drivers run out{'\n'}• Aim for a PERFECT BINGO (16/16)!
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -354,7 +364,9 @@ const F1BingoCard: React.FC = () => {
                   style={styles.playAgainButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+                  <Text style={styles.playAgainButtonText}>
+                    {t('common.playAgain')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -367,26 +379,18 @@ const F1BingoCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FFD700',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-    minHeight: 500,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
+    flexGrow: 1,
     padding: 20,
-    borderWidth: 2,
-    borderColor: '#FFD700',
-  },
-  scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 40,
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
@@ -402,6 +406,8 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 13,
     marginTop: 5,
+    marginBottom: 20,
+    textAlign: 'center',
   },
   progressContainer: {
     marginBottom: 15,
@@ -562,14 +568,17 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   idleContainer: {
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
   },
   idleTitle: {
     color: '#FFFFFF',
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 20,
+    marginTop: 30,
   },
   idleText: {
     color: '#CCCCCC',

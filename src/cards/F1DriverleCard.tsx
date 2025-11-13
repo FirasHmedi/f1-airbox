@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   compareDrivers,
   ComparisonResult,
@@ -26,6 +27,7 @@ interface GuessResult {
 type GameState = 'idle' | 'playing' | 'won' | 'lost';
 
 const F1DriverleCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [targetDriver, setTargetDriver] = useState<F1Driver | null>(null);
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
@@ -256,7 +258,9 @@ const F1DriverleCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🤔 WHO'S THAT DRIVER?</Text>
+          <Text style={styles.title}>
+            {t('knowledgeGamesScreen.whosThatDriver')}
+          </Text>
           <Text style={styles.subtitle}>Guess the F1 Driver!</Text>
           {gameState !== 'idle' && (
             <Text style={styles.guessCounter}>
@@ -276,7 +280,7 @@ const F1DriverleCard: React.FC = () => {
               or earlier/later
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -331,14 +335,18 @@ const F1DriverleCard: React.FC = () => {
                   style={styles.playAgainButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+                  <Text style={styles.playAgainButtonText}>
+                    {t('common.playAgain')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {gameState === 'lost' && targetDriver && (
               <View style={styles.resultContainer}>
-                <Text style={styles.resultTitle}>😔 Game Over</Text>
+                <Text style={styles.resultTitle}>
+                  😔 {t('common.gameOver')}
+                </Text>
                 <Text style={styles.resultText}>
                   The driver was: {targetDriver.name}
                 </Text>
@@ -376,23 +384,14 @@ const F1DriverleCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FF1E00',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 400,
-    borderWidth: 2,
-    borderColor: '#FF1E00',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

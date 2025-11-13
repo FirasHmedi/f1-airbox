@@ -19,7 +19,8 @@
     "skip": "Omitir",
     "done": "Hecho",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "gameOver": "Fin del Juego"
   },
   "app": {
     "games": "Juegos",
@@ -77,14 +78,18 @@
     "media": "MEDIOS"
   },
   "knowledgeGamesScreen": {
+    "quizChallenge": "DESAFÍO DE QUIZ",
+    "whosThatDriver": "¿QUIÉN ES ESE PILOTO?",
     "f1Wordle": "F1 WORDLE",
-    "f1Driverle": "F1 DRIVERLE",
-    "f1Quiz": "F1 QUIZ",
+    "hotCold": "CALIENTE Y FRÍO",
     "f1Bingo": "F1 BINGO",
+    "teammateTimeline": "LÍNEA DE TIEMPO DE COMPAÑEROS",
+    "higherOrLower": "MAYOR O MENOR",
     "f1Connections": "F1 CONEXIONES",
-    "f1HigherLower": "F1 MAYOR MENOR",
-    "f1HotCold": "F1 CALIENTE FRÍO",
-    "f1TeammateTimeline": "LÍNEA DE TIEMPO DE COMPAÑEROS F1"
+    "comingSoon": "PRÓXIMAMENTE",
+    "moreQuizGamesComing": "🎮 ¡Más Juegos de Quiz Próximamente!",
+    "newQuizGamesDescription": "Se están desarrollando nuevos desafíos de quiz emocionantes de F1.\n¡Mantente atento para las actualizaciones!",
+    "pro": "PRO ✓"
   },
   "leaderboard": {
     "title": "Clasificación",

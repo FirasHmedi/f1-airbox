@@ -19,7 +19,8 @@
     "skip": "Skip",
     "done": "Done",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "gameOver": "Game Over"
   },
   "app": {
     "games": "Games",
@@ -77,14 +78,18 @@
     "media": "MEDIA"
   },
   "knowledgeGamesScreen": {
+    "quizChallenge": "QUIZ CHALLENGE",
+    "whosThatDriver": "WHO'S THAT DRIVER?",
     "f1Wordle": "F1 WORDLE",
-    "f1Driverle": "F1 DRIVERLE",
-    "f1Quiz": "F1 QUIZ",
+    "hotCold": "HOT & COLD",
     "f1Bingo": "F1 BINGO",
+    "teammateTimeline": "TEAMMATE TIMELINE",
+    "higherOrLower": "HIGHER OR LOWER",
     "f1Connections": "F1 CONNECTIONS",
-    "f1HigherLower": "F1 HIGHER LOWER",
-    "f1HotCold": "F1 HOT COLD",
-    "f1TeammateTimeline": "F1 TEAMMATE TIMELINE"
+    "comingSoon": "COMING SOON",
+    "moreQuizGamesComing": "🎮 More Quiz Games Coming!",
+    "newQuizGamesDescription": "New exciting F1 quiz challenges are being developed.\nStay tuned for updates!",
+    "pro": "PRO ✓"
   },
   "leaderboard": {
     "title": "Leaderboard",

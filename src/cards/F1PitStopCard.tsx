@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestPitStopTime,
   savePitStopAttempt,
@@ -23,7 +24,12 @@ const STORAGE_KEY = 'f1_pitstop_best_time';
 
 type GameState = 'idle' | 'ready' | 'changing' | 'result';
 
-const F1PitStopCard: React.FC = () => {
+interface F1PitStopCardProps {
+  onGameFinished?: () => void;
+}
+
+const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentTire, setCurrentTire] = useState(0);
   const [pitTime, setPitTime] = useState<number | null>(null);
@@ -50,7 +56,6 @@ const F1PitStopCard: React.FC = () => {
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-     
   }, []);
 
   // Cleanup on unmount
@@ -173,27 +178,34 @@ const F1PitStopCard: React.FC = () => {
 
         // Check if it's a new global best
         if (!globalBest || totalTime < globalBest) {
-          updateGlobalBest(totalTime);
+          updateGlobalBestPitStopTime(totalTime);
         }
 
         // Save attempt to Firebase
         savePitStopAttempt(totalTime);
+
+        // Notify parent if in marathon mode
+        if (onGameFinished) {
+          setTimeout(() => onGameFinished(), 2000); // Show results for 2 seconds before triggering
+        }
 
         // Clear any existing reset timeout
         if (resetTimeoutRef.current) {
           clearTimeout(resetTimeoutRef.current);
         }
 
-        // Reset after 5 seconds
-        resetTimeoutRef.current = setTimeout(() => {
-          setGameState('idle');
-          setPitTime(null);
-          setCurrentTime(0);
-          resetTimeoutRef.current = null;
-        }, 5000);
+        // Reset after 5 seconds (only if not in marathon mode)
+        if (!onGameFinished) {
+          resetTimeoutRef.current = setTimeout(() => {
+            setGameState('idle');
+            setPitTime(null);
+            setCurrentTime(0);
+            resetTimeoutRef.current = null;
+          }, 5000);
+        }
       }
     }
-  }, [gameState, currentTire, personalBest, globalBest]);
+  }, [gameState, currentTire, personalBest, globalBest, onGameFinished]);
 
   const handlePress = useCallback(() => {
     switch (gameState) {
@@ -328,7 +340,7 @@ const F1PitStopCard: React.FC = () => {
         <View style={styles.mainDisplay}>
           {gameState === 'idle' ? (
             <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>Change All Tires</Text>
+              <Text style={styles.idleTitle}>{t('games.f1PitStop.title')}</Text>
               <Text style={styles.idleDescription}>
                 Click each tire as fast as you can!
               </Text>
@@ -336,7 +348,9 @@ const F1PitStopCard: React.FC = () => {
                 style={styles.idleStartButton}
                 onPress={() => setGameState('ready')}
               >
-                <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                <Text style={styles.idleStartButtonText}>
+                  {t('common.start')}
+                </Text>
                 <Text style={styles.idleStartButtonIcon}>▶</Text>
               </TouchableOpacity>
             </View>
@@ -358,7 +372,9 @@ const F1PitStopCard: React.FC = () => {
                     style={styles.restartButton}
                     onPress={() => setGameState('ready')}
                   >
-                    <Text style={styles.restartButtonText}>START AGAIN</Text>
+                    <Text style={styles.restartButtonText}>
+                      {t('common.playAgain')}
+                    </Text>
                     <Text style={styles.restartButtonIcon}>🔄</Text>
                   </TouchableOpacity>
                 </>
@@ -398,23 +414,14 @@ const F1PitStopCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FFD700',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#000000',
   },
   card: {
+    flex: 1,
     backgroundColor: '#000000',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 340,
-    borderWidth: 2,
-    borderColor: '#FFD700',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

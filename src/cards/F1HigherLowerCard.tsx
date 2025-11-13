@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   compareStats,
   DriverStats,
@@ -13,6 +14,7 @@ import {
 type GameState = 'idle' | 'playing' | 'gameover';
 
 const F1HigherLowerCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [driver1, setDriver1] = useState<DriverStats | null>(null);
   const [driver2, setDriver2] = useState<DriverStats | null>(null);
@@ -77,7 +79,9 @@ const F1HigherLowerCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>⬆️⬇️ HIGHER OR LOWER</Text>
+          <Text style={styles.title}>
+            {t('knowledgeGamesScreen.higherOrLower')}
+          </Text>
           <Text style={styles.subtitle}>Compare F1 driver stats!</Text>
         </View>
 
@@ -98,12 +102,12 @@ const F1HigherLowerCard: React.FC = () => {
               First wrong guess = Game Over!{'\n'}• How high can you score?
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>START GAME</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         ) : gameState === 'gameover' ? (
           <View style={styles.gameOverContainer}>
-            <Text style={styles.gameOverTitle}>❌ Game Over!</Text>
+            <Text style={styles.gameOverTitle}>❌ {t('common.gameOver')}!</Text>
             <Text style={styles.finalScore}>{score}</Text>
             <Text style={styles.gameOverText}>
               {score === 0
@@ -118,7 +122,9 @@ const F1HigherLowerCard: React.FC = () => {
               style={styles.playAgainButton}
               onPress={handleReset}
             >
-              <Text style={styles.playAgainButtonText}>PLAY AGAIN</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('common.playAgain')}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -212,20 +218,14 @@ const F1HigherLowerCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#3498DB',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 420,
-    borderWidth: 2,
-    borderColor: '#3498DB',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

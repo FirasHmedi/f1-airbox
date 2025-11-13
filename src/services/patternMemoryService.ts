@@ -1,4 +1,4 @@
-// Pattern Memory Service - 4x4 grid pattern memory game
+// Pattern Memory Service - 6x6 grid pattern memory game
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
@@ -12,15 +12,15 @@ export interface PatternCell {
 }
 
 export const generatePattern = (numActive: number): boolean[][] => {
-  // Create 4x4 grid
-  const grid: boolean[][] = Array(4)
+  // Create 6x6 grid
+  const grid: boolean[][] = Array(6)
     .fill(null)
-    .map(() => Array(4).fill(false));
+    .map(() => Array(6).fill(false));
 
   // Randomly activate cells
   const positions: { row: number; col: number }[] = [];
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
       positions.push({ row: r, col: c });
     }
   }
@@ -39,8 +39,8 @@ export const comparePatterns = (
   userPattern: boolean[][],
   correctPattern: boolean[][]
 ): boolean => {
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
       if (userPattern[r][c] !== correctPattern[r][c]) {
         return false;
       }
@@ -54,8 +54,8 @@ export const countCorrectCells = (
   correctPattern: boolean[][]
 ): number => {
   let correct = 0;
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
       if (userPattern[r][c] === correctPattern[r][c]) {
         correct++;
       }
@@ -71,7 +71,7 @@ const USERS_PATH = 'games/patternMemory/users';
  * @param score The final score
  * @param round The round reached
  * @param numActive The number of active cells reached
- * @param completed Whether the player completed all 16 cells
+ * @param completed Whether the player completed all 36 cells
  * @returns True if the attempt was saved successfully
  */
 export const savePatternMemoryAttempt = async (

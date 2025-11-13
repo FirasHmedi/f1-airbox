@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestTime,
   saveReactionAttempt,
@@ -24,6 +25,7 @@ const LIGHTS_OUT_MAX_DELAY = 3000; // Max delay after all lights are on
 type GameState = 'idle' | 'countdown' | 'go' | 'too_early' | 'result';
 
 const F1StartGameCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [_activeLights, setActiveLights] = useState(0);
   const [reactionTime, setReactionTime] = useState<number | null>(null);
@@ -58,7 +60,6 @@ const F1StartGameCard: React.FC = () => {
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-     
   }, []);
 
   // Cleanup on unmount
@@ -401,23 +402,14 @@ const F1StartGameCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FF1801',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#000000',
   },
   card: {
+    flex: 1,
     backgroundColor: '#000000',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 340,
-    borderWidth: 2,
-    borderColor: '#FF1801',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',

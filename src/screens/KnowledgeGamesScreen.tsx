@@ -21,6 +21,8 @@ import F1WordleCard from '../cards/F1WordleCard';
 import AdInterstitial, {
   AdInterstitialRef,
 } from '../components/AdInterstitial';
+import GameModal from '../components/GameModal';
+import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
 import ScreenBannerAd from '../components/ScreenBannerAd';
@@ -28,10 +30,50 @@ import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
+import { useTranslation } from '../hooks/useTranslation';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
+import { getTotalGamePlays } from '../utils/storage';
+
+type QuizGameInfo = {
+  id: string;
+  titleKey: string;
+  emoji: string;
+};
 
 const KnowledgeGamesScreen = () => {
+  const { t } = useTranslation();
+
+  const QUIZ_GAMES: QuizGameInfo[] = [
+    { id: 'quiz', titleKey: 'knowledgeGamesScreen.quizChallenge', emoji: '🧠' },
+    {
+      id: 'driverle',
+      titleKey: 'knowledgeGamesScreen.whosThatDriver',
+      emoji: '🤔',
+    },
+    { id: 'wordle', titleKey: 'knowledgeGamesScreen.f1Wordle', emoji: '🏁' },
+    { id: 'hotcold', titleKey: 'knowledgeGamesScreen.hotCold', emoji: '🌡️' },
+    { id: 'bingo', titleKey: 'knowledgeGamesScreen.f1Bingo', emoji: '🎯' },
+    {
+      id: 'timeline',
+      titleKey: 'knowledgeGamesScreen.teammateTimeline',
+      emoji: '📅',
+    },
+    {
+      id: 'higherlower',
+      titleKey: 'knowledgeGamesScreen.higherOrLower',
+      emoji: '⬆️⬇️',
+    },
+    {
+      id: 'connections',
+      titleKey: 'knowledgeGamesScreen.f1Connections',
+      emoji: '🔗',
+    },
+  ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [activeGame, setActiveGame] = useState<string | null>(null);
+  const [marathonMode, setMarathonMode] = useState(false);
+  const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
+  const [gameFinished, setGameFinished] = useState(false);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
@@ -160,6 +202,75 @@ const KnowledgeGamesScreen = () => {
     (navigation as any).navigate('Leaderboard');
   };
 
+  const startMarathon = () => {
+    setMarathonMode(true);
+    setCurrentMarathonIndex(0);
+    setGameFinished(false);
+    setActiveGame(QUIZ_GAMES[0].id);
+    analytics.logCustomEvent('marathon_started', {
+      screen: 'KnowledgeGames',
+      total_games: QUIZ_GAMES.length,
+    });
+  };
+
+  const handleNextMarathonGame = () => {
+    if (currentMarathonIndex < QUIZ_GAMES.length - 1) {
+      const nextIndex = currentMarathonIndex + 1;
+      setCurrentMarathonIndex(nextIndex);
+      setActiveGame(QUIZ_GAMES[nextIndex].id);
+      setGameFinished(false);
+      analytics.logCustomEvent('marathon_next_game', {
+        screen: 'KnowledgeGames',
+        game_index: nextIndex,
+      });
+    }
+  };
+
+  const handleRestartMarathonGame = () => {
+    // Force re-render by closing and reopening the modal
+    const currentGameId = QUIZ_GAMES[currentMarathonIndex].id;
+    setGameFinished(false);
+    setActiveGame(null);
+    setTimeout(() => setActiveGame(currentGameId), 100);
+    analytics.logCustomEvent('marathon_restart_game', {
+      screen: 'KnowledgeGames',
+      game_index: currentMarathonIndex,
+    });
+  };
+
+  const handleCloseMarathon = () => {
+    setMarathonMode(false);
+    setActiveGame(null);
+    setCurrentMarathonIndex(0);
+    analytics.logCustomEvent('marathon_ended', {
+      screen: 'KnowledgeGames',
+      games_completed: currentMarathonIndex + 1,
+    });
+  };
+
+  const renderGameContent = (gameId: string, onGameFinished?: () => void) => {
+    switch (gameId) {
+      case 'quiz':
+        return <F1QuizCard />;
+      case 'driverle':
+        return <F1DriverleCard />;
+      case 'wordle':
+        return <F1WordleCard />;
+      case 'hotcold':
+        return <F1HotColdCard />;
+      case 'bingo':
+        return <F1BingoCard />;
+      case 'timeline':
+        return <F1TeammateTimelineCard />;
+      case 'higherlower':
+        return <F1HigherLowerCard />;
+      case 'connections':
+        return <F1ConnectionsCard />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
@@ -171,7 +282,9 @@ const KnowledgeGamesScreen = () => {
             {/* PRO Status Badge */}
             {isProUser && (
               <View style={styles.proStatusBadge}>
-                <Text style={styles.proStatusText}>PRO ✓</Text>
+                <Text style={styles.proStatusText}>
+                  {t('knowledgeGamesScreen.pro')}
+                </Text>
               </View>
             )}
             <View style={styles.goProButtonContainer}>
@@ -209,91 +322,34 @@ const KnowledgeGamesScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* F1 Quiz Challenge */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🧠</Text>
-              <Text style={styles.gameSectionTitle}>QUIZ CHALLENGE</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1QuizCard />
-            </View>
+          {/* Quiz Games Grid */}
+          <View style={styles.gamesGrid}>
+            {QUIZ_GAMES.map(game => (
+              <View key={game.id} style={styles.gameCardWrapper}>
+                <GamePreviewCard
+                  title={t(game.titleKey)}
+                  emoji={game.emoji}
+                  onPress={() => setActiveGame(game.id)}
+                />
+              </View>
+            ))}
           </View>
 
-          {/* F1 Driverle */}
+          {/* Coming Soon */}
           <View style={styles.gameSection}>
             <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🤔</Text>
-              <Text style={styles.gameSectionTitle}>WHO'S THAT DRIVER?</Text>
+              <Text style={styles.gameSectionEmoji}>🚀</Text>
+              <Text style={styles.gameSectionTitle}>
+                {t('knowledgeGamesScreen.comingSoon')}
+              </Text>
             </View>
-            <View style={styles.cardSpacing}>
-              <F1DriverleCard />
-            </View>
-          </View>
-
-          {/* F1 Wordle */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🏁</Text>
-              <Text style={styles.gameSectionTitle}>F1 WORDLE</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1WordleCard />
-            </View>
-          </View>
-
-          {/* F1 Hot & Cold */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🌡️</Text>
-              <Text style={styles.gameSectionTitle}>HOT & COLD</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1HotColdCard />
-            </View>
-          </View>
-
-          {/* F1 Bingo */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🎯</Text>
-              <Text style={styles.gameSectionTitle}>F1 BINGO</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1BingoCard />
-            </View>
-          </View>
-
-          {/* Teammate Timeline */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>📅</Text>
-              <Text style={styles.gameSectionTitle}>TEAMMATE TIMELINE</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1TeammateTimelineCard />
-            </View>
-          </View>
-
-          {/* Higher or Lower */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>⬆️⬇️</Text>
-              <Text style={styles.gameSectionTitle}>HIGHER OR LOWER</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1HigherLowerCard />
-            </View>
-          </View>
-
-          {/* F1 Connections */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🔗</Text>
-              <Text style={styles.gameSectionTitle}>F1 CONNECTIONS</Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1ConnectionsCard />
+            <View style={styles.comingSoonCard}>
+              <Text style={styles.comingSoonText}>
+                {t('knowledgeGamesScreen.moreQuizGamesComing')}
+              </Text>
+              <Text style={styles.comingSoonSubtext}>
+                {t('knowledgeGamesScreen.newQuizGamesDescription')}
+              </Text>
             </View>
           </View>
 
@@ -324,6 +380,63 @@ const KnowledgeGamesScreen = () => {
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
+
+      {/* Game Modals */}
+      <GameModal
+        visible={activeGame === 'quiz'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1QuizCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'driverle'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1DriverleCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'wordle'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1WordleCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'hotcold'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1HotColdCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'bingo'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1BingoCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'timeline'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1TeammateTimelineCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'higherlower'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1HigherLowerCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'connections'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1ConnectionsCard />
+      </GameModal>
     </View>
   );
 };
@@ -365,6 +478,79 @@ const styles = StyleSheet.create({
   },
   footer: {
     height: 40,
+  },
+  gamesGrid: {
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 20,
+  },
+  marathonSection: {
+    paddingHorizontal: 20,
+    marginBottom: 30,
+  },
+  marathonButton: {
+    backgroundColor: '#FF4D4D',
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#FF4D4D',
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 12,
+  },
+  marathonButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 20,
+    gap: 16,
+  },
+  marathonEmoji: {
+    fontSize: 36,
+  },
+  marathonTextContainer: {
+    flex: 1,
+  },
+  marathonTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    letterSpacing: 1.2,
+    marginBottom: 4,
+  },
+  marathonSubtitle: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    opacity: 0.9,
+  },
+  gameCardWrapper: {
+    width: '47%',
+  },
+  comingSoonCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 30,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
+    borderStyle: 'dashed',
+  },
+  comingSoonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  comingSoonSubtext: {
+    color: '#AAAAAA',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   // Header styles
   headerBackground: {},

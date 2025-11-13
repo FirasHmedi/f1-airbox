@@ -10,7 +10,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTranslation } from '../hooks/useTranslation';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
@@ -21,6 +20,8 @@ import TopRacerCard from '../cards/TopRacerCard';
 import AdInterstitial, {
   AdInterstitialRef,
 } from '../components/AdInterstitial';
+import GameModal from '../components/GameModal';
+import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
 import LevelUpCelebration from '../components/LevelUpCelebration';
@@ -29,14 +30,35 @@ import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
+import { useTranslation } from '../hooks/useTranslation';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
 import { getTotalGamePlays } from '../utils/storage';
 
+type GameInfo = {
+  id: string;
+  titleKey: string;
+  emoji: string;
+};
+
 const GameScreen = () => {
+  const { t } = useTranslation();
+
+  const GAMES: GameInfo[] = [
+    { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🔧' },
+    { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
+    { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
+    { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
+    { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
+    { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
+    { id: 'pattern', titleKey: 'gameScreen.patternMemory', emoji: '🧩' },
+  ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [activeGame, setActiveGame] = useState<string | null>(null);
+  const [marathonMode, setMarathonMode] = useState(false);
+  const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
+  const [gameFinished, setGameFinished] = useState(false);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
 
   // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
@@ -53,14 +75,8 @@ const GameScreen = () => {
   } = useAd();
 
   // Level context
-  const {
-    levelInfo,
-    refreshLevel,
-    showLevelUp,
-    newLevel,
-    userRank,
-    dismissLevelUp,
-  } = useLevel();
+  const { levelInfo, refreshLevel, showLevelUp, newLevel, dismissLevelUp } =
+    useLevel();
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
@@ -183,6 +199,73 @@ const GameScreen = () => {
     (navigation as any).navigate('Leaderboard');
   };
 
+  const startMarathon = () => {
+    setMarathonMode(true);
+    setCurrentMarathonIndex(0);
+    setGameFinished(false);
+    setActiveGame(GAMES[0].id);
+    analytics.logCustomEvent('marathon_started', {
+      screen: 'Games',
+      total_games: GAMES.length,
+    });
+  };
+
+  const handleNextMarathonGame = () => {
+    if (currentMarathonIndex < GAMES.length - 1) {
+      const nextIndex = currentMarathonIndex + 1;
+      setCurrentMarathonIndex(nextIndex);
+      setActiveGame(GAMES[nextIndex].id);
+      setGameFinished(false);
+      analytics.logCustomEvent('marathon_next_game', {
+        screen: 'Games',
+        game_index: nextIndex,
+      });
+    }
+  };
+
+  const handleRestartMarathonGame = () => {
+    // Force re-render by closing and reopening the modal
+    const currentGameId = GAMES[currentMarathonIndex].id;
+    setGameFinished(false);
+    setActiveGame(null);
+    setTimeout(() => setActiveGame(currentGameId), 100);
+    analytics.logCustomEvent('marathon_restart_game', {
+      screen: 'Games',
+      game_index: currentMarathonIndex,
+    });
+  };
+
+  const handleCloseMarathon = () => {
+    setMarathonMode(false);
+    setActiveGame(null);
+    setCurrentMarathonIndex(0);
+    analytics.logCustomEvent('marathon_ended', {
+      screen: 'Games',
+      games_completed: currentMarathonIndex + 1,
+    });
+  };
+
+  const renderGameContent = (gameId: string, onGameFinished?: () => void) => {
+    switch (gameId) {
+      case 'pitstop':
+        return <F1PitStopCard onGameFinished={onGameFinished} />;
+      case 'topracer':
+        return <TopRacerCard />;
+      case 'reactiongrid':
+        return <F1ReactionGridCard />;
+      case 'startreaction':
+        return <F1StartGameCard />;
+      case 'simon':
+        return <SimonMemoryCard />;
+      case 'tapprecision':
+        return <TapPrecisionCard />;
+      case 'pattern':
+        return <PatternMemoryCard />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
@@ -232,95 +315,17 @@ const GameScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* F1 Pit Stop Challenge */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🔧</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.pitStopChallenge')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1PitStopCard />
-            </View>
-          </View>
-
-          {/* Top Racer Game */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🏁</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.racersEdge')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <TopRacerCard />
-            </View>
-          </View>
-
-          {/* F1 Reaction Grid */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>⚡</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.reactionGrid')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1ReactionGridCard />
-            </View>
-          </View>
-
-          {/* F1 Start Reaction Game */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🏁</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.startReaction')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <F1StartGameCard />
-            </View>
-          </View>
-
-          {/* Simon Memory */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🧠</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.simonMemory')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <SimonMemoryCard />
-            </View>
-          </View>
-
-          {/* Tap Precision */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🎯</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.tapPrecision')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <TapPrecisionCard />
-            </View>
-          </View>
-
-          {/* Pattern Memory */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🧩</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.patternMemory')}
-              </Text>
-            </View>
-            <View style={styles.cardSpacing}>
-              <PatternMemoryCard />
-            </View>
+          {/* Games Grid */}
+          <View style={styles.gamesGrid}>
+            {GAMES.map(game => (
+              <View key={game.id} style={styles.gameCardWrapper}>
+                <GamePreviewCard
+                  title={t(game.titleKey)}
+                  emoji={game.emoji}
+                  onPress={() => setActiveGame(game.id)}
+                />
+              </View>
+            ))}
           </View>
 
           {/* Coming Soon */}
@@ -353,7 +358,6 @@ const GameScreen = () => {
       <LevelUpCelebration
         visible={showLevelUp}
         newLevel={newLevel || levelInfo?.level || 1}
-        userRank={userRank}
         onAnimationComplete={dismissLevelUp}
       />
 
@@ -376,6 +380,56 @@ const GameScreen = () => {
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
+
+      {/* Game Modals */}
+      <GameModal
+        visible={activeGame === 'pitstop'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1PitStopCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'topracer'}
+        onClose={() => setActiveGame(null)}
+      >
+        <TopRacerCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'reactiongrid'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1ReactionGridCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'startreaction'}
+        onClose={() => setActiveGame(null)}
+      >
+        <F1StartGameCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'simon'}
+        onClose={() => setActiveGame(null)}
+      >
+        <SimonMemoryCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'tapprecision'}
+        onClose={() => setActiveGame(null)}
+      >
+        <TapPrecisionCard />
+      </GameModal>
+
+      <GameModal
+        visible={activeGame === 'pattern'}
+        onClose={() => setActiveGame(null)}
+      >
+        <PatternMemoryCard />
+      </GameModal>
     </View>
   );
 };
@@ -607,6 +661,57 @@ const styles = StyleSheet.create({
   },
   footer: {
     height: 40,
+  },
+  gamesGrid: {
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 20,
+  },
+  marathonSection: {
+    paddingHorizontal: 20,
+    marginBottom: 30,
+  },
+  marathonButton: {
+    backgroundColor: '#FF4D4D',
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#FF4D4D',
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 12,
+  },
+  marathonButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 20,
+    gap: 16,
+  },
+  marathonEmoji: {
+    fontSize: 36,
+  },
+  marathonTextContainer: {
+    flex: 1,
+  },
+  marathonTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    letterSpacing: 1.2,
+    marginBottom: 4,
+  },
+  marathonSubtitle: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    opacity: 0.9,
+  },
+  gameCardWrapper: {
+    width: '47%',
   },
   // Header styles
   headerBackground: {},

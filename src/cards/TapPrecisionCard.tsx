@@ -12,6 +12,7 @@ import {
   State,
   TapGestureHandler,
 } from 'react-native-gesture-handler';
+import { useTranslation } from '../hooks/useTranslation';
 import {
   calculateScore,
   generateTargets,
@@ -20,6 +21,7 @@ import {
 } from '../services/tapPrecisionService';
 
 const TapPrecisionCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<'ready' | 'playing' | 'gameover'>(
     'ready'
   );
@@ -109,19 +111,23 @@ const TapPrecisionCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>🎯 TAP PRECISION</Text>
-          <Text style={styles.subtitle}>Tap targets before they vanish!</Text>
+          <Text style={styles.title}>{t('games.tapPrecision.title')}</Text>
+          <Text style={styles.subtitle}>
+            {t('games.tapPrecision.subtitle')}
+          </Text>
         </View>
 
         {gameState === 'ready' && (
           <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>Precision Test</Text>
+            <Text style={styles.readyTitle}>
+              {t('games.tapPrecision.test')}
+            </Text>
             <Text style={styles.readyText}>
               • Round 1: Tap 1 target{'\n'}• Round 2: Tap 2 targets{'\n'}• Keeps
               increasing!{'\n'}• 3 seconds per round{'\n'}• Miss any = Game Over
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>START</Text>
+              <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -131,17 +137,23 @@ const TapPrecisionCard: React.FC = () => {
             {/* Stats */}
             <View style={styles.statsContainer}>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Round</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.tapPrecision.round')}
+                </Text>
                 <Text style={styles.statValue}>{round}</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Targets</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.tapPrecision.targets')}
+                </Text>
                 <Text style={styles.statValue}>
                   {tappedTargets.size}/{targets.length}
                 </Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Score</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.tapPrecision.score')}
+                </Text>
                 <Text style={styles.statValue}>{score}</Text>
               </View>
             </View>
@@ -216,9 +228,13 @@ const TapPrecisionCard: React.FC = () => {
 
         {gameState === 'gameover' && (
           <View style={styles.gameOverContainer}>
-            <Text style={styles.gameOverTitle}>🏁 Game Over!</Text>
+            <Text style={styles.gameOverTitle}>
+              {t('games.tapPrecision.gameOver')}
+            </Text>
             <Text style={styles.finalScore}>{score}</Text>
-            <Text style={styles.roundsText}>Reached Round {round}</Text>
+            <Text style={styles.roundsText}>
+              {t('games.tapPrecision.reachedRound', { round })}
+            </Text>
             <Text style={styles.performanceText}>
               {score >= 2000
                 ? '🏆 Incredible Precision!'
@@ -232,7 +248,9 @@ const TapPrecisionCard: React.FC = () => {
               style={styles.playAgainButton}
               onPress={startGame}
             >
-              <Text style={styles.playAgainButtonText}>TRY AGAIN</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('common.tryAgain')}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -243,20 +261,14 @@ const TapPrecisionCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 8,
-    shadowColor: '#FF5722',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    flex: 1,
+    backgroundColor: '#1a1a1a',
   },
   card: {
+    flex: 1,
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    minHeight: 500,
-    borderWidth: 2,
-    borderColor: '#FF5722',
+    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
