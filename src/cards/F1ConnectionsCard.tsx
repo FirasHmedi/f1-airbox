@@ -67,7 +67,11 @@ const F1ConnectionsCard: React.FC = () => {
       if (drivers.includes(lastDriver)) {
         drivers.forEach(driver => {
           if (driver !== lastDriver && !currentChain.includes(driver)) {
-            connected.push(driver);
+            // Verify the connection is valid before adding
+            const connection = findConnection(lastDriver, driver);
+            if (connection) {
+              connected.push(driver);
+            }
           }
         });
       }

@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#000000',
+    borderColor: '#333333',
   },
   gameOverContainer: {
     alignItems: 'center',

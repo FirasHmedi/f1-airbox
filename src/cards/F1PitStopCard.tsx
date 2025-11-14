@@ -3,11 +3,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -45,6 +47,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const resetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
+  const wheelgunSoundRef = useRef<Sound | null>(null);
   const tireAnimations = useRef([
     new Animated.Value(0),
     new Animated.Value(0),
@@ -52,12 +55,41 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     new Animated.Value(0),
   ]).current;
 
+  // Load wheelgun sound on mount
+  const loadWheelgunSound = useCallback(() => {
+    try {
+      Sound.setCategory('Playback', true);
+      const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
+        if (error) {
+          console.log('Failed to load wheelgun sound:', error);
+          return;
+        }
+        sound.setVolume(1.0);
+        wheelgunSoundRef.current = sound;
+      });
+    } catch (error) {
+      console.log('Error initializing wheelgun sound:', error);
+    }
+  }, []);
+
   // Load personal best on mount (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
+    loadWheelgunSound();
+  }, [loadWheelgunSound]);
+
+  // Cleanup sound on unmount
+  useEffect(() => {
+    return () => {
+      if (wheelgunSoundRef.current) {
+        wheelgunSoundRef.current.stop();
+        wheelgunSoundRef.current.release();
+        wheelgunSoundRef.current = null;
+      }
+    };
   }, []);
 
   // Cleanup on unmount
@@ -126,6 +158,41 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     }
   };
 
+  const playWheelgunSound = useCallback(() => {
+    try {
+      if (wheelgunSoundRef.current) {
+        // Stop any currently playing sound before starting a new one
+        wheelgunSoundRef.current.stop();
+        // Reset the sound to the beginning
+        wheelgunSoundRef.current.setCurrentTime(0);
+        // Play the sound
+        wheelgunSoundRef.current.play(success => {
+          if (!success) {
+            console.log('Sound playback failed');
+          }
+        });
+      } else {
+        // If sound not loaded yet, try to load and play immediately
+        Sound.setCategory('Playback', true);
+        const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            console.log('Failed to load wheelgun sound:', error);
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(success => {
+            if (!success) {
+              console.log('Sound playback failed');
+            }
+            sound.release();
+          });
+        });
+      }
+    } catch (error) {
+      console.log('Error playing wheelgun sound:', error);
+    }
+  }, []);
+
   const animateTireChange = (tireIndex: number) => {
     Animated.timing(tireAnimations[tireIndex], {
       toValue: 1,
@@ -155,6 +222,9 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
 
   const changeTire = useCallback(() => {
     if (gameState === 'changing' && currentTire < 4) {
+      // Play wheelgun sound when tire is clicked
+      playWheelgunSound();
+
       animateTireChange(currentTire);
       const newTireIndex = currentTire + 1;
       setCurrentTire(newTireIndex);
@@ -212,7 +282,14 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
         }
       }
     }
-  }, [gameState, currentTire, personalBest, globalBest, onGameFinished]);
+  }, [
+    gameState,
+    currentTire,
+    personalBest,
+    globalBest,
+    onGameFinished,
+    playWheelgunSound,
+  ]);
 
   const handlePress = useCallback(() => {
     switch (gameState) {
@@ -238,51 +315,75 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   };
 
   const renderTires = () => {
+    // Tire positions: 0 = front-left, 1 = front-right, 2 = rear-left, 3 = rear-right
+    const tirePositions = [
+      { index: 0, side: 'left', position: 'front-left' },
+      { index: 1, side: 'right', position: 'front-right' },
+      { index: 2, side: 'left', position: 'rear-left' },
+      { index: 3, side: 'right', position: 'rear-right' },
+    ];
+
     return (
-      <View style={styles.tiresContainer}>
-        {[0, 1, 2, 3].map(index => (
+      <View style={styles.carContainer}>
+        {/* Car Image */}
+        <Image
+          source={require('../assets/game/pitStop/f1car.png')}
+          style={styles.carImage}
+          resizeMode="contain"
+        />
+
+        {/* Tire Images positioned around the car */}
+        {tirePositions.map(({ index, side, position }) => (
           <TouchableOpacity
             key={index}
             onPress={() => handleTirePress(index)}
             activeOpacity={0.8}
             disabled={gameState !== 'changing' || index !== currentTire}
+            style={[
+              styles.tireButton,
+              position === 'front-left' && styles.frontLeftTire,
+              position === 'front-right' && styles.frontRightTire,
+              position === 'rear-left' && styles.rearLeftTire,
+              position === 'rear-right' && styles.rearRightTire,
+            ]}
           >
             <Animated.View
               style={[
-                styles.tire,
+                styles.tireImageContainer,
                 {
-                  backgroundColor: tireAnimations[index].interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['#1a1a1a', '#000000'],
-                  }),
-                  borderColor: tireAnimations[index].interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['#FFD700', '#FFD700'],
-                  }),
-                  transform: [
-                    {
-                      scale: tireAnimations[index].interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [1, 1.1],
-                      }),
-                    },
-                  ],
                   opacity:
                     gameState === 'changing' && index === currentTire
                       ? 1
                       : gameState === 'changing' && index > currentTire
-                      ? 0.5
+                      ? 0.3
+                      : index < currentTire
+                      ? 0.6
                       : 1,
+                  transform: [
+                    {
+                      scale: tireAnimations[index].interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 1.15],
+                      }),
+                    },
+                  ],
                 },
               ]}
             >
-              <Text style={styles.tireText}>
-                {index < currentTire
-                  ? '●'
-                  : gameState === 'changing' && index === currentTire
-                  ? '●'
-                  : '○'}
-              </Text>
+              <Image
+                source={
+                  side === 'left'
+                    ? require('../assets/game/pitStop/left tyre.png')
+                    : require('../assets/game/pitStop/right tyre.png')
+                }
+                style={styles.tireImage}
+                resizeMode="contain"
+              />
+              {index < currentTire && (
+                <View style={styles.tireCheckmark}>
+                  <Text style={styles.tireCheckmarkText}>✓</Text>
+                </View>
+              )}
             </Animated.View>
           </TouchableOpacity>
         ))}
@@ -440,24 +541,67 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
-  tiresContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+  carContainer: {
+    width: '100%',
+    height: 200,
     marginBottom: 20,
-    gap: 12,
-  },
-  tire: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 4,
+    position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tireText: {
+  carImage: {
+    width: '70%',
+    height: '100%',
+    zIndex: 1,
+  },
+  tireButton: {
+    position: 'absolute',
+    width: 70,
+    height: 70,
+    zIndex: 2,
+  },
+  frontLeftTire: {
+    top: 40,
+    left: 75,
+  },
+  frontRightTire: {
+    top: 40,
+    right: 65,
+  },
+  rearLeftTire: {
+    bottom: 12,
+    left: 75,
+  },
+  rearRightTire: {
+    bottom: 12,
+    right: 65,
+  },
+  tireImageContainer: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tireImage: {
+    width: '100%',
+    height: '100%',
+  },
+  tireCheckmark: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#4CAF50',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  tireCheckmarkText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 14,
     fontWeight: 'bold',
   },
   mainDisplay: {

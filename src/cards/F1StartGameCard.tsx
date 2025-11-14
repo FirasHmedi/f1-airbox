@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -41,6 +42,7 @@ const F1StartGameCard: React.FC = () => {
   const lightsOutTimeoutRef = useRef<number | null>(null);
   const resetTimeoutRef = useRef<number | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
+  const lightStartSoundRef = useRef<Sound | null>(null);
 
   // Animated values for lights
   const lightAnimations = useRef([
@@ -56,12 +58,41 @@ const F1StartGameCard: React.FC = () => {
     new Animated.Value(0),
   ]).current;
 
+  // Load light start sound on mount
+  const loadLightStartSound = useCallback(() => {
+    try {
+      Sound.setCategory('Playback', true);
+      const sound = new Sound('lightstart.mp3', Sound.MAIN_BUNDLE, error => {
+        if (error) {
+          console.log('Failed to load lightstart sound:', error);
+          return;
+        }
+        sound.setVolume(1.0);
+        lightStartSoundRef.current = sound;
+      });
+    } catch (error) {
+      console.log('Error initializing lightstart sound:', error);
+    }
+  }, []);
+
   // Load personal best on mount (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
+    loadLightStartSound();
+  }, [loadLightStartSound]);
+
+  // Cleanup sound on unmount
+  useEffect(() => {
+    return () => {
+      if (lightStartSoundRef.current) {
+        lightStartSoundRef.current.stop();
+        lightStartSoundRef.current.release();
+        lightStartSoundRef.current = null;
+      }
+    };
   }, []);
 
   // Cleanup on unmount
@@ -136,7 +167,40 @@ const F1StartGameCard: React.FC = () => {
     setActiveLights(0);
   };
 
+  const playLightStartSound = useCallback(() => {
+    try {
+      if (lightStartSoundRef.current) {
+        lightStartSoundRef.current.play(success => {
+          if (!success) {
+            console.log('Light start sound playback failed');
+          }
+        });
+      } else {
+        // If sound not loaded yet, try to load and play immediately
+        Sound.setCategory('Playback', true);
+        const sound = new Sound('lightstart.mp3', Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            console.log('Failed to load lightstart sound:', error);
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(success => {
+            if (!success) {
+              console.log('Light start sound playback failed');
+            }
+            sound.release();
+          });
+        });
+      }
+    } catch (error) {
+      console.log('Error playing lightStart sound:', error);
+    }
+  }, []);
+
   const animateLight = (index: number) => {
+    // Play sound when light is lit
+    playLightStartSound();
+
     Animated.timing(lightAnimations[index], {
       toValue: 1,
       duration: 300,
