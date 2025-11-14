@@ -45,8 +45,10 @@ export const saveReactionGridAttempt = async (
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Reaction grid attempt saved for user ${userId}: ${score} (attempt #${attempts.length})`

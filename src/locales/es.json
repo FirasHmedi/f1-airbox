@@ -11,7 +11,14 @@
     "play": "Jugar",
     "start": "EMPEZAR",
     "playAgain": "JUGAR DE NUEVO",
+    "startAgain": "EMPEZAR DE NUEVO",
     "tryAgain": "INTENTAR DE NUEVO",
+    "yourBest": "Tu Mejor",
+    "globalBest": "Mejor Global",
+    "amazingReflexes": "🔥 ¡Reflejos increíbles!",
+    "goodReactionTime": "👍 ¡Buen tiempo de reacción!",
+    "notBad": "👌 ¡No está mal!",
+    "keepPracticing": "🎯 ¡Sigue practicando!",
     "submit": "ENVIAR",
     "next": "Siguiente",
     "back": "Atrás",
@@ -135,7 +142,13 @@
   "games": {
     "patternMemory": {
       "title": "🧩 MEMORIA DE PATRONES",
+      "subtitle": "¡Memoriza y recrea el patrón!",
       "challenge": "Desafío de Memoria de Patrones",
+      "instructions": "• Cuadrícula 6×6 mostrada durante 3 segundos\n• Recrea el patrón de memoria\n• Comienza con 3 celdas, sube hasta 36\n• ¡Un error = Fin del Juego!",
+      "memorize": "👀 Memoriza este patrón...",
+      "recreate": "🧠 Toca las celdas para recrear el patrón",
+      "perfectNextRound": "✅ ¡Perfecto! Siguiente ronda...",
+      "wrongPattern": "❌ ¡Incorrecto! {{correct}}/16 correctas",
       "round": "Ronda",
       "cells": "Celdas",
       "score": "Puntuación"
@@ -144,6 +157,7 @@
       "title": "🎯 PRECISIÓN DE TOQUE",
       "subtitle": "¡Toca los objetivos antes de que desaparezcan!",
       "test": "Prueba de Precisión",
+      "instructions": "• Ronda 1: Toca 1 objetivo\n• Ronda 2: Toca 2 objetivos\n• ¡Sigue aumentando!\n• 3 segundos por ronda\n• Perder cualquiera = Fin del Juego",
       "round": "Ronda",
       "targets": "Objetivos",
       "score": "Puntuación",
@@ -154,6 +168,10 @@
       "title": "🧠 MEMORIA SIMON",
       "subtitle": "¡Recuerda y repite la secuencia!",
       "challenge": "Desafío de Memoria",
+      "instructions": "• Observa la secuencia de colores\n• Repítela en el mismo orden\n• La secuencia se alarga cada ronda\n• ¡Un error = Fin del Juego!",
+      "watchingSequence": "👀 Observa la secuencia...",
+      "yourTurn": "🎯 ¡Tu turno! ({{current}}/{{total}})",
+      "correctNextRound": "✅ ¡Correcto! Siguiente ronda...",
       "round": "Ronda",
       "score": "Puntuación",
       "length": "Longitud",
@@ -162,18 +180,10 @@
     },
     "f1Bingo": {
       "title": "🎯 F1 BINGO",
-      "howToPlay": "Cómo Jugar"
-    },
-    "f1PitStop": {
-      "title": "🔧 DESAFÍO DE BOXES",
-      "ready": "¿Listo?",
-      "gameOver": "¡Juego Terminado!",
-      "finalTime": "Tiempo Final",
-      "bestTime": "Mejor Tiempo",
-      "tapToStartPitStop": "TOCA PARA EMPEZAR EL PIT STOP",
-      "goodPitStop": "¡Buen pit stop!",
-      "mediumPitStop": "Pit stop medio",
-      "slowPitStop": "Pit stop lento"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Verás una cuadrícula 4x4 de categorías\n• Cada piloto aparece uno a la vez\n• Asigna CADA piloto a UNA categoría\n• Sin retroalimentación inmediata - ¡resultados al final!\n• Omite pilotos si es necesario (omisiones limitadas)\n• El juego termina cuando la cuadrícula está llena o se acaban los pilotos\n• ¡Apunta a un BINGO PERFECTO (16/16)!",
+      "assignDriver": "👆 Asigna este piloto a UNA categoría • ¡Los resultados se muestran al final!",
+      "subtitle": "¡Asigna cada piloto a UNA categoría!"
     },
     "f1Quiz": {
       "title": "🧠 DESAFÍO DE QUIZ",
@@ -186,22 +196,59 @@
       "of": "de"
     },
     "f1Driverle": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Adivina el piloto de F1 misterioso\n• Tienes {{maxGuesses}} intentos\n• Las pistas muestran si tu suposición está cerca\n• Verde = Coincidencia correcta\n• Rojo = Coincidencia incorrecta\n• Las flechas muestran si es mayor/menor o antes/después",
+      "subtitle": "¡Adivina el Piloto de F1!"
     },
     "f1Wordle": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Adivina la palabra de F1 de 5 letras en {{maxGuesses}} intentos\n• Verde = Letra correcta en el lugar correcto\n• Amarillo = Letra correcta en el lugar incorrecto\n• Gris = Letra no está en la palabra\n• ¡Todas las palabras están relacionadas con F1!"
     },
     "f1HotCold": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Adivina números relacionados con F1\n• Obtén pistas de temperatura:\n  🔥 Fuego = ¡Muy cerca!\n  🌡️ Tibio = Casi ahí\n  🧊 Frío = Lejos\n• Las flechas arriba/abajo muestran la dirección\n• ¡{{maxAttempts}} intentos para encontrar la respuesta!",
+      "subtitle": "¡Adivina números de F1 con pistas de temperatura!",
+      "fire": "Fuego (¡Cerca!)",
+      "warm": "Tibio",
+      "cold": "Frío (Lejos)",
+      "hint": "💡 Pista:",
+      "range": "Rango:",
+      "attempts": "Intentos: {{current}}/{{max}}"
     },
     "f1HigherLower": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Compara estadísticas de pilotos de F1\n• Adivina si la estadística del siguiente piloto es MAYOR o MENOR\n• El ganador permanece para la siguiente ronda\n• ¡Primera suposición incorrecta = Fin del Juego!\n• ¿Qué tan alto puedes puntuar?",
+      "subtitle": "¡Compara estadísticas de pilotos de F1!"
     },
     "f1Connections": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Conecta dos pilotos de F1 a través de compañeros de equipo\n• Comienza con un piloto, agrega compañeros de equipo\n• Cada piloto agregado debe ser un ex compañero de equipo\n• Continúa hasta llegar al piloto objetivo\n• ¡Intenta hacerlo en el mínimo de pasos!\n• Usa PISTA si estás atascado (muestra la longitud del camino óptimo)",
+      "subtitle": "¡Conecta pilotos a través de equipos!",
+      "connected": "🎉 ¡Conectado!",
+      "connectedInSteps": "¡Los conectaste en {{steps}} pasos!",
+      "optimalSolution": "⭐ ¡Solución Óptima!",
+      "addDriver": "+ AGREGAR PILOTO",
+      "undo": "↩️ DESHACER",
+      "newChallenge": "NUEVO DESAFÍO",
+      "hint": "💡 PISTA"
     },
     "f1TeammateTimeline": {
-      "howToPlay": "Cómo Jugar"
+      "howToPlay": "Cómo Jugar",
+      "instructions": "• Aparecen dos pilotos de F1 y su equipo\n• Adivina el año en que comenzaron como compañeros de equipo\n• {{maxRounds}} rondas en total\n• Retroalimentación instantánea después de cada suposición\n• ¡Ve tu puntuación final al final!",
+      "subtitle": "¿Cuándo fueron compañeros de equipo?",
+      "question": "¿En qué año comenzaron como compañeros de equipo?"
+    },
+    "f1PitStop": {
+      "title": "🔧 DESAFÍO DE BOXES",
+      "ready": "¿Listo?",
+      "gameOver": "¡Juego Terminado!",
+      "finalTime": "Tiempo Final",
+      "bestTime": "Mejor Tiempo",
+      "tapToStartPitStop": "TOCA PARA EMPEZAR EL PIT STOP",
+      "goodPitStop": "¡Buen pit stop!",
+      "mediumPitStop": "Pit stop medio",
+      "slowPitStop": "Pit stop lento",
+      "instructions": "¡Haz clic en cada neumático lo más rápido que puedas!"
     },
     "f1ReactionGrid": {
       "title": "⚡ CUADRICULA DE REACCIÓN",
@@ -209,7 +256,9 @@
       "gameOver": "¡Juego Terminado!",
       "finalScore": "Puntuación Final",
       "bestScore": "Mejor Puntuación",
-      "tapToStart": "TOCA PARA EMPEZAR"
+      "tapToStart": "TOCA PARA EMPEZAR",
+      "instructions": "¡Toca los botones iluminados lo más rápido que puedas!\n• Los botones verdes se iluminan\n• Tócalos antes de que se apaguen\n• Gana puntos por cada toque correcto\n• Los toques incorrectos pierden puntos\n• ¡30 segundos para puntuar lo más alto posible!",
+      "score": "Puntuación: {{score}}"
     },
     "f1StartGame": {
       "title": "🏁 REACCIÓN DE INICIO",
@@ -217,7 +266,12 @@
       "gameOver": "¡Juego Terminado!",
       "finalTime": "Tiempo Final",
       "bestTime": "Mejor Tiempo",
-      "tapToStart": "TOCA PARA EMPEZAR"
+      "tapToStart": "TOCA PARA EMPEZAR",
+      "instructionsTitle": "Reacciona a las Luces",
+      "instructions": "¡Haz clic lo más rápido que puedas cuando se apaguen las luces!",
+      "waitForLightsOut": "ESPERA A QUE SE APAGUEN LAS LUCES...",
+      "go": "¡VAMOS! ¡VAMOS! ¡VAMOS!",
+      "jumpStart": "¡SALIDA ANTICIPADA!"
     },
     "topRacer": {
       "title": "🏁 BORDE DEL CORREDOR",
@@ -225,7 +279,11 @@
       "gameOver": "¡Juego Terminado!",
       "finalScore": "Puntuación Final",
       "bestScore": "Mejor Puntuación",
-      "tapToStart": "TOCA PARA EMPEZAR"
+      "tapToStart": "TOCA PARA EMPEZAR",
+      "instructions": "¡Usa los botones IZQUIERDA y DERECHA para evitar el tráfico!",
+      "startRace": "EMPEZAR CARRERA",
+      "score": "Puntuación: {{score}}",
+      "speedDown": "⬇️⬇️ ¡REDUCIR VELOCIDAD!"
     }
   },
   "modals": {

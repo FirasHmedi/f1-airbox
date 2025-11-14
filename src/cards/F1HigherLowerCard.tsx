@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   compareStats,
@@ -15,6 +16,7 @@ type GameState = 'idle' | 'playing' | 'gameover';
 
 const F1HigherLowerCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [driver1, setDriver1] = useState<DriverStats | null>(null);
   const [driver2, setDriver2] = useState<DriverStats | null>(null);
@@ -67,6 +69,10 @@ const F1HigherLowerCard: React.FC = () => {
       setGameState('gameover');
       // Save attempt to Firebase
       saveHigherLowerAttempt(score);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     }
   };
 
@@ -82,7 +88,9 @@ const F1HigherLowerCard: React.FC = () => {
           <Text style={styles.title}>
             {t('knowledgeGamesScreen.higherOrLower')}
           </Text>
-          <Text style={styles.subtitle}>Compare F1 driver stats!</Text>
+          <Text style={styles.subtitle}>
+            {t('games.f1HigherLower.subtitle')}
+          </Text>
         </View>
 
         {/* Score Display */}
@@ -97,9 +105,7 @@ const F1HigherLowerCard: React.FC = () => {
           <View style={styles.idleContainer}>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Compare F1 driver stats{'\n'}• Guess if the next driver's stat
-              is HIGHER or LOWER{'\n'}• Winner stays for the next round{'\n'}•
-              First wrong guess = Game Over!{'\n'}• How high can you score?
+              {t('games.f1HigherLower.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>

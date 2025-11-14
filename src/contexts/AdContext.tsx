@@ -11,6 +11,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { getTotalGamePlaysFromContext } from '../contexts/LevelContext';
 import { adMobService } from '../services/adMobService';
 import { useIAP } from './IAPContext';
 
@@ -26,6 +27,8 @@ interface AdContextType {
   adConfig: any;
   canShowInterstitialAd: () => boolean;
   recordInterstitialAdShown: () => void;
+  showInterstitialAdGlobal: () => Promise<void>;
+  setInterstitialAdRef: (ref: any) => void;
 }
 
 const AdContext = createContext<AdContextType | undefined>(undefined);
@@ -33,6 +36,9 @@ const AdContext = createContext<AdContextType | undefined>(undefined);
 interface AdProviderProps {
   children: ReactNode;
 }
+
+// Global ref for interstitial ad (set from App.tsx)
+let globalInterstitialAdRef: any = null;
 
 export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
   const [isAdMobReady, setIsAdMobReady] = useState(false);
@@ -84,6 +90,56 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     lastInterstitialAdTimestamp.current = Date.now();
   };
 
+  /**
+   * Show interstitial ad globally (called from games when they finish)
+   * Only shows after 4 games, then every 4 games (4, 8, 12, 16, etc.)
+   */
+  const showInterstitialAdGlobal = async (): Promise<void> => {
+    if (!isAdMobReady || !showInterstitialAd) {
+      return;
+    }
+
+    // Get current total games played from LevelContext
+    // Only show ad every 4 games (after 4, 8, 12, 16, etc.)
+
+    const totalGamesPlayed = getTotalGamePlaysFromContext();
+    if (
+      totalGamesPlayed === null ||
+      totalGamesPlayed < 4 ||
+      totalGamesPlayed % 4 !== 0
+    ) {
+      return; // Context not available yet
+    }
+
+    if (!canShowInterstitialAd()) {
+      return; // Still in cooldown
+    }
+
+    if (!globalInterstitialAdRef) {
+      return; // Ad ref not set
+    }
+
+    const isLoaded =
+      globalInterstitialAdRef.getIsLoaded?.() ||
+      globalInterstitialAdRef.isLoaded;
+
+    if (isLoaded) {
+      recordInterstitialAdShown();
+      await globalInterstitialAdRef.showAd();
+      // Reload ad after showing
+      if (globalInterstitialAdRef.loadAd) {
+        globalInterstitialAdRef.loadAd();
+      }
+    }
+  };
+
+  /**
+   * Set the global interstitial ad ref (called from App.tsx)
+   */
+  const setInterstitialAdRef = (ref: any): void => {
+    globalInterstitialAdRef = ref;
+  };
+
   const contextValue: AdContextType = {
     isAdMobReady,
     showBannerAd,
@@ -93,6 +149,8 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     adConfig,
     canShowInterstitialAd,
     recordInterstitialAdShown,
+    showInterstitialAdGlobal,
+    setInterstitialAdRef,
   };
 
   return (

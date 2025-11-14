@@ -101,8 +101,10 @@ export const savePitStopAttempt = async (time: number): Promise<boolean> => {
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Pit stop attempt saved for user ${userId}: ${time}ms (attempt #${attempts.length})`

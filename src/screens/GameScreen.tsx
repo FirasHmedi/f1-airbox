@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -17,21 +17,15 @@ import PatternMemoryCard from '../cards/PatternMemoryCard';
 import SimonMemoryCard from '../cards/SimonMemoryCard';
 import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
-import AdInterstitial, {
-  AdInterstitialRef,
-} from '../components/AdInterstitial';
-import GameModal from '../components/GameModal';
 import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
-import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
 import { useTranslation } from '../hooks/useTranslation';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import { getTotalGamePlays } from '../utils/storage';
 
 type GameInfo = {
   id: string;
@@ -52,7 +46,6 @@ const GameScreen = () => {
     { id: 'pattern', titleKey: 'gameScreen.patternMemory', emoji: '🧩' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [activeGame, setActiveGame] = useState<string | null>(null);
   const [marathonMode, setMarathonMode] = useState(false);
   const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
   const [gameFinished, setGameFinished] = useState(false);
@@ -65,24 +58,13 @@ const GameScreen = () => {
   // Analytics context
   const analytics = useAnalytics();
 
-  // Ad context
-  const {
-    isAdMobReady,
-    showInterstitialAd: shouldShowInterstitialAd,
-    canShowInterstitialAd,
-    recordInterstitialAdShown,
-  } = useAd();
-
   // Level context
-  const { levelInfo, refreshLevel } = useLevel();
+  const { levelInfo, refreshLevel, totalGamePlays } = useLevel();
 
-  // Interstitial ad ref
-  const interstitialAdRef = useRef<AdInterstitialRef>(null);
-
-  // Refresh level info when screen comes into focus
+  // Refresh level info when screen comes into focus - fetch from Firebase to get latest
   useFocusEffect(
     useCallback(() => {
-      refreshLevel();
+      refreshLevel(true); // Pass true to refresh from Firebase
     }, [refreshLevel])
   );
 
@@ -90,75 +72,7 @@ const GameScreen = () => {
   useFocusEffect(
     useCallback(() => {
       refreshProStatus();
-
-      // Check total game plays and show ad after every 4 games
-      const checkAndShowAd = async () => {
-        if (
-          !isAdMobReady ||
-          !shouldShowInterstitialAd ||
-          !interstitialAdRef.current
-        ) {
-          return;
-        }
-
-        try {
-          const totalPlays = await getTotalGamePlays();
-
-          // Show ad after every 4 games (only if cooldown passed)
-          if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
-            // Check cooldown before showing ad
-            if (!canShowInterstitialAd()) {
-              return; // Still in cooldown period
-            }
-
-            let retryCount = 0;
-            const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
-
-            const showAdWhenReady = () => {
-              if (!interstitialAdRef.current) {
-                return;
-              }
-
-              // Check cooldown again before showing
-              if (!canShowInterstitialAd()) {
-                return; // Cooldown still active
-              }
-
-              // Check if ad is loaded
-              if (
-                interstitialAdRef.current?.getIsLoaded?.() ||
-                interstitialAdRef.current?.isLoaded
-              ) {
-                recordInterstitialAdShown(); // Update cooldown timestamp
-                interstitialAdRef.current.showAd().then(() => {
-                  // Reload ad after showing
-                  if (interstitialAdRef.current) {
-                    interstitialAdRef.current.loadAd();
-                  }
-                });
-              } else if (retryCount < maxRetries) {
-                retryCount++;
-                // Retry after a short delay
-                setTimeout(showAdWhenReady, 500);
-              }
-            };
-
-            // Small delay to ensure UI is ready
-            setTimeout(showAdWhenReady, 2000);
-          }
-        } catch (error) {
-          // Silent fail
-        }
-      };
-
-      checkAndShowAd();
-    }, [
-      refreshProStatus,
-      isAdMobReady,
-      shouldShowInterstitialAd,
-      canShowInterstitialAd,
-      recordInterstitialAdShown,
-    ])
+    }, [refreshProStatus])
   );
 
   // Refresh pro status on component mount
@@ -322,7 +236,7 @@ const GameScreen = () => {
                   emoji={game.emoji}
                   onPress={() => {
                     analytics.logGameCardClick(game.id, 'Games');
-                    setActiveGame(game.id);
+                    navigation.navigate('Game', { gameId: game.id });
                   }}
                 />
               </View>
@@ -352,78 +266,13 @@ const GameScreen = () => {
         </ScrollView>
 
         {/* Banner Ad */}
-        <ScreenBannerAd screenName="Games" />
       </View>
-
-      {/* Interstitial Ad */}
-      <AdInterstitial
-        ref={interstitialAdRef}
-        onAdLoaded={() => {}}
-        onAdFailedToLoad={() => {}}
-        onAdClosed={() => {
-          // Reload ad after closing
-          if (interstitialAdRef.current) {
-            interstitialAdRef.current.loadAd();
-          }
-        }}
-        onAdOpened={() => {}}
-      />
 
       {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
-
-      {/* Game Modals */}
-      <GameModal
-        visible={activeGame === 'pitstop'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1PitStopCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'topracer'}
-        onClose={() => setActiveGame(null)}
-      >
-        <TopRacerCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'reactiongrid'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1ReactionGridCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'startreaction'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1StartGameCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'simon'}
-        onClose={() => setActiveGame(null)}
-      >
-        <SimonMemoryCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'tapprecision'}
-        onClose={() => setActiveGame(null)}
-      >
-        <TapPrecisionCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'pattern'}
-        onClose={() => setActiveGame(null)}
-      >
-        <PatternMemoryCard />
-      </GameModal>
     </View>
   );
 };

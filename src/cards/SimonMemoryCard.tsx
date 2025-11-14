@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   checkSequence,
@@ -13,6 +14,7 @@ type GameState = 'ready' | 'showing' | 'playing' | 'result' | 'gameover';
 
 const SimonMemoryCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('ready');
   const [sequence, setSequence] = useState<SimonColor[]>([]);
   const [userSequence, setUserSequence] = useState<SimonColor[]>([]);
@@ -96,6 +98,10 @@ const SimonMemoryCard: React.FC = () => {
         saveSimonMemoryAttempt(score, round, sequence.length).catch(error =>
           console.error('Failed to save Simon Memory attempt:', error)
         );
+        // Show interstitial ad after game finishes
+        showInterstitialAdGlobal().catch(() => {
+          // Silently handle errors
+        });
       }
     }
   };
@@ -115,9 +121,7 @@ const SimonMemoryCard: React.FC = () => {
               {t('games.simonMemory.challenge')}
             </Text>
             <Text style={styles.readyText}>
-              • Watch the sequence of colors{'\n'}• Repeat it in the same order
-              {'\n'}• Sequence gets longer each round{'\n'}• One mistake = Game
-              Over!
+              {t('games.simonMemory.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -152,10 +156,15 @@ const SimonMemoryCard: React.FC = () => {
             {/* Status */}
             <View style={styles.statusContainer}>
               <Text style={styles.statusText}>
-                {gameState === 'showing' && '👀 Watch the sequence...'}
+                {gameState === 'showing' &&
+                  t('games.simonMemory.watchingSequence')}
                 {gameState === 'playing' &&
-                  `🎯 Your turn! (${userSequence.length}/${sequence.length})`}
-                {gameState === 'result' && '✅ Correct! Next round...'}
+                  t('games.simonMemory.yourTurn', {
+                    current: userSequence.length,
+                    total: sequence.length,
+                  })}
+                {gameState === 'result' &&
+                  t('games.simonMemory.correctNextRound')}
               </Text>
             </View>
 

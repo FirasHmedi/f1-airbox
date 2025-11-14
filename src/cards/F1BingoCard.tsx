@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   BingoCriterion,
@@ -20,6 +21,7 @@ type GameState = 'idle' | 'playing' | 'result';
 
 const F1BingoCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [bingoGrid, setBingoGrid] = useState<BingoCriterion[]>([]);
   const [driverPool, setDriverPool] = useState<F1Driver[]>([]);
@@ -56,10 +58,14 @@ const F1BingoCard: React.FC = () => {
         bingoGrid
       );
       saveBingoAttempt(correctCount, isWin);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (gameState === 'idle') {
       hasSavedRef.current = false;
     }
-  }, [gameState, bingoGrid, filledCells]);
+  }, [gameState, bingoGrid, filledCells, showInterstitialAdGlobal]);
 
   const startNewGame = () => {
     const grid = generateBingoGrid();
@@ -231,9 +237,7 @@ const F1BingoCard: React.FC = () => {
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.f1Bingo')}
             </Text>
-            <Text style={styles.subtitle}>
-              Assign each driver to ONE category!
-            </Text>
+            <Text style={styles.subtitle}>{t('games.f1Bingo.subtitle')}</Text>
           </View>
         )}
 
@@ -243,16 +247,10 @@ const F1BingoCard: React.FC = () => {
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.f1Bingo')}
             </Text>
-            <Text style={styles.subtitle}>
-              Assign each driver to ONE category!
-            </Text>
+            <Text style={styles.subtitle}>{t('games.f1Bingo.subtitle')}</Text>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • You'll see a 4x4 grid of categories{'\n'}• Each driver appears
-              one at a time{'\n'}• Assign EACH driver to ONE category{'\n'}• No
-              immediate feedback - results at the end!{'\n'}• Skip drivers if
-              needed (limited skips){'\n'}• Game ends when grid is full or
-              drivers run out{'\n'}• Aim for a PERFECT BINGO (16/16)!
+              {t('games.f1Bingo.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -308,8 +306,7 @@ const F1BingoCard: React.FC = () => {
             {gameState === 'playing' && currentDriver && (
               <View style={styles.instructionsContainer}>
                 <Text style={styles.instructionsText}>
-                  👆 Assign this driver to ONE category • Results shown at the
-                  end!
+                  {t('games.f1Bingo.assignDriver')}
                 </Text>
               </View>
             )}

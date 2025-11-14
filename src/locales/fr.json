@@ -11,7 +11,14 @@
     "play": "Jouer",
     "start": "COMMENCER",
     "playAgain": "REJOUER",
+    "startAgain": "RECOMMENCER",
     "tryAgain": "RÉESSAYER",
+    "yourBest": "Votre Meilleur",
+    "globalBest": "Meilleur Global",
+    "amazingReflexes": "🔥 Réflexes incroyables !",
+    "goodReactionTime": "👍 Bon temps de réaction !",
+    "notBad": "👌 Pas mal !",
+    "keepPracticing": "🎯 Continuez à vous entraîner !",
     "submit": "SOUMETTRE",
     "next": "Suivant",
     "back": "Retour",
@@ -135,7 +142,13 @@
   "games": {
     "patternMemory": {
       "title": "🧩 MÉMOIRE DE MOTIFS",
+      "subtitle": "Mémorisez et recréez le motif !",
       "challenge": "Défi de mémoire de motifs",
+      "instructions": "• Grille 6×6 affichée pendant 3 secondes\n• Recréez le motif de mémoire\n• Commence avec 3 cellules, monte jusqu'à 36\n• Une erreur = Fin de partie !",
+      "memorize": "👀 Mémorisez ce motif...",
+      "recreate": "🧠 Appuyez sur les cellules pour recréer le motif",
+      "perfectNextRound": "✅ Parfait ! Manche suivante...",
+      "wrongPattern": "❌ Faux ! {{correct}}/16 correctes",
       "round": "Manche",
       "cells": "Cellules",
       "score": "Score"
@@ -144,6 +157,7 @@
       "title": "🎯 PRÉCISION DE TAP",
       "subtitle": "Appuyez sur les cibles avant qu'elles ne disparaissent !",
       "test": "Test de précision",
+      "instructions": "• Manche 1 : Appuyez sur 1 cible\n• Manche 2 : Appuyez sur 2 cibles\n• Continue d'augmenter !\n• 3 secondes par manche\n• Manquer n'importe laquelle = Fin de partie",
       "round": "Manche",
       "targets": "Cibles",
       "score": "Score",
@@ -154,6 +168,10 @@
       "title": "🧠 MÉMOIRE SIMON",
       "subtitle": "Mémorisez et répétez la séquence !",
       "challenge": "Défi de mémoire",
+      "instructions": "• Regardez la séquence de couleurs\n• Répétez-la dans le même ordre\n• La séquence s'allonge à chaque manche\n• Une erreur = Fin de partie !",
+      "watchingSequence": "👀 Regardez la séquence...",
+      "yourTurn": "🎯 Votre tour ! ({{current}}/{{total}})",
+      "correctNextRound": "✅ Correct ! Manche suivante...",
       "round": "Manche",
       "score": "Score",
       "length": "Longueur",
@@ -162,18 +180,10 @@
     },
     "f1Bingo": {
       "title": "🎯 F1 BINGO",
-      "howToPlay": "Comment jouer"
-    },
-    "f1PitStop": {
-      "title": "🔧 DÉFI DES ARRÊTS AUX STANDS",
-      "ready": "Prêt ?",
-      "gameOver": "Fin de partie !",
-      "finalTime": "Temps final",
-      "bestTime": "Meilleur temps",
-      "tapToStartPitStop": "APPUYEZ POUR COMMENCER L'ARRÊT AUX STANDS",
-      "goodPitStop": "Bon arrêt aux stands !",
-      "mediumPitStop": "Arrêt aux stands moyen",
-      "slowPitStop": "Arrêt aux stands lent"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Vous verrez une grille 4x4 de catégories\n• Chaque pilote apparaît un à la fois\n• Attribuez CHAQUE pilote à UNE catégorie\n• Pas de retour immédiat - résultats à la fin !\n• Passez des pilotes si nécessaire (passes limitées)\n• Le jeu se termine lorsque la grille est pleine ou que les pilotes sont épuisés\n• Viser un BINGO PARFAIT (16/16) !",
+      "assignDriver": "👆 Attribuez ce pilote à UNE catégorie • Résultats affichés à la fin !",
+      "subtitle": "Attribuez chaque pilote à UNE catégorie !"
     },
     "f1Quiz": {
       "title": "🧠 DÉFI QUIZ",
@@ -186,22 +196,59 @@
       "of": "sur"
     },
     "f1Driverle": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Devinez le pilote F1 mystérieux\n• Vous avez {{maxGuesses}} essais\n• Les indices montrent si votre supposition est proche\n• Vert = Correspondance correcte\n• Rouge = Correspondance incorrecte\n• Les flèches montrent si c'est plus haut/plus bas ou plus tôt/plus tard",
+      "subtitle": "Devinez le Pilote F1 !"
     },
     "f1Wordle": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Devinez le mot F1 de 5 lettres en {{maxGuesses}} essais\n• Vert = Lettre correcte au bon endroit\n• Jaune = Lettre correcte au mauvais endroit\n• Gris = Lettre n'est pas dans le mot\n• Tous les mots sont liés à la F1 !"
     },
     "f1HotCold": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Devinez les nombres liés à la F1\n• Obtenez des indices de température :\n  🔥 Feu = Très proche !\n  🌡️ Tiède = On y arrive\n  🧊 Froid = Loin\n• Les flèches haut/bas montrent la direction\n• {{maxAttempts}} tentatives pour trouver la réponse !",
+      "subtitle": "Devinez les nombres F1 avec des indices de température !",
+      "fire": "Feu (Proche !)",
+      "warm": "Tiède",
+      "cold": "Froid (Loin)",
+      "hint": "💡 Indice :",
+      "range": "Plage :",
+      "attempts": "Tentatives : {{current}}/{{max}}"
     },
     "f1HigherLower": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Comparez les statistiques des pilotes F1\n• Devinez si la statistique du pilote suivant est PLUS HAUTE ou PLUS BASSE\n• Le gagnant reste pour la manche suivante\n• Première supposition incorrecte = Fin de partie !\n• À quel point pouvez-vous marquer ?",
+      "subtitle": "Comparez les statistiques des pilotes F1 !"
     },
     "f1Connections": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Connectez deux pilotes F1 via des coéquipiers\n• Commencez avec un pilote, ajoutez des coéquipiers\n• Chaque pilote ajouté doit être un ancien coéquipier\n• Continuez jusqu'à atteindre le pilote cible\n• Essayez de le faire en un minimum d'étapes !\n• Utilisez INDICE si vous êtes bloqué (affiche la longueur du chemin optimal)",
+      "subtitle": "Connectez les pilotes via les équipes !",
+      "connected": "🎉 Connecté !",
+      "connectedInSteps": "Vous les avez connectés en {{steps}} étapes !",
+      "optimalSolution": "⭐ Solution Optimale !",
+      "addDriver": "+ AJOUTER PILOTE",
+      "undo": "↩️ ANNULER",
+      "newChallenge": "NOUVEAU DÉFI",
+      "hint": "💡 INDICE"
     },
     "f1TeammateTimeline": {
-      "howToPlay": "Comment jouer"
+      "howToPlay": "Comment jouer",
+      "instructions": "• Deux pilotes F1 et leur équipe apparaissent\n• Devinez l'année où ils ont commencé comme coéquipiers\n• {{maxRounds}} manches au total\n• Retour instantané après chaque supposition\n• Voyez votre score final à la fin !",
+      "subtitle": "Quand étaient-ils coéquipiers ?",
+      "question": "En quelle année ont-ils COMMENCÉ comme coéquipiers ?"
+    },
+    "f1PitStop": {
+      "title": "🔧 DÉFI DES ARRÊTS AUX STANDS",
+      "ready": "Prêt ?",
+      "gameOver": "Fin de partie !",
+      "finalTime": "Temps final",
+      "bestTime": "Meilleur temps",
+      "tapToStartPitStop": "APPUYEZ POUR COMMENCER L'ARRÊT AUX STANDS",
+      "goodPitStop": "Bon arrêt aux stands !",
+      "mediumPitStop": "Arrêt aux stands moyen",
+      "slowPitStop": "Arrêt aux stands lent",
+      "instructions": "Cliquez sur chaque pneu aussi vite que possible !"
     },
     "f1ReactionGrid": {
       "title": "⚡ GRILLE DE RÉACTION",
@@ -209,7 +256,9 @@
       "gameOver": "Fin de partie !",
       "finalScore": "Score final",
       "bestScore": "Meilleur score",
-      "tapToStart": "APPUYEZ POUR COMMENCER"
+      "tapToStart": "APPUYEZ POUR COMMENCER",
+      "instructions": "Appuyez sur les boutons allumés aussi vite que possible !\n• Les boutons verts s'allument\n• Appuyez dessus avant qu'ils ne s'éteignent\n• Gagnez des points pour chaque appui correct\n• Les appuis incorrects perdent des points\n• 30 secondes pour marquer le plus haut possible !",
+      "score": "Score : {{score}}"
     },
     "f1StartGame": {
       "title": "🏁 RÉACTION DE DÉPART",
@@ -217,7 +266,12 @@
       "gameOver": "Fin de partie !",
       "finalTime": "Temps final",
       "bestTime": "Meilleur temps",
-      "tapToStart": "APPUYEZ POUR COMMENCER"
+      "tapToStart": "APPUYEZ POUR COMMENCER",
+      "instructionsTitle": "Réagissez aux Lumières",
+      "instructions": "Cliquez aussi vite que possible quand les lumières s'éteignent !",
+      "waitForLightsOut": "ATTENDEZ QUE LES LUMIÈRES S'ÉTEIGNENT...",
+      "go": "ALLEZ ! ALLEZ ! ALLEZ !",
+      "jumpStart": "DÉPART ANTICIPÉ !"
     },
     "topRacer": {
       "title": "🏁 AVANTAGE DU PILOTE",
@@ -225,7 +279,11 @@
       "gameOver": "Fin de partie !",
       "finalScore": "Score final",
       "bestScore": "Meilleur score",
-      "tapToStart": "APPUYEZ POUR COMMENCER"
+      "tapToStart": "APPUYEZ POUR COMMENCER",
+      "instructions": "Utilisez les boutons GAUCHE et DROITE pour éviter la circulation !",
+      "startRace": "COMMENCER LA COURSE",
+      "score": "Score : {{score}}",
+      "speedDown": "⬇️⬇️ RÉDUIRE LA VITESSE !"
     }
   },
   "modals": {

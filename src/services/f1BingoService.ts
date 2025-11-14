@@ -3,8 +3,8 @@
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
 import { incrementTotalGamePlays } from '../utils/storage';
-import { getUserId } from './userIdService';
 import { F1_DRIVERS, F1Driver } from './f1DriverleService';
+import { getUserId } from './userIdService';
 
 export interface BingoCriterion {
   id: string;
@@ -701,8 +701,10 @@ export const saveBingoAttempt = async (
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Bingo attempt saved for user ${userId}: ${matchCount} matches, won: ${isWin} (attempt #${attempts.length})`

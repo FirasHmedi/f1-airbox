@@ -373,13 +373,14 @@ const SettingsScreen = () => {
         )}
 
         {currentUser && (
-          <View style={styles.userNameRow}>
-            <Text style={styles.userNameText}>{currentUser.name}</Text>
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={handleEditUserNamePress}
-            >
-              <MaterialIcons name="edit" size={18} color="#CCCCCC" />
+          <View style={styles.statusContainer}>
+            <TouchableOpacity onPress={handleEditUserNamePress}>
+              <View style={styles.userNameRow}>
+                <Text style={styles.userNameText}>{currentUser.name}</Text>
+                <View style={styles.editButton}>
+                  <MaterialIcons name="edit" size={26} color="#CCCCCC" />
+                </View>
+              </View>
             </TouchableOpacity>
           </View>
         )}
@@ -972,8 +973,8 @@ const styles = StyleSheet.create({
   },
   userNameText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   editButton: {
     padding: 4,

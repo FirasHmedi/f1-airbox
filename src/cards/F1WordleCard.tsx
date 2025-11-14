@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   checkGuess,
@@ -20,6 +21,7 @@ type GameState = 'idle' | 'playing' | 'won' | 'lost';
 
 const F1WordleCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [targetWord, setTargetWord] = useState('');
   const [guesses, setGuesses] = useState<GuessResult[][]>([]);
@@ -87,10 +89,18 @@ const F1WordleCard: React.FC = () => {
       setGameState('won');
       // Save attempt to Firebase
       saveWordleAttempt(newGuesses.length, true);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (newGuesses.length >= maxGuesses) {
       setGameState('lost');
       // Save attempt to Firebase
       saveWordleAttempt(newGuesses.length, false);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     }
 
     setCurrentGuess('');
@@ -195,10 +205,7 @@ const F1WordleCard: React.FC = () => {
           <View style={styles.idleContainer}>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Guess the 5-letter F1 word in {maxGuesses} tries{'\n'}• Green =
-              Correct letter in correct spot{'\n'}• Yellow = Correct letter in
-              wrong spot{'\n'}• Gray = Letter not in word{'\n'}• All words are
-              F1-related!
+              {t('games.f1Wordle.instructions', { maxGuesses })}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>

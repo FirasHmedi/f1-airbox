@@ -12,6 +12,7 @@ import {
   State,
   TapGestureHandler,
 } from 'react-native-gesture-handler';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   calculateScore,
@@ -22,6 +23,7 @@ import {
 
 const TapPrecisionCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<'ready' | 'playing' | 'gameover'>(
     'ready'
   );
@@ -76,6 +78,10 @@ const TapPrecisionCard: React.FC = () => {
       saveTapPrecisionAttempt(score, round).catch(error =>
         console.error('Failed to save Tap Precision attempt:', error)
       );
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     }, 3000);
   };
 
@@ -123,8 +129,7 @@ const TapPrecisionCard: React.FC = () => {
               {t('games.tapPrecision.test')}
             </Text>
             <Text style={styles.readyText}>
-              • Round 1: Tap 1 target{'\n'}• Round 2: Tap 2 targets{'\n'}• Keeps
-              increasing!{'\n'}• 3 seconds per round{'\n'}• Miss any = Game Over
+              {t('games.tapPrecision.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>

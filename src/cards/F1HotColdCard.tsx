@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   getDirectionHint,
@@ -31,6 +32,7 @@ type GameState = 'idle' | 'playing' | 'won';
 
 const F1HotColdCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [question, setQuestion] = useState<HotColdQuestion | null>(null);
   const [currentGuess, setCurrentGuess] = useState('');
@@ -87,10 +89,18 @@ const F1HotColdCard: React.FC = () => {
       setGameState('won');
       // Save attempt to Firebase
       saveHotColdAttempt(newGuesses.length, true);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (attempts + 1 >= maxAttempts) {
       // Game over - out of attempts
       // Save attempt to Firebase
       saveHotColdAttempt(newGuesses.length, false);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     }
 
     setCurrentGuess('');
@@ -153,10 +163,13 @@ const F1HotColdCard: React.FC = () => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>{t('knowledgeGamesScreen.hotCold')}</Text>
-          <Text style={styles.subtitle}>Guess the number!</Text>
+          <Text style={styles.subtitle}>{t('games.f1HotCold.subtitle')}</Text>
           {gameState !== 'idle' && question && (
             <Text style={styles.attemptsText}>
-              Attempts: {attempts}/{maxAttempts}
+              {t('games.f1HotCold.attempts', {
+                current: attempts,
+                max: maxAttempts,
+              })}
             </Text>
           )}
         </View>
@@ -166,11 +179,7 @@ const F1HotColdCard: React.FC = () => {
           <View style={styles.idleContainer}>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Guess F1-related numbers{'\n'}• Get temperature hints:{'\n'}
-              {'  '}🔥 Fire = Very close!{'\n'}
-              {'  '}🌡️ Warm = Getting there{'\n'}
-              {'  '}🧊 Cold = Far away{'\n'}• Up/Down arrows show direction
-              {'\n'}• {maxAttempts} attempts to find the answer!
+              {t('games.f1HotCold.instructions', { maxAttempts })}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -185,15 +194,21 @@ const F1HotColdCard: React.FC = () => {
               <View style={styles.legendRow}>
                 <View style={styles.legendItem}>
                   <Text style={styles.legendEmoji}>🔥</Text>
-                  <Text style={styles.legendText}>Fire (Close!)</Text>
+                  <Text style={styles.legendText}>
+                    {t('games.f1HotCold.fire')}
+                  </Text>
                 </View>
                 <View style={styles.legendItem}>
                   <Text style={styles.legendEmoji}>🌡️</Text>
-                  <Text style={styles.legendText}>Warm</Text>
+                  <Text style={styles.legendText}>
+                    {t('games.f1HotCold.warm')}
+                  </Text>
                 </View>
                 <View style={styles.legendItem}>
                   <Text style={styles.legendEmoji}>🧊</Text>
-                  <Text style={styles.legendText}>Cold (Far)</Text>
+                  <Text style={styles.legendText}>
+                    {t('games.f1HotCold.cold')}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -206,11 +221,13 @@ const F1HotColdCard: React.FC = () => {
                 </Text>
                 <Text style={styles.questionText}>{question.question}</Text>
                 {question.hint && (
-                  <Text style={styles.hintText}>💡 Hint: {question.hint}</Text>
+                  <Text style={styles.hintText}>
+                    {t('games.f1HotCold.hint')} {question.hint}
+                  </Text>
                 )}
                 <Text style={styles.rangeText}>
-                  Range: {question.minRange} - {question.maxRange}{' '}
-                  {question.unit}
+                  {t('games.f1HotCold.range')} {question.minRange} -{' '}
+                  {question.maxRange} {question.unit}
                 </Text>
               </View>
             )}

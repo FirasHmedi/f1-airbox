@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LevelUpCelebration from './LevelUpCelebration';
+import ScreenBannerAd from './ScreenBannerAd';
 import { useLevel } from '../contexts/LevelContext';
 
 interface GameModalProps {
@@ -42,6 +43,9 @@ const GameModal: React.FC<GameModalProps> = ({
 
         {/* Game Content */}
         <View style={styles.content}>{children}</View>
+
+        {/* Banner Ad - shown at bottom when game is displayed */}
+        <ScreenBannerAd />
 
         {/* Level Up Celebration - shown above game content when in modal */}
         <LevelUpCelebration

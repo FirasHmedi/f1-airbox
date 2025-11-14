@@ -1279,8 +1279,10 @@ export const saveDriverleAttempt = async (
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Driverle attempt saved for user ${userId}: ${guesses} guesses, won: ${won} (attempt #${attempts.length})`

@@ -4,17 +4,33 @@ import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
-import { useTranslation } from './src/hooks/useTranslation';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import F1BingoCard from './src/cards/F1BingoCard';
+import F1ConnectionsCard from './src/cards/F1ConnectionsCard';
+import F1DriverleCard from './src/cards/F1DriverleCard';
+import F1HigherLowerCard from './src/cards/F1HigherLowerCard';
+import F1HotColdCard from './src/cards/F1HotColdCard';
+import F1PitStopCard from './src/cards/F1PitStopCard';
+import F1QuizCard from './src/cards/F1QuizCard';
+import F1ReactionGridCard from './src/cards/F1ReactionGridCard';
+import F1StartGameCard from './src/cards/F1StartGameCard';
+import F1TeammateTimelineCard from './src/cards/F1TeammateTimelineCard';
+import F1WordleCard from './src/cards/F1WordleCard';
+import PatternMemoryCard from './src/cards/PatternMemoryCard';
+import SimonMemoryCard from './src/cards/SimonMemoryCard';
+import TapPrecisionCard from './src/cards/TapPrecisionCard';
+import TopRacerCard from './src/cards/TopRacerCard';
 import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import GameScreenWrapper from './src/components/GameScreenWrapper';
 import LevelUpCelebration from './src/components/LevelUpCelebration';
 import OfflineModal from './src/components/OfflineModal';
+import ScreenBannerAd from './src/components/ScreenBannerAd';
 import { AdProvider, useAd } from './src/contexts/AdContext';
 import {
   AnalyticsProvider,
@@ -27,18 +43,20 @@ import { NotificationProvider } from './src/contexts/NotificationContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import { UsersProvider, useUsers } from './src/contexts/UsersContext';
+import { useTranslation } from './src/hooks/useTranslation';
 import GameScreen from './src/screens/GameScreen';
 import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
+import { getTotalGamePlays } from './src/utils/storage';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
 // Screen wrapper components for analytics tracking
-const GameScreenWrapper = ({
+const GameScreenAnalyticsWrapper = ({
   analytics,
   currentUser,
 }: {
@@ -63,7 +81,6 @@ const SettingsScreenWrapper = ({
 }) => {
   React.useEffect(() => {
     if (currentUser) {
-      console.log('📊 Analytics: Settings screen viewed');
       analytics.logScreenView('Settings');
     }
   }, [analytics, currentUser]);
@@ -246,160 +263,17 @@ const KnowledgeGamesScreenWrapper = ({
   analytics: any;
   currentUser: any;
 }) => {
-  const adInterstitialRef = useRef<AdInterstitialRef>(null);
-  const {
-    isAdMobReady,
-    showInterstitialAd,
-    canShowInterstitialAd,
-    recordInterstitialAdShown,
-  } = useAd();
-  const shouldShowAdRef = React.useRef(false);
-
   React.useEffect(() => {
     if (currentUser) {
       analytics.logScreenView('KnowledgeGames');
     }
   }, [analytics, currentUser]);
 
-  // Show full screen ad when screen comes into focus (only if cooldown passed)
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!isAdMobReady || !showInterstitialAd) {
-        return;
-      }
-
-      // Check cooldown
-      if (!canShowInterstitialAd()) {
-        return; // Still in cooldown period
-      }
-
-      shouldShowAdRef.current = true;
-
-      // Try to show ad immediately if loaded
-      const tryShowAd = () => {
-        if (
-          !shouldShowAdRef.current ||
-          !adInterstitialRef.current ||
-          !isAdMobReady ||
-          !showInterstitialAd
-        ) {
-          return false;
-        }
-
-        // Check cooldown one more time before showing
-        if (!canShowInterstitialAd()) {
-          return false; // Cooldown still active
-        }
-
-        const isLoaded =
-          adInterstitialRef.current.getIsLoaded?.() ||
-          adInterstitialRef.current.isLoaded;
-
-        if (isLoaded) {
-          shouldShowAdRef.current = false; // Prevent showing again
-          recordInterstitialAdShown(); // Update cooldown timestamp
-          adInterstitialRef.current.showAd().catch(() => {
-            // On error, allow retry after a delay
-            setTimeout(() => {
-              shouldShowAdRef.current = true;
-            }, 2000);
-          });
-          return true;
-        }
-        return false;
-      };
-
-      // Try immediately
-      if (tryShowAd()) {
-        return;
-      }
-
-      // Retry periodically
-      let retryCount = 0;
-      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
-      const retryInterval = setInterval(() => {
-        retryCount++;
-        if (
-          retryCount >= maxRetries ||
-          !shouldShowAdRef.current ||
-          tryShowAd()
-        ) {
-          clearInterval(retryInterval);
-        }
-      }, 500);
-
-      return () => {
-        shouldShowAdRef.current = false;
-        clearInterval(retryInterval);
-      };
-    }, [
-      isAdMobReady,
-      showInterstitialAd,
-      canShowInterstitialAd,
-      recordInterstitialAdShown,
-    ])
-  );
-
-  // Show ad when it loads (only if cooldown passed)
-  const handleAdLoaded = React.useCallback(() => {
-    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-      // Check cooldown
-      if (!canShowInterstitialAd()) {
-        return; // Still in cooldown
-      }
-
-      // Small delay to ensure ad is fully ready
-      setTimeout(() => {
-        if (
-          adInterstitialRef.current &&
-          (adInterstitialRef.current.getIsLoaded?.() ||
-            adInterstitialRef.current.isLoaded)
-        ) {
-          // Check cooldown again before showing
-          if (canShowInterstitialAd()) {
-            shouldShowAdRef.current = false; // Prevent showing again
-            recordInterstitialAdShown(); // Update cooldown timestamp
-            adInterstitialRef.current.showAd().catch(() => {
-              // On error, allow retry
-              shouldShowAdRef.current = true;
-            });
-          }
-        }
-      }, 1000);
-    }
-  }, [
-    isAdMobReady,
-    showInterstitialAd,
-    canShowInterstitialAd,
-    recordInterstitialAdShown,
-  ]);
-
-  return (
-    <>
-      <KnowledgeGamesScreen />
-      <AdInterstitial
-        ref={adInterstitialRef}
-        onAdLoaded={handleAdLoaded}
-        onAdClosed={() => {
-          // Reload ad after closing
-          if (adInterstitialRef.current) {
-            adInterstitialRef.current.loadAd();
-          }
-        }}
-        onAdFailedToLoad={() => {}}
-      />
-    </>
-  );
+  return <KnowledgeGamesScreen />;
 };
 
 // Helper components for GamesStack screens
-const GamesMainScreen = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => <GameScreenWrapper analytics={analytics} currentUser={currentUser} />;
+const GamesMainScreen = () => <GameScreen />;
 
 const SettingsScreenInStack = ({
   analytics,
@@ -425,11 +299,7 @@ const GamesStack = ({
   analytics: any;
   currentUser: any;
 }) => {
-  const GamesMainComponent = React.useMemo(
-    () => () =>
-      <GamesMainScreen analytics={analytics} currentUser={currentUser} />,
-    [analytics, currentUser]
-  );
+  const GamesMainComponent = React.useMemo(() => () => <GamesMainScreen />, []);
 
   const SettingsComponent = React.useMemo(
     () => () =>
@@ -448,9 +318,61 @@ const GamesStack = ({
     [analytics, currentUser]
   );
 
+  // Generic game screen that routes based on gameId param
+  const GameScreenComponent = ({ route }: any) => {
+    const { gameId } = route.params || {};
+    switch (gameId) {
+      case 'pitstop':
+        return (
+          <GameScreenWrapper>
+            <F1PitStopCard />
+          </GameScreenWrapper>
+        );
+      case 'topracer':
+        return (
+          <GameScreenWrapper>
+            <TopRacerCard />
+          </GameScreenWrapper>
+        );
+      case 'reactiongrid':
+        return (
+          <GameScreenWrapper>
+            <F1ReactionGridCard />
+          </GameScreenWrapper>
+        );
+      case 'startreaction':
+        return (
+          <GameScreenWrapper>
+            <F1StartGameCard />
+          </GameScreenWrapper>
+        );
+      case 'simon':
+        return (
+          <GameScreenWrapper>
+            <SimonMemoryCard />
+          </GameScreenWrapper>
+        );
+      case 'tapprecision':
+        return (
+          <GameScreenWrapper>
+            <TapPrecisionCard />
+          </GameScreenWrapper>
+        );
+      case 'pattern':
+        return (
+          <GameScreenWrapper>
+            <PatternMemoryCard />
+          </GameScreenWrapper>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="GamesMain" component={GamesMainComponent} />
+      <Stack.Screen name="Game" component={GameScreenComponent} />
       <Stack.Screen name="Settings" component={SettingsComponent} />
       <Stack.Screen name="Leaderboard" component={LeaderboardComponent} />
     </Stack.Navigator>
@@ -528,12 +450,70 @@ const KnowledgeGamesStack = ({
     [analytics, currentUser]
   );
 
+  // Generic quiz game screen that routes based on gameId param
+  const QuizGameScreenComponent = ({ route }: any) => {
+    const { gameId } = route.params || {};
+    switch (gameId) {
+      case 'quiz':
+        return (
+          <GameScreenWrapper>
+            <F1QuizCard />
+          </GameScreenWrapper>
+        );
+      case 'driverle':
+        return (
+          <GameScreenWrapper>
+            <F1DriverleCard />
+          </GameScreenWrapper>
+        );
+      case 'wordle':
+        return (
+          <GameScreenWrapper>
+            <F1WordleCard />
+          </GameScreenWrapper>
+        );
+      case 'hotcold':
+        return (
+          <GameScreenWrapper>
+            <F1HotColdCard />
+          </GameScreenWrapper>
+        );
+      case 'bingo':
+        return (
+          <GameScreenWrapper>
+            <F1BingoCard />
+          </GameScreenWrapper>
+        );
+      case 'timeline':
+        return (
+          <GameScreenWrapper>
+            <F1TeammateTimelineCard />
+          </GameScreenWrapper>
+        );
+      case 'higherlower':
+        return (
+          <GameScreenWrapper>
+            <F1HigherLowerCard />
+          </GameScreenWrapper>
+        );
+      case 'connections':
+        return (
+          <GameScreenWrapper>
+            <F1ConnectionsCard />
+          </GameScreenWrapper>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen
         name="KnowledgeGamesMain"
         component={KnowledgeGamesMainComponent}
       />
+      <Stack.Screen name="QuizGame" component={QuizGameScreenComponent} />
       <Stack.Screen name="Settings" component={SettingsComponent} />
       <Stack.Screen name="Leaderboard" component={LeaderboardComponent} />
     </Stack.Navigator>
@@ -543,11 +523,7 @@ const KnowledgeGamesStack = ({
 function App() {
   // Ensure analytics is enabled only in production when app starts
   React.useEffect(() => {
-    if (__DEV__) {
-      console.log(
-        '📊 Analytics: Skipping analytics initialization in development mode'
-      );
-    } else {
+    if (!__DEV__) {
       ensureAnalyticsEnabled();
     }
   }, []);
@@ -562,14 +538,14 @@ function App() {
               <IAPProvider>
                 <NotificationProvider>
                   <UserPreferencesProvider>
-                    <LevelProvider>
+                    <LevelProviderWrapper>
                       <AdProvider>
                         <AnalyticsProvider>
                           <AppInitializer />
                           <AppContent />
                         </AnalyticsProvider>
                       </AdProvider>
-                    </LevelProvider>
+                    </LevelProviderWrapper>
                   </UserPreferencesProvider>
                 </NotificationProvider>
               </IAPProvider>
@@ -581,7 +557,7 @@ function App() {
   );
 }
 
-// Component to fetch users once at app start
+// Component to fetch users once at app start and load total game plays
 function AppInitializer() {
   const { refreshUsers } = useUsers();
 
@@ -593,8 +569,52 @@ function AppInitializer() {
   return null;
 }
 
+// Wrapper component to load total game plays once and pass to LevelProvider
+function LevelProviderWrapper({ children }: { children: React.ReactNode }) {
+  const [initialTotalGamePlays, setInitialTotalGamePlays] =
+    React.useState<number>(0);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const loadTotalGamePlays = async () => {
+      try {
+        const count = await getTotalGamePlays();
+        setInitialTotalGamePlays(count);
+      } catch (error) {
+        console.error('Failed to load total game plays:', error);
+        setInitialTotalGamePlays(0);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadTotalGamePlays();
+  }, []);
+
+  if (isLoading) {
+    return null; // Or a loading spinner if needed
+  }
+
+  return (
+    <LevelProvider initialTotalGamePlays={initialTotalGamePlays}>
+      {children}
+    </LevelProvider>
+  );
+}
+
 function AppContent() {
   const { showLevelUp, newLevel, userRank, dismissLevelUp } = useLevel();
+  const { setInterstitialAdRef } = useAd();
+  const interstitialAdRef = useRef<AdInterstitialRef>(null);
+
+  // Set global interstitial ad ref using callback ref
+  const setInterstitialRef = React.useCallback(
+    (ref: AdInterstitialRef | null) => {
+      interstitialAdRef.current = ref;
+      setInterstitialAdRef(ref);
+    },
+    [setInterstitialAdRef]
+  );
 
   return (
     <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
@@ -640,6 +660,21 @@ function AppContent() {
         userRank={userRank}
         onAnimationComplete={dismissLevelUp}
       />
+      {/* Global Banner Ad - shown on all screens */}
+      <ScreenBannerAd />
+      {/* Global Interstitial Ad - triggered when games finish */}
+      <AdInterstitial
+        ref={setInterstitialRef}
+        onAdLoaded={() => {}}
+        onAdFailedToLoad={() => {}}
+        onAdClosed={() => {
+          // Reload ad after closing
+          if (interstitialAdRef.current) {
+            interstitialAdRef.current.loadAd();
+          }
+        }}
+        onAdOpened={() => {}}
+      />
     </View>
   );
 }
@@ -657,9 +692,9 @@ function MainTabNavigator() {
           headerShown: false,
           tabBarStyle: {
             backgroundColor: 'black',
-            borderTopWidth: 0,
-            height: 36 + insets.bottom + 12, // Increased height to accommodate bottom padding
-            paddingBottom: insets.bottom + 12, // Added bottom padding
+            borderWidth: 0,
+            height: 24 + insets.bottom, // Increased height to accommodate bottom padding
+            paddingBottom: insets.bottom, // Added bottom padding
             paddingTop: 0,
             paddingHorizontal: 0,
             elevation: 0,
@@ -698,7 +733,6 @@ function MainTabNavigator() {
         screenListeners={{
           tabPress: e => {
             const routeName = e.target?.split('-')[0];
-            console.log('📊 Analytics: Tab pressed -', routeName);
             analytics.logTabSwitch('Main', routeName || 'Unknown');
           },
         }}

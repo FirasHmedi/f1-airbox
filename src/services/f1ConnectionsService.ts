@@ -238,8 +238,10 @@ export const saveConnectionsAttempt = async (
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Connections attempt saved for user ${userId}: ${steps} steps, won: ${won} (attempt #${attempts.length})`

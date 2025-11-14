@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestScore,
@@ -61,9 +62,9 @@ interface Vehicle {
 
 const TopRacerCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
-  const [level, setLevel] = useState(1);
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
@@ -80,7 +81,8 @@ const TopRacerCard: React.FC = () => {
   const gameLoopRef = useRef<number | null>(null);
   const lastTimeRef = useRef(Date.now());
   const scoreRef = useRef(0);
-  const levelRef = useRef(1);
+  // Internal speed multiplier based on score (not displayed as level)
+  const speedMultiplierRef = useRef(1);
   const vehiclesRef = useRef<Vehicle[]>([]);
   const frameCountRef = useRef(0);
   const gameHeightRef = useRef(NORMAL_GAME_HEIGHT);
@@ -170,7 +172,9 @@ const TopRacerCard: React.FC = () => {
 
   const spawnVehicle = () => {
     // Chance to spawn power-ups: slowdown 8%, score-up 10%
-    const isSlowdownItem = levelRef.current >= 3 && Math.random() < 0.08;
+    // Speed multiplier increases with score (every 300 points = 40% speed increase)
+    const speedTier = Math.floor(scoreRef.current / 300) + 1;
+    const isSlowdownItem = speedTier >= 3 && Math.random() < 0.08;
     const isScoreUpItem = Math.random() < 0.1;
 
     let types: Array<'taxi' | 'car' | 'slowdown' | 'scoreup'>;
@@ -238,7 +242,9 @@ const TopRacerCard: React.FC = () => {
 
     // Vehicles move slower than road (you're overtaking them)
     const baseVehicleSpeed = 2.5; // Slower than road speed but more visible
-    const speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+    // Use the speedTier already calculated at the start of this function
+    speedMultiplierRef.current = Math.pow(1.4, speedTier - 1);
+    const speedMultiplier = speedMultiplierRef.current;
     const vehicle: Vehicle = {
       id: nextVehicleId.current++,
       lane: lane,
@@ -330,7 +336,7 @@ const TopRacerCard: React.FC = () => {
   };
 
   const applyScoreUp = () => {
-    // Add 100 points directly to score without affecting level progression
+    // Add 100 points directly to score
     scoreRef.current += 100;
     setScore(scoreRef.current);
   };
@@ -342,13 +348,16 @@ const TopRacerCard: React.FC = () => {
 
     frameCountRef.current++;
 
+    // Calculate speed tier at current score (before increment)
+    const currentSpeedTier = Math.floor(scoreRef.current / 300) + 1;
+
     // Update road animation (player's speed - faster than vehicles)
     const baseRoadSpeed = 3; // Your speed (faster than other cars) - adjusted for optimal line animation
-    let speedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+    let speedMultiplier = Math.pow(1.4, currentSpeedTier - 1);
 
-    // When slowed, set speed to level 1 speed
+    // When slowed, set speed to base speed
     if (isSlowedDownRef.current) {
-      speedMultiplier = 1; // Set to level 1 speed (base speed)
+      speedMultiplier = 1; // Set to base speed
     }
 
     const roadSpeed = baseRoadSpeed * speedMultiplier;
@@ -359,22 +368,18 @@ const TopRacerCard: React.FC = () => {
     // Update score
     scoreRef.current += 1;
 
-    // Check for level up (every 300 points)
-    const newLevel = Math.floor(scoreRef.current / 300) + 1;
-    if (newLevel > levelRef.current) {
-      levelRef.current = newLevel;
-      // Immediately update level display for feedback
-      setLevel(newLevel);
-    }
+    // Calculate new speed tier after score increment
+    const newSpeedTier = Math.floor(scoreRef.current / 300) + 1;
+    speedMultiplierRef.current = Math.pow(1.4, newSpeedTier - 1);
 
     // Update vehicles (they move slower than you - you're overtaking them)
     vehiclesRef.current = vehiclesRef.current.map(vehicle => {
       const baseVehicleSpeed = 2.5; // Slower than your speed but more visible
-      let vehicleSpeedMultiplier = Math.pow(1.4, levelRef.current - 1); // 40% increase per level
+      let vehicleSpeedMultiplier = speedMultiplierRef.current;
 
-      // When slowed, set vehicle speed to level 1 speed
+      // When slowed, set vehicle speed to base speed
       if (isSlowedDownRef.current) {
-        vehicleSpeedMultiplier = 1; // Set to level 1 speed (base speed)
+        vehicleSpeedMultiplier = 1; // Set to base speed
       }
 
       const currentLevelSpeed = baseVehicleSpeed * vehicleSpeedMultiplier;
@@ -442,21 +447,19 @@ const TopRacerCard: React.FC = () => {
       spawnVehicle();
     }
     // Randomly spawn if between min and max and it's safe
-    else if (
-      vehiclesRef.current.length < maxVehicles &&
-      canSpawn &&
-      Math.random() < 0.02 + levelRef.current * 0.005
-    ) {
-      spawnVehicle();
+    else if (vehiclesRef.current.length < maxVehicles && canSpawn) {
+      // Spawn rate increases with score (use newSpeedTier calculated after score increment)
+      if (Math.random() < 0.02 + newSpeedTier * 0.005) {
+        spawnVehicle();
+      }
     }
 
     // Update vehicles UI every frame for smooth movement
     setVehicles([...vehiclesRef.current]);
 
-    // Update score/level UI every 5 frames
+    // Update score UI every 5 frames
     if (frameCountRef.current % 5 === 0) {
       setScore(scoreRef.current);
-      setLevel(levelRef.current);
     }
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
@@ -465,11 +468,10 @@ const TopRacerCard: React.FC = () => {
   const startGame = () => {
     setGameState('playing');
     setScore(0);
-    setLevel(1);
     setVehicles([]);
     setIsSlowedDown(false);
     scoreRef.current = 0;
-    levelRef.current = 1;
+    speedMultiplierRef.current = 1;
     vehiclesRef.current = [];
     nextVehicleId.current = 0;
     playerLaneRef.current = 1;
@@ -495,7 +497,6 @@ const TopRacerCard: React.FC = () => {
 
   const endGame = () => {
     const finalScore = scoreRef.current;
-    const finalLevel = levelRef.current;
 
     setGameState('game_over');
 
@@ -514,7 +515,12 @@ const TopRacerCard: React.FC = () => {
       updateGlobalBest(finalScore);
     }
 
-    saveRaceScore(finalScore, finalLevel);
+    saveRaceScore(finalScore);
+
+    // Show interstitial ad after game finishes
+    showInterstitialAdGlobal().catch(() => {
+      // Silently handle errors
+    });
   };
 
   // Cleanup
@@ -720,27 +726,30 @@ const TopRacerCard: React.FC = () => {
           {gameState === 'idle' && (
             <View style={styles.idleContainer}>
               <Text style={styles.idleDescription}>
-                Use LEFT and RIGHT buttons to avoid traffic!
+                {t('games.topRacer.instructions')}
               </Text>
               <TouchableOpacity style={styles.startButton} onPress={startGame}>
-                <Text style={styles.startButtonText}>START RACE</Text>
+                <Text style={styles.startButtonText}>
+                  {t('games.topRacer.startRace')}
+                </Text>
               </TouchableOpacity>
             </View>
           )}
 
           {gameState === 'playing' && (
             <>
-              {/* Level and Score stacked at top left */}
+              {/* Score at top left */}
               <View style={styles.statsColumn}>
-                <Text style={styles.levelText}>Level: {level}</Text>
-                <Text style={styles.scoreText}>Score: {score}</Text>
+                <Text style={styles.scoreText}>
+                  {t('games.topRacer.score', { score })}
+                </Text>
               </View>
 
               {/* Slowdown indicator */}
               {isSlowedDown && (
                 <View style={styles.slowdownIndicator}>
                   <Text style={styles.slowdownIndicatorText}>
-                    ⬇️⬇️ SPEED DOWN!
+                    {t('games.topRacer.speedDown')}
                   </Text>
                 </View>
               )}
@@ -767,7 +776,6 @@ const TopRacerCard: React.FC = () => {
             <View style={styles.gameOverContainer}>
               <Text style={styles.gameOverTitle}>GAME OVER!</Text>
               <Text style={styles.finalScoreText}>Score: {score}</Text>
-              <Text style={styles.finalLevelText}>Level Reached: {level}</Text>
               {(!personalBest || score > personalBest) && (
                 <Text style={styles.newRecordText}>
                   {t('common.newPersonalBest')}
@@ -792,14 +800,14 @@ const TopRacerCard: React.FC = () => {
       {/* Stats */}
       <View style={styles.statsContainer}>
         <View style={styles.stat}>
-          <Text style={styles.statLabel}>Your Best</Text>
+          <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
           <Text style={styles.statValue}>
             {personalBest !== null ? personalBest : '---'}
           </Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.stat}>
-          <Text style={styles.statLabel}>Global Best</Text>
+          <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
           <Text style={styles.statValue}>
             {globalBest !== null ? globalBest : '---'}
           </Text>
@@ -939,15 +947,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
   },
-  levelText: {
-    color: '#8A2BE2',
-    fontSize: 18,
-    fontWeight: 'bold',
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
   gameOverContainer: {
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.9)',
@@ -966,11 +965,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 5,
-  },
-  finalLevelText: {
-    color: '#8A2BE2',
-    fontSize: 18,
-    marginBottom: 15,
   },
   newRecordText: {
     color: '#FFD700',

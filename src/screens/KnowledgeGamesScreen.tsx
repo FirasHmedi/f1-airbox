@@ -18,21 +18,14 @@ import F1HotColdCard from '../cards/F1HotColdCard';
 import F1QuizCard from '../cards/F1QuizCard';
 import F1TeammateTimelineCard from '../cards/F1TeammateTimelineCard';
 import F1WordleCard from '../cards/F1WordleCard';
-import AdInterstitial, {
-  AdInterstitialRef,
-} from '../components/AdInterstitial';
-import GameModal from '../components/GameModal';
 import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
-import ScreenBannerAd from '../components/ScreenBannerAd';
-import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
 import { useTranslation } from '../hooks/useTranslation';
 import PremiumSubscriptionModal from '../modal/PremiumSubscriptionModal';
-import { getTotalGamePlays } from '../utils/storage';
 
 type QuizGameInfo = {
   id: string;
@@ -70,7 +63,6 @@ const KnowledgeGamesScreen = () => {
     },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [activeGame, setActiveGame] = useState<string | null>(null);
   const [marathonMode, setMarathonMode] = useState(false);
   const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
   const [gameFinished, setGameFinished] = useState(false);
@@ -83,24 +75,13 @@ const KnowledgeGamesScreen = () => {
   // Analytics context
   const analytics = useAnalytics();
 
-  // Ad context
-  const {
-    isAdMobReady,
-    showInterstitialAd: shouldShowInterstitialAd,
-    canShowInterstitialAd,
-    recordInterstitialAdShown,
-  } = useAd();
-
   // Level context
-  const { levelInfo, refreshLevel } = useLevel();
+  const { levelInfo, refreshLevel, totalGamePlays } = useLevel();
 
-  // Interstitial ad ref
-  const interstitialAdRef = useRef<AdInterstitialRef>(null);
-
-  // Refresh level info when screen comes into focus
+  // Refresh level info when screen comes into focus - fetch from Firebase to get latest
   useFocusEffect(
     useCallback(() => {
-      refreshLevel();
+      refreshLevel(true); // Pass true to refresh from Firebase
     }, [refreshLevel])
   );
 
@@ -108,75 +89,7 @@ const KnowledgeGamesScreen = () => {
   useFocusEffect(
     useCallback(() => {
       refreshProStatus();
-
-      // Check total game plays and show ad after every 4 games
-      const checkAndShowAd = async () => {
-        if (
-          !isAdMobReady ||
-          !shouldShowInterstitialAd ||
-          !interstitialAdRef.current
-        ) {
-          return;
-        }
-
-        try {
-          const totalPlays = await getTotalGamePlays();
-
-          // Show ad after every 4 games (only if cooldown passed)
-          if (totalPlays === 3 || (totalPlays > 0 && totalPlays % 4 === 0)) {
-            // Check cooldown before showing ad
-            if (!canShowInterstitialAd()) {
-              return; // Still in cooldown period
-            }
-
-            let retryCount = 0;
-            const maxRetries = 15; // Max 7.5 seconds (15 * 500ms)
-
-            const showAdWhenReady = () => {
-              if (!interstitialAdRef.current) {
-                return;
-              }
-
-              // Check cooldown again before showing
-              if (!canShowInterstitialAd()) {
-                return; // Cooldown still active
-              }
-
-              // Check if ad is loaded
-              if (
-                interstitialAdRef.current?.getIsLoaded?.() ||
-                interstitialAdRef.current?.isLoaded
-              ) {
-                recordInterstitialAdShown(); // Update cooldown timestamp
-                interstitialAdRef.current.showAd().then(() => {
-                  // Reload ad after showing
-                  if (interstitialAdRef.current) {
-                    interstitialAdRef.current.loadAd();
-                  }
-                });
-              } else if (retryCount < maxRetries) {
-                retryCount++;
-                // Retry after a short delay
-                setTimeout(showAdWhenReady, 500);
-              }
-            };
-
-            // Small delay to ensure UI is ready
-            setTimeout(showAdWhenReady, 2000);
-          }
-        } catch (error) {
-          // Silent fail
-        }
-      };
-
-      checkAndShowAd();
-    }, [
-      refreshProStatus,
-      isAdMobReady,
-      shouldShowInterstitialAd,
-      canShowInterstitialAd,
-      recordInterstitialAdShown,
-    ])
+    }, [refreshProStatus])
   );
 
   // Refresh pro status on component mount
@@ -206,7 +119,7 @@ const KnowledgeGamesScreen = () => {
     setMarathonMode(true);
     setCurrentMarathonIndex(0);
     setGameFinished(false);
-    setActiveGame(QUIZ_GAMES[0].id);
+    navigation.navigate('QuizGame', { gameId: QUIZ_GAMES[0].id });
     analytics.logCustomEvent('marathon_started', {
       screen: 'KnowledgeGames',
       total_games: QUIZ_GAMES.length,
@@ -217,7 +130,7 @@ const KnowledgeGamesScreen = () => {
     if (currentMarathonIndex < QUIZ_GAMES.length - 1) {
       const nextIndex = currentMarathonIndex + 1;
       setCurrentMarathonIndex(nextIndex);
-      setActiveGame(QUIZ_GAMES[nextIndex].id);
+      navigation.navigate('QuizGame', { gameId: QUIZ_GAMES[nextIndex].id });
       setGameFinished(false);
       analytics.logCustomEvent('marathon_next_game', {
         screen: 'KnowledgeGames',
@@ -227,11 +140,9 @@ const KnowledgeGamesScreen = () => {
   };
 
   const handleRestartMarathonGame = () => {
-    // Force re-render by closing and reopening the modal
     const currentGameId = QUIZ_GAMES[currentMarathonIndex].id;
     setGameFinished(false);
-    setActiveGame(null);
-    setTimeout(() => setActiveGame(currentGameId), 100);
+    navigation.navigate('QuizGame', { gameId: currentGameId });
     analytics.logCustomEvent('marathon_restart_game', {
       screen: 'KnowledgeGames',
       game_index: currentMarathonIndex,
@@ -240,7 +151,6 @@ const KnowledgeGamesScreen = () => {
 
   const handleCloseMarathon = () => {
     setMarathonMode(false);
-    setActiveGame(null);
     setCurrentMarathonIndex(0);
     analytics.logCustomEvent('marathon_ended', {
       screen: 'KnowledgeGames',
@@ -331,7 +241,7 @@ const KnowledgeGamesScreen = () => {
                   emoji={game.emoji}
                   onPress={() => {
                     analytics.logGameCardClick(game.id, 'KnowledgeGames');
-                    setActiveGame(game.id);
+                    navigation.navigate('QuizGame', { gameId: game.id });
                   }}
                 />
               </View>
@@ -361,85 +271,13 @@ const KnowledgeGamesScreen = () => {
         </ScrollView>
 
         {/* Banner Ad */}
-        <ScreenBannerAd screenName="KnowledgeGames" />
       </View>
-
-      {/* Interstitial Ad */}
-      <AdInterstitial
-        ref={interstitialAdRef}
-        onAdLoaded={() => {}}
-        onAdFailedToLoad={() => {}}
-        onAdClosed={() => {
-          // Reload ad after closing
-          if (interstitialAdRef.current) {
-            interstitialAdRef.current.loadAd();
-          }
-        }}
-        onAdOpened={() => {}}
-      />
 
       {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
       />
-
-      {/* Game Modals */}
-      <GameModal
-        visible={activeGame === 'quiz'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1QuizCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'driverle'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1DriverleCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'wordle'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1WordleCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'hotcold'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1HotColdCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'bingo'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1BingoCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'timeline'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1TeammateTimelineCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'higherlower'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1HigherLowerCard />
-      </GameModal>
-
-      <GameModal
-        visible={activeGame === 'connections'}
-        onClose={() => setActiveGame(null)}
-      >
-        <F1ConnectionsCard />
-      </GameModal>
     </View>
   );
 };

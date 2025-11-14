@@ -4,13 +4,20 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { child, get, ref } from 'firebase/database';
+import { database } from '../config/firebase';
+import {
+  getTotalGamePlaysFromContext,
+  refreshLevelGlobal,
+} from '../contexts/LevelContext';
+import { getUserId } from '../services/userIdService';
+import userService from '../services/userService';
 import { DriverItem, UserSelections } from './types';
 
 const STORAGE_KEYS = {
   USER_SELECTIONS: 'user_selections',
   GO_PRO_MODAL_SHOWN: 'go_pro_modal_shown',
   F1_START_GAME_BEST: 'f1_start_game_best_time',
-  TOTAL_GAME_PLAYS: 'total_game_plays',
   APP_LANGUAGE: 'app_language',
 } as const;
 
@@ -54,7 +61,6 @@ export const clearUserSelections = async (): Promise<void> => {
 export const clearAllLocalStorage = async (): Promise<void> => {
   try {
     await AsyncStorage.clear();
-    console.log('All localStorage data cleared successfully');
   } catch (error) {
     console.error('Failed to clear all localStorage:', error);
     throw error;
@@ -93,152 +99,76 @@ export const getSelectedDriver = async (): Promise<DriverItem | null> => {
 
 /**
  * Increment total game plays count
- * Firebase is the source of truth - updates Firebase first, then syncs to local storage
+ * Firebase is the source of truth - only uses Firebase, no local storage
  * @returns The new total play count
  */
 export const incrementTotalGamePlays = async (): Promise<number> => {
   try {
-    // Get current count from Firebase (source of truth)
-    const currentCount = await getTotalGamePlays();
+    // Get current count from context (fast) or fallback to Firebase
+    let currentCount = getTotalGamePlaysFromContext();
+    if (currentCount === null) {
+      // Context not available, fetch from Firebase
+      currentCount = await getTotalGamePlays();
+    }
+
     const newCount = currentCount + 1;
 
-    // Calculate new level
-    const { calculateLevel } = await import('../utils/levelUtils');
-    const levelInfo = calculateLevel(newCount);
+    // Update Firebase (this is the critical operation that must complete)
+    // Level is calculated inside updateTotalGamePlays, not passed
+    await userService.updateTotalGamePlays(newCount);
 
-    // Update Firebase first (source of truth)
-    try {
-      const userService = (await import('../services/userService')).default;
-      await userService.updateLevelAndGamePlays(levelInfo.level, newCount);
-      console.log(`🎮 Total game plays incremented in Firebase: ${newCount}`);
-
-      // Sync to local storage after successful Firebase update
-      try {
-        await AsyncStorage.setItem(
-          STORAGE_KEYS.TOTAL_GAME_PLAYS,
-          newCount.toString()
-        );
-      } catch (localError) {
-        console.warn(
-          'Failed to sync to local storage (non-critical):',
-          localError
-        );
-        // Continue even if local storage sync fails
-      }
-    } catch (firebaseError) {
-      console.error('Failed to update Firebase (critical):', firebaseError);
-      // If Firebase fails, try to save locally as fallback
-      try {
-        await AsyncStorage.setItem(
-          STORAGE_KEYS.TOTAL_GAME_PLAYS,
-          newCount.toString()
-        );
-        console.warn('Saved to local storage as fallback');
-      } catch (localError) {
-        console.error('Failed to save to local storage fallback:', localError);
-      }
-      throw firebaseError; // Re-throw to indicate failure
-    }
-
-    // Refresh level context if available
-    try {
-      const { refreshLevelGlobal } = await import('../contexts/LevelContext');
-      await refreshLevelGlobal();
-    } catch (importError) {
-      // LevelContext might not be loaded yet, that's okay
-    }
+    // Update level context immediately without blocking (fire-and-forget)
+    // The screens will fetch fresh data when they come into focus
+    refreshLevelGlobal(newCount).catch(() => {
+      // Silently handle errors - screens will fetch on focus anyway
+    });
 
     return newCount;
   } catch (error) {
     console.error('Failed to increment total game plays:', error);
-    return 0;
+    throw error;
   }
 };
 
 /**
  * Get total game plays count
- * Firebase is the source of truth - reads from Firebase first, falls back to local storage
+ * Firebase is the source of truth - only reads from Firebase, no local storage fallback
  * @returns The total number of game plays
  */
 export const getTotalGamePlays = async (): Promise<number> => {
   try {
-    // Try to get from Firebase first (source of truth)
-    try {
-      const userService = (await import('../services/userService')).default;
-      const currentUser = userService.getCurrentUser();
+    // Always read from Firebase (source of truth) - no local storage fallback
+    // Fetch only the totalGamePlays field, not the entire user snapshot
+    const userId = await getUserId();
+    const dbRef = ref(database);
+    const totalGamePlaysRef = child(dbRef, `users/${userId}/totalGamePlays`);
+    const snapshot = await get(totalGamePlaysRef);
 
-      if (currentUser && currentUser.totalGamePlays !== undefined) {
-        const firebaseCount = currentUser.totalGamePlays;
-        // Sync to local storage for faster future reads
-        try {
-          await AsyncStorage.setItem(
-            STORAGE_KEYS.TOTAL_GAME_PLAYS,
-            firebaseCount.toString()
-          );
-        } catch (syncError) {
-          // Non-critical - continue even if sync fails
-        }
+    if (snapshot.exists()) {
+      const firebaseCount = snapshot.val() as number;
+
+      // Validate that it's a number
+      if (typeof firebaseCount === 'number' && !isNaN(firebaseCount)) {
         return firebaseCount;
       }
-
-      // If user not loaded yet, try to load from Firebase
-      if (!currentUser) {
-        const { getUserId } = await import('../services/userIdService');
-        const { ref, get } = await import('firebase/database');
-        const { database } = await import('../config/firebase');
-
-        const userId = await getUserId();
-        const userRef = ref(database, `users/${userId}`);
-        const snapshot = await get(userRef);
-
-        if (snapshot.exists()) {
-          const userData = snapshot.val() as any;
-          if (userData.totalGamePlays !== undefined) {
-            const firebaseCount = userData.totalGamePlays;
-            // Sync to local storage
-            try {
-              await AsyncStorage.setItem(
-                STORAGE_KEYS.TOTAL_GAME_PLAYS,
-                firebaseCount.toString()
-              );
-            } catch (syncError) {
-              // Non-critical
-            }
-            return firebaseCount;
-          }
-        }
-      }
-    } catch (firebaseError) {
-      console.warn(
-        'Failed to get from Firebase, falling back to local storage:',
-        firebaseError
-      );
-      // Fall through to local storage fallback
-    }
-
-    // Fallback to local storage if Firebase is unavailable
-    try {
-      const count = await AsyncStorage.getItem(STORAGE_KEYS.TOTAL_GAME_PLAYS);
-      return count ? parseInt(count, 10) : 0;
-    } catch (localError) {
-      console.error('Failed to get from local storage:', localError);
       return 0;
     }
+
+    return 0;
   } catch (error) {
-    console.error('Failed to get total game plays:', error);
+    console.error('Failed to get total game plays from Firebase:', error);
+    // Return 0 if Firebase is unavailable - no local storage fallback
     return 0;
   }
 };
 
 /**
  * Reset total game plays count
+ * Note: This only clears local storage if it exists, but Firebase is the source of truth
+ * To actually reset, update Firebase directly
  */
 export const resetTotalGamePlays = async (): Promise<void> => {
-  try {
-    await AsyncStorage.removeItem(STORAGE_KEYS.TOTAL_GAME_PLAYS);
-  } catch (error) {
-    console.error('Failed to reset total game plays:', error);
-  }
+  // No-op: Firebase is the source of truth, no local storage to reset
 };
 
 /**

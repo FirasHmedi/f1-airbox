@@ -1,10 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import userService from '../services/userService';
-
-interface User {
-  id: string;
-  name: string;
-}
+import userService, { User } from '../services/userService';
 
 interface UserContextType {
   currentUser: User | null;

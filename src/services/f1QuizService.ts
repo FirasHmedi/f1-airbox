@@ -46,8 +46,10 @@ export const saveQuizAttempt = async (
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Quiz attempt saved for user ${userId}: ${score}/${totalQuestions} (attempt #${attempts.length})`

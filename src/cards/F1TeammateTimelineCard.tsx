@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   generateYearOptions,
@@ -12,6 +13,7 @@ type GameState = 'idle' | 'playing' | 'complete';
 
 const F1TeammateTimelineCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [question, setQuestion] = useState<TeammateRelationship | null>(null);
   const [yearOptions, setYearOptions] = useState<number[]>([]);
@@ -27,10 +29,14 @@ const F1TeammateTimelineCard: React.FC = () => {
     if (gameState === 'complete' && !hasSavedRef.current) {
       hasSavedRef.current = true;
       saveTeammateTimelineAttempt(score);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (gameState === 'idle') {
       hasSavedRef.current = false;
     }
-  }, [gameState, score]);
+  }, [gameState, score, showInterstitialAdGlobal]);
 
   const startGame = () => {
     setGameState('playing');
@@ -97,7 +103,9 @@ const F1TeammateTimelineCard: React.FC = () => {
           <Text style={styles.title}>
             {t('knowledgeGamesScreen.teammateTimeline')}
           </Text>
-          <Text style={styles.subtitle}>When were they teammates?</Text>
+          <Text style={styles.subtitle}>
+            {t('games.f1TeammateTimeline.subtitle')}
+          </Text>
           {gameState === 'playing' && (
             <Text style={styles.roundText}>
               Round {round}/{maxRounds}
@@ -110,10 +118,7 @@ const F1TeammateTimelineCard: React.FC = () => {
           <View style={styles.idleContainer}>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Two F1 drivers and their team appear{'\n'}• Guess the year they
-              started as teammates{'\n'}• {maxRounds} rounds total{'\n'}•
-              Instant feedback after each guess{'\n'}• See your final score at
-              the end!
+              {t('games.f1TeammateTimeline.instructions', { maxRounds })}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -140,7 +145,7 @@ const F1TeammateTimelineCard: React.FC = () => {
               </View>
 
               <Text style={styles.questionText}>
-                What year did they START as teammates?
+                {t('games.f1TeammateTimeline.question')}
               </Text>
             </View>
 

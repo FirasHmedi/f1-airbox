@@ -11,7 +11,14 @@
     "play": "Play",
     "start": "START",
     "playAgain": "PLAY AGAIN",
+    "startAgain": "START AGAIN",
     "tryAgain": "TRY AGAIN",
+    "yourBest": "Your Best",
+    "globalBest": "Global Best",
+    "amazingReflexes": "🔥 Amazing reflexes!",
+    "goodReactionTime": "👍 Good reaction time!",
+    "notBad": "👌 Not bad!",
+    "keepPracticing": "🎯 Keep practicing!",
     "submit": "SUBMIT",
     "next": "Next",
     "back": "Back",
@@ -135,7 +142,13 @@
   "games": {
     "patternMemory": {
       "title": "🧩 PATTERN MEMORY",
+      "subtitle": "Memorize and recreate the pattern!",
       "challenge": "Pattern Memory Challenge",
+      "instructions": "• 6×6 grid shown for 3 seconds\n• Recreate the pattern from memory\n• Starts with 3 cells, goes up to 36\n• One mistake = Game Over!",
+      "memorize": "👀 Memorize this pattern...",
+      "recreate": "🧠 Tap cells to recreate the pattern",
+      "perfectNextRound": "✅ Perfect! Next round...",
+      "wrongPattern": "❌ Wrong! {{correct}}/16 correct",
       "round": "Round",
       "cells": "Cells",
       "score": "Score"
@@ -144,6 +157,7 @@
       "title": "🎯 TAP PRECISION",
       "subtitle": "Tap targets before they vanish!",
       "test": "Precision Test",
+      "instructions": "• Round 1: Tap 1 target\n• Round 2: Tap 2 targets\n• Keeps increasing!\n• 3 seconds per round\n• Miss any = Game Over",
       "round": "Round",
       "targets": "Targets",
       "score": "Score",
@@ -154,6 +168,10 @@
       "title": "🧠 SIMON MEMORY",
       "subtitle": "Remember and repeat the sequence!",
       "challenge": "Memory Challenge",
+      "instructions": "• Watch the sequence of colors\n• Repeat it in the same order\n• Sequence gets longer each round\n• One mistake = Game Over!",
+      "watchingSequence": "👀 Watch the sequence...",
+      "yourTurn": "🎯 Your turn! ({{current}}/{{total}})",
+      "correctNextRound": "✅ Correct! Next round...",
       "round": "Round",
       "score": "Score",
       "length": "Length",
@@ -162,7 +180,10 @@
     },
     "f1Bingo": {
       "title": "🎯 F1 BINGO",
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• You'll see a 4x4 grid of categories\n• Each driver appears one at a time\n• Assign EACH driver to ONE category\n• No immediate feedback - results at the end!\n• Skip drivers if needed (limited skips)\n• Game ends when grid is full or drivers run out\n• Aim for a PERFECT BINGO (16/16)!",
+      "assignDriver": "👆 Assign this driver to ONE category • Results shown at the end!",
+      "subtitle": "Assign each driver to ONE category!"
     },
     "f1Quiz": {
       "title": "🧠 QUIZ CHALLENGE",
@@ -175,22 +196,47 @@
       "of": "of"
     },
     "f1Driverle": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Guess the mystery F1 driver\n• You have {{maxGuesses}} tries\n• Hints show if your guess is close\n• Green = Correct match\n• Red = Wrong match\n• Arrows show if higher/lower or earlier/later",
+      "subtitle": "Guess the F1 Driver!"
     },
     "f1Wordle": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Guess the 5-letter F1 word in {{maxGuesses}} tries\n• Green = Correct letter in correct spot\n• Yellow = Correct letter in wrong spot\n• Gray = Letter not in word\n• All words are F1-related!"
     },
     "f1HotCold": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Guess F1-related numbers\n• Get temperature hints:\n  🔥 Fire = Very close!\n  🌡️ Warm = Getting there\n  🧊 Cold = Far away\n• Up/Down arrows show direction\n• {{maxAttempts}} attempts to find the answer!",
+      "subtitle": "Guess F1 numbers with temperature hints!",
+      "fire": "Fire (Close!)",
+      "warm": "Warm",
+      "cold": "Cold (Far)",
+      "hint": "💡 Hint:",
+      "range": "Range:",
+      "attempts": "Attempts: {{current}}/{{max}}"
     },
     "f1HigherLower": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Compare F1 driver stats\n• Guess if the next driver's stat is HIGHER or LOWER\n• Winner stays for the next round\n• First wrong guess = Game Over!\n• How high can you score?",
+      "subtitle": "Compare F1 driver stats!"
     },
     "f1Connections": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Connect two F1 drivers through teammates\n• Start with one driver, add teammates\n• Each added driver must be a former teammate\n• Continue until you reach the target driver\n• Try to do it in minimum steps!\n• Use HINT if stuck (shows optimal path length)",
+      "subtitle": "Connect drivers through teams!",
+      "connected": "🎉 Connected!",
+      "connectedInSteps": "You connected them in {{steps}} steps!",
+      "optimalSolution": "⭐ Optimal Solution!",
+      "addDriver": "+ ADD DRIVER",
+      "undo": "↩️ UNDO",
+      "newChallenge": "NEW CHALLENGE",
+      "hint": "💡 HINT"
     },
     "f1TeammateTimeline": {
-      "howToPlay": "How to Play"
+      "howToPlay": "How to Play",
+      "instructions": "• Two F1 drivers and their team appear\n• Guess the year they started as teammates\n• {{maxRounds}} rounds total\n• Instant feedback after each guess\n• See your final score at the end!",
+      "subtitle": "When were they teammates?",
+      "question": "What year did they START as teammates?"
     },
     "f1PitStop": {
       "title": "🔧 PIT STOP",
@@ -201,7 +247,8 @@
       "tapToStartPitStop": "TAP TO START PIT STOP",
       "goodPitStop": "Good pit stop!",
       "mediumPitStop": "Medium pit stop",
-      "slowPitStop": "Slow pit stop"
+      "slowPitStop": "Slow pit stop",
+      "instructions": "Click each tire as fast as you can!"
     },
     "f1ReactionGrid": {
       "title": "⚡ REACTION GRID",
@@ -209,7 +256,9 @@
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
       "bestScore": "Best Score",
-      "tapToStart": "TAP TO START"
+      "tapToStart": "TAP TO START",
+      "instructions": "Tap the lit buttons as fast as you can!\n• Green buttons light up\n• Tap them before they dim\n• Score points for each correct tap\n• Wrong taps lose points\n• 30 seconds to score as high as possible!",
+      "score": "Score: {{score}}"
     },
     "f1StartGame": {
       "title": "🏁 START REACTION",
@@ -217,7 +266,12 @@
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
       "bestTime": "Best Time",
-      "tapToStart": "TAP TO START"
+      "tapToStart": "TAP TO START",
+      "instructionsTitle": "React to the Lights",
+      "instructions": "Click as fast as you can when the lights go out!",
+      "waitForLightsOut": "WAIT FOR LIGHTS OUT...",
+      "go": "GO! GO! GO!",
+      "jumpStart": "JUMP START!"
     },
     "topRacer": {
       "title": "🏁 RACER'S EDGE",
@@ -225,7 +279,11 @@
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
       "bestScore": "Best Score",
-      "tapToStart": "TAP TO START"
+      "tapToStart": "TAP TO START",
+      "instructions": "Use LEFT and RIGHT buttons to avoid traffic!",
+      "startRace": "START RACE",
+      "score": "Score: {{score}}",
+      "speedDown": "⬇️⬇️ SPEED DOWN!"
     }
   },
   "modals": {

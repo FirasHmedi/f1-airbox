@@ -45,61 +45,56 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
 }) => {
   const { t } = useTranslation();
   const soundRef = useRef<Sound | null>(null);
+  const lastPlayedLevelRef = useRef<number | null>(null);
 
   // Calculate rank tier whenever userRank changes
   const rankTier = React.useMemo(() => {
     return getRankTier(userRank, t);
   }, [userRank, t]);
 
-  // Debug log to see what we're getting
-  React.useEffect(() => {
-    if (visible) {
-      console.log(
-        'LevelUpCelebration - visible:',
-        visible,
-        'userRank:',
-        userRank,
-        'rankTier:',
-        rankTier
-      );
-      const calculatedTier = getRankTier(userRank, t);
-      console.log('LevelUpCelebration - calculatedTier:', calculatedTier);
-    }
-  }, [visible, userRank, rankTier, t]);
-
   useEffect(() => {
-    if (visible) {
-      // Play celebration sound
-      try {
-        // Enable playback in silence mode (iOS)
-        Sound.setCategory('Playback', true);
+    if (visible && newLevel !== null) {
+      // Only play sound if this is a new level up (not already played for this level)
+      const shouldPlaySound =
+        lastPlayedLevelRef.current === null ||
+        lastPlayedLevelRef.current !== newLevel;
 
-        // Load sound from native bundle
-        // File should be in android/app/src/main/res/raw/level.mp3
-        // For iOS, add to Xcode project bundle
-        const sound = new Sound('level.mp3', Sound.MAIN_BUNDLE, error => {
-          if (!error) {
-            soundRef.current = sound;
-            sound.setVolume(1.0); // Set volume to 100% (max)
+      if (shouldPlaySound) {
+        // Mark this level as having sound played
+        lastPlayedLevelRef.current = newLevel;
 
-            // Small delay to ensure sound is ready, then play
-            setTimeout(() => {
-              sound.play(success => {
-                // Release the sound resource
-                sound.release();
-                soundRef.current = null;
-              });
-            }, 100);
-          }
-        });
-      } catch (error) {
-        // Silently handle sound errors
+        // Play celebration sound
+        try {
+          // Enable playback in silence mode (iOS)
+          Sound.setCategory('Playback', true);
+
+          // Load sound from native bundle
+          // File should be in android/app/src/main/res/raw/level.mp3
+          // For iOS, add to Xcode project bundle
+          const sound = new Sound('level.mp3', Sound.MAIN_BUNDLE, error => {
+            if (!error) {
+              soundRef.current = sound;
+              sound.setVolume(1.0); // Set volume to 100% (max)
+
+              // Small delay to ensure sound is ready, then play
+              setTimeout(() => {
+                sound.play(success => {
+                  // Release the sound resource
+                  sound.release();
+                  soundRef.current = null;
+                });
+              }, 100);
+            }
+          });
+        } catch (error) {
+          // Silently handle sound errors
+        }
       }
 
       // Auto-dismiss after 3 seconds
       const timer = setTimeout(() => {
         onAnimationComplete();
-      }, 3000);
+      }, 2000);
 
       return () => {
         clearTimeout(timer);
@@ -110,8 +105,12 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
           soundRef.current = null;
         }
       };
+    } else if (!visible) {
+      // Reset last played level when celebration is dismissed
+      // This allows sound to play again for the next level up
+      lastPlayedLevelRef.current = null;
     }
-  }, [visible, onAnimationComplete]);
+  }, [visible, newLevel, onAnimationComplete]);
 
   if (!visible) {
     return null;

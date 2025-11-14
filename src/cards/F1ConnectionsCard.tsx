@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   ConnectionChallenge,
@@ -23,6 +24,7 @@ type GameState = 'idle' | 'playing' | 'won';
 
 const F1ConnectionsCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [challenge, setChallenge] = useState<ConnectionChallenge | null>(null);
   const [currentChain, setCurrentChain] = useState<string[]>([]);
@@ -37,10 +39,14 @@ const F1ConnectionsCard: React.FC = () => {
       hasSavedRef.current = true;
       const steps = currentChain.length - 1; // Number of steps (excluding start)
       saveConnectionsAttempt(steps, true);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (gameState === 'idle') {
       hasSavedRef.current = false;
     }
-  }, [gameState, currentChain, challenge]);
+  }, [gameState, currentChain, challenge, showInterstitialAdGlobal]);
 
   const startNewGame = () => {
     const newChallenge = getRandomChallenge();
@@ -139,7 +145,9 @@ const F1ConnectionsCard: React.FC = () => {
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.f1Connections')}
             </Text>
-            <Text style={styles.subtitle}>Connect drivers through teams!</Text>
+            <Text style={styles.subtitle}>
+              {t('games.f1Connections.subtitle')}
+            </Text>
           </View>
         )}
 
@@ -196,14 +204,12 @@ const F1ConnectionsCard: React.FC = () => {
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.f1Connections')}
             </Text>
-            <Text style={styles.subtitle}>Connect drivers through teams!</Text>
+            <Text style={styles.subtitle}>
+              {t('games.f1Connections.subtitle')}
+            </Text>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Connect two F1 drivers through teammates{'\n'}• Start with one
-              driver, add teammates{'\n'}• Each added driver must be a former
-              teammate{'\n'}• Continue until you reach the target driver{'\n'}•
-              Try to do it in minimum steps!{'\n'}• Use HINT if stuck (shows
-              optimal path length)
+              {t('games.f1Connections.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -211,18 +217,26 @@ const F1ConnectionsCard: React.FC = () => {
           </View>
         ) : gameState === 'won' ? (
           <View style={styles.resultContainer}>
-            <Text style={styles.resultTitle}>🎉 Connected!</Text>
+            <Text style={styles.resultTitle}>
+              {t('games.f1Connections.connected')}
+            </Text>
             <Text style={styles.resultText}>
-              You connected them in {currentChain.length - 1} steps!
+              {t('games.f1Connections.connectedInSteps', {
+                steps: currentChain.length - 1,
+              })}
             </Text>
             {currentChain.length - 1 === challenge?.minSteps && (
-              <Text style={styles.optimalText}>⭐ Optimal Solution!</Text>
+              <Text style={styles.optimalText}>
+                {t('games.f1Connections.optimalSolution')}
+              </Text>
             )}
             <TouchableOpacity
               style={styles.playAgainButton}
               onPress={startNewGame}
             >
-              <Text style={styles.playAgainButtonText}>NEW CHALLENGE</Text>
+              <Text style={styles.playAgainButtonText}>
+                {t('games.f1Connections.newChallenge')}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -231,7 +245,9 @@ const F1ConnectionsCard: React.FC = () => {
               style={styles.addButton}
               onPress={() => setShowSearchModal(true)}
             >
-              <Text style={styles.addButtonText}>+ ADD DRIVER</Text>
+              <Text style={styles.addButtonText}>
+                {t('games.f1Connections.addDriver')}
+              </Text>
             </TouchableOpacity>
             <View style={styles.actionButtons}>
               <TouchableOpacity
@@ -242,7 +258,9 @@ const F1ConnectionsCard: React.FC = () => {
                 onPress={handleUndo}
                 disabled={currentChain.length <= 1}
               >
-                <Text style={styles.actionButtonText}>↩️ UNDO</Text>
+                <Text style={styles.actionButtonText}>
+                  {t('games.f1Connections.undo')}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -252,7 +270,9 @@ const F1ConnectionsCard: React.FC = () => {
                 onPress={handleShowHint}
                 disabled={showHint}
               >
-                <Text style={styles.actionButtonText}>💡 HINT</Text>
+                <Text style={styles.actionButtonText}>
+                  {t('games.f1Connections.hint')}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

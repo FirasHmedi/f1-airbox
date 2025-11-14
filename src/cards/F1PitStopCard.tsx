@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestPitStopTime,
@@ -30,6 +31,7 @@ interface F1PitStopCardProps {
 
 const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentTire, setCurrentTire] = useState(0);
   const [pitTime, setPitTime] = useState<number | null>(null);
@@ -183,6 +185,11 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
 
         // Save attempt to Firebase
         savePitStopAttempt(totalTime);
+
+        // Show interstitial ad after game finishes
+        showInterstitialAdGlobal().catch(() => {
+          // Silently handle errors
+        });
 
         // Notify parent if in marathon mode
         if (onGameFinished) {
@@ -342,7 +349,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
             <View style={styles.idleContainer}>
               <Text style={styles.idleTitle}>{t('games.f1PitStop.title')}</Text>
               <Text style={styles.idleDescription}>
-                Click each tire as fast as you can!
+                {t('games.f1PitStop.instructions')}
               </Text>
               <TouchableOpacity
                 style={styles.idleStartButton}
@@ -386,7 +393,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
         {/* Stats */}
         <View style={styles.statsContainer}>
           <View style={styles.stat}>
-            <Text style={styles.statLabel}>Your Best</Text>
+            <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
             {isLoadingPersonal ? (
               <ActivityIndicator size="small" color="#FF4D4D" />
             ) : (
@@ -397,7 +404,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
           </View>
           <View style={styles.divider} />
           <View style={styles.stat}>
-            <Text style={styles.statLabel}>Global Best</Text>
+            <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
             {isLoadingGlobal ? (
               <ActivityIndicator size="small" color="#FF4D4D" />
             ) : (

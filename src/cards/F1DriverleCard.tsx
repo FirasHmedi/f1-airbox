@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   compareDrivers,
@@ -28,6 +29,7 @@ type GameState = 'idle' | 'playing' | 'won' | 'lost';
 
 const F1DriverleCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [targetDriver, setTargetDriver] = useState<F1Driver | null>(null);
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
@@ -74,10 +76,18 @@ const F1DriverleCard: React.FC = () => {
       setGameState('won');
       // Save attempt to Firebase
       saveDriverleAttempt(newGuesses.length, true);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     } else if (newGuesses.length >= maxGuesses) {
       setGameState('lost');
       // Save attempt to Firebase
       saveDriverleAttempt(newGuesses.length, false);
+      // Show interstitial ad after game finishes
+      showInterstitialAdGlobal().catch(() => {
+        // Silently handle errors
+      });
     }
 
     // Clear search
@@ -261,7 +271,7 @@ const F1DriverleCard: React.FC = () => {
           <Text style={styles.title}>
             {t('knowledgeGamesScreen.whosThatDriver')}
           </Text>
-          <Text style={styles.subtitle}>Guess the F1 Driver!</Text>
+          <Text style={styles.subtitle}>{t('games.f1Driverle.subtitle')}</Text>
           {gameState !== 'idle' && (
             <Text style={styles.guessCounter}>
               Guesses: {guesses.length}/{maxGuesses}
@@ -274,10 +284,7 @@ const F1DriverleCard: React.FC = () => {
           <View style={styles.idleContainer}>
             <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
-              • Guess the mystery F1 driver{'\n'}• You have {maxGuesses} tries
-              {'\n'}• Hints show if your guess is close{'\n'}• Green = Correct
-              match{'\n'}• Red = Wrong match{'\n'}• Arrows show if higher/lower
-              or earlier/later
+              {t('games.f1Driverle.instructions', { maxGuesses })}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>

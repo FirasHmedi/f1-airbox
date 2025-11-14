@@ -14,6 +14,7 @@ import React, {
 } from 'react';
 import { database } from '../config/firebase';
 import { User } from '../services/userService';
+import { calculateLevel } from '../utils/levelUtils';
 
 interface UsersContextType {
   users: User[];
@@ -27,14 +28,19 @@ interface UsersProviderProps {
   children: ReactNode;
 }
 
-// Process users data: sort by level and assign ranks
+// Process users data: calculate level dynamically and sort by level and totalGamePlays
 const processUsers = (users: User[]): User[] => {
   return users
-    .map(user => ({
-      ...user,
-      level: user.level ?? 1,
-      totalGamePlays: user.totalGamePlays ?? 0,
-    }))
+    .map(user => {
+      const totalGamePlays = user.totalGamePlays ?? 0;
+      // Calculate level dynamically from totalGamePlays
+      const levelInfo = calculateLevel(totalGamePlays);
+      return {
+        ...user,
+        level: levelInfo.level,
+        totalGamePlays,
+      };
+    })
     .filter(user => (user.totalGamePlays ?? 0) > 0) // Filter out users with 0 plays
     .sort((a, b) => {
       // Sort by level (descending), then by totalGamePlays (descending)

@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { saveQuizAttempt } from '../services/f1QuizService';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
+import { saveQuizAttempt } from '../services/f1QuizService';
 
 // All F1 Quiz Questions (50 total)
 const ALL_QUIZ_QUESTIONS = [
@@ -477,6 +478,7 @@ type GameState = 'idle' | 'playing' | 'result';
 
 const F1QuizCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
@@ -511,6 +513,11 @@ const F1QuizCard: React.FC = () => {
 
     // Save quiz attempt to Firebase
     saveQuizAttempt(score, quizQuestions.length);
+
+    // Show interstitial ad after game finishes
+    showInterstitialAdGlobal().catch(() => {
+      // Silently handle errors
+    });
 
     // Clear any existing reset timeout
     if (resetTimeoutRef.current) {

@@ -73,15 +73,11 @@ export const updateGlobalBestScore = async (
 /**
  * Save a race score to the user's history
  * @param score The final score
- * @param level The level reached
  * @returns True if the score was saved successfully
  */
-export const saveRaceScore = async (
-  score: number,
-  level: number
-): Promise<boolean> => {
+export const saveRaceScore = async (score: number): Promise<boolean> => {
   try {
-    console.log(`🏎️ Saving race score: ${score} (Level ${level})`);
+    console.log(`🏎️ Saving race score: ${score}`);
 
     const userId = await getUserId();
     const userScoresRef = ref(database, `${USERS_PATH}/${userId}`);
@@ -97,7 +93,6 @@ export const saveRaceScore = async (
     // Add new score to array
     const newScore = {
       score: score,
-      level: level,
       timestamp: Date.now(),
     };
 
@@ -111,8 +106,10 @@ export const saveRaceScore = async (
     // Save updated array
     await set(userScoresRef, scores);
 
-    // Increment total game plays
-    await incrementTotalGamePlays();
+    // Increment total game plays (fire-and-forget to avoid blocking UI)
+    incrementTotalGamePlays().catch(() => {
+      // Silently handle errors
+    });
 
     console.log(
       `✅ Race score saved for user ${userId}: ${score} (attempt #${scores.length})`

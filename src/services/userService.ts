@@ -72,8 +72,8 @@ const createRandomUser = async (): Promise<User> => {
     id: userId,
     name: userName,
     createdAt: Date.now().toString(), // Timestamp as string
-    level: 1, // Start at level 1
     totalGamePlays: 0, // Start with 0 games played
+    // Level is calculated dynamically, not stored
   };
 };
 
@@ -83,7 +83,6 @@ const createRandomUser = async (): Promise<User> => {
 const saveUserToStorage = async (user: User): Promise<void> => {
   try {
     await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-    console.log('✅ User data saved to device storage');
   } catch (error) {
     console.error('❌ Failed to save user data:', error);
     throw new Error('Failed to save user data to device');
@@ -98,7 +97,6 @@ const loadUserFromStorage = async (): Promise<User | null> => {
     const userData = await AsyncStorage.getItem(USER_STORAGE_KEY);
     if (userData) {
       const user = JSON.parse(userData) as User;
-      console.log('✅ User data loaded from device storage');
       return user;
     }
     return null;
@@ -114,7 +112,6 @@ const loadUserFromStorage = async (): Promise<User | null> => {
 const clearUserFromStorage = async (): Promise<void> => {
   try {
     await AsyncStorage.removeItem(USER_STORAGE_KEY);
-    console.log('✅ User data cleared from device storage');
   } catch (error) {
     console.error('❌ Failed to clear user data:', error);
     throw new Error('Failed to clear user data from device');
@@ -148,10 +145,9 @@ const saveUserToFirebase = async (user: User): Promise<void> => {
       name: user.name,
       createdAt: user.createdAt,
       hasSetUsername: user.hasSetUsername || false,
-      level: user.level ?? 1,
       totalGamePlays: user.totalGamePlays ?? 0,
+      // Level is no longer stored - calculated from totalGamePlays
     });
-    console.log('✅ User data saved to Firebase');
   } catch (error) {
     console.error('❌ Failed to save user to Firebase:', error);
     throw new Error('Failed to save user to Firebase');
@@ -168,7 +164,6 @@ const loadUserFromFirebase = async (deviceId: string): Promise<User | null> => {
 
     if (snapshot.exists()) {
       const userData = snapshot.val() as User;
-      console.log('✅ User data loaded from Firebase');
       return userData;
     }
     return null;
@@ -200,13 +195,11 @@ class UserService {
 
       if (!user) {
         // If not in local storage, check Firebase
-        console.log('🔍 Checking Firebase for existing user...');
         const deviceId = await getUserId();
         const existsInFirebase = await checkUserExistsInFirebase(deviceId);
 
         if (existsInFirebase) {
           // User exists in Firebase, load from there
-          console.log('👤 User exists in Firebase, loading...');
           user = await loadUserFromFirebase(deviceId);
 
           if (user) {
@@ -217,59 +210,29 @@ class UserService {
 
         // If still no user, create a new one
         if (!user) {
-          console.log('🆕 Creating new user with Android device ID...');
           user = await createRandomUser();
           await saveUserToStorage(user);
           // Save to Firebase
           await saveUserToFirebase(user);
         }
       } else {
-        console.log('👤 Loaded existing user from local storage');
-
         // Check if user still exists in Firebase (for data consistency)
         const deviceId = await getUserId();
         const existsInFirebase = await checkUserExistsInFirebase(deviceId);
 
         if (existsInFirebase) {
-          // Sync level and totalGamePlays from Firebase if available
+          // Sync totalGamePlays from Firebase if available
+          // Level is calculated from totalGamePlays, not stored
           const firebaseUser = await loadUserFromFirebase(deviceId);
-          if (
-            firebaseUser &&
-            (firebaseUser.level !== undefined ||
-              firebaseUser.totalGamePlays !== undefined)
-          ) {
+          if (firebaseUser && firebaseUser.totalGamePlays !== undefined) {
             // Update local user with Firebase data
-            user.level = firebaseUser.level ?? user.level ?? 1;
             user.totalGamePlays =
               firebaseUser.totalGamePlays ?? user.totalGamePlays ?? 0;
+            // Level is calculated dynamically, not stored
             await saveUserToStorage(user);
-
-            // Sync totalGamePlays to AsyncStorage if different
-            try {
-              const { getTotalGamePlays } = await import('../utils/storage');
-              const currentAsyncStoragePlays = await getTotalGamePlays();
-              if (currentAsyncStoragePlays !== user.totalGamePlays) {
-                const AsyncStorage = (
-                  await import('@react-native-async-storage/async-storage')
-                ).default;
-                await AsyncStorage.setItem(
-                  'total_game_plays',
-                  (user.totalGamePlays ?? 0).toString()
-                );
-                console.log(
-                  `🔄 Synced totalGamePlays from Firebase: ${user.totalGamePlays}`
-                );
-              }
-            } catch (syncError) {
-              console.error(
-                'Failed to sync totalGamePlays to AsyncStorage:',
-                syncError
-              );
-            }
           }
         } else {
           // User not in Firebase, save it
-          console.log('💾 User not in Firebase, syncing...');
           await saveUserToFirebase(user);
         }
       }
@@ -300,7 +263,6 @@ class UserService {
    */
   async generateNewUser(): Promise<User> {
     try {
-      console.log('🔄 Generating new user with Android device ID...');
       const newUser = await createRandomUser();
       newUser.hasSetUsername = true; // Mark that user has explicitly chosen this username
       await saveUserToStorage(newUser);
@@ -339,30 +301,33 @@ class UserService {
   }
 
   /**
-   * Update user level and total game plays
+   * Update total game plays (level is calculated from totalGamePlays)
    */
-  async updateLevelAndGamePlays(
-    level: number,
-    totalGamePlays: number
-  ): Promise<User> {
+  async updateTotalGamePlays(totalGamePlays: number): Promise<User> {
+    // If currentUser is not initialized, initialize it first
     if (!this.currentUser) {
-      throw new Error('No current user to update');
+      await this.initialize();
+    }
+
+    if (!this.currentUser) {
+      throw new Error('No current user to update after initialization');
     }
 
     try {
+      // Level is calculated dynamically, not stored
       const updatedUser: User = {
         ...this.currentUser,
-        level,
         totalGamePlays,
+        // level is not stored - calculated when needed
       };
 
       await saveUserToStorage(updatedUser);
-      await saveUserToFirebase(updatedUser); // Update in Firebase
+      await saveUserToFirebase(updatedUser); // Update in Firebase (only totalGamePlays, not level)
       this.currentUser = updatedUser;
       return updatedUser;
     } catch (error) {
-      console.error('❌ Failed to update level and game plays:', error);
-      throw new Error('Failed to update level and game plays');
+      console.error('❌ Failed to update total game plays:', error);
+      throw new Error('Failed to update total game plays');
     }
   }
 

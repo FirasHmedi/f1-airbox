@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   comparePatterns,
@@ -12,6 +13,7 @@ type GameState = 'ready' | 'memorize' | 'recall' | 'result' | 'gameover';
 
 const PatternMemoryCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('ready');
   const [correctPattern, setCorrectPattern] = useState<boolean[][]>([]);
   const [userPattern, setUserPattern] = useState<boolean[][]>([]);
@@ -87,6 +89,10 @@ const PatternMemoryCard: React.FC = () => {
             error =>
               console.error('Failed to save Pattern Memory attempt:', error)
           );
+          // Show interstitial ad after game finishes
+          showInterstitialAdGlobal().catch(() => {
+            // Silently handle errors
+          });
         } else {
           setNumActive(nextActive);
           playRound(nextRound, nextActive);
@@ -100,6 +106,10 @@ const PatternMemoryCard: React.FC = () => {
         savePatternMemoryAttempt(score, round, numActive, false).catch(error =>
           console.error('Failed to save Pattern Memory attempt:', error)
         );
+        // Show interstitial ad after game finishes
+        showInterstitialAdGlobal().catch(() => {
+          // Silently handle errors
+        });
       }, 1500);
     }
   };
@@ -133,7 +143,7 @@ const PatternMemoryCard: React.FC = () => {
         <View style={styles.header}>
           <Text style={styles.title}>{t('games.patternMemory.title')}</Text>
           <Text style={styles.subtitle}>
-            Memorize and recreate the pattern!
+            {t('games.patternMemory.subtitle')}
           </Text>
         </View>
 
@@ -143,9 +153,7 @@ const PatternMemoryCard: React.FC = () => {
               {t('games.patternMemory.challenge')}
             </Text>
             <Text style={styles.readyText}>
-              • 6×6 grid shown for 3 seconds{'\n'}• Recreate the pattern from
-              memory{'\n'}• Starts with 3 cells, goes up to 36{'\n'}• One
-              mistake = Game Over!
+              {t('games.patternMemory.instructions')}
             </Text>
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -182,13 +190,14 @@ const PatternMemoryCard: React.FC = () => {
             {/* Instructions */}
             <View style={styles.instructionContainer}>
               <Text style={styles.instructionText}>
-                {gameState === 'memorize' && '👀 Memorize this pattern...'}
-                {gameState === 'recall' &&
-                  '🧠 Tap cells to recreate the pattern'}
+                {gameState === 'memorize' && t('games.patternMemory.memorize')}
+                {gameState === 'recall' && t('games.patternMemory.recreate')}
                 {gameState === 'result' &&
                   (comparePatterns(userPattern, correctPattern)
-                    ? '✅ Perfect! Next round...'
-                    : `❌ Wrong! ${correctCount}/16 correct`)}
+                    ? t('games.patternMemory.perfectNextRound')
+                    : t('games.patternMemory.wrongPattern', {
+                        correct: correctCount,
+                      }))}
               </Text>
             </View>
 

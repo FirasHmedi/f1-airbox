@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestTime,
@@ -26,6 +27,7 @@ type GameState = 'idle' | 'countdown' | 'go' | 'too_early' | 'result';
 
 const F1StartGameCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [_activeLights, setActiveLights] = useState(0);
   const [reactionTime, setReactionTime] = useState<number | null>(null);
@@ -219,6 +221,11 @@ const F1StartGameCard: React.FC = () => {
         // Save attempt to Firebase
         saveReactionAttempt(reaction);
 
+        // Show interstitial ad after game finishes
+        showInterstitialAdGlobal().catch(() => {
+          // Silently handle errors
+        });
+
         // Clear any existing reset timeout
         if (resetTimeoutRef.current) {
           clearTimeout(resetTimeoutRef.current);
@@ -284,11 +291,11 @@ const F1StartGameCard: React.FC = () => {
       case 'idle':
         return t('games.f1StartGame.tapToStart');
       case 'countdown':
-        return 'WAIT FOR LIGHTS OUT...';
+        return t('games.f1StartGame.waitForLightsOut');
       case 'go':
-        return 'GO! GO! GO!';
+        return t('games.f1StartGame.go');
       case 'too_early':
-        return 'JUMP START!';
+        return t('games.f1StartGame.jumpStart');
       case 'result':
         return `${reactionTime}ms`;
       default:
@@ -331,9 +338,11 @@ const F1StartGameCard: React.FC = () => {
         <View style={styles.mainDisplay}>
           {gameState === 'idle' ? (
             <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>React to the Lights</Text>
+              <Text style={styles.idleTitle}>
+                {t('games.f1StartGame.instructionsTitle')}
+              </Text>
               <Text style={styles.idleDescription}>
-                Click as fast as you can when the lights go out!
+                {t('games.f1StartGame.instructions')}
               </Text>
               <TouchableOpacity
                 style={styles.idleStartButton}
@@ -364,7 +373,9 @@ const F1StartGameCard: React.FC = () => {
                     style={styles.restartButton}
                     onPress={startCountdown}
                   >
-                    <Text style={styles.restartButtonText}>START AGAIN</Text>
+                    <Text style={styles.restartButtonText}>
+                      {t('common.startAgain')}
+                    </Text>
                     <Text style={styles.restartButtonIcon}>🔄</Text>
                   </TouchableOpacity>
                 </>
@@ -376,7 +387,7 @@ const F1StartGameCard: React.FC = () => {
         {/* Stats */}
         <View style={styles.statsContainer}>
           <View style={styles.stat}>
-            <Text style={styles.statLabel}>Your Best</Text>
+            <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
             {isLoadingPersonal ? (
               <ActivityIndicator size="small" color="#FF4D4D" />
             ) : (
@@ -387,7 +398,7 @@ const F1StartGameCard: React.FC = () => {
           </View>
           <View style={styles.divider} />
           <View style={styles.stat}>
-            <Text style={styles.statLabel}>Global Best</Text>
+            <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
             {isLoadingGlobal ? (
               <ActivityIndicator size="small" color="#FF4D4D" />
             ) : (

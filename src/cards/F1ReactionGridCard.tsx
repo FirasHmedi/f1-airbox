@@ -13,6 +13,7 @@ import {
   State,
   TapGestureHandler,
 } from 'react-native-gesture-handler';
+import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   getGlobalBestScore,
@@ -36,6 +37,7 @@ type GameState = 'idle' | 'playing' | 'result';
 
 const F1ReactionGridCard: React.FC = () => {
   const { t } = useTranslation();
+  const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(30);
@@ -302,6 +304,11 @@ const F1ReactionGridCard: React.FC = () => {
       updateGlobalBest(score);
     }
 
+    // Show interstitial ad after game finishes
+    showInterstitialAdGlobal().catch(() => {
+      // Silently handle errors
+    });
+
     // Clear any existing reset timeout
     if (resetTimeoutRef.current) {
       clearTimeout(resetTimeoutRef.current);
@@ -397,7 +404,7 @@ const F1ReactionGridCard: React.FC = () => {
       case 'idle':
         return t('games.f1ReactionGrid.tapToStart');
       case 'playing':
-        return `Score: ${score}`;
+        return t('games.f1ReactionGrid.score', { score });
       case 'result':
         return `Final Score: ${score}`;
       default:
@@ -412,13 +419,13 @@ const F1ReactionGridCard: React.FC = () => {
       } else if (!personalBest || score > personalBest) {
         return t('common.newPersonalBest');
       } else if (score >= 50) {
-        return '🔥 Amazing reflexes!';
+        return t('common.amazingReflexes');
       } else if (score >= 35) {
-        return '👍 Good reaction time!';
+        return t('common.goodReactionTime');
       } else if (score >= 20) {
-        return '👌 Not bad!';
+        return t('common.notBad');
       } else {
-        return '🎯 Keep practicing!';
+        return t('common.keepPracticing');
       }
     }
     return '';
@@ -507,6 +514,9 @@ const F1ReactionGridCard: React.FC = () => {
           <View style={styles.mainDisplay}>
             {gameState === 'idle' ? (
               <View style={styles.idleContainer}>
+                <Text style={styles.idleInstructions}>
+                  {t('games.f1ReactionGrid.instructions')}
+                </Text>
                 <View style={styles.idleStartButton}>
                   <Text style={styles.idleStartButtonText}>
                     {t('games.f1ReactionGrid.tapToStart')}
@@ -527,7 +537,9 @@ const F1ReactionGridCard: React.FC = () => {
                   style={styles.restartButton}
                   onPress={startGame}
                 >
-                  <Text style={styles.restartButtonText}>START AGAIN</Text>
+                  <Text style={styles.restartButtonText}>
+                    {t('common.startAgain')}
+                  </Text>
                   <Text style={styles.restartButtonIcon}>🔄</Text>
                 </TouchableOpacity>
               </>
@@ -538,7 +550,7 @@ const F1ReactionGridCard: React.FC = () => {
           {gameState !== 'playing' && (
             <View style={styles.statsContainer}>
               <View style={styles.stat}>
-                <Text style={styles.statLabel}>Your Best</Text>
+                <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
                 {isLoadingPersonal ? (
                   <ActivityIndicator size="small" color="#FF4D4D" />
                 ) : (
@@ -549,7 +561,7 @@ const F1ReactionGridCard: React.FC = () => {
               </View>
               <View style={styles.divider} />
               <View style={styles.stat}>
-                <Text style={styles.statLabel}>Global Best</Text>
+                <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
                 {isLoadingGlobal ? (
                   <ActivityIndicator size="small" color="#FF4D4D" />
                 ) : (
@@ -690,6 +702,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 5,
+  },
+  idleInstructions: {
+    color: '#CCCCCC',
+    fontSize: 13,
+    textAlign: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 20,
+    lineHeight: 20,
   },
   idleStartButton: {
     flexDirection: 'row',

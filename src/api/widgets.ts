@@ -16,7 +16,7 @@ export async function fetchRaceSchedule(): Promise<RaceSchedule | null> {
     const raceSchedule = await fetchRaceScheduleFromFirebase();
 
     if (!raceSchedule) {
-      console.log('⚠️ No race schedule found, using Las Vegas as default');
+      console.log('⚠️ No race schedule found, using Las Vegas as fallback');
       return MOCK_RACE_SCHEDULE;
     }
 
@@ -26,8 +26,8 @@ export async function fetchRaceSchedule(): Promise<RaceSchedule | null> {
     return raceSchedule;
   } catch (error) {
     console.error('Failed to fetch race schedule:', error);
-    console.log('⚠️ Using Las Vegas as default race schedule');
-    // Return Las Vegas as default when fetch fails
+    console.log('⚠️ Using Las Vegas as fallback race schedule');
+    // Return Las Vegas as fallback when fetch fails
     return MOCK_RACE_SCHEDULE;
   }
 }
