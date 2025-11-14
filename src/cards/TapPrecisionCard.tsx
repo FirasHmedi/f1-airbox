@@ -1,5 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   StyleSheet,
@@ -17,9 +19,13 @@ import { useTranslation } from '../hooks/useTranslation';
 import {
   calculateScore,
   generateTargets,
+  getGlobalBestScore,
   saveTapPrecisionAttempt,
   Target,
+  updateGlobalBestScore,
 } from '../services/tapPrecisionService';
+
+const STORAGE_KEY = 'tap_precision_best_score';
 
 const TapPrecisionCard: React.FC = () => {
   const { t } = useTranslation();
@@ -32,13 +38,27 @@ const TapPrecisionCard: React.FC = () => {
   const [score, setScore] = useState(0);
   const [round, setRound] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
+  const [personalBest, setPersonalBest] = useState<number | null>(null);
+  const [globalBest, setGlobalBest] = useState<number | null>(null);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
 
   const targetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  const startTimeRef = useRef<number>(0);
   const gestureRefs = useRef<Map<number, React.RefObject<any>>>(new Map());
+  const hasLoadedRef = useRef<boolean>(false);
 
   const screenWidth = Dimensions.get('window').width - 80;
   const screenHeight = 350;
+
+  // Load best scores (only once)
+  useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
+    loadPersonalBest();
+    loadGlobalBest();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -46,6 +66,52 @@ const TapPrecisionCard: React.FC = () => {
       if (countdownRef.current) clearTimeout(countdownRef.current);
     };
   }, []);
+
+  const loadPersonalBest = async () => {
+    try {
+      setIsLoadingPersonal(true);
+      const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
+      if (storedBest) {
+        setPersonalBest(parseInt(storedBest, 10));
+      }
+    } catch (error) {
+      console.error('Failed to load personal best:', error);
+    } finally {
+      setIsLoadingPersonal(false);
+    }
+  };
+
+  const loadGlobalBest = async () => {
+    try {
+      setIsLoadingGlobal(true);
+      const best = await getGlobalBestScore();
+      setGlobalBest(best);
+    } catch (error) {
+      console.error('Failed to load global best:', error);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  };
+
+  const savePersonalBest = async (newScore: number) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, newScore.toString());
+      setPersonalBest(newScore);
+    } catch (error) {
+      console.error('Failed to save personal best:', error);
+    }
+  };
+
+  const updateGlobalBest = async (newScore: number) => {
+    try {
+      const success = await updateGlobalBestScore(newScore);
+      if (success) {
+        setGlobalBest(newScore);
+      }
+    } catch (error) {
+      console.error('Failed to update global best:', error);
+    }
+  };
 
   const startGame = () => {
     setScore(0);
@@ -60,29 +126,47 @@ const TapPrecisionCard: React.FC = () => {
     setTargets(newTargets);
     setTappedTargets(new Set());
     setRound(roundNum);
-    setTimeLeft(3000);
+    const totalTime = 3000;
+    setTimeLeft(totalTime);
+    startTimeRef.current = Date.now();
 
-    // Countdown
-    let remaining = 3000;
+    // Countdown - use actual elapsed time for accuracy
     countdownRef.current = setInterval(() => {
-      remaining -= 10;
+      const elapsed = Date.now() - startTimeRef.current;
+      const remaining = Math.max(0, totalTime - elapsed);
       setTimeLeft(remaining);
-    }, 10);
+
+      if (remaining <= 0) {
+        if (countdownRef.current) clearInterval(countdownRef.current);
+      }
+    }, 16); // Update ~60fps for smooth animation
 
     // Targets disappear after 3 seconds
     targetTimeoutRef.current = setTimeout(() => {
       if (countdownRef.current) clearInterval(countdownRef.current);
+      setTimeLeft(0);
       // Missed! Game over
       setGameState('gameover');
       // Save game attempt
       saveTapPrecisionAttempt(score, round).catch(error =>
         console.error('Failed to save Tap Precision attempt:', error)
       );
+
+      // Check if new personal best
+      if (!personalBest || score > personalBest) {
+        savePersonalBest(score);
+      }
+
+      // Check if new global best
+      if (!globalBest || score > globalBest) {
+        updateGlobalBest(score);
+      }
+
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors
       });
-    }, 3000);
+    }, totalTime);
   };
 
   const handleTargetTap = (targetId: number) => {
@@ -101,10 +185,21 @@ const TapPrecisionCard: React.FC = () => {
 
       // Calculate score
       const points = calculateScore(round, timeLeft, 3000);
-      setScore(score + points);
+      const newScore = score + points;
+      setScore(newScore);
 
       // Next round
       const nextRound = round + 1;
+
+      // Check if new personal best (only check when game continues)
+      if (!personalBest || newScore > personalBest) {
+        savePersonalBest(newScore);
+      }
+
+      // Check if new global best (only check when game continues)
+      if (!globalBest || newScore > globalBest) {
+        updateGlobalBest(newScore);
+      }
 
       setTimeout(() => {
         spawnTargets(nextRound);
@@ -124,17 +219,22 @@ const TapPrecisionCard: React.FC = () => {
         </View>
 
         {gameState === 'ready' && (
-          <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>
-              {t('games.tapPrecision.test')}
-            </Text>
-            <Text style={styles.readyText}>
-              {t('games.tapPrecision.instructions')}
-            </Text>
+          <>
+            {/* Target Area - Show empty */}
+            <View style={styles.targetArea} />
+
+            {/* Instructions */}
+            <View style={styles.instructionsBox}>
+              <Text style={styles.instructionsText}>
+                {t('games.tapPrecision.instructions')}
+              </Text>
+            </View>
+
+            {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
-          </View>
+          </>
         )}
 
         {gameState === 'playing' && (
@@ -237,6 +337,16 @@ const TapPrecisionCard: React.FC = () => {
               {t('games.tapPrecision.gameOver')}
             </Text>
             <Text style={styles.finalScore}>{score}</Text>
+            {(!personalBest || score > personalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newPersonalBest')}
+              </Text>
+            )}
+            {(!globalBest || score > globalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newGlobalRecord')}
+              </Text>
+            )}
             <Text style={styles.roundsText}>
               {t('games.tapPrecision.reachedRound', { round })}
             </Text>
@@ -259,6 +369,31 @@ const TapPrecisionCard: React.FC = () => {
             </TouchableOpacity>
           </View>
         )}
+      </View>
+
+      {/* Stats */}
+      <View style={styles.bestStatsContainer}>
+        <View style={styles.bestStat}>
+          <Text style={styles.bestStatLabel}>{t('common.yourBest')}</Text>
+          {isLoadingPersonal ? (
+            <ActivityIndicator size="small" color="#FF5722" />
+          ) : (
+            <Text style={styles.bestStatValue}>
+              {personalBest !== null ? personalBest : '---'}
+            </Text>
+          )}
+        </View>
+        <View style={styles.bestStatDivider} />
+        <View style={styles.bestStat}>
+          <Text style={styles.bestStatLabel}>{t('common.globalBest')}</Text>
+          {isLoadingGlobal ? (
+            <ActivityIndicator size="small" color="#FF5722" />
+          ) : (
+            <Text style={styles.bestStatValue}>
+              {globalBest !== null ? globalBest : '---'}
+            </Text>
+          )}
+        </View>
       </View>
     </GestureHandlerRootView>
   );
@@ -290,28 +425,27 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 5,
   },
-  readyContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  instructionsBox: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 12,
+    marginVertical: 20,
   },
-  readyTitle: {
+  instructionsText: {
     color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  readyText: {
-    color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
     textAlign: 'center',
   },
   startButton: {
     backgroundColor: '#FF5722',
     borderRadius: 12,
     paddingVertical: 16,
-    paddingHorizontal: 50,
+    paddingHorizontal: 20,
+    width: '30%',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   startButtonText: {
     color: '#FFFFFF',
@@ -412,6 +546,42 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
+  },
+  newRecordText: {
+    color: '#FFD700',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  bestStatsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 15,
+    marginTop: 20,
+    marginHorizontal: 20,
+    marginBottom: 20,
+  },
+  bestStat: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  bestStatLabel: {
+    color: '#999999',
+    fontSize: 12,
+    marginBottom: 5,
+  },
+  bestStatValue: {
+    color: '#FF5722',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  bestStatDivider: {
+    width: 1,
+    backgroundColor: '#333',
+    marginHorizontal: 10,
   },
 });
 

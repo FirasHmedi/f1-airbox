@@ -144,11 +144,11 @@
       "title": "🧩 MEMORIA DE PATRONES",
       "subtitle": "¡Memoriza y recrea el patrón!",
       "challenge": "Desafío de Memoria de Patrones",
-      "instructions": "• Cuadrícula 6×6 mostrada durante 3 segundos\n• Recrea el patrón de memoria\n• Comienza con 3 celdas, sube hasta 36\n• ¡Un error = Fin del Juego!",
+      "instructions": "• Memoriza el patrón\n• Recréalo tocando las celdas",
       "memorize": "👀 Memoriza este patrón...",
       "recreate": "🧠 Toca las celdas para recrear el patrón",
       "perfectNextRound": "✅ ¡Perfecto! Siguiente ronda...",
-      "wrongPattern": "❌ ¡Incorrecto! {{correct}}/16 correctas",
+      "wrongPattern": "❌ ¡Incorrecto! {{correct}}/25 correctas",
       "round": "Ronda",
       "cells": "Celdas",
       "score": "Puntuación"
@@ -157,7 +157,7 @@
       "title": "🎯 PRECISIÓN DE TOQUE",
       "subtitle": "¡Toca los objetivos antes de que desaparezcan!",
       "test": "Prueba de Precisión",
-      "instructions": "• Ronda 1: Toca 1 objetivo\n• Ronda 2: Toca 2 objetivos\n• ¡Sigue aumentando!\n• 3 segundos por ronda\n• Perder cualquiera = Fin del Juego",
+      "instructions": "• Toca todos los objetivos\n• Más objetivos cada ronda",
       "round": "Ronda",
       "targets": "Objetivos",
       "score": "Puntuación",
@@ -168,7 +168,7 @@
       "title": "🧠 MEMORIA SIMON",
       "subtitle": "¡Recuerda y repite la secuencia!",
       "challenge": "Desafío de Memoria",
-      "instructions": "• Observa la secuencia de colores\n• Repítela en el mismo orden\n• La secuencia se alarga cada ronda\n• ¡Un error = Fin del Juego!",
+      "instructions": "• Observa la secuencia de colores\n• Repítela en el mismo orden\n• Toca los botones de colores",
       "watchingSequence": "👀 Observa la secuencia...",
       "yourTurn": "🎯 ¡Tu turno! ({{current}}/{{total}})",
       "correctNextRound": "✅ ¡Correcto! Siguiente ronda...",
@@ -252,6 +252,7 @@
     },
     "f1ReactionGrid": {
       "title": "⚡ CUADRICULA DE REACCIÓN",
+      "subtitle": "¡Toca los botones iluminados lo más rápido que puedas!",
       "ready": "¿Listo?",
       "gameOver": "¡Juego Terminado!",
       "finalScore": "Puntuación Final",
@@ -308,6 +309,8 @@
     "generic": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "network": "Error de red. Por favor, verifica tu conexión.",
     "purchaseFailed": "La compra falló. Por favor, inténtalo de nuevo.",
-    "restoreFailed": "La restauración falló. Por favor, inténtalo de nuevo."
+    "restoreFailed": "La restauración falló. Por favor, inténtalo de nuevo.",
+    "restoreNoPurchases": "No se encontraron compras anteriores.",
+    "restoreSuccess": "¡Compra restaurada con éxito!"
   }
 }

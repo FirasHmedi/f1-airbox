@@ -144,11 +144,11 @@
       "title": "🧩 PATTERN MEMORY",
       "subtitle": "Memorize and recreate the pattern!",
       "challenge": "Pattern Memory Challenge",
-      "instructions": "• 6×6 grid shown for 3 seconds\n• Recreate the pattern from memory\n• Starts with 3 cells, goes up to 36\n• One mistake = Game Over!",
+      "instructions": "• Memorize the pattern\n• Recreate it by tapping cells",
       "memorize": "👀 Memorize this pattern...",
       "recreate": "🧠 Tap cells to recreate the pattern",
       "perfectNextRound": "✅ Perfect! Next round...",
-      "wrongPattern": "❌ Wrong! {{correct}}/16 correct",
+      "wrongPattern": "❌ Wrong! {{correct}}/25 correct",
       "round": "Round",
       "cells": "Cells",
       "score": "Score"
@@ -157,7 +157,7 @@
       "title": "🎯 TAP PRECISION",
       "subtitle": "Tap targets before they vanish!",
       "test": "Precision Test",
-      "instructions": "• Round 1: Tap 1 target\n• Round 2: Tap 2 targets\n• Keeps increasing!\n• 3 seconds per round\n• Miss any = Game Over",
+      "instructions": "• Tap all targets\n• More targets each round",
       "round": "Round",
       "targets": "Targets",
       "score": "Score",
@@ -168,7 +168,7 @@
       "title": "🧠 SIMON MEMORY",
       "subtitle": "Remember and repeat the sequence!",
       "challenge": "Memory Challenge",
-      "instructions": "• Watch the sequence of colors\n• Repeat it in the same order\n• Sequence gets longer each round\n• One mistake = Game Over!",
+      "instructions": "• Watch the sequence of colors\n• Repeat it in the same order\n• Tap the colored buttons",
       "watchingSequence": "👀 Watch the sequence...",
       "yourTurn": "🎯 Your turn! ({{current}}/{{total}})",
       "correctNextRound": "✅ Correct! Next round...",
@@ -252,6 +252,7 @@
     },
     "f1ReactionGrid": {
       "title": "⚡ REACTION GRID",
+      "subtitle": "Tap the lit buttons as fast as you can!",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
@@ -308,6 +309,8 @@
     "generic": "Something went wrong. Please try again.",
     "network": "Network error. Please check your connection.",
     "purchaseFailed": "Purchase failed. Please try again.",
-    "restoreFailed": "Restore failed. Please try again."
+    "restoreFailed": "Restore failed. Please try again.",
+    "restoreNoPurchases": "No previous purchases found.",
+    "restoreSuccess": "Purchase restored successfully!"
   }
 }

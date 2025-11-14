@@ -1,4 +1,4 @@
-// Pattern Memory Service - 6x6 grid pattern memory game
+// Pattern Memory Service - 5x5 grid pattern memory game
 
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
@@ -12,15 +12,15 @@ export interface PatternCell {
 }
 
 export const generatePattern = (numActive: number): boolean[][] => {
-  // Create 6x6 grid
-  const grid: boolean[][] = Array(6)
+  // Create 5x5 grid
+  const grid: boolean[][] = Array(5)
     .fill(null)
-    .map(() => Array(6).fill(false));
+    .map(() => Array(5).fill(false));
 
   // Randomly activate cells
   const positions: { row: number; col: number }[] = [];
-  for (let r = 0; r < 6; r++) {
-    for (let c = 0; c < 6; c++) {
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
       positions.push({ row: r, col: c });
     }
   }
@@ -39,8 +39,8 @@ export const comparePatterns = (
   userPattern: boolean[][],
   correctPattern: boolean[][]
 ): boolean => {
-  for (let r = 0; r < 6; r++) {
-    for (let c = 0; c < 6; c++) {
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
       if (userPattern[r][c] !== correctPattern[r][c]) {
         return false;
       }
@@ -54,8 +54,8 @@ export const countCorrectCells = (
   correctPattern: boolean[][]
 ): number => {
   let correct = 0;
-  for (let r = 0; r < 6; r++) {
-    for (let c = 0; c < 6; c++) {
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
       if (userPattern[r][c] === correctPattern[r][c]) {
         correct++;
       }
@@ -65,13 +65,72 @@ export const countCorrectCells = (
 };
 
 const USERS_PATH = 'games/patternMemory/users';
+const GLOBAL_BEST_PATH = 'games/patternMemory/bestScore';
+
+/**
+ * Get the current global best score
+ * @returns The best score, or null if no record exists
+ */
+export const getGlobalBestScore = async (): Promise<number | null> => {
+  try {
+    console.log('🧩 Fetching global best score from Firebase...');
+
+    const bestScoreRef = ref(database, GLOBAL_BEST_PATH);
+    const snapshot = await get(bestScoreRef);
+
+    if (snapshot.exists()) {
+      const bestScore = snapshot.val() as number;
+      console.log(`✅ Global best score: ${bestScore}`);
+      return bestScore;
+    } else {
+      console.log('ℹ️ No global best score found');
+      return null;
+    }
+  } catch (error) {
+    console.error('❌ Failed to get global best score:', error);
+    return null;
+  }
+};
+
+/**
+ * Update the global best score if the new score is better
+ * @param score The score to check
+ * @returns True if the global record was updated, false otherwise
+ */
+export const updateGlobalBestScore = async (
+  score: number
+): Promise<boolean> => {
+  try {
+    console.log(`🧩 Attempting to update global best score: ${score}`);
+
+    // First, get the current best score
+    const currentBest = await getGlobalBestScore();
+
+    // Only update if this score is better than the current best (or if no best exists)
+    if (currentBest === null || score > currentBest) {
+      const bestScoreRef = ref(database, GLOBAL_BEST_PATH);
+      await set(bestScoreRef, score);
+
+      console.log(`🎉 NEW GLOBAL RECORD! Updated to ${score}`);
+      return true;
+    } else {
+      console.log(
+        `ℹ️ Score ${score} is not better than current best ${currentBest}`
+      );
+      return false;
+    }
+  } catch (error) {
+    console.error('❌ Failed to update global best score:', error);
+    return false;
+  }
+};
 
 /**
  * Save a Pattern Memory attempt to the user's history
  * @param score The final score
  * @param round The round reached
  * @param numActive The number of active cells reached
- * @param completed Whether the player completed all 36 cells
+ * @param completed Whether the player completed all 25 cells
  * @returns True if the attempt was saved successfully
  */
 export const savePatternMemoryAttempt = async (

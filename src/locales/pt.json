@@ -144,11 +144,11 @@
       "title": "🧩 MEMÓRIA DE PADRÕES",
       "subtitle": "Memorize e recrie o padrão!",
       "challenge": "Desafio de Memória de Padrões",
-      "instructions": "• Grade 6×6 mostrada por 3 segundos\n• Recrie o padrão da memória\n• Começa com 3 células, vai até 36\n• Um erro = Fim de Jogo!",
+      "instructions": "• Memorize o padrão\n• Recrie tocando nas células",
       "memorize": "👀 Memorize este padrão...",
       "recreate": "🧠 Toque nas células para recriar o padrão",
       "perfectNextRound": "✅ Perfeito! Próxima rodada...",
-      "wrongPattern": "❌ Errado! {{correct}}/16 corretas",
+      "wrongPattern": "❌ Errado! {{correct}}/25 corretas",
       "round": "Rodada",
       "cells": "Células",
       "score": "Pontuação"
@@ -157,7 +157,7 @@
       "title": "🎯 PRECISÃO DE TOQUE",
       "subtitle": "Toque nos alvos antes que desapareçam!",
       "test": "Teste de Precisão",
-      "instructions": "• Rodada 1: Toque 1 alvo\n• Rodada 2: Toque 2 alvos\n• Continua aumentando!\n• 3 segundos por rodada\n• Perder qualquer um = Fim de Jogo",
+      "instructions": "• Toque em todos os alvos\n• Mais alvos a cada rodada",
       "round": "Rodada",
       "targets": "Alvos",
       "score": "Pontuação",
@@ -168,7 +168,7 @@
       "title": "🧠 MEMÓRIA SIMON",
       "subtitle": "Lembre-se e repita a sequência!",
       "challenge": "Desafio de Memória",
-      "instructions": "• Observe a sequência de cores\n• Repita na mesma ordem\n• A sequência fica mais longa a cada rodada\n• Um erro = Fim de Jogo!",
+      "instructions": "• Observe a sequência de cores\n• Repita na mesma ordem\n• Toque nos botões coloridos",
       "watchingSequence": "👀 Observe a sequência...",
       "yourTurn": "🎯 Sua vez! ({{current}}/{{total}})",
       "correctNextRound": "✅ Correto! Próxima rodada...",
@@ -252,6 +252,7 @@
     },
     "f1ReactionGrid": {
       "title": "⚡ GRADE DE REAÇÃO",
+      "subtitle": "Toque nos botões iluminados o mais rápido que puder!",
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalScore": "Pontuação Final",
@@ -308,6 +309,8 @@
     "generic": "Algo deu errado. Por favor, tente novamente.",
     "network": "Erro de rede. Por favor, verifique sua conexão.",
     "purchaseFailed": "A compra falhou. Por favor, tente novamente.",
-    "restoreFailed": "A restauração falhou. Por favor, tente novamente."
+    "restoreFailed": "A restauração falhou. Por favor, tente novamente.",
+    "restoreNoPurchases": "Nenhuma compra anterior encontrada.",
+    "restoreSuccess": "Compra restaurada com sucesso!"
   }
 }

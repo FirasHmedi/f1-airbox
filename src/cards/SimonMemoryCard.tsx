@@ -1,14 +1,25 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   checkSequence,
   generateSequence,
+  getGlobalBestScore,
   saveSimonMemoryAttempt,
   SIMON_BUTTONS,
   SimonColor,
+  updateGlobalBestScore,
 } from '../services/simonMemoryService';
+
+const STORAGE_KEY = 'simon_memory_best_score';
 
 type GameState = 'ready' | 'showing' | 'playing' | 'result' | 'gameover';
 
@@ -22,8 +33,21 @@ const SimonMemoryCard: React.FC = () => {
   const [score, setScore] = useState(0);
   const [round, setRound] = useState(0);
   const [flashingColor, setFlashingColor] = useState<SimonColor | null>(null);
+  const [personalBest, setPersonalBest] = useState<number | null>(null);
+  const [globalBest, setGlobalBest] = useState<number | null>(null);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
 
   const showTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hasLoadedRef = useRef<boolean>(false);
+
+  // Load best scores (only once)
+  useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
+    loadPersonalBest();
+    loadGlobalBest();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -32,6 +56,52 @@ const SimonMemoryCard: React.FC = () => {
       }
     };
   }, []);
+
+  const loadPersonalBest = async () => {
+    try {
+      setIsLoadingPersonal(true);
+      const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
+      if (storedBest) {
+        setPersonalBest(parseInt(storedBest, 10));
+      }
+    } catch (error) {
+      console.error('Failed to load personal best:', error);
+    } finally {
+      setIsLoadingPersonal(false);
+    }
+  };
+
+  const loadGlobalBest = async () => {
+    try {
+      setIsLoadingGlobal(true);
+      const best = await getGlobalBestScore();
+      setGlobalBest(best);
+    } catch (error) {
+      console.error('Failed to load global best:', error);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  };
+
+  const savePersonalBest = async (newScore: number) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, newScore.toString());
+      setPersonalBest(newScore);
+    } catch (error) {
+      console.error('Failed to save personal best:', error);
+    }
+  };
+
+  const updateGlobalBest = async (newScore: number) => {
+    try {
+      const success = await updateGlobalBestScore(newScore);
+      if (success) {
+        setGlobalBest(newScore);
+      }
+    } catch (error) {
+      console.error('Failed to update global best:', error);
+    }
+  };
 
   const startGame = () => {
     setScore(0);
@@ -98,6 +168,17 @@ const SimonMemoryCard: React.FC = () => {
         saveSimonMemoryAttempt(score, round, sequence.length).catch(error =>
           console.error('Failed to save Simon Memory attempt:', error)
         );
+
+        // Check if new personal best
+        if (!personalBest || score > personalBest) {
+          savePersonalBest(score);
+        }
+
+        // Check if new global best
+        if (!globalBest || score > globalBest) {
+          updateGlobalBest(score);
+        }
+
         // Show interstitial ad after game finishes
         showInterstitialAdGlobal().catch(() => {
           // Silently handle errors
@@ -116,17 +197,53 @@ const SimonMemoryCard: React.FC = () => {
         </View>
 
         {gameState === 'ready' && (
-          <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>
-              {t('games.simonMemory.challenge')}
-            </Text>
-            <Text style={styles.readyText}>
-              {t('games.simonMemory.instructions')}
-            </Text>
+          <>
+            {/* Simon Buttons - Show but disabled */}
+            <View style={styles.simonContainer}>
+              <View style={styles.simonRow}>
+                {(['red', 'blue'] as SimonColor[]).map(color => (
+                  <TouchableOpacity
+                    key={color}
+                    style={[
+                      styles.simonButton,
+                      {
+                        backgroundColor: SIMON_BUTTONS[color].normalColor,
+                        opacity: 0.6,
+                      },
+                    ]}
+                    disabled={true}
+                  />
+                ))}
+              </View>
+              <View style={styles.simonRow}>
+                {(['green', 'yellow'] as SimonColor[]).map(color => (
+                  <TouchableOpacity
+                    key={color}
+                    style={[
+                      styles.simonButton,
+                      {
+                        backgroundColor: SIMON_BUTTONS[color].normalColor,
+                        opacity: 0.6,
+                      },
+                    ]}
+                    disabled={true}
+                  />
+                ))}
+              </View>
+            </View>
+
+            {/* Instructions */}
+            <View style={styles.instructionsBox}>
+              <Text style={styles.instructionsText}>
+                {t('games.simonMemory.instructions')}
+              </Text>
+            </View>
+
+            {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
-          </View>
+          </>
         )}
 
         {gameState !== 'ready' && gameState !== 'gameover' && (
@@ -216,6 +333,16 @@ const SimonMemoryCard: React.FC = () => {
               {t('games.simonMemory.gameOver')}
             </Text>
             <Text style={styles.finalScore}>{score}</Text>
+            {(!personalBest || score > personalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newPersonalBest')}
+              </Text>
+            )}
+            {(!globalBest || score > globalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newGlobalRecord')}
+              </Text>
+            )}
             <Text style={styles.roundText}>
               {t('games.simonMemory.reachedRound', { round })}
             </Text>
@@ -232,6 +359,31 @@ const SimonMemoryCard: React.FC = () => {
             </TouchableOpacity>
           </View>
         )}
+      </View>
+
+      {/* Stats */}
+      <View style={styles.statsContainer}>
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
+          {isLoadingPersonal ? (
+            <ActivityIndicator size="small" color="#9C27B0" />
+          ) : (
+            <Text style={styles.statValue}>
+              {personalBest !== null ? personalBest : '---'}
+            </Text>
+          )}
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
+          {isLoadingGlobal ? (
+            <ActivityIndicator size="small" color="#9C27B0" />
+          ) : (
+            <Text style={styles.statValue}>
+              {globalBest !== null ? globalBest : '---'}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -263,28 +415,27 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 5,
   },
-  readyContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  instructionsBox: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 12,
+    marginVertical: 20,
   },
-  readyTitle: {
+  instructionsText: {
     color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  readyText: {
-    color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
     textAlign: 'center',
   },
   startButton: {
     backgroundColor: '#9C27B0',
     borderRadius: 12,
     paddingVertical: 16,
-    paddingHorizontal: 50,
+    paddingHorizontal: 20,
+    width: '30%',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   startButtonText: {
     color: '#FFFFFF',
@@ -378,6 +529,42 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
+  },
+  newRecordText: {
+    color: '#FFD700',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 15,
+    marginTop: 20,
+    marginHorizontal: 20,
+    marginBottom: 20,
+  },
+  stat: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statLabel: {
+    color: '#999999',
+    fontSize: 12,
+    marginBottom: 5,
+  },
+  statValue: {
+    color: '#9C27B0',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  divider: {
+    width: 1,
+    backgroundColor: '#333',
+    marginHorizontal: 10,
   },
 });
 

@@ -34,6 +34,13 @@ interface EventSubscription {
   remove(): void;
 }
 
+// Restore purchase result
+export interface RestorePurchaseResult {
+  success: boolean;
+  purchasesFound: boolean;
+  message?: string;
+}
+
 // IAP Context Type
 interface IAPContextType {
   connected: boolean;
@@ -42,7 +49,7 @@ interface IAPContextType {
   error: string | null;
   initializeIAP: () => Promise<void>;
   purchaseProVersion: () => Promise<void>;
-  restorePurchases: () => Promise<void>;
+  restorePurchases: () => Promise<RestorePurchaseResult>;
   checkProStatus: () => Promise<boolean>;
   refreshProStatus: () => Promise<void>;
   clearProData: () => Promise<void>;
@@ -179,7 +186,12 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
 
         // Auto-restore purchases silently
         try {
-          await restorePurchases();
+          const restoreResult = await restorePurchases();
+          if (restoreResult.success) {
+            logEvent('IAP: Auto-restore successful');
+          } else {
+            logEvent('IAP: Auto-restore - no purchases found (new user)');
+          }
         } catch (restoreError) {
           // Silent fail for new users
           logEvent('IAP: Auto-restore failed (new user)');
@@ -368,7 +380,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   // Restore purchases
-  const restorePurchases = async (): Promise<void> => {
+  const restorePurchases = async (): Promise<RestorePurchaseResult> => {
     try {
       setIsLoading(true);
       setError(null);
@@ -398,7 +410,11 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
             'Billing service is not available. Please try again later.';
           setError(errorMsg);
           logEvent('IAP: Restore failed - Billing client not connected');
-          throw new Error(errorMsg);
+          return {
+            success: false,
+            purchasesFound: false,
+            message: errorMsg,
+          };
         }
       }
 
@@ -412,6 +428,20 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         );
 
         if (proPurchase && proPurchase.purchaseToken) {
+          // Finish the transaction for restored purchases (best practice)
+          try {
+            await finishTransaction({
+              purchase: proPurchase,
+              isConsumable: false,
+            });
+            logEvent('IAP: Restored purchase transaction finished');
+          } catch (finishError) {
+            // Log but don't fail - transaction might already be finished
+            logEvent(
+              'IAP: Failed to finish restored purchase transaction (may already be finished)'
+            );
+          }
+
           const success = await storePurchaseData(proPurchase.purchaseToken);
           if (success) {
             setCustomKey('pro_user', true);
@@ -429,21 +459,41 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
 
             // THEN check pro status to update context state
             await checkProStatus();
+
+            return {
+              success: true,
+              purchasesFound: true,
+              message: 'Purchase restored successfully',
+            };
           } else {
             throw new Error('Failed to store restored purchase data');
           }
         } else {
           logEvent('IAP: No pro purchase found to restore');
+          return {
+            success: false,
+            purchasesFound: false,
+            message: 'No previous purchases found',
+          };
         }
       } else {
         logEvent('IAP: No purchases found to restore');
+        return {
+          success: false,
+          purchasesFound: false,
+          message: 'No previous purchases found',
+        };
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       recordError(err instanceof Error ? err : new Error(errorMessage));
       logEvent(`IAP: Restore failed - ${errorMessage}`);
-      throw err;
+      return {
+        success: false,
+        purchasesFound: false,
+        message: errorMessage,
+      };
     } finally {
       setIsLoading(false);
     }

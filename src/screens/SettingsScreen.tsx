@@ -355,7 +355,31 @@ const SettingsScreen = () => {
               onPress={purchaseProVersion}
               variant="home"
               isLoading={isLoading}
-              onRestorePress={restorePurchases}
+              onRestorePress={async () => {
+                try {
+                  const result = await restorePurchases();
+
+                  if (result.success) {
+                    Alert.alert(
+                      t('common.success'),
+                      t('errors.restoreSuccess')
+                    );
+                  } else if (result.purchasesFound === false) {
+                    Alert.alert(
+                      t('pro.restorePurchase'),
+                      t('errors.restoreNoPurchases')
+                    );
+                  } else {
+                    Alert.alert(
+                      t('common.error'),
+                      result.message || t('errors.restoreFailed')
+                    );
+                  }
+                } catch (error) {
+                  console.error('Restore failed:', error);
+                  Alert.alert(t('common.error'), t('errors.restoreFailed'));
+                }
+              }}
               showRestoreButton={!isProUser}
             />
           </View>

@@ -500,6 +500,14 @@ const F1ReactionGridCard: React.FC = () => {
         disabled={gameState === 'playing'}
       >
         <View style={styles.card}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>{t('games.f1ReactionGrid.title')}</Text>
+            <Text style={styles.subtitle}>
+              {t('games.f1ReactionGrid.subtitle')}
+            </Text>
+          </View>
+
           {/* Timer (only during gameplay) */}
           {gameState === 'playing' && (
             <View style={styles.timerContainer}>
@@ -514,9 +522,6 @@ const F1ReactionGridCard: React.FC = () => {
           <View style={styles.mainDisplay}>
             {gameState === 'idle' ? (
               <View style={styles.idleContainer}>
-                <Text style={styles.idleInstructions}>
-                  {t('games.f1ReactionGrid.instructions')}
-                </Text>
                 <View style={styles.idleStartButton}>
                   <Text style={styles.idleStartButtonText}>
                     {t('games.f1ReactionGrid.tapToStart')}
@@ -588,6 +593,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     padding: 20,
     justifyContent: 'center',
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+  },
+  subtitle: {
+    color: '#CCCCCC',
+    fontSize: 13,
+    marginTop: 5,
   },
   timerContainer: {
     alignItems: 'center',

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   Dimensions,
   Image,
   Modal,
@@ -57,10 +58,39 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
 
   const handleRestore = async () => {
     try {
-      await restorePurchases();
-      onClose();
+      const result = await restorePurchases();
+
+      if (result.success) {
+        // Show success message
+        Alert.alert(t('common.success'), t('errors.restoreSuccess'), [
+          {
+            text: 'OK',
+            onPress: () => {
+              // Close modal after a short delay to allow state to update
+              setTimeout(() => {
+                onClose();
+              }, 500);
+            },
+          },
+        ]);
+      } else if (result.purchasesFound === false) {
+        // No purchases found
+        Alert.alert(t('pro.restorePurchase'), t('errors.restoreNoPurchases'), [
+          { text: 'OK' },
+        ]);
+      } else {
+        // Error occurred
+        Alert.alert(
+          t('common.error'),
+          result.message || t('errors.restoreFailed'),
+          [{ text: 'OK' }]
+        );
+      }
     } catch (error) {
       console.error('Restore failed:', error);
+      Alert.alert(t('common.error'), t('errors.restoreFailed'), [
+        { text: t('common.ok') },
+      ]);
     }
   };
 

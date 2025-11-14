@@ -144,11 +144,11 @@
       "title": "🧩 MÉMOIRE DE MOTIFS",
       "subtitle": "Mémorisez et recréez le motif !",
       "challenge": "Défi de mémoire de motifs",
-      "instructions": "• Grille 6×6 affichée pendant 3 secondes\n• Recréez le motif de mémoire\n• Commence avec 3 cellules, monte jusqu'à 36\n• Une erreur = Fin de partie !",
+      "instructions": "• Mémorisez le motif\n• Recréez-le en appuyant sur les cellules",
       "memorize": "👀 Mémorisez ce motif...",
       "recreate": "🧠 Appuyez sur les cellules pour recréer le motif",
       "perfectNextRound": "✅ Parfait ! Manche suivante...",
-      "wrongPattern": "❌ Faux ! {{correct}}/16 correctes",
+      "wrongPattern": "❌ Faux ! {{correct}}/25 correctes",
       "round": "Manche",
       "cells": "Cellules",
       "score": "Score"
@@ -157,7 +157,7 @@
       "title": "🎯 PRÉCISION DE TAP",
       "subtitle": "Appuyez sur les cibles avant qu'elles ne disparaissent !",
       "test": "Test de précision",
-      "instructions": "• Manche 1 : Appuyez sur 1 cible\n• Manche 2 : Appuyez sur 2 cibles\n• Continue d'augmenter !\n• 3 secondes par manche\n• Manquer n'importe laquelle = Fin de partie",
+      "instructions": "• Appuyez sur toutes les cibles\n• Plus de cibles à chaque manche",
       "round": "Manche",
       "targets": "Cibles",
       "score": "Score",
@@ -168,7 +168,7 @@
       "title": "🧠 MÉMOIRE SIMON",
       "subtitle": "Mémorisez et répétez la séquence !",
       "challenge": "Défi de mémoire",
-      "instructions": "• Regardez la séquence de couleurs\n• Répétez-la dans le même ordre\n• La séquence s'allonge à chaque manche\n• Une erreur = Fin de partie !",
+      "instructions": "• Regardez la séquence de couleurs\n• Répétez-la dans le même ordre\n• Appuyez sur les boutons colorés",
       "watchingSequence": "👀 Regardez la séquence...",
       "yourTurn": "🎯 Votre tour ! ({{current}}/{{total}})",
       "correctNextRound": "✅ Correct ! Manche suivante...",
@@ -252,6 +252,7 @@
     },
     "f1ReactionGrid": {
       "title": "⚡ GRILLE DE RÉACTION",
+      "subtitle": "Appuyez sur les boutons allumés aussi vite que possible !",
       "ready": "Prêt ?",
       "gameOver": "Fin de partie !",
       "finalScore": "Score final",
@@ -308,6 +309,8 @@
     "generic": "Quelque chose s'est mal passé. Veuillez réessayer.",
     "network": "Erreur réseau. Veuillez vérifier votre connexion.",
     "purchaseFailed": "L'achat a échoué. Veuillez réessayer.",
-    "restoreFailed": "La restauration a échoué. Veuillez réessayer."
+    "restoreFailed": "La restauration a échoué. Veuillez réessayer.",
+    "restoreNoPurchases": "Aucun achat précédent trouvé.",
+    "restoreSuccess": "Achat restauré avec succès!"
   }
 }

@@ -152,7 +152,14 @@ const IAPDebugCard: React.FC = () => {
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[styles.button, styles.restoreButton]}
-          onPress={restorePurchases}
+          onPress={async () => {
+            try {
+              const result = await restorePurchases();
+              console.log('Restore result:', result);
+            } catch (error) {
+              console.error('Restore error:', error);
+            }
+          }}
           disabled={isLoading}
         >
           <Text style={styles.buttonText}>

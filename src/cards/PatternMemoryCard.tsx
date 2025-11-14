@@ -1,13 +1,24 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   comparePatterns,
   countCorrectCells,
   generatePattern,
+  getGlobalBestScore,
   savePatternMemoryAttempt,
+  updateGlobalBestScore,
 } from '../services/patternMemoryService';
+
+const STORAGE_KEY = 'pattern_memory_best_score';
 
 type GameState = 'ready' | 'memorize' | 'recall' | 'result' | 'gameover';
 
@@ -21,14 +32,73 @@ const PatternMemoryCard: React.FC = () => {
   const [round, setRound] = useState(0);
   const [numActive, setNumActive] = useState(3); // Start with 3 cells
   const [memorizeTime, setMemorizeTime] = useState(3000); // 3 seconds
+  const [personalBest, setPersonalBest] = useState<number | null>(null);
+  const [globalBest, setGlobalBest] = useState<number | null>(null);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hasLoadedRef = useRef<boolean>(false);
+
+  // Load best scores (only once)
+  useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
+    loadPersonalBest();
+    loadGlobalBest();
+  }, []);
 
   useEffect(() => {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
+
+  const loadPersonalBest = async () => {
+    try {
+      setIsLoadingPersonal(true);
+      const storedBest = await AsyncStorage.getItem(STORAGE_KEY);
+      if (storedBest) {
+        setPersonalBest(parseInt(storedBest, 10));
+      }
+    } catch (error) {
+      console.error('Failed to load personal best:', error);
+    } finally {
+      setIsLoadingPersonal(false);
+    }
+  };
+
+  const loadGlobalBest = async () => {
+    try {
+      setIsLoadingGlobal(true);
+      const best = await getGlobalBestScore();
+      setGlobalBest(best);
+    } catch (error) {
+      console.error('Failed to load global best:', error);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  };
+
+  const savePersonalBest = async (newScore: number) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, newScore.toString());
+      setPersonalBest(newScore);
+    } catch (error) {
+      console.error('Failed to save personal best:', error);
+    }
+  };
+
+  const updateGlobalBest = async (newScore: number) => {
+    try {
+      const success = await updateGlobalBestScore(newScore);
+      if (success) {
+        setGlobalBest(newScore);
+      }
+    } catch (error) {
+      console.error('Failed to update global best:', error);
+    }
+  };
 
   const startGame = () => {
     setScore(0);
@@ -45,9 +115,9 @@ const PatternMemoryCard: React.FC = () => {
     setCorrectPattern(pattern);
 
     // Initialize empty user pattern
-    const emptyPattern: boolean[][] = Array(6)
+    const emptyPattern: boolean[][] = Array(5)
       .fill(null)
-      .map(() => Array(6).fill(false));
+      .map(() => Array(5).fill(false));
     setUserPattern(emptyPattern);
 
     // After memorize time, let user recall
@@ -81,14 +151,26 @@ const PatternMemoryCard: React.FC = () => {
         const nextRound = round + 1;
         const nextActive = numActive + 1;
 
-        // Win condition: reached 16 active cells
-        if (nextActive > 16) {
+        // Win condition: reached 25 active cells
+        if (nextActive > 25) {
+          const finalScore = score + points;
           setGameState('gameover');
-          // Save game attempt (completed all 16 cells)
-          savePatternMemoryAttempt(score + points, nextRound, 16, true).catch(
+          // Save game attempt (completed all 25 cells)
+          savePatternMemoryAttempt(finalScore, nextRound, 25, true).catch(
             error =>
               console.error('Failed to save Pattern Memory attempt:', error)
           );
+
+          // Check if new personal best
+          if (!personalBest || finalScore > personalBest) {
+            savePersonalBest(finalScore);
+          }
+
+          // Check if new global best
+          if (!globalBest || finalScore > globalBest) {
+            updateGlobalBest(finalScore);
+          }
+
           // Show interstitial ad after game finishes
           showInterstitialAdGlobal().catch(() => {
             // Silently handle errors
@@ -106,6 +188,17 @@ const PatternMemoryCard: React.FC = () => {
         savePatternMemoryAttempt(score, round, numActive, false).catch(error =>
           console.error('Failed to save Pattern Memory attempt:', error)
         );
+
+        // Check if new personal best
+        if (!personalBest || score > personalBest) {
+          savePersonalBest(score);
+        }
+
+        // Check if new global best
+        if (!globalBest || score > globalBest) {
+          updateGlobalBest(score);
+        }
+
         // Show interstitial ad after game finishes
         showInterstitialAdGlobal().catch(() => {
           // Silently handle errors
@@ -148,17 +241,37 @@ const PatternMemoryCard: React.FC = () => {
         </View>
 
         {gameState === 'ready' && (
-          <View style={styles.readyContainer}>
-            <Text style={styles.readyTitle}>
-              {t('games.patternMemory.challenge')}
-            </Text>
-            <Text style={styles.readyText}>
-              {t('games.patternMemory.instructions')}
-            </Text>
+          <>
+            {/* Grid - Show empty grid */}
+            <View style={styles.gridContainer}>
+              {Array(5)
+                .fill(null)
+                .map((_, rowIndex) => (
+                  <View key={rowIndex} style={styles.gridRow}>
+                    {Array(5)
+                      .fill(null)
+                      .map((_, colIndex) => (
+                        <View
+                          key={`${rowIndex}-${colIndex}`}
+                          style={[styles.gridCell, { opacity: 0.6 }]}
+                        />
+                      ))}
+                  </View>
+                ))}
+            </View>
+
+            {/* Instructions */}
+            <View style={styles.instructionsBox}>
+              <Text style={styles.instructionsText}>
+                {t('games.patternMemory.instructions')}
+              </Text>
+            </View>
+
+            {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
             </TouchableOpacity>
-          </View>
+          </>
         )}
 
         {(gameState === 'memorize' ||
@@ -223,12 +336,22 @@ const PatternMemoryCard: React.FC = () => {
         {gameState === 'gameover' && (
           <View style={styles.gameOverContainer}>
             <Text style={styles.gameOverTitle}>
-              {numActive >= 16 ? '🎉 PERFECT!' : '🏁 Game Over!'}
+              {numActive >= 25 ? '🎉 PERFECT!' : '🏁 Game Over!'}
             </Text>
             <Text style={styles.finalScore}>{score}</Text>
+            {(!personalBest || score > personalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newPersonalBest')}
+              </Text>
+            )}
+            {(!globalBest || score > globalBest) && (
+              <Text style={styles.newRecordText}>
+                {t('common.newGlobalRecord')}
+              </Text>
+            )}
             <Text style={styles.statsText}>
-              {numActive >= 16
-                ? 'You completed all 16 cells!'
+              {numActive >= 25
+                ? 'You completed all 25 cells!'
                 : `Reached ${numActive - 1} cells (Round ${round})`}
             </Text>
             <TouchableOpacity
@@ -241,6 +364,31 @@ const PatternMemoryCard: React.FC = () => {
             </TouchableOpacity>
           </View>
         )}
+      </View>
+
+      {/* Stats */}
+      <View style={styles.bestStatsContainer}>
+        <View style={styles.bestStat}>
+          <Text style={styles.bestStatLabel}>{t('common.yourBest')}</Text>
+          {isLoadingPersonal ? (
+            <ActivityIndicator size="small" color="#00BCD4" />
+          ) : (
+            <Text style={styles.bestStatValue}>
+              {personalBest !== null ? personalBest : '---'}
+            </Text>
+          )}
+        </View>
+        <View style={styles.bestStatDivider} />
+        <View style={styles.bestStat}>
+          <Text style={styles.bestStatLabel}>{t('common.globalBest')}</Text>
+          {isLoadingGlobal ? (
+            <ActivityIndicator size="small" color="#00BCD4" />
+          ) : (
+            <Text style={styles.bestStatValue}>
+              {globalBest !== null ? globalBest : '---'}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -272,28 +420,27 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 5,
   },
-  readyContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  instructionsBox: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 12,
+    marginVertical: 20,
   },
-  readyTitle: {
+  instructionsText: {
     color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  readyText: {
-    color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
     textAlign: 'center',
   },
   startButton: {
     backgroundColor: '#00BCD4',
     borderRadius: 12,
     paddingVertical: 16,
-    paddingHorizontal: 50,
+    paddingHorizontal: 20,
+    width: '30%',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   startButtonText: {
     color: '#FFFFFF',
@@ -399,6 +546,42 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 1.5,
+  },
+  newRecordText: {
+    color: '#FFD700',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  bestStatsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: '#0a0a0a',
+    borderRadius: 12,
+    padding: 15,
+    marginTop: 20,
+    marginHorizontal: 20,
+    marginBottom: 20,
+  },
+  bestStat: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  bestStatLabel: {
+    color: '#999999',
+    fontSize: 12,
+    marginBottom: 5,
+  },
+  bestStatValue: {
+    color: '#00BCD4',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  bestStatDivider: {
+    width: 1,
+    backgroundColor: '#333',
+    marginHorizontal: 10,
   },
 });
 
