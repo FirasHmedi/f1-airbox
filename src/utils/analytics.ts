@@ -235,6 +235,48 @@ export const logWidgetClick = async (
   }
 };
 
+// Game card click tracking for analytics database
+export const logGameCardClick = async (
+  gameId: string,
+  screenName: string,
+  user?: { id: string; name: string } | null
+) => {
+  try {
+    if (!user) {
+      return;
+    }
+
+    // Log to Firebase Analytics (skip in dev mode)
+    if (!__DEV__) {
+      await analytics().logEvent('game_card_click', {
+        game_id: gameId,
+        screen_name: screenName,
+        timestamp: Date.now(),
+      });
+    } else {
+      console.log(
+        `📊 Analytics: Dev mode - logGameCardClick called - ${gameId} on ${screenName}`
+      );
+    }
+
+    // Log to Firebase Realtime Database with random key (always, including dev mode)
+    const uniqueKey = generateUniqueKey();
+    const eventRef = ref(database, `analytics/${user.id}/${uniqueKey}`);
+
+    const newEvent: AnalyticsEvent = {
+      screenName: `game_card_${gameId}_${screenName}`,
+      dateTime: Date.now(),
+    };
+
+    await set(eventRef, newEvent);
+    console.log(
+      `📊 Analytics: Game card click logged to database - ${gameId} on ${screenName}`
+    );
+  } catch (error) {
+    console.error('❌ Analytics: Failed to log game card click:', error);
+  }
+};
+
 export const logPremiumAction = async (action: string, success: boolean) => {
   try {
     if (__DEV__) {

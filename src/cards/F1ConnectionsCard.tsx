@@ -197,7 +197,7 @@ const F1ConnectionsCard: React.FC = () => {
               {t('knowledgeGamesScreen.f1Connections')}
             </Text>
             <Text style={styles.subtitle}>Connect drivers through teams!</Text>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Connect two F1 drivers through teammates{'\n'}• Start with one
               driver, add teammates{'\n'}• Each added driver must be a former

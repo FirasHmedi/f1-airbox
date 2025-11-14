@@ -193,7 +193,7 @@ const F1WordleCard: React.FC = () => {
         {/* Idle Screen */}
         {gameState === 'idle' && (
           <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Guess the 5-letter F1 word in {maxGuesses} tries{'\n'}• Green =
               Correct letter in correct spot{'\n'}• Yellow = Correct letter in

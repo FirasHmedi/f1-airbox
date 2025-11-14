@@ -769,10 +769,14 @@ const TopRacerCard: React.FC = () => {
               <Text style={styles.finalScoreText}>Score: {score}</Text>
               <Text style={styles.finalLevelText}>Level Reached: {level}</Text>
               {(!personalBest || score > personalBest) && (
-                <Text style={styles.newRecordText}>🏆 NEW PERSONAL BEST!</Text>
+                <Text style={styles.newRecordText}>
+                  {t('common.newPersonalBest')}
+                </Text>
               )}
               {(!globalBest || score > globalBest) && (
-                <Text style={styles.newRecordText}>🌍 NEW GLOBAL RECORD!</Text>
+                <Text style={styles.newRecordText}>
+                  {t('common.newGlobalRecord')}
+                </Text>
               )}
               <TouchableOpacity
                 style={styles.restartButton}

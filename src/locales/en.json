@@ -20,7 +20,15 @@
     "done": "Done",
     "yes": "Yes",
     "no": "No",
-    "gameOver": "Game Over"
+    "gameOver": "Game Over",
+    "tapToStart": "TAP TO START",
+    "tapWhenReady": "TAP WHEN READY",
+    "newPersonalBest": "🏆 NEW PERSONAL BEST!",
+    "newGlobalRecord": "🌍 NEW GLOBAL RECORD!",
+    "seconds": "seconds",
+    "questions": "Questions",
+    "duration": "Duration",
+    "howToPlay": "How to Play"
   },
   "app": {
     "games": "Games",
@@ -56,7 +64,7 @@
     "languageDescription": "Select your preferred language"
   },
   "gameScreen": {
-    "pitStopChallenge": "PIT STOP CHALLENGE",
+    "pitStopChallenge": "PIT STOP",
     "racersEdge": "RACER'S EDGE",
     "reactionGrid": "REACTION GRID",
     "startReaction": "START REACTION",
@@ -155,33 +163,68 @@
       "title": "🎯 F1 BINGO",
       "howToPlay": "How to Play"
     },
+    "f1Quiz": {
+      "title": "🧠 QUIZ CHALLENGE",
+      "testYourF1Knowledge": "Test Your F1 Knowledge",
+      "answer10Questions": "Answer 10 questions about Formula 1 racing and prove you're a true fan!",
+      "tapToStartQuiz": "TAP TO START QUIZ",
+      "question": "Question",
+      "score": "Score",
+      "timesUp": "⏰ Time's Up! Answered {{count}} questions",
+      "of": "of"
+    },
+    "f1Driverle": {
+      "howToPlay": "How to Play"
+    },
+    "f1Wordle": {
+      "howToPlay": "How to Play"
+    },
+    "f1HotCold": {
+      "howToPlay": "How to Play"
+    },
+    "f1HigherLower": {
+      "howToPlay": "How to Play"
+    },
+    "f1Connections": {
+      "howToPlay": "How to Play"
+    },
+    "f1TeammateTimeline": {
+      "howToPlay": "How to Play"
+    },
     "f1PitStop": {
-      "title": "🔧 PIT STOP CHALLENGE",
+      "title": "🔧 PIT STOP",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
-      "bestTime": "Best Time"
+      "bestTime": "Best Time",
+      "tapToStartPitStop": "TAP TO START PIT STOP",
+      "goodPitStop": "Good pit stop!",
+      "mediumPitStop": "Medium pit stop",
+      "slowPitStop": "Slow pit stop"
     },
     "f1ReactionGrid": {
       "title": "⚡ REACTION GRID",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
-      "bestScore": "Best Score"
+      "bestScore": "Best Score",
+      "tapToStart": "TAP TO START"
     },
     "f1StartGame": {
       "title": "🏁 START REACTION",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
-      "bestTime": "Best Time"
+      "bestTime": "Best Time",
+      "tapToStart": "TAP TO START"
     },
     "topRacer": {
       "title": "🏁 RACER'S EDGE",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
-      "bestScore": "Best Score"
+      "bestScore": "Best Score",
+      "tapToStart": "TAP TO START"
     }
   },
   "modals": {

@@ -395,7 +395,7 @@ const F1ReactionGridCard: React.FC = () => {
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
-        return 'TAP TO START';
+        return t('games.f1ReactionGrid.tapToStart');
       case 'playing':
         return `Score: ${score}`;
       case 'result':
@@ -408,9 +408,9 @@ const F1ReactionGridCard: React.FC = () => {
   const getSubText = () => {
     if (gameState === 'result') {
       if (!globalBest || score > globalBest) {
-        return '🌍 NEW GLOBAL RECORD!';
+        return t('common.newGlobalRecord');
       } else if (!personalBest || score > personalBest) {
-        return '🏆 NEW PERSONAL BEST!';
+        return t('common.newPersonalBest');
       } else if (score >= 50) {
         return '🔥 Amazing reflexes!';
       } else if (score >= 35) {
@@ -508,7 +508,9 @@ const F1ReactionGridCard: React.FC = () => {
             {gameState === 'idle' ? (
               <View style={styles.idleContainer}>
                 <View style={styles.idleStartButton}>
-                  <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                  <Text style={styles.idleStartButtonText}>
+                    {t('games.f1ReactionGrid.tapToStart')}
+                  </Text>
                   <Text style={styles.idleStartButtonIcon}>▶</Text>
                 </View>
               </View>

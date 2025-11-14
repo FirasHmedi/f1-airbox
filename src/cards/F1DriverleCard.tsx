@@ -272,7 +272,7 @@ const F1DriverleCard: React.FC = () => {
         {/* Idle Screen */}
         {gameState === 'idle' && (
           <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Guess the mystery F1 driver{'\n'}• You have {maxGuesses} tries
               {'\n'}• Hints show if your guess is close{'\n'}• Green = Correct

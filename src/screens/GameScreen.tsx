@@ -44,7 +44,7 @@ const GameScreen = () => {
   const { t } = useTranslation();
 
   const GAMES: GameInfo[] = [
-    { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🔧' },
+    { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
     { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
     { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
@@ -322,7 +322,10 @@ const GameScreen = () => {
                 <GamePreviewCard
                   title={t(game.titleKey)}
                   emoji={game.emoji}
-                  onPress={() => setActiveGame(game.id)}
+                  onPress={() => {
+                    analytics.logGameCardClick(game.id, 'Games');
+                    setActiveGame(game.id);
+                  }}
                 />
               </View>
             ))}
@@ -578,6 +581,7 @@ const styles = StyleSheet.create({
   },
   gameSection: {
     paddingHorizontal: 20,
+    marginTop: 40,
     marginBottom: 30,
   },
   gameSectionHeader: {
@@ -666,8 +670,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 20,
+    justifyContent: 'center',
+    gap: 30,
+    marginTop: 12,
   },
   marathonSection: {
     paddingHorizontal: 20,
@@ -711,7 +716,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   gameCardWrapper: {
-    width: '47%',
+    width: '42%',
   },
   // Header styles
   headerBackground: {},
@@ -720,7 +725,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 0,
   },
   headerLeftSection: {

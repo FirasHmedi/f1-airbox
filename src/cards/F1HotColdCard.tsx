@@ -164,7 +164,7 @@ const F1HotColdCard: React.FC = () => {
         {/* Idle Screen */}
         {gameState === 'idle' && (
           <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Guess F1-related numbers{'\n'}• Get temperature hints:{'\n'}
               {'  '}🔥 Fire = Very close!{'\n'}

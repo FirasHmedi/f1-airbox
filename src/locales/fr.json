@@ -20,7 +20,15 @@
     "done": "Terminé",
     "yes": "Oui",
     "no": "Non",
-    "gameOver": "Fin de partie"
+    "gameOver": "Fin de partie",
+    "tapToStart": "APPUYEZ POUR COMMENCER",
+    "tapWhenReady": "APPUYEZ QUAND VOUS ÊTES PRÊT",
+    "newPersonalBest": "🏆 NOUVEAU MEILLEUR SCORE PERSONNEL !",
+    "newGlobalRecord": "🌍 NOUVEAU RECORD MONDIAL !",
+    "seconds": "secondes",
+    "questions": "Questions",
+    "duration": "Durée",
+    "howToPlay": "Comment jouer"
   },
   "app": {
     "games": "Jeux",
@@ -160,28 +168,63 @@
       "ready": "Prêt ?",
       "gameOver": "Fin de partie !",
       "finalTime": "Temps final",
-      "bestTime": "Meilleur temps"
+      "bestTime": "Meilleur temps",
+      "tapToStartPitStop": "APPUYEZ POUR COMMENCER L'ARRÊT AUX STANDS",
+      "goodPitStop": "Bon arrêt aux stands !",
+      "mediumPitStop": "Arrêt aux stands moyen",
+      "slowPitStop": "Arrêt aux stands lent"
+    },
+    "f1Quiz": {
+      "title": "🧠 DÉFI QUIZ",
+      "testYourF1Knowledge": "Testez Vos Connaissances en F1",
+      "answer10Questions": "Répondez à 10 questions sur la Formule 1 et prouvez que vous êtes un vrai fan !",
+      "tapToStartQuiz": "APPUYEZ POUR COMMENCER LE QUIZ",
+      "question": "Question",
+      "score": "Score",
+      "timesUp": "⏰ Le temps est écoulé ! Répondu à {{count}} questions",
+      "of": "sur"
+    },
+    "f1Driverle": {
+      "howToPlay": "Comment jouer"
+    },
+    "f1Wordle": {
+      "howToPlay": "Comment jouer"
+    },
+    "f1HotCold": {
+      "howToPlay": "Comment jouer"
+    },
+    "f1HigherLower": {
+      "howToPlay": "Comment jouer"
+    },
+    "f1Connections": {
+      "howToPlay": "Comment jouer"
+    },
+    "f1TeammateTimeline": {
+      "howToPlay": "Comment jouer"
     },
     "f1ReactionGrid": {
       "title": "⚡ GRILLE DE RÉACTION",
       "ready": "Prêt ?",
       "gameOver": "Fin de partie !",
       "finalScore": "Score final",
-      "bestScore": "Meilleur score"
+      "bestScore": "Meilleur score",
+      "tapToStart": "APPUYEZ POUR COMMENCER"
     },
     "f1StartGame": {
       "title": "🏁 RÉACTION DE DÉPART",
       "ready": "Prêt ?",
       "gameOver": "Fin de partie !",
       "finalTime": "Temps final",
-      "bestTime": "Meilleur temps"
+      "bestTime": "Meilleur temps",
+      "tapToStart": "APPUYEZ POUR COMMENCER"
     },
     "topRacer": {
       "title": "🏁 AVANTAGE DU PILOTE",
       "ready": "Prêt ?",
       "gameOver": "Fin de partie !",
       "finalScore": "Score final",
-      "bestScore": "Meilleur score"
+      "bestScore": "Meilleur score",
+      "tapToStart": "APPUYEZ POUR COMMENCER"
     }
   },
   "modals": {

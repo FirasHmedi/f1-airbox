@@ -108,7 +108,7 @@ const F1TeammateTimelineCard: React.FC = () => {
         {/* Idle Screen */}
         {gameState === 'idle' && (
           <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Two F1 drivers and their team appear{'\n'}• Guess the year they
               started as teammates{'\n'}• {maxRounds} rounds total{'\n'}•

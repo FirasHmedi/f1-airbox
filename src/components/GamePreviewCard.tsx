@@ -27,10 +27,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#FF4D4D',
+    borderColor: '#E10600',
     overflow: 'hidden',
-    height: 120,
-    shadowColor: '#FF4D4D',
+    aspectRatio: 1,
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,

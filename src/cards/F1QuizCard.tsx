@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { saveQuizAttempt } from '../services/f1QuizService';
+import { useTranslation } from '../hooks/useTranslation';
 
 // All F1 Quiz Questions (50 total)
 const ALL_QUIZ_QUESTIONS = [
@@ -475,6 +476,7 @@ const getRandomQuestions = () => {
 type GameState = 'idle' | 'playing' | 'result';
 
 const F1QuizCard: React.FC = () => {
+  const { t } = useTranslation();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
@@ -609,11 +611,15 @@ const F1QuizCard: React.FC = () => {
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
-        return 'TAP TO START QUIZ';
+        return t('games.f1Quiz.tapToStartQuiz');
       case 'playing':
-        return `Question ${currentQuestion + 1}/${quizQuestions.length}`;
+        return `${t('games.f1Quiz.question')} ${currentQuestion + 1} ${t(
+          'games.f1Quiz.of'
+        )} ${quizQuestions.length}`;
       case 'result':
-        return `Score: ${score}/${quizQuestions.length}`;
+        return `${t('games.f1Quiz.score')}: ${score} ${t('games.f1Quiz.of')} ${
+          quizQuestions.length
+        }`;
       default:
         return '';
     }
@@ -622,7 +628,7 @@ const F1QuizCard: React.FC = () => {
   const getSubText = () => {
     if (gameState === 'result') {
       if (timeLeft === 0) {
-        return `⏰ Time's Up! Answered ${currentQuestion + 1} questions`;
+        return t('games.f1Quiz.timesUp', { count: currentQuestion + 1 });
       }
       const percentage = Math.round((score / quizQuestions.length) * 100);
       if (percentage >= 80) {
@@ -669,24 +675,31 @@ const F1QuizCard: React.FC = () => {
           {gameState === 'idle' ? (
             // Enhanced Idle State
             <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>Test Your F1 Knowledge</Text>
+              <Text style={styles.idleTitle}>
+                {t('games.f1Quiz.testYourF1Knowledge')}
+              </Text>
               <Text style={styles.idleDescription}>
-                Answer 10 questions about Formula 1 racing and prove you're a
-                true fan!
+                {t('games.f1Quiz.answer10Questions')}
               </Text>
               <View style={styles.idleStatsContainer}>
                 <View style={styles.idleStat}>
                   <Text style={styles.idleStatNumber}>10</Text>
-                  <Text style={styles.idleStatLabel}>Questions</Text>
+                  <Text style={styles.idleStatLabel}>
+                    {t('common.questions')}
+                  </Text>
                 </View>
                 <View style={styles.idleStatDivider} />
                 <View style={styles.idleStat}>
                   <Text style={styles.idleStatNumber}>2min</Text>
-                  <Text style={styles.idleStatLabel}>Duration</Text>
+                  <Text style={styles.idleStatLabel}>
+                    {t('common.duration')}
+                  </Text>
                 </View>
               </View>
               <View style={styles.idleStartButton}>
-                <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                <Text style={styles.idleStartButtonText}>
+                  {t('common.tapToStart')}
+                </Text>
                 <Text style={styles.idleStartButtonIcon}>▶</Text>
               </View>
             </View>

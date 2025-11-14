@@ -282,7 +282,7 @@ const F1StartGameCard: React.FC = () => {
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
-        return 'TAP TO START';
+        return t('games.f1StartGame.tapToStart');
       case 'countdown':
         return 'WAIT FOR LIGHTS OUT...';
       case 'go':
@@ -299,10 +299,10 @@ const F1StartGameCard: React.FC = () => {
   const getSubText = () => {
     if (gameState === 'result') {
       if (!personalBest || (reactionTime && reactionTime < personalBest)) {
-        return '🏆 NEW PERSONAL BEST!';
+        return t('common.newPersonalBest');
       }
       if (!globalBest || (reactionTime && reactionTime < globalBest)) {
-        return '🌍 NEW GLOBAL RECORD!';
+        return t('common.newGlobalRecord');
       }
 
       // Time-based feedback
@@ -339,7 +339,9 @@ const F1StartGameCard: React.FC = () => {
                 style={styles.idleStartButton}
                 onPress={startCountdown}
               >
-                <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                <Text style={styles.idleStartButtonText}>
+                  {t('games.f1StartGame.tapToStart')}
+                </Text>
                 <Text style={styles.idleStartButtonIcon}>▶</Text>
               </TouchableOpacity>
             </View>

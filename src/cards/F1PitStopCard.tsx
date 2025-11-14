@@ -290,13 +290,13 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
-        return 'TAP TO START PIT STOP';
+        return t('games.f1PitStop.tapToStartPitStop');
       case 'ready':
-        return 'TAP WHEN READY';
+        return t('common.tapWhenReady');
       case 'changing':
-        return `${formatTime(currentTime)} seconds`;
+        return `${formatTime(currentTime)} ${t('common.seconds')}`;
       case 'result':
-        return `${formatTime(pitTime || 0)} seconds`;
+        return `${formatTime(pitTime || 0)} ${t('common.seconds')}`;
       default:
         return '';
     }
@@ -305,20 +305,20 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const getSubText = () => {
     if (gameState === 'result') {
       if (!personalBest || (pitTime && pitTime < personalBest)) {
-        return '🏆 NEW PERSONAL BEST!';
+        return t('common.newPersonalBest');
       }
       if (!globalBest || (pitTime && pitTime < globalBest)) {
-        return '🌍 NEW GLOBAL RECORD!';
+        return t('common.newGlobalRecord');
       }
 
       // Time-based feedback
       const timeInSeconds = (pitTime || 0) / 1000;
       if (timeInSeconds < 2.5) {
-        return 'Good pit stop!';
+        return t('games.f1PitStop.goodPitStop');
       } else if (timeInSeconds <= 3.5) {
-        return 'Medium pit stop';
+        return t('games.f1PitStop.mediumPitStop');
       } else {
-        return 'Bad pit stop';
+        return t('games.f1PitStop.slowPitStop');
       }
     }
     return '';

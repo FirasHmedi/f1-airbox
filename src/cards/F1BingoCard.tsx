@@ -246,7 +246,7 @@ const F1BingoCard: React.FC = () => {
             <Text style={styles.subtitle}>
               Assign each driver to ONE category!
             </Text>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • You'll see a 4x4 grid of categories{'\n'}• Each driver appears
               one at a time{'\n'}• Assign EACH driver to ONE category{'\n'}• No

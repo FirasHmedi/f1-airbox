@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import {
   logCustomEvent,
+  logGameCardClick,
   logScreenView,
   logTabSwitch,
   logWidgetClick,
@@ -11,6 +12,7 @@ interface AnalyticsContextType {
   logScreenView: (screenName: string, screenClass?: string) => Promise<void>;
   logTabSwitch: (screenName: string, tabName: string) => Promise<void>;
   logWidgetClick: (widgetType: string, page: string) => Promise<void>;
+  logGameCardClick: (gameId: string, screenName: string) => Promise<void>;
   logCustomEvent: (
     eventName: string,
     parameters?: { [key: string]: any }
@@ -65,6 +67,11 @@ export const AnalyticsProvider: React.FC<AnalyticsProviderProps> = ({
         return;
       }
       await logWidgetClick(widgetType, page, currentUser);
+    },
+    logGameCardClick: async (gameId: string, screenName: string) => {
+      // Always call logGameCardClick - it handles dev mode internally
+      // (skips Firebase Analytics but still logs to database)
+      await logGameCardClick(gameId, screenName, currentUser);
     },
     logCustomEvent: async (
       eventName: string,

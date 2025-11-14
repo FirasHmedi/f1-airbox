@@ -95,7 +95,7 @@ const F1HigherLowerCard: React.FC = () => {
         {/* Game Over Screen */}
         {gameState === 'idle' ? (
           <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>How to Play</Text>
+            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
             <Text style={styles.idleText}>
               • Compare F1 driver stats{'\n'}• Guess if the next driver's stat
               is HIGHER or LOWER{'\n'}• Winner stays for the next round{'\n'}•

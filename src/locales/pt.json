@@ -20,7 +20,15 @@
     "done": "Concluído",
     "yes": "Sim",
     "no": "Não",
-    "gameOver": "Fim de Jogo"
+    "gameOver": "Fim de Jogo",
+    "tapToStart": "TOQUE PARA COMEÇAR",
+    "tapWhenReady": "TOQUE QUANDO ESTIVER PRONTO",
+    "newPersonalBest": "🏆 NOVO RECORDE PESSOAL!",
+    "newGlobalRecord": "🌍 NOVO RECORDE GLOBAL!",
+    "seconds": "segundos",
+    "questions": "Perguntas",
+    "duration": "Duração",
+    "howToPlay": "Como Jogar"
   },
   "app": {
     "games": "Jogos",
@@ -160,28 +168,63 @@
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalTime": "Tempo Final",
-      "bestTime": "Melhor Tempo"
+      "bestTime": "Melhor Tempo",
+      "tapToStartPitStop": "TOQUE PARA COMEÇAR O PIT STOP",
+      "goodPitStop": "Bom pit stop!",
+      "mediumPitStop": "Pit stop médio",
+      "slowPitStop": "Pit stop lento"
+    },
+    "f1Quiz": {
+      "title": "🧠 DESAFIO DE QUIZ",
+      "testYourF1Knowledge": "Teste Seu Conhecimento de F1",
+      "answer10Questions": "Responda 10 perguntas sobre a Fórmula 1 e prove que você é um verdadeiro fã!",
+      "tapToStartQuiz": "TOQUE PARA COMEÇAR O QUIZ",
+      "question": "Pergunta",
+      "score": "Pontuação",
+      "timesUp": "⏰ Tempo Esgotado! Respondeu {{count}} perguntas",
+      "of": "de"
+    },
+    "f1Driverle": {
+      "howToPlay": "Como Jogar"
+    },
+    "f1Wordle": {
+      "howToPlay": "Como Jogar"
+    },
+    "f1HotCold": {
+      "howToPlay": "Como Jogar"
+    },
+    "f1HigherLower": {
+      "howToPlay": "Como Jogar"
+    },
+    "f1Connections": {
+      "howToPlay": "Como Jogar"
+    },
+    "f1TeammateTimeline": {
+      "howToPlay": "Como Jogar"
     },
     "f1ReactionGrid": {
       "title": "⚡ GRADE DE REAÇÃO",
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalScore": "Pontuação Final",
-      "bestScore": "Melhor Pontuação"
+      "bestScore": "Melhor Pontuação",
+      "tapToStart": "TOQUE PARA COMEÇAR"
     },
     "f1StartGame": {
       "title": "🏁 REAÇÃO DE INÍCIO",
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalTime": "Tempo Final",
-      "bestTime": "Melhor Tempo"
+      "bestTime": "Melhor Tempo",
+      "tapToStart": "TOQUE PARA COMEÇAR"
     },
     "topRacer": {
       "title": "🏁 VANTAGEM DO PILOTO",
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalScore": "Pontuação Final",
-      "bestScore": "Melhor Pontuação"
+      "bestScore": "Melhor Pontuação",
+      "tapToStart": "TOQUE PARA COMEÇAR"
     }
   },
   "modals": {
