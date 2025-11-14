@@ -75,7 +75,14 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
       if (previousLevel !== null && info.level > previousLevel) {
         setNewLevel(info.level);
         setShowLevelUp(true);
-        // Rank will be calculated automatically via useEffect when users are available
+        // Calculate rank immediately if users are available
+        if (users.length > 0 && currentUser?.id) {
+          const rank = calculateUserRank();
+          if (rank !== null) {
+            setUserRank(rank);
+          }
+        }
+        // Rank will also be recalculated via useEffect when users are loaded
       }
 
       // Update previous level and current level info
@@ -90,7 +97,7 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({ children }) => {
         setPreviousLevel(fallbackInfo.level);
       }
     }
-  }, [previousLevel, calculateUserRank]);
+  }, [previousLevel, calculateUserRank, users, currentUser]);
 
   const dismissLevelUp = useCallback(() => {
     setShowLevelUp(false);

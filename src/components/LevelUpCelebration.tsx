@@ -44,8 +44,28 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
   onAnimationComplete,
 }) => {
   const { t } = useTranslation();
-  const rankTier = getRankTier(userRank, t);
   const soundRef = useRef<Sound | null>(null);
+
+  // Calculate rank tier whenever userRank changes
+  const rankTier = React.useMemo(() => {
+    return getRankTier(userRank, t);
+  }, [userRank, t]);
+
+  // Debug log to see what we're getting
+  React.useEffect(() => {
+    if (visible) {
+      console.log(
+        'LevelUpCelebration - visible:',
+        visible,
+        'userRank:',
+        userRank,
+        'rankTier:',
+        rankTier
+      );
+      const calculatedTier = getRankTier(userRank, t);
+      console.log('LevelUpCelebration - calculatedTier:', calculatedTier);
+    }
+  }, [visible, userRank, rankTier, t]);
 
   useEffect(() => {
     if (visible) {
@@ -76,10 +96,10 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
         // Silently handle sound errors
       }
 
-      // Auto-dismiss after 1.5 seconds
+      // Auto-dismiss after 3 seconds
       const timer = setTimeout(() => {
         onAnimationComplete();
-      }, 1500);
+      }, 3000);
 
       return () => {
         clearTimeout(timer);
@@ -107,7 +127,13 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
             {newLevel}
           </Text>
         </View>
-        {rankTier && <Text style={styles.rankTierText}>{rankTier}</Text>}
+        {rankTier ? (
+          <Text style={styles.rankTierText}>{rankTier}</Text>
+        ) : userRank !== null ? (
+          <Text style={styles.rankTierText}>
+            {t('levelUp.rank')} #{userRank}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

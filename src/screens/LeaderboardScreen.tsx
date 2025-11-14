@@ -4,8 +4,8 @@
  */
 
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation } from '@react-navigation/native';
-import React from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -38,7 +38,14 @@ const LeaderboardScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { users: rawUsers, loading } = useUsers();
+  const { users: rawUsers, loading, refreshUsers } = useUsers();
+
+  // Fetch all users and calculate ranks when screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      refreshUsers();
+    }, [refreshUsers])
+  );
 
   // Process users with ranks (users are already sorted from UsersContext)
   const users = processUsers(rawUsers);

@@ -8,6 +8,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import LevelUpCelebration from './LevelUpCelebration';
+import { useLevel } from '../contexts/LevelContext';
 
 interface GameModalProps {
   visible: boolean;
@@ -21,6 +23,7 @@ const GameModal: React.FC<GameModalProps> = ({
   children,
 }) => {
   const insets = useSafeAreaInsets();
+  const { showLevelUp, newLevel, userRank, dismissLevelUp } = useLevel();
 
   return (
     <Modal
@@ -39,6 +42,14 @@ const GameModal: React.FC<GameModalProps> = ({
 
         {/* Game Content */}
         <View style={styles.content}>{children}</View>
+
+        {/* Level Up Celebration - shown above game content when in modal */}
+        <LevelUpCelebration
+          visible={showLevelUp}
+          newLevel={newLevel || 1}
+          userRank={userRank}
+          onAnimationComplete={dismissLevelUp}
+        />
       </View>
     </Modal>
   );

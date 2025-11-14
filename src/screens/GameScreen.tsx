@@ -24,7 +24,6 @@ import GameModal from '../components/GameModal';
 import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
-import LevelUpCelebration from '../components/LevelUpCelebration';
 import ScreenBannerAd from '../components/ScreenBannerAd';
 import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
@@ -75,8 +74,7 @@ const GameScreen = () => {
   } = useAd();
 
   // Level context
-  const { levelInfo, refreshLevel, showLevelUp, newLevel, dismissLevelUp } =
-    useLevel();
+  const { levelInfo, refreshLevel } = useLevel();
 
   // Interstitial ad ref
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
@@ -356,13 +354,6 @@ const GameScreen = () => {
         {/* Banner Ad */}
         <ScreenBannerAd screenName="Games" />
       </View>
-
-      {/* Level Up Celebration */}
-      <LevelUpCelebration
-        visible={showLevelUp}
-        newLevel={newLevel || levelInfo?.level || 1}
-        onAnimationComplete={dismissLevelUp}
-      />
 
       {/* Interstitial Ad */}
       <AdInterstitial
