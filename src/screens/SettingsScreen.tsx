@@ -368,18 +368,19 @@ const SettingsScreen = () => {
               <View style={[styles.statusBadge, styles.proBadge]}>
                 <Text style={styles.statusText}>{t('settings.proActive')}</Text>
               </View>
-              {currentUser && (
-                <View style={styles.userNameRow}>
-                  <Text style={styles.userNameText}>{currentUser.name}</Text>
-                  <TouchableOpacity
-                    style={styles.editButton}
-                    onPress={handleEditUserNamePress}
-                  >
-                    <MaterialIcons name="edit" size={18} color="#CCCCCC" />
-                  </TouchableOpacity>
-                </View>
-              )}
             </View>
+          </View>
+        )}
+
+        {currentUser && (
+          <View style={styles.userNameRow}>
+            <Text style={styles.userNameText}>{currentUser.name}</Text>
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={handleEditUserNamePress}
+            >
+              <MaterialIcons name="edit" size={18} color="#CCCCCC" />
+            </TouchableOpacity>
           </View>
         )}
 
