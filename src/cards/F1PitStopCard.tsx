@@ -44,10 +44,9 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const [currentTime, setCurrentTime] = useState<number>(0);
 
   const startTimeRef = useRef<number>(0);
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const resetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
-  const wheelgunSoundRef = useRef<Sound | null>(null);
   const tireAnimations = useRef([
     new Animated.Value(0),
     new Animated.Value(0),
@@ -55,41 +54,12 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     new Animated.Value(0),
   ]).current;
 
-  // Load wheelgun sound on mount
-  const loadWheelgunSound = useCallback(() => {
-    try {
-      Sound.setCategory('Playback', true);
-      const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
-        if (error) {
-          console.log('Failed to load wheelgun sound:', error);
-          return;
-        }
-        sound.setVolume(1.0);
-        wheelgunSoundRef.current = sound;
-      });
-    } catch (error) {
-      console.log('Error initializing wheelgun sound:', error);
-    }
-  }, []);
-
   // Load personal best on mount (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-    loadWheelgunSound();
-  }, [loadWheelgunSound]);
-
-  // Cleanup sound on unmount
-  useEffect(() => {
-    return () => {
-      if (wheelgunSoundRef.current) {
-        wheelgunSoundRef.current.stop();
-        wheelgunSoundRef.current.release();
-        wheelgunSoundRef.current = null;
-      }
-    };
   }, []);
 
   // Cleanup on unmount
@@ -160,34 +130,14 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
 
   const playWheelgunSound = useCallback(() => {
     try {
-      if (wheelgunSoundRef.current) {
-        // Stop any currently playing sound before starting a new one
-        wheelgunSoundRef.current.stop();
-        // Reset the sound to the beginning
-        wheelgunSoundRef.current.setCurrentTime(0);
-        // Play the sound
-        wheelgunSoundRef.current.play(success => {
-          if (!success) {
-            console.log('Sound playback failed');
-          }
-        });
-      } else {
-        // If sound not loaded yet, try to load and play immediately
-        Sound.setCategory('Playback', true);
-        const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
-          if (error) {
-            console.log('Failed to load wheelgun sound:', error);
-            return;
-          }
-          sound.setVolume(1.0);
-          sound.play(success => {
-            if (!success) {
-              console.log('Sound playback failed');
-            }
-            sound.release();
-          });
-        });
-      }
+      const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
+        if (error) {
+          console.log('Failed to load wheelgun sound:', error);
+          return;
+        }
+        sound.setVolume(1.0);
+        sound.play();
+      });
     } catch (error) {
       console.log('Error playing wheelgun sound:', error);
     }
@@ -223,6 +173,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const changeTire = useCallback(() => {
     if (gameState === 'changing' && currentTire < 4) {
       // Play wheelgun sound when tire is clicked
+      console.log('🔊 Attempting to play wheelgun sound...');
       playWheelgunSound();
 
       animateTireChange(currentTire);
@@ -327,7 +278,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
       <View style={styles.carContainer}>
         {/* Car Image */}
         <Image
-          source={require('../assets/game/pitStop/f1car.png')}
+          source={require('../assets/game/pitStop/f1car.webp')}
           style={styles.carImage}
           resizeMode="contain"
         />
@@ -373,8 +324,8 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
               <Image
                 source={
                   side === 'left'
-                    ? require('../assets/game/pitStop/left tyre.png')
-                    : require('../assets/game/pitStop/right tyre.png')
+                    ? require('../assets/game/pitStop/left tyre.webp')
+                    : require('../assets/game/pitStop/right tyre.webp')
                 }
                 style={styles.tireImage}
                 resizeMode="contain"

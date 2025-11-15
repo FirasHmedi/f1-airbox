@@ -239,15 +239,15 @@ const GameScreen = () => {
                   }}
                   imageSource={
                     game.id === 'pitstop'
-                      ? require('../assets/game/pitstopcar.png')
+                      ? require('../assets/game/pitstopcar.webp')
                       : game.id === 'topracer'
-                      ? require('../assets/game/race.png')
+                      ? require('../assets/game/race.webp')
                       : game.id === 'reactiongrid'
-                      ? require('../assets/game/reactiongrid.png')
+                      ? require('../assets/game/reactiongrid.webp')
                       : game.id === 'simon'
-                      ? require('../assets/game/colormemo.png')
+                      ? require('../assets/game/colormemo.webp')
                       : game.id === 'pattern'
-                      ? require('../assets/game/grid.png')
+                      ? require('../assets/game/grid.webp')
                       : undefined
                   }
                 />

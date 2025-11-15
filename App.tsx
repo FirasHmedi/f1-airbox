@@ -8,6 +8,7 @@ import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import Sound from 'react-native-sound';
 import F1BingoCard from './src/cards/F1BingoCard';
 import F1ConnectionsCard from './src/cards/F1ConnectionsCard';
 import F1DriverleCard from './src/cards/F1DriverleCard';
@@ -50,7 +51,10 @@ import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
-import { getTotalGamePlays } from './src/utils/storage';
+import {
+  getBackgroundMusicEnabled,
+  getTotalGamePlays,
+} from './src/utils/storage';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -542,6 +546,7 @@ function App() {
                       <AdProvider>
                         <AnalyticsProvider>
                           <AppInitializer />
+                          <BackgroundMusic />
                           <AppContent />
                         </AnalyticsProvider>
                       </AdProvider>
@@ -565,6 +570,91 @@ function AppInitializer() {
     // Fetch users once when app starts
     refreshUsers();
   }, [refreshUsers]);
+
+  return null;
+}
+
+// Component to play background music
+function BackgroundMusic() {
+  const bgMusicRef = useRef<Sound | null>(null);
+  const [musicEnabled, setMusicEnabled] = React.useState(false); // Start disabled until preference loads
+  const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hasInitializedRef = useRef(false);
+
+  React.useEffect(() => {
+    // Load preference on mount
+    const loadPreference = async () => {
+      const enabled = await getBackgroundMusicEnabled();
+      setMusicEnabled(enabled);
+      hasInitializedRef.current = true;
+    };
+    loadPreference();
+
+    // Check preference periodically (every 500ms) to allow real-time toggling
+    checkIntervalRef.current = setInterval(async () => {
+      const enabled = await getBackgroundMusicEnabled();
+      setMusicEnabled(prev => {
+        if (prev !== enabled) {
+          return enabled;
+        }
+        return prev;
+      });
+    }, 500);
+
+    return () => {
+      if (checkIntervalRef.current) {
+        clearInterval(checkIntervalRef.current);
+      }
+    };
+  }, []);
+
+  React.useEffect(() => {
+    // Only control music after initial preference is loaded
+    if (!hasInitializedRef.current) {
+      // Don't start music until preference is loaded
+      return;
+    }
+
+    if (musicEnabled) {
+      if (!bgMusicRef.current) {
+        // Load and play background music if not already loaded
+        Sound.setCategory('Playback', true);
+        const sound = new Sound('bg.mp3', Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            console.log('Failed to load background music:', error);
+            return;
+          }
+          sound.setVolume(0.1);
+          sound.setNumberOfLoops(-1); // Loop forever
+          sound.play();
+          bgMusicRef.current = sound;
+        });
+      } else {
+        // If sound already exists, reset position, re-configure, and play it
+        bgMusicRef.current.stop();
+        bgMusicRef.current.setCurrentTime(0);
+        bgMusicRef.current.setVolume(0.1);
+        bgMusicRef.current.setNumberOfLoops(-1);
+        bgMusicRef.current.play();
+      }
+    } else {
+      // Stop music if disabled (but don't release so we can resume later)
+      if (bgMusicRef.current) {
+        bgMusicRef.current.stop();
+        // Don't release here - we'll release on unmount only
+      }
+    }
+
+    // Cleanup on unmount only
+    return () => {
+      // Only cleanup on component unmount, not when musicEnabled changes
+      if (bgMusicRef.current) {
+        bgMusicRef.current.stop();
+        bgMusicRef.current.release();
+        bgMusicRef.current = null;
+      }
+    };
+  }, [musicEnabled]);
 
   return null;
 }

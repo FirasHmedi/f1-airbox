@@ -68,7 +68,11 @@
     "debugInformation": "Debug Information",
     "edit": "Edit",
     "language": "Language",
-    "languageDescription": "Select your preferred language"
+    "languageDescription": "Select your preferred language",
+    "backgroundMusic": "Background Music",
+    "musicEnabled": "Music On",
+    "musicDisabled": "Music Off",
+    "musicDescription": "Toggle background music on or off"
   },
   "gameScreen": {
     "pitStopChallenge": "PITSTOP",
@@ -76,7 +80,7 @@
     "reactionGrid": "REACTION GRID",
     "startReaction": "START REACTION",
     "simonMemory": "COLOR MEMO",
-    "tapPrecision": "TAP PRECISION",
+    "tapPrecision": "TAP",
     "patternMemory": "MEMO GRID",
     "comingSoon": "COMING SOON",
     "moreGamesComing": "🎮 More Games Coming!",
@@ -93,14 +97,14 @@
     "media": "MEDIA"
   },
   "knowledgeGamesScreen": {
-    "quizChallenge": "QUIZ CHALLENGE",
+    "quizChallenge": "QUIZ",
     "whosThatDriver": "DRIVER?",
-    "f1Wordle": "F1 WORDLE",
+    "f1Wordle": "WORDLE",
     "hotCold": "HOT & COLD",
-    "f1Bingo": "F1 BINGO",
+    "f1Bingo": "BINGO",
     "teammateTimeline": "TEAMMATE TIMELINE",
     "higherOrLower": "HIGHER OR LOWER",
-    "f1Connections": "F1 CONNECTIONS",
+    "f1Connections": "CONNECTIONS",
     "comingSoon": "COMING SOON",
     "moreQuizGamesComing": "🎮 More Quiz Games Coming!",
     "newQuizGamesDescription": "New exciting F1 quiz challenges are being developed.\nStay tuned for updates!",
@@ -154,7 +158,7 @@
       "score": "Score"
     },
     "tapPrecision": {
-      "title": "🎯 TAP PRECISION",
+      "title": "🎯 TAP",
       "subtitle": "Tap targets before they vanish!",
       "test": "Precision Test",
       "instructions": "• Tap all targets\n• More targets each round",
@@ -179,14 +183,14 @@
       "reachedRound": "Reached Round {{round}}"
     },
     "f1Bingo": {
-      "title": "🎯 F1 BINGO",
+      "title": "🎯 BINGO",
       "howToPlay": "How to Play",
       "instructions": "• You'll see a 4x4 grid of categories\n• Each driver appears one at a time\n• Assign EACH driver to ONE category\n• No immediate feedback - results at the end!\n• Skip drivers if needed (limited skips)\n• Game ends when grid is full or drivers run out\n• Aim for a PERFECT BINGO (16/16)!",
       "assignDriver": "👆 Assign this driver to ONE category • Results shown at the end!",
       "subtitle": "Assign each driver to ONE category!"
     },
     "f1Quiz": {
-      "title": "🧠 QUIZ CHALLENGE",
+      "title": "🧠 QUIZ",
       "testYourF1Knowledge": "Test Your F1 Knowledge",
       "answer10Questions": "Answer 10 questions about Formula 1 racing and prove you're a true fan!",
       "tapToStartQuiz": "TAP TO START QUIZ",

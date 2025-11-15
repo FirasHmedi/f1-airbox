@@ -95,12 +95,12 @@
   "knowledgeGamesScreen": {
     "quizChallenge": "DESAFÍO DE QUIZ",
     "whosThatDriver": "¿PILOTO?",
-    "f1Wordle": "F1 WORDLE",
+    "f1Wordle": "WORDLE",
     "hotCold": "CALIENTE Y FRÍO",
-    "f1Bingo": "F1 BINGO",
+    "f1Bingo": "BINGO",
     "teammateTimeline": "LÍNEA DE TIEMPO DE COMPAÑEROS",
     "higherOrLower": "MAYOR O MENOR",
-    "f1Connections": "F1 CONEXIONES",
+    "f1Connections": "CONEXIONES",
     "comingSoon": "PRÓXIMAMENTE",
     "moreQuizGamesComing": "🎮 ¡Más Juegos de Quiz Próximamente!",
     "newQuizGamesDescription": "Se están desarrollando nuevos desafíos de quiz emocionantes de F1.\n¡Mantente atento para las actualizaciones!",
@@ -179,7 +179,7 @@
       "reachedRound": "Alcanzada Ronda {{round}}"
     },
     "f1Bingo": {
-      "title": "🎯 F1 BINGO",
+      "title": "🎯 BINGO",
       "howToPlay": "Cómo Jugar",
       "instructions": "• Verás una cuadrícula 4x4 de categorías\n• Cada piloto aparece uno a la vez\n• Asigna CADA piloto a UNA categoría\n• Sin retroalimentación inmediata - ¡resultados al final!\n• Omite pilotos si es necesario (omisiones limitadas)\n• El juego termina cuando la cuadrícula está llena o se acaban los pilotos\n• ¡Apunta a un BINGO PERFECTO (16/16)!",
       "assignDriver": "👆 Asigna este piloto a UNA categoría • ¡Los resultados se muestran al final!",

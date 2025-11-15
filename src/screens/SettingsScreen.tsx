@@ -28,7 +28,11 @@ import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import userService from '../services/userService';
 import { TEAM_COLORS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
-import { clearAllLocalStorage } from '../utils/storage';
+import {
+  clearAllLocalStorage,
+  getBackgroundMusicEnabled,
+  saveBackgroundMusicEnabled,
+} from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem } from '../utils/types';
 
@@ -69,6 +73,7 @@ const SettingsScreen = () => {
     useState(false);
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [, setPrice] = useState<number>(1.99);
+  const [musicEnabled, setMusicEnabled] = useState(true);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -84,6 +89,23 @@ const SettingsScreen = () => {
 
     fetchPrice();
   }, []);
+
+  // Load music preference on mount
+  useEffect(() => {
+    const loadMusicPreference = async () => {
+      const enabled = await getBackgroundMusicEnabled();
+      setMusicEnabled(enabled);
+    };
+    loadMusicPreference();
+  }, []);
+
+  // Handle music toggle
+  const handleToggleMusic = async () => {
+    const newValue = !musicEnabled;
+    setMusicEnabled(newValue);
+    await saveBackgroundMusicEnabled(newValue);
+    logEvent('SettingsScreen: Background music toggled');
+  };
 
   // Refresh pro status when SettingsScreen comes into focus
   useFocusEffect(
@@ -468,6 +490,45 @@ const SettingsScreen = () => {
             {isDebugExpanded && <IAPDebugCard />}
           </View>
         )}
+
+        {/* Background Music Toggle */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            {t('settings.backgroundMusic')}
+          </Text>
+          <TouchableOpacity
+            style={styles.musicToggleButton}
+            onPress={handleToggleMusic}
+          >
+            <View style={styles.musicToggleButtonContent}>
+              <MaterialIcons
+                name={musicEnabled ? 'music-note' : 'music-off'}
+                size={24}
+                color="#FFFFFF"
+              />
+              <View style={styles.musicToggleButtonText}>
+                <Text style={styles.musicToggleButtonTitle}>
+                  {musicEnabled
+                    ? t('settings.musicEnabled')
+                    : t('settings.musicDisabled')}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.toggleSwitch,
+                  musicEnabled && styles.toggleSwitchActive,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.toggleSwitchThumb,
+                    musicEnabled && styles.toggleSwitchThumbActive,
+                  ]}
+                />
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
 
         {/* Preferences */}
         <View style={styles.section}>
@@ -1213,6 +1274,54 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 2,
     elevation: 3,
+  },
+  // Music toggle button styles
+  musicToggleButton: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginTop: 15,
+  },
+  musicToggleButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+  },
+  musicToggleButtonText: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  musicToggleButtonTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 3,
+  },
+  musicToggleButtonSubtitle: {
+    fontSize: 12,
+    color: '#CCCCCC',
+  },
+  toggleSwitch: {
+    width: 50,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#666',
+    justifyContent: 'center',
+    padding: 2,
+  },
+  toggleSwitchActive: {
+    backgroundColor: '#E10600',
+  },
+  toggleSwitchThumb: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#FFFFFF',
+    alignSelf: 'flex-start',
+  },
+  toggleSwitchThumbActive: {
+    alignSelf: 'flex-end',
   },
   // Rate us styles
   rateUsHeader: {

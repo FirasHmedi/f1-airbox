@@ -43,7 +43,6 @@ const KnowledgeGamesScreen = () => {
       titleKey: 'knowledgeGamesScreen.whosThatDriver',
       emoji: '🤔',
     },
-    { id: 'wordle', titleKey: 'knowledgeGamesScreen.f1Wordle', emoji: '🏁' },
     { id: 'hotcold', titleKey: 'knowledgeGamesScreen.hotCold', emoji: '🌡️' },
     { id: 'bingo', titleKey: 'knowledgeGamesScreen.f1Bingo', emoji: '🎯' },
     {
@@ -61,6 +60,7 @@ const KnowledgeGamesScreen = () => {
       titleKey: 'knowledgeGamesScreen.f1Connections',
       emoji: '🔗',
     },
+    { id: 'wordle', titleKey: 'knowledgeGamesScreen.f1Wordle', emoji: '🏁' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [marathonMode, setMarathonMode] = useState(false);
@@ -243,6 +243,25 @@ const KnowledgeGamesScreen = () => {
                     analytics.logGameCardClick(game.id, 'KnowledgeGames');
                     navigation.navigate('QuizGame', { gameId: game.id });
                   }}
+                  imageSource={
+                    game.id === 'quiz'
+                      ? require('../assets/quiz/quiz.webp')
+                      : game.id === 'driverle'
+                      ? require('../assets/quiz/driver.webp')
+                      : game.id === 'wordle'
+                      ? require('../assets/quiz/wordle.webp')
+                      : game.id === 'hotcold'
+                      ? require('../assets/quiz/hotcold.webp')
+                      : game.id === 'bingo'
+                      ? require('../assets/quiz/bingo.webp')
+                      : game.id === 'timeline'
+                      ? require('../assets/quiz/teammatetimeline.webp')
+                      : game.id === 'higherlower'
+                      ? require('../assets/quiz/higherlower.webp')
+                      : game.id === 'connections'
+                      ? require('../assets/quiz/connection.webp')
+                      : undefined
+                  }
                 />
               </View>
             ))}

@@ -19,6 +19,7 @@ const STORAGE_KEYS = {
   GO_PRO_MODAL_SHOWN: 'go_pro_modal_shown',
   F1_START_GAME_BEST: 'f1_start_game_best_time',
   APP_LANGUAGE: 'app_language',
+  BACKGROUND_MUSIC_ENABLED: 'background_music_enabled',
 } as const;
 
 export const saveUserSelections = async (
@@ -191,5 +192,37 @@ export const getAppLanguage = async (): Promise<string | null> => {
   } catch (error) {
     console.error('Failed to get app language:', error);
     return null;
+  }
+};
+
+/**
+ * Save background music enabled preference
+ */
+export const saveBackgroundMusicEnabled = async (
+  enabled: boolean
+): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.BACKGROUND_MUSIC_ENABLED,
+      enabled ? 'true' : 'false'
+    );
+  } catch (error) {
+    console.error('Failed to save background music preference:', error);
+  }
+};
+
+/**
+ * Get background music enabled preference (defaults to true)
+ */
+export const getBackgroundMusicEnabled = async (): Promise<boolean> => {
+  try {
+    const enabled = await AsyncStorage.getItem(
+      STORAGE_KEYS.BACKGROUND_MUSIC_ENABLED
+    );
+    // Default to true if not set
+    return enabled === null ? true : enabled === 'true';
+  } catch (error) {
+    console.error('Failed to get background music preference:', error);
+    return true; // Default to enabled
   }
 };
