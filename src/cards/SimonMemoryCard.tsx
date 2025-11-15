@@ -192,7 +192,7 @@ const SimonMemoryCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>{t('games.simonMemory.title')}</Text>
+          <Text style={styles.title}>{t('gameScreen.simonMemory')}</Text>
           <Text style={styles.subtitle}>{t('games.simonMemory.subtitle')}</Text>
         </View>
 
@@ -366,7 +366,7 @@ const SimonMemoryCard: React.FC = () => {
         <View style={styles.stat}>
           <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
           {isLoadingPersonal ? (
-            <ActivityIndicator size="small" color="#9C27B0" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.statValue}>
               {personalBest !== null ? personalBest : '---'}
@@ -377,7 +377,7 @@ const SimonMemoryCard: React.FC = () => {
         <View style={styles.stat}>
           <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
           {isLoadingGlobal ? (
-            <ActivityIndicator size="small" color="#9C27B0" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.statValue}>
               {globalBest !== null ? globalBest : '---'}
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#9C27B0',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   scoreValue: {
-    color: '#9C27B0',
+    color: '#FF4D4D',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   finalScore: {
-    color: '#9C27B0',
+    color: '#FF4D4D',
     fontSize: 56,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   playAgainButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 40,
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   statValue: {
-    color: '#9C27B0',
+    color: '#FF4D4D',
     fontSize: 20,
     fontWeight: 'bold',
   },

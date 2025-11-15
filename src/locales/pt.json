@@ -71,7 +71,7 @@
     "languageDescription": "Selecione seu idioma preferido"
   },
   "gameScreen": {
-    "pitStopChallenge": "DESAFIO DE PIT STOP",
+    "pitStopChallenge": "DESAFIO DE PITSTOP",
     "racersEdge": "VANTAGEM DO PILOTO",
     "reactionGrid": "GRADE DE REAÇÃO",
     "startReaction": "REAÇÃO DE INÍCIO",
@@ -94,7 +94,7 @@
   },
   "knowledgeGamesScreen": {
     "quizChallenge": "DESAFIO DE QUIZ",
-    "whosThatDriver": "QUEM É ESSE PILOTO?",
+    "whosThatDriver": "PILOTO?",
     "f1Wordle": "F1 WORDLE",
     "hotCold": "QUENTE E FRIO",
     "f1Bingo": "F1 BINGO",
@@ -239,12 +239,12 @@
       "question": "Em que ano eles COMEÇARAM como companheiros de equipe?"
     },
     "f1PitStop": {
-      "title": "🔧 DESAFIO DE PIT STOP",
+      "title": "🔧 DESAFIO DE PITSTOP",
       "ready": "Pronto?",
       "gameOver": "Fim de Jogo!",
       "finalTime": "Tempo Final",
       "bestTime": "Melhor Tempo",
-      "tapToStartPitStop": "TOQUE PARA COMEÇAR O PIT STOP",
+      "tapToStartPitStop": "TOQUE PARA COMEÇAR O PITSTOP",
       "goodPitStop": "Bom pit stop!",
       "mediumPitStop": "Pit stop médio",
       "slowPitStop": "Pit stop lento",

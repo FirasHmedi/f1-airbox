@@ -18,25 +18,25 @@ export const SIMON_BUTTONS: { [key in SimonColor]: SimonButton } = {
   red: {
     color: 'red',
     emoji: '🔴',
-    activeColor: '#0080FF',
+    activeColor: '#FF4D4D',
     normalColor: '#1a1a1a',
   },
   blue: {
     color: 'blue',
     emoji: '🔵',
-    activeColor: '#0080FF',
+    activeColor: '#FF4D4D',
     normalColor: '#1a1a1a',
   },
   green: {
     color: 'green',
     emoji: '🟢',
-    activeColor: '#0080FF',
+    activeColor: '#FF4D4D',
     normalColor: '#1a1a1a',
   },
   yellow: {
     color: 'yellow',
     emoji: '🟡',
-    activeColor: '#0080FF',
+    activeColor: '#FF4D4D',
     normalColor: '#1a1a1a',
   },
 };

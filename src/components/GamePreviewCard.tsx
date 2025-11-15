@@ -1,22 +1,43 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface GamePreviewCardProps {
   title: string;
   emoji: string;
   onPress: () => void;
+  imageSource?: ImageSourcePropType;
 }
 
 const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
   title,
   emoji,
   onPress,
+  imageSource,
 }) => {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.content}>
-        <Text style={styles.emoji}>{emoji}</Text>
-        <Text style={styles.title}>{title}</Text>
+        <View style={styles.topSection}>
+          {imageSource ? (
+            <Image
+              source={imageSource}
+              style={styles.centerImage}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={styles.emoji}>{emoji}</Text>
+          )}
+        </View>
+        <View style={styles.titleContainer}>
+          <Text style={styles.title}>{title}</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -26,10 +47,8 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#1a1a1a',
     borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#E10600',
     overflow: 'hidden',
-    aspectRatio: 1,
+    aspectRatio: 0.9,
     shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
@@ -41,21 +60,42 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: 'stretch',
+    justifyContent: 'space-between',
+    paddingTop: 0,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
+  },
+  topSection: {
+    flex: 1,
     justifyContent: 'center',
-    paddingVertical: 16,
+    alignItems: 'center',
+    width: '100%',
     paddingHorizontal: 10,
   },
   emoji: {
-    fontSize: 32,
-    marginBottom: 6,
+    fontSize: 48,
+    color: '#FFFFFF',
+  },
+  titleContainer: {
+    backgroundColor: '#E10600',
+    width: '100%',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '900',
     textAlign: 'center',
     letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  centerImage: {
+    width: '85%',
+    height: '85%',
+    maxWidth: '100%',
+    maxHeight: '100%',
   },
 });
 

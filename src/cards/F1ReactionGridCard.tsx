@@ -469,7 +469,7 @@ const F1ReactionGridCard: React.FC = () => {
                           buttonIndex
                         ].interpolate({
                           inputRange: [0, 1],
-                          outputRange: ['#1a1a1a', '#0080FF'],
+                          outputRange: ['#1a1a1a', '#FF4D4D'],
                         }),
                         transform: [
                           {
@@ -502,7 +502,7 @@ const F1ReactionGridCard: React.FC = () => {
         <View style={styles.card}>
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.title}>{t('games.f1ReactionGrid.title')}</Text>
+            <Text style={styles.title}>{t('gameScreen.reactionGrid')}</Text>
             <Text style={styles.subtitle}>
               {t('games.f1ReactionGrid.subtitle')}
             </Text>
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   timerText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   scoreValue: {
-    color: '#0080FF',
+    color: '#FF4D4D',
     fontSize: 32,
     fontWeight: 'bold',
   },
@@ -668,12 +668,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   resultText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 28,
     fontWeight: '900',
   },
   subText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
@@ -684,13 +684,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0080FF',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 25,
     width: '100%',
     gap: 8,
-    shadowColor: '#0080FF',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -735,13 +735,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0080FF',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 30,
     width: '100%',
     gap: 10,
-    shadowColor: '#0080FF',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,

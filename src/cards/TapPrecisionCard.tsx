@@ -212,7 +212,7 @@ const TapPrecisionCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>{t('games.tapPrecision.title')}</Text>
+          <Text style={styles.title}>{t('gameScreen.tapPrecision')}</Text>
           <Text style={styles.subtitle}>
             {t('games.tapPrecision.subtitle')}
           </Text>
@@ -376,7 +376,7 @@ const TapPrecisionCard: React.FC = () => {
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.yourBest')}</Text>
           {isLoadingPersonal ? (
-            <ActivityIndicator size="small" color="#FF5722" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.bestStatValue}>
               {personalBest !== null ? personalBest : '---'}
@@ -387,7 +387,7 @@ const TapPrecisionCard: React.FC = () => {
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.globalBest')}</Text>
           {isLoadingGlobal ? (
-            <ActivityIndicator size="small" color="#FF5722" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.bestStatValue}>
               {globalBest !== null ? globalBest : '---'}
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#FF5722',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   statValue: {
-    color: '#FF5722',
+    color: '#FF4D4D',
     fontSize: 22,
     fontWeight: 'bold',
   },
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
   },
   target: {
     position: 'absolute',
-    backgroundColor: '#FF5722',
+    backgroundColor: '#FF4D4D',
     borderRadius: 100,
     justifyContent: 'center',
     alignItems: 'center',
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   finalScore: {
-    color: '#FF5722',
+    color: '#FF4D4D',
     fontSize: 56,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   bestStatValue: {
-    color: '#FF5722',
+    color: '#FF4D4D',
     fontSize: 20,
     fontWeight: 'bold',
   },

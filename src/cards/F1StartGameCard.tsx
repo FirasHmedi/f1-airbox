@@ -322,7 +322,7 @@ const F1StartGameCard: React.FC = () => {
                 {
                   backgroundColor: lightAnimations[index].interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF0000'],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF4D4D'],
                   }),
                 },
               ]}
@@ -339,7 +339,7 @@ const F1StartGameCard: React.FC = () => {
                 {
                   backgroundColor: lightAnimations[index].interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF0000'],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF4D4D'],
                   }),
                 },
               ]}
@@ -403,7 +403,7 @@ const F1StartGameCard: React.FC = () => {
           {gameState === 'idle' ? (
             <View style={styles.idleContainer}>
               <Text style={styles.idleTitle}>
-                {t('games.f1StartGame.instructionsTitle')}
+                {t('gameScreen.startReaction')}
               </Text>
               <Text style={styles.idleDescription}>
                 {t('games.f1StartGame.instructions')}
@@ -536,16 +536,16 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   errorText: {
-    color: '#FF1801',
+    color: '#FF4D4D',
     fontSize: 28,
   },
   resultText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 42,
     fontWeight: '900',
   },
   subText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
@@ -556,13 +556,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF1801',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 25,
     width: '100%',
     gap: 8,
-    shadowColor: '#FF1801',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -608,13 +608,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF1801',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 30,
     width: '100%',
     gap: 10,
-    shadowColor: '#FF1801',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,

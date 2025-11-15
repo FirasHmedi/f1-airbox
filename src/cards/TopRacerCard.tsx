@@ -725,6 +725,7 @@ const TopRacerCard: React.FC = () => {
         <View style={styles.overlayUI}>
           {gameState === 'idle' && (
             <View style={styles.idleContainer}>
+              <Text style={styles.idleTitle}>{t('gameScreen.racersEdge')}</Text>
               <Text style={styles.idleDescription}>
                 {t('games.topRacer.instructions')}
               </Text>
@@ -913,11 +914,11 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   startButton: {
-    backgroundColor: '#8A2BE2',
+    backgroundColor: '#FF4D4D',
     paddingVertical: 14,
     paddingHorizontal: 40,
     borderRadius: 12,
-    shadowColor: '#8A2BE2',
+    shadowColor: '#FF4D4D',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -955,7 +956,7 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   gameOverTitle: {
-    color: '#FF1801',
+    color: '#FF4D4D',
     fontSize: 32,
     fontWeight: 'bold',
     marginBottom: 15,
@@ -973,7 +974,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   restartButton: {
-    backgroundColor: '#8A2BE2',
+    backgroundColor: '#FF4D4D',
     paddingVertical: 12,
     paddingHorizontal: 30,
     borderRadius: 12,
@@ -999,7 +1000,7 @@ const styles = StyleSheet.create({
   controlButton: {
     width: 70,
     height: 70,
-    backgroundColor: 'rgba(124, 7, 192)',
+    backgroundColor: '#FF4D4D',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

@@ -448,7 +448,9 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
         <View style={styles.mainDisplay}>
           {gameState === 'idle' ? (
             <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>{t('games.f1PitStop.title')}</Text>
+              <Text style={styles.idleTitle}>
+                {t('gameScreen.pitStopChallenge')}
+              </Text>
               <Text style={styles.idleDescription}>
                 {t('games.f1PitStop.instructions')}
               </Text>
@@ -618,16 +620,16 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   changingText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 20,
   },
   resultText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 36,
     fontWeight: '900',
   },
   subText: {
-    color: '#FFD700',
+    color: '#FF4D4D',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
@@ -638,13 +640,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFD700',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 25,
     width: '100%',
     gap: 8,
-    shadowColor: '#FFD700',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -690,13 +692,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFD700',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 30,
     width: '100%',
     gap: 10,
-    shadowColor: '#FFD700',
+    shadowColor: '#FF4D4D',
     shadowOffset: {
       width: 0,
       height: 4,

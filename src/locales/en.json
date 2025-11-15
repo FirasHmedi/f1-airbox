@@ -71,13 +71,13 @@
     "languageDescription": "Select your preferred language"
   },
   "gameScreen": {
-    "pitStopChallenge": "PIT STOP",
-    "racersEdge": "RACER'S EDGE",
+    "pitStopChallenge": "PITSTOP",
+    "racersEdge": "RACER",
     "reactionGrid": "REACTION GRID",
     "startReaction": "START REACTION",
-    "simonMemory": "SIMON MEMORY",
+    "simonMemory": "COLOR MEMO",
     "tapPrecision": "TAP PRECISION",
-    "patternMemory": "PATTERN MEMORY",
+    "patternMemory": "MEMO GRID",
     "comingSoon": "COMING SOON",
     "moreGamesComing": "🎮 More Games Coming!",
     "newGamesDescription": "New exciting F1 challenges and games are being developed.\nStay tuned for updates!",
@@ -94,7 +94,7 @@
   },
   "knowledgeGamesScreen": {
     "quizChallenge": "QUIZ CHALLENGE",
-    "whosThatDriver": "WHO'S THAT DRIVER?",
+    "whosThatDriver": "DRIVER?",
     "f1Wordle": "F1 WORDLE",
     "hotCold": "HOT & COLD",
     "f1Bingo": "F1 BINGO",
@@ -239,12 +239,12 @@
       "question": "What year did they START as teammates?"
     },
     "f1PitStop": {
-      "title": "🔧 PIT STOP",
+      "title": "🔧 PITSTOP",
       "ready": "Ready?",
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
       "bestTime": "Best Time",
-      "tapToStartPitStop": "TAP TO START PIT STOP",
+      "tapToStartPitStop": "TAP TO START PITSTOP",
       "goodPitStop": "Good pit stop!",
       "mediumPitStop": "Medium pit stop",
       "slowPitStop": "Slow pit stop",

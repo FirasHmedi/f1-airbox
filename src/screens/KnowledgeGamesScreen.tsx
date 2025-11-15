@@ -436,12 +436,12 @@ const styles = StyleSheet.create({
     // Removed background color for transparency
   },
   proStatusBadge: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#E10600',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#45A049',
+    borderColor: '#C10500',
   },
   proStatusText: {
     color: '#FFFFFF',

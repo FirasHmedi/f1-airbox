@@ -234,7 +234,7 @@ const PatternMemoryCard: React.FC = () => {
       <View style={styles.card}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>{t('games.patternMemory.title')}</Text>
+          <Text style={styles.title}>{t('gameScreen.patternMemory')}</Text>
           <Text style={styles.subtitle}>
             {t('games.patternMemory.subtitle')}
           </Text>
@@ -371,7 +371,7 @@ const PatternMemoryCard: React.FC = () => {
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.yourBest')}</Text>
           {isLoadingPersonal ? (
-            <ActivityIndicator size="small" color="#00BCD4" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.bestStatValue}>
               {personalBest !== null ? personalBest : '---'}
@@ -382,7 +382,7 @@ const PatternMemoryCard: React.FC = () => {
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.globalBest')}</Text>
           {isLoadingGlobal ? (
-            <ActivityIndicator size="small" color="#00BCD4" />
+            <ActivityIndicator size="small" color="#FF4D4D" />
           ) : (
             <Text style={styles.bestStatValue}>
               {globalBest !== null ? globalBest : '---'}
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#00BCD4',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   statValue: {
-    color: '#00BCD4',
+    color: '#FF4D4D',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -498,11 +498,11 @@ const styles = StyleSheet.create({
     borderColor: '#444444',
   },
   gridCellActive: {
-    backgroundColor: '#00BCD4',
-    borderColor: '#00E5FF',
+    backgroundColor: '#FF4D4D',
+    borderColor: '#FF6B6B',
   },
   submitButton: {
-    backgroundColor: '#00BCD4',
+    backgroundColor: '#FF4D4D',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   finalScore: {
-    color: '#00BCD4',
+    color: '#FF4D4D',
     fontSize: 56,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   bestStatValue: {
-    color: '#00BCD4',
+    color: '#FF4D4D',
     fontSize: 20,
     fontWeight: 'bold',
   },

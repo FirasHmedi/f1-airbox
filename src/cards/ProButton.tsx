@@ -152,12 +152,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   proStatusBadge: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#E10600',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#45A049',
+    borderColor: '#C10500',
   },
   proStatusText: {
     color: '#FFFFFF',

@@ -1004,8 +1004,8 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   proBadge: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#45A049',
+    backgroundColor: '#E10600',
+    borderColor: '#C10500',
   },
   freeBadge: {
     backgroundColor: '#FF4D4D',

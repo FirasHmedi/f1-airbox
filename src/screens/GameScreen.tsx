@@ -20,7 +20,6 @@ import TopRacerCard from '../cards/TopRacerCard';
 import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
-import { useAd } from '../contexts/AdContext';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
@@ -238,6 +237,19 @@ const GameScreen = () => {
                     analytics.logGameCardClick(game.id, 'Games');
                     navigation.navigate('Game', { gameId: game.id });
                   }}
+                  imageSource={
+                    game.id === 'pitstop'
+                      ? require('../assets/game/pitstopcar.png')
+                      : game.id === 'topracer'
+                      ? require('../assets/game/race.png')
+                      : game.id === 'reactiongrid'
+                      ? require('../assets/game/reactiongrid.png')
+                      : game.id === 'simon'
+                      ? require('../assets/game/colormemo.png')
+                      : game.id === 'pattern'
+                      ? require('../assets/game/grid.png')
+                      : undefined
+                  }
                 />
               </View>
             ))}
@@ -386,12 +398,12 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   proStatusBadge: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#E10600',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#45A049',
+    borderColor: '#C10500',
   },
   proStatusText: {
     color: '#FFFFFF',
