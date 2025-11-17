@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -15,9 +15,9 @@ import F1DriverleCard from '../cards/F1DriverleCard';
 import F1HigherLowerCard from '../cards/F1HigherLowerCard';
 import F1HotColdCard from '../cards/F1HotColdCard';
 import F1QuizCard from '../cards/F1QuizCard';
-import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
+import QuizPreviewCard from '../components/QuizPreviewCard';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
@@ -216,7 +216,7 @@ const KnowledgeGamesScreen = () => {
           <View style={styles.gamesGrid}>
             {QUIZ_GAMES.map(game => (
               <View key={game.id} style={styles.gameCardWrapper}>
-                <GamePreviewCard
+                <QuizPreviewCard
                   title={t(game.titleKey)}
                   emoji={game.emoji}
                   gameId={game.id}
