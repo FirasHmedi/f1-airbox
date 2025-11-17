@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -93,24 +93,35 @@ const GameScreen = () => {
     (navigation as any).navigate('Leaderboard');
   };
 
-  const renderGameContent = (gameId: string, onGameFinished?: () => void) => {
-    switch (gameId) {
-      case 'pitstop':
-        return <F1PitStopCard onGameFinished={onGameFinished} />;
-      case 'topracer':
-        return <TopRacerCard />;
-      case 'reactiongrid':
-        return <F1ReactionGridCard />;
-      case 'startreaction':
-        return <F1StartGameCard />;
-      case 'simon':
-        return <SimonMemoryCard />;
-      case 'tapprecision':
-        return <TapPrecisionCard />;
-      default:
-        return null;
-    }
-  };
+  const renderGameContent = useCallback(
+    (gameId: string, onGameFinished?: () => void) => {
+      switch (gameId) {
+        case 'pitstop':
+          return (
+            <F1PitStopCard key="pitstop" onGameFinished={onGameFinished} />
+          );
+        case 'topracer':
+          return <TopRacerCard key="topracer" />;
+        case 'reactiongrid':
+          return <F1ReactionGridCard key="reactiongrid" />;
+        case 'startreaction':
+          return <F1StartGameCard key="startreaction" />;
+        case 'simon':
+          return <SimonMemoryCard key="simon" />;
+        case 'tapprecision':
+          return <TapPrecisionCard key="tapprecision" />;
+        default:
+          return null;
+      }
+    },
+    []
+  );
+
+  // Memoize the game content to prevent unnecessary re-renders
+  const gameContent = useMemo(
+    () => renderGameContent(selectedGameId),
+    [selectedGameId, renderGameContent]
+  );
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -157,8 +168,8 @@ const GameScreen = () => {
 
       <View style={styles.contentContainer}>
         {/* Main Game Area - 3/4 of screen */}
-        <View style={styles.mainGameArea}>
-          {renderGameContent(selectedGameId)}
+        <View style={styles.mainGameArea} key={selectedGameId}>
+          {gameContent}
         </View>
 
         {/* Games Carousel - 1/4 of screen */}
@@ -175,8 +186,10 @@ const GameScreen = () => {
                   title={t(game.titleKey)}
                   emoji={game.emoji}
                   isSelected={game.id === selectedGameId}
+                  gameId={game.id}
+                  screen="Games"
+                  onDisplay={analytics.logGameCardClick}
                   onPress={() => {
-                    analytics.logGameCardClick(game.id, 'Games');
                     setSelectedGameId(game.id);
                   }}
                   imageSource={

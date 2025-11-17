@@ -14,6 +14,9 @@ interface GamePreviewCardProps {
   onPress: () => void;
   imageSource?: ImageSourcePropType;
   isSelected?: boolean;
+  gameId?: string;
+  onDisplay?: (gameId: string, screen: string) => Promise<void> | void;
+  screen?: string;
 }
 
 const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
@@ -22,11 +25,23 @@ const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
   onPress,
   imageSource,
   isSelected = false,
+  gameId,
+  onDisplay,
+  screen,
 }) => {
+  const handlePress = () => {
+    // Log analytics when card is clicked
+    if (gameId && onDisplay && screen) {
+      onDisplay(gameId, screen);
+    }
+    // Call the original onPress handler
+    onPress();
+  };
+
   return (
     <TouchableOpacity
       style={[styles.card, isSelected && styles.selectedCard]}
-      onPress={onPress}
+      onPress={handlePress}
       activeOpacity={0.7}
     >
       <View style={styles.content}>

@@ -246,20 +246,19 @@ export const logGameCardClick = async (
       return;
     }
 
-    // Log to Firebase Analytics (skip in dev mode)
-    if (!__DEV__) {
-      await analytics().logEvent('game_card_click', {
-        game_id: gameId,
-        screen_name: screenName,
-        timestamp: Date.now(),
-      });
-    } else {
-      console.log(
-        `📊 Analytics: Dev mode - logGameCardClick called - ${gameId} on ${screenName}`
-      );
+    // Skip analytics in dev mode
+    if (__DEV__) {
+      return;
     }
 
-    // Log to Firebase Realtime Database with random key (always, including dev mode)
+    // Log to Firebase Analytics
+    await analytics().logEvent('game_card_click', {
+      game_id: gameId,
+      screen_name: screenName,
+      timestamp: Date.now(),
+    });
+
+    // Log to Firebase Realtime Database with random key
     const uniqueKey = generateUniqueKey();
     const eventRef = ref(database, `analytics/${user.id}/${uniqueKey}`);
 
@@ -269,9 +268,6 @@ export const logGameCardClick = async (
     };
 
     await set(eventRef, newEvent);
-    console.log(
-      `📊 Analytics: Game card click logged to database - ${gameId} on ${screenName}`
-    );
   } catch (error) {
     console.error('❌ Analytics: Failed to log game card click:', error);
   }

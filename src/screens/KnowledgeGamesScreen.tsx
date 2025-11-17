@@ -219,8 +219,10 @@ const KnowledgeGamesScreen = () => {
                 <GamePreviewCard
                   title={t(game.titleKey)}
                   emoji={game.emoji}
+                  gameId={game.id}
+                  screen="KnowledgeGames"
+                  onDisplay={analytics.logGameCardClick}
                   onPress={() => {
-                    analytics.logGameCardClick(game.id, 'KnowledgeGames');
                     navigation.navigate('QuizGame', { gameId: game.id });
                   }}
                   imageSource={
