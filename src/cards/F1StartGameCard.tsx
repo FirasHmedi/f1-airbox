@@ -43,6 +43,7 @@ const F1StartGameCard: React.FC = () => {
   const resetTimeoutRef = useRef<number | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
   const lightStartSoundRef = useRef<Sound | null>(null);
+  const isSoundLoadedRef = useRef<boolean>(false);
 
   // Animated values for lights
   const lightAnimations = useRef([
@@ -62,16 +63,27 @@ const F1StartGameCard: React.FC = () => {
   const loadLightStartSound = useCallback(() => {
     try {
       Sound.setCategory('Playback', true);
-      const sound = new Sound('lightstart.mp3', Sound.MAIN_BUNDLE, error => {
-        if (error) {
-          console.log('Failed to load lightstart sound:', error);
-          return;
-        }
-        sound.setVolume(1.0);
-        lightStartSoundRef.current = sound;
-      });
+      // Try with extension first, then without if that fails
+      const tryLoadSound = (filename: string) => {
+        const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            // If failed with extension, try without
+            if (filename.includes('.mp3')) {
+              tryLoadSound(filename.replace('.mp3', ''));
+              return;
+            }
+            // Both failed - silently fail
+            isSoundLoadedRef.current = false;
+            return;
+          }
+          sound.setVolume(1.0);
+          lightStartSoundRef.current = sound;
+          isSoundLoadedRef.current = true;
+        });
+      };
+      tryLoadSound('lightstart.mp3');
     } catch (error) {
-      console.log('Error initializing lightstart sound:', error);
+      isSoundLoadedRef.current = false;
     }
   }, []);
 
@@ -92,10 +104,9 @@ const F1StartGameCard: React.FC = () => {
         try {
           lightStartSoundRef.current.stop();
           lightStartSoundRef.current.release();
-        } catch (error) {
-          console.log('Error stopping sound during cleanup:', error);
-        }
+        } catch (error) {}
         lightStartSoundRef.current = null;
+        isSoundLoadedRef.current = false;
       }
       // Clear all timeouts
       if (resetTimeoutRef.current) {
@@ -177,33 +188,56 @@ const F1StartGameCard: React.FC = () => {
 
   const playLightStartSound = useCallback(() => {
     try {
-      if (lightStartSoundRef.current) {
+      if (lightStartSoundRef.current && isSoundLoadedRef.current) {
+        // Sound is loaded and ready, play it
         lightStartSoundRef.current.play(success => {
+          // If playback fails, reload the sound
           if (!success) {
-            console.log('Light start sound playback failed');
+            isSoundLoadedRef.current = false;
+            if (lightStartSoundRef.current) {
+              try {
+                lightStartSoundRef.current.release();
+              } catch (e) {}
+            }
+            lightStartSoundRef.current = null;
+            loadLightStartSound();
           }
         });
       } else {
-        // If sound not loaded yet, try to load and play immediately
+        // If sound not loaded yet, try to load and play
         Sound.setCategory('Playback', true);
-        const sound = new Sound('lightstart.mp3', Sound.MAIN_BUNDLE, error => {
-          if (error) {
-            console.log('Failed to load lightstart sound:', error);
-            return;
-          }
-          sound.setVolume(1.0);
-          sound.play(success => {
-            if (!success) {
-              console.log('Light start sound playback failed');
+        // Try with extension first, then without if that fails
+        const tryLoadSound = (filename: string) => {
+          const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+            if (error) {
+              // If failed with extension, try without
+              if (filename.includes('.mp3')) {
+                tryLoadSound(filename.replace('.mp3', ''));
+                return;
+              }
+              // Both failed - silently fail
+              return;
             }
-            sound.release();
+            sound.setVolume(1.0);
+            // Wait a small delay to ensure sound is ready, then play
+            setTimeout(() => {
+              sound.play(success => {
+                if (!success) {
+                  // If playback fails, try to reload
+                  isSoundLoadedRef.current = false;
+                  loadLightStartSound();
+                }
+                sound.release();
+              });
+            }, 50);
           });
-        });
+        };
+        tryLoadSound('lightstart.mp3');
       }
     } catch (error) {
-      console.log('Error playing lightStart sound:', error);
+      // Silently handle errors
     }
-  }, []);
+  }, [loadLightStartSound]);
 
   const animateLight = (index: number) => {
     // Play sound when light is lit

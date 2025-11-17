@@ -552,8 +552,14 @@ function BackgroundMusic() {
   const [musicEnabled, setMusicEnabled] = React.useState(false); // Start disabled until preference loads
   const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasInitializedRef = useRef(false);
+  const isSoundLoadedRef = useRef<boolean>(false);
 
   React.useEffect(() => {
+    // Initialize Sound category early
+    try {
+      Sound.setCategory('Playback', true);
+    } catch (error) {}
+
     // Load preference on mount
     const loadPreference = async () => {
       const enabled = await getBackgroundMusicEnabled();
@@ -588,45 +594,141 @@ function BackgroundMusic() {
     }
 
     if (musicEnabled) {
-      if (!bgMusicRef.current) {
+      if (!bgMusicRef.current || !isSoundLoadedRef.current) {
         // Load and play background music if not already loaded
         Sound.setCategory('Playback', true);
-        const sound = new Sound('bg.mp3', Sound.MAIN_BUNDLE, error => {
-          if (error) {
-            console.log('Failed to load background music:', error);
-            return;
-          }
-          sound.setVolume(0.1);
-          sound.setNumberOfLoops(-1); // Loop forever
-          sound.play();
-          bgMusicRef.current = sound;
-        });
+        // Try with extension first, then without if that fails
+        const tryLoadSound = (filename: string) => {
+          const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+            if (error) {
+              // If failed with extension, try without
+              if (filename.includes('.mp3')) {
+                tryLoadSound(filename.replace('.mp3', ''));
+                return;
+              }
+              // Both failed - silently fail
+              isSoundLoadedRef.current = false;
+              return;
+            }
+            sound.setVolume(0.1);
+            sound.setNumberOfLoops(-1); // Loop forever
+            bgMusicRef.current = sound;
+            isSoundLoadedRef.current = true;
+            // Wait a small delay to ensure sound is ready, then play
+            setTimeout(() => {
+              sound.play(success => {
+                // If playback fails, reload the sound
+                if (!success) {
+                  isSoundLoadedRef.current = false;
+                  bgMusicRef.current = null;
+                  // Retry loading after a short delay
+                  setTimeout(() => {
+                    if (musicEnabled) {
+                      Sound.setCategory('Playback', true);
+                      const tryLoadRetry = (filename: string) => {
+                        const retrySound = new Sound(
+                          filename,
+                          Sound.MAIN_BUNDLE,
+                          error => {
+                            if (error) {
+                              if (filename.includes('.mp3')) {
+                                tryLoadRetry(filename.replace('.mp3', ''));
+                                return;
+                              }
+                              return;
+                            }
+                            retrySound.setVolume(0.1);
+                            retrySound.setNumberOfLoops(-1);
+                            bgMusicRef.current = retrySound;
+                            isSoundLoadedRef.current = true;
+                            retrySound.play();
+                          }
+                        );
+                      };
+                      tryLoadRetry('bg.mp3');
+                    }
+                  }, 1000);
+                }
+              });
+            }, 100);
+          });
+        };
+        tryLoadSound('bg.mp3');
       } else {
         // If sound already exists, reset position, re-configure, and play it
-        bgMusicRef.current.stop();
-        bgMusicRef.current.setCurrentTime(0);
-        bgMusicRef.current.setVolume(0.1);
-        bgMusicRef.current.setNumberOfLoops(-1);
-        bgMusicRef.current.play();
+        try {
+          bgMusicRef.current.stop();
+          bgMusicRef.current.setCurrentTime(0);
+          bgMusicRef.current.setVolume(0.1);
+          bgMusicRef.current.setNumberOfLoops(-1);
+          // Small delay to ensure sound is ready
+          setTimeout(() => {
+            bgMusicRef.current?.play(success => {
+              // If playback fails, reload the sound
+              if (!success) {
+                isSoundLoadedRef.current = false;
+                const oldSound = bgMusicRef.current;
+                bgMusicRef.current = null;
+                if (oldSound) {
+                  try {
+                    oldSound.release();
+                  } catch (e) {}
+                }
+                // Retry loading
+                Sound.setCategory('Playback', true);
+                const tryLoadRetry = (filename: string) => {
+                  const retrySound = new Sound(
+                    filename,
+                    Sound.MAIN_BUNDLE,
+                    error => {
+                      if (error) {
+                        if (filename.includes('.mp3')) {
+                          tryLoadRetry(filename.replace('.mp3', ''));
+                          return;
+                        }
+                        return;
+                      }
+                      retrySound.setVolume(0.1);
+                      retrySound.setNumberOfLoops(-1);
+                      bgMusicRef.current = retrySound;
+                      isSoundLoadedRef.current = true;
+                      retrySound.play();
+                    }
+                  );
+                };
+                tryLoadRetry('bg.mp3');
+              }
+            });
+          }, 50);
+        } catch (error) {}
       }
     } else {
       // Stop music if disabled (but don't release so we can resume later)
       if (bgMusicRef.current) {
-        bgMusicRef.current.stop();
+        try {
+          bgMusicRef.current.stop();
+        } catch (error) {}
         // Don't release here - we'll release on unmount only
       }
     }
+  }, [musicEnabled]);
 
-    // Cleanup on unmount only
+  // Cleanup on unmount only (separate useEffect)
+  React.useEffect(() => {
     return () => {
-      // Only cleanup on component unmount, not when musicEnabled changes
       if (bgMusicRef.current) {
-        bgMusicRef.current.stop();
-        bgMusicRef.current.release();
+        try {
+          bgMusicRef.current.stop();
+          bgMusicRef.current.release();
+        } catch (error) {}
         bgMusicRef.current = null;
+        isSoundLoadedRef.current = false;
+      }
+      if (checkIntervalRef.current) {
+        clearInterval(checkIntervalRef.current);
       }
     };
-  }, [musicEnabled]);
+  }, []);
 
   return null;
 }
@@ -668,6 +770,15 @@ function AppContent() {
   const { showLevelUp, newLevel, userRank, dismissLevelUp } = useLevel();
   const { setInterstitialAdRef } = useAd();
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
+
+  // Initialize Sound category globally once at app startup
+  React.useEffect(() => {
+    try {
+      Sound.setCategory('Playback', true);
+    } catch (error) {
+      // Silently handle - sound may not be available
+    }
+  }, []);
 
   // Set global interstitial ad ref using callback ref
   const setInterstitialRef = React.useCallback(

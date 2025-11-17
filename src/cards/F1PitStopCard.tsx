@@ -47,6 +47,8 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
+  const wheelgunSoundRef = useRef<Sound | null>(null);
+  const isWheelgunSoundLoadedRef = useRef<boolean>(false);
   const tireAnimations = useRef([
     new Animated.Value(0),
     new Animated.Value(0),
@@ -54,17 +56,55 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     new Animated.Value(0),
   ]).current;
 
+  // Load wheelgun sound on mount
+  const loadWheelgunSound = useCallback(() => {
+    try {
+      Sound.setCategory('Playback', true);
+      // Try with extension first, then without if that fails
+      const tryLoadSound = (filename: string) => {
+        const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            // If failed with extension, try without
+            if (filename.includes('.mp3')) {
+              tryLoadSound(filename.replace('.mp3', ''));
+              return;
+            }
+            // Both failed - silently fail
+            isWheelgunSoundLoadedRef.current = false;
+            return;
+          }
+          sound.setVolume(1.0);
+          wheelgunSoundRef.current = sound;
+          isWheelgunSoundLoadedRef.current = true;
+        });
+      };
+      tryLoadSound('wheelgun.mp3');
+    } catch (error) {
+      isWheelgunSoundLoadedRef.current = false;
+    }
+  }, []);
+
   // Load personal best on mount (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
     hasLoadedRef.current = true;
     loadPersonalBest();
     loadGlobalBest();
-  }, []);
+    loadWheelgunSound();
+  }, [loadWheelgunSound]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      // Stop and release sound
+      if (wheelgunSoundRef.current) {
+        try {
+          wheelgunSoundRef.current.stop();
+          wheelgunSoundRef.current.release();
+        } catch (error) {}
+        wheelgunSoundRef.current = null;
+        isWheelgunSoundLoadedRef.current = false;
+      }
       if (resetTimeoutRef.current) {
         clearTimeout(resetTimeoutRef.current);
         resetTimeoutRef.current = null;
@@ -134,18 +174,38 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
 
   const playWheelgunSound = useCallback(() => {
     try {
-      const sound = new Sound('wheelgun.mp3', Sound.MAIN_BUNDLE, error => {
-        if (error) {
-          console.log('Failed to load wheelgun sound:', error);
-          return;
-        }
-        sound.setVolume(1.0);
-        sound.play();
-      });
+      // For pitstop, always create a new sound instance for each tire change
+      // This ensures the sound can play multiple times in quick succession
+      Sound.setCategory('Playback', true);
+      const tryLoadSound = (filename: string) => {
+        const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            // If failed with extension, try without
+            if (filename.includes('.mp3')) {
+              tryLoadSound(filename.replace('.mp3', ''));
+              return;
+            }
+            // Both failed - silently fail
+            return;
+          }
+          sound.setVolume(1.0);
+          // Play immediately - no delay needed since we create a new instance each time
+          sound.play(success => {
+            if (!success) {
+              // If playback fails, try to reload the preloaded sound
+              isWheelgunSoundLoadedRef.current = false;
+              loadWheelgunSound();
+            }
+            // Release this instance after playing
+            sound.release();
+          });
+        });
+      };
+      tryLoadSound('wheelgun.mp3');
     } catch (error) {
-      console.log('Error playing wheelgun sound:', error);
+      // Silently handle errors
     }
-  }, []);
+  }, [loadWheelgunSound]);
 
   const animateTireChange = (tireIndex: number) => {
     Animated.timing(tireAnimations[tireIndex], {
@@ -177,7 +237,6 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const changeTire = useCallback(() => {
     if (gameState === 'changing' && currentTire < 4) {
       // Play wheelgun sound when tire is clicked
-      console.log('🔊 Attempting to play wheelgun sound...');
       playWheelgunSound();
 
       animateTireChange(currentTire);

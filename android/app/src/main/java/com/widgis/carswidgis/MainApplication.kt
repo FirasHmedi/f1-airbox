@@ -44,6 +44,32 @@ class MainApplication : MultiDexApplication(), ReactApplication {
       super.onCreate()
       FirebaseApp.initializeApp(this)
       
+      // Explicitly reference raw audio resources to prevent resource shrinking from removing them
+      // This ensures getIdentifier can find them in release builds
+      // Try both with and without extension since getIdentifier behavior may vary
+      try {
+        val res = resources
+        // Try with extension first
+        var wheelgunId = res.getIdentifier("wheelgun.mp3", "raw", packageName)
+        var bgId = res.getIdentifier("bg.mp3", "raw", packageName)
+        var lightstartId = res.getIdentifier("lightstart.mp3", "raw", packageName)
+        var levelId = res.getIdentifier("level.mp3", "raw", packageName)
+        
+        // If not found with extension, try without
+        if (wheelgunId == 0) wheelgunId = res.getIdentifier("wheelgun", "raw", packageName)
+        if (bgId == 0) bgId = res.getIdentifier("bg", "raw", packageName)
+        if (lightstartId == 0) lightstartId = res.getIdentifier("lightstart", "raw", packageName)
+        if (levelId == 0) levelId = res.getIdentifier("level", "raw", packageName)
+        
+        // Force reference to prevent removal - we don't actually use these IDs, just reference them
+        if (wheelgunId == 0 || bgId == 0 || lightstartId == 0 || levelId == 0) {
+          Log.w("MainApplication", "Some audio resources not found during initialization")
+        } else {
+          Log.d("MainApplication", "All audio resources found successfully")
+        }
+      } catch (e: Exception) {
+        Log.e("MainApplication", "Error checking audio resources", e)
+      }
       
       // Initialize Google Mobile Ads
       MobileAds.initialize(this) {}
