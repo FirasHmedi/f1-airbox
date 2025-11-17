@@ -43,9 +43,7 @@ const GameScreen = () => {
     { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [marathonMode, setMarathonMode] = useState(false);
-  const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
-  const [gameFinished, setGameFinished] = useState(false);
+  const [selectedGameId, setSelectedGameId] = useState<string>('pitstop');
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
@@ -56,7 +54,7 @@ const GameScreen = () => {
   const analytics = useAnalytics();
 
   // Level context
-  const { levelInfo, refreshLevel, totalGamePlays } = useLevel();
+  const { levelInfo, refreshLevel } = useLevel();
 
   // Refresh level info when screen comes into focus - fetch from Firebase to get latest
   useFocusEffect(
@@ -77,10 +75,6 @@ const GameScreen = () => {
     refreshProStatus();
   }, [refreshProStatus]);
 
-  // const handlePremiumRequired = () => {
-  //   setShowPremiumModal(true);
-  // };
-
   const handleSettingsPress = () => {
     // Track navigation to settings
     analytics.logCustomEvent('navigate_to_settings', {
@@ -90,15 +84,6 @@ const GameScreen = () => {
     (navigation as any).navigate('Settings');
   };
 
-  // const handleHubPress = () => {
-  //   // Track hub button click
-  //   analytics.logCustomEvent('navigate_to_hub', {
-  //     from_screen: 'Games',
-  //   });
-  //   // Navigate to Info screen
-  //   navigation.navigate('Info' as never);
-  // };
-
   const handleTrophyPress = () => {
     // Track navigation to leaderboard
     analytics.logCustomEvent('navigate_to_leaderboard', {
@@ -106,52 +91,6 @@ const GameScreen = () => {
     });
     // Navigate to Leaderboard screen
     (navigation as any).navigate('Leaderboard');
-  };
-
-  const startMarathon = () => {
-    setMarathonMode(true);
-    setCurrentMarathonIndex(0);
-    setGameFinished(false);
-    setActiveGame(GAMES[0].id);
-    analytics.logCustomEvent('marathon_started', {
-      screen: 'Games',
-      total_games: GAMES.length,
-    });
-  };
-
-  const handleNextMarathonGame = () => {
-    if (currentMarathonIndex < GAMES.length - 1) {
-      const nextIndex = currentMarathonIndex + 1;
-      setCurrentMarathonIndex(nextIndex);
-      setActiveGame(GAMES[nextIndex].id);
-      setGameFinished(false);
-      analytics.logCustomEvent('marathon_next_game', {
-        screen: 'Games',
-        game_index: nextIndex,
-      });
-    }
-  };
-
-  const handleRestartMarathonGame = () => {
-    // Force re-render by closing and reopening the modal
-    const currentGameId = GAMES[currentMarathonIndex].id;
-    setGameFinished(false);
-    setActiveGame(null);
-    setTimeout(() => setActiveGame(currentGameId), 100);
-    analytics.logCustomEvent('marathon_restart_game', {
-      screen: 'Games',
-      game_index: currentMarathonIndex,
-    });
-  };
-
-  const handleCloseMarathon = () => {
-    setMarathonMode(false);
-    setActiveGame(null);
-    setCurrentMarathonIndex(0);
-    analytics.logCustomEvent('marathon_ended', {
-      screen: 'Games',
-      games_completed: currentMarathonIndex + 1,
-    });
   };
 
   const renderGameContent = (gameId: string, onGameFinished?: () => void) => {
@@ -217,21 +156,28 @@ const GameScreen = () => {
       </View>
 
       <View style={styles.contentContainer}>
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {/* Games Grid */}
-          <View style={styles.gamesGrid}>
+        {/* Main Game Area - 3/4 of screen */}
+        <View style={styles.mainGameArea}>
+          {renderGameContent(selectedGameId)}
+        </View>
+
+        {/* Games Carousel - 1/4 of screen */}
+        <View style={styles.carouselContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carouselContent}
+            style={styles.carouselScrollView}
+          >
             {GAMES.map(game => (
-              <View key={game.id} style={styles.gameCardWrapper}>
+              <View key={game.id} style={styles.carouselCardWrapper}>
                 <GamePreviewCard
                   title={t(game.titleKey)}
                   emoji={game.emoji}
+                  isSelected={game.id === selectedGameId}
                   onPress={() => {
                     analytics.logGameCardClick(game.id, 'Games');
-                    navigation.navigate('Game', { gameId: game.id });
+                    setSelectedGameId(game.id);
                   }}
                   imageSource={
                     game.id === 'pitstop'
@@ -247,31 +193,8 @@ const GameScreen = () => {
                 />
               </View>
             ))}
-          </View>
-
-          {/* Coming Soon */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🚀</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('gameScreen.comingSoon')}
-              </Text>
-            </View>
-            <View style={styles.comingSoonCard}>
-              <Text style={styles.comingSoonText}>
-                {t('gameScreen.moreGamesComing')}
-              </Text>
-              <Text style={styles.comingSoonSubtext}>
-                {t('gameScreen.newGamesDescription')}
-              </Text>
-            </View>
-          </View>
-
-          {/* Footer Spacing */}
-          <View style={styles.footer} />
-        </ScrollView>
-
-        {/* Banner Ad */}
+          </ScrollView>
+        </View>
       </View>
 
       {/* Premium Subscription Modal */}
@@ -291,105 +214,25 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'column',
   },
-  scrollView: {
+  mainGameArea: {
+    flex: 3,
+    backgroundColor: '#000',
+  },
+  carouselContainer: {
+    borderTopWidth: 2,
+    borderTopColor: '#1a1a1a',
+    height: 104,
+  },
+  carouselScrollView: {
     flex: 1,
   },
-  scrollContent: { paddingTop: 20 },
-  header: {
-    alignItems: 'center',
-    paddingTop: 60,
-    paddingBottom: 30,
-    paddingHorizontal: 20,
-    backgroundColor: '#0a0a0a',
-    borderBottomWidth: 1,
-    borderBottomColor: '#2980b9',
-  },
-  titleContainer: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  mainTitle: {
-    color: '#FFFFFF',
-    fontSize: 38,
-    fontWeight: '900',
-    textAlign: 'center',
-    letterSpacing: 4,
-  },
-  titleUnderline: {
-    width: 100,
-    height: 4,
-    backgroundColor: '#FF4D4D',
-    marginTop: 10,
-    borderRadius: 2,
-  },
-  subtitle: {
-    color: '#CCCCCC',
-    fontSize: 16,
-    textAlign: 'center',
-    fontWeight: '500',
-    letterSpacing: 1,
-    marginBottom: 25,
-  },
-  headerStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1a1a1a',
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
-  },
-  statItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statNumber: {
-    color: '#FF4D4D',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 2,
-  },
-  statLabel: {
-    color: '#CCCCCC',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  statDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: '#2a2a2a',
-    marginHorizontal: 15,
-  },
-  headerAccent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 20,
-    paddingVertical: 10,
-  },
-  accentLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#FF4D4D',
-    opacity: 0.6,
-  },
-  accentText: {
-    color: '#FF4D4D',
-    fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 2,
-    marginHorizontal: 15,
-    opacity: 0.8,
-  },
-  welcomeContainer: {
+  carouselContent: {
+    paddingHorizontal: 16,
     alignItems: 'center',
   },
-  welcomeText: {
-    color: '#CCCCCC',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    lineHeight: 24,
+  carouselCardWrapper: {
+    width: 91,
+    marginRight: 12,
   },
   proStatusBadge: {
     backgroundColor: '#E10600',
@@ -404,165 +247,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
     textAlign: 'center',
-  },
-  section: {
-    paddingHorizontal: 15,
-  },
-  sectionSpacing: {
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  gamesHeaderContainer: {
-    alignItems: 'center',
-    paddingTop: 20,
-    paddingBottom: 25,
-    paddingHorizontal: 20,
-  },
-  gamesHeaderText: {
-    color: '#CCCCCC',
-    fontSize: 18,
-    textAlign: 'center',
-    fontWeight: '500',
-    letterSpacing: 0.5,
-  },
-  gameSection: {
-    paddingHorizontal: 20,
-    marginTop: 40,
-    marginBottom: 30,
-  },
-  gameSectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  gameSectionEmoji: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  gameSectionTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
-  },
-  comingSoonCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 30,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
-    borderStyle: 'dashed',
-  },
-  comingSoonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  comingSoonSubtext: {
-    color: '#AAAAAA',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  sectionLine: {
-    flex: 1,
-    height: 2,
-    marginLeft: 15,
-    borderRadius: 1,
-  },
-  sectionDescription: {
-    marginBottom: 18,
-    paddingLeft: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    borderLeftWidth: 3,
-  },
-  descriptionText: {
-    color: '#CCCCCC',
-    fontSize: 15,
-    fontStyle: 'italic',
-    letterSpacing: 0.5,
-    lineHeight: 20,
-  },
-  cardSpacing: {
-    marginBottom: 10,
-  },
-  raceCardsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  raceCardWrapper: {
-    width: '48%',
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#666666',
-  },
-  fullWidthCardWrapper: {
-    width: '100%',
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#666666',
-  },
-  footer: {
-    height: 40,
-  },
-  gamesGrid: {
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 30,
-    marginTop: 12,
-  },
-  marathonSection: {
-    paddingHorizontal: 20,
-    marginBottom: 30,
-  },
-  marathonButton: {
-    backgroundColor: '#FF4D4D',
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#FF4D4D',
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 12,
-  },
-  marathonButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-    gap: 16,
-  },
-  marathonEmoji: {
-    fontSize: 36,
-  },
-  marathonTextContainer: {
-    flex: 1,
-  },
-  marathonTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    letterSpacing: 1.2,
-    marginBottom: 4,
-  },
-  marathonSubtitle: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    opacity: 0.9,
-  },
-  gameCardWrapper: {
-    width: '42%',
   },
   // Header styles
   headerBackground: {},
@@ -602,174 +286,6 @@ const styles = StyleSheet.create({
   settingsButton: {
     padding: 8,
     borderRadius: 8,
-    // Removed background color for transparency
-  },
-  widgetsTitleContainer: {
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    marginBottom: 10,
-  },
-  widgetsTitle: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: 'bold',
-    letterSpacing: 2,
-    textAlign: 'center',
-  },
-  // Widget instruction styles
-  widgetInstructionButton: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#3a3a3a',
-    marginTop: 10,
-    marginBottom: 10,
-  },
-  widgetInstructionButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 6,
-  },
-  widgetInstructionButtonIcon: {
-    fontSize: 24,
-    marginRight: 10,
-  },
-  widgetInstructionButtonText: {
-    flex: 1,
-  },
-  widgetInstructionButtonTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 0,
-  },
-  widgetInstructionButtonArrow: {
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  // Mini-games button styles
-  miniGamesButton: {
-    backgroundColor: '#c0392b',
-    borderRadius: 16,
-    marginTop: 12,
-    minHeight: 70,
-    shadowColor: '#34495e',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  miniGamesButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    minHeight: 70,
-  },
-  miniGamesButtonIcon: {
-    marginRight: 15,
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  miniGamesButtonText: {
-    flex: 1,
-  },
-  miniGamesButtonTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  miniGamesList: {
-    marginTop: 0,
-  },
-  miniGamesItem: {
-    fontSize: 14,
-    color: '#FFFFFF',
-    marginBottom: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  miniGamesButtonArrow: {
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  // Hub section styles
-  hubTitleContainer: {
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    marginBottom: 8,
-    backgroundColor: '#000',
-  },
-  hubTitle: {
-    color: '#CCCCCC',
-    fontSize: 16,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  hubButton: {
-    backgroundColor: '#666666',
-    borderRadius: 16,
-    marginTop: 12,
-    minHeight: 60,
-    shadowColor: '#34495e',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  hubButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    minHeight: 60,
-  },
-  hubButtonIcon: {
-    marginRight: 15,
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  hubButtonText: {
-    flex: 1,
-  },
-  hubButtonTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  hubButtonArrow: {
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
   },
 });
 export default GameScreen;

@@ -19,7 +19,7 @@ export const generateTargets = (
   screenHeight: number
 ): Target[] => {
   const targets: Target[] = [];
-  const size = 50; // Fixed size for all targets
+  const size = 40; // Fixed size for all targets
   const lifetime = 3000; // 3 seconds
   const margin = 30;
 

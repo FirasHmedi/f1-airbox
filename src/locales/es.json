@@ -73,8 +73,8 @@
   "gameScreen": {
     "pitStopChallenge": "DESAFÍO DE BOXES",
     "racersEdge": "BORDE DEL CORREDOR",
-    "reactionGrid": "CUADRICULA DE REACCIÓN",
-    "startReaction": "REACCIÓN DE INICIO",
+    "reactionGrid": "REACCIÓN",
+    "startReaction": "INICIO",
     "simonMemory": "MEMORIA SIMON",
     "tapPrecision": "PRECISIÓN DE TOQUE",
     "comingSoon": "PRÓXIMAMENTE",

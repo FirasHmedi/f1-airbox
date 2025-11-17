@@ -84,23 +84,31 @@ const F1StartGameCard: React.FC = () => {
     loadLightStartSound();
   }, [loadLightStartSound]);
 
-  // Cleanup sound on unmount
+  // Cleanup on unmount - stop sounds and clear all timeouts
   useEffect(() => {
     return () => {
+      // Stop and release sound
       if (lightStartSoundRef.current) {
-        lightStartSoundRef.current.stop();
-        lightStartSoundRef.current.release();
+        try {
+          lightStartSoundRef.current.stop();
+          lightStartSoundRef.current.release();
+        } catch (error) {
+          console.log('Error stopping sound during cleanup:', error);
+        }
         lightStartSoundRef.current = null;
       }
-    };
-  }, []);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
+      // Clear all timeouts
       if (resetTimeoutRef.current) {
         clearTimeout(resetTimeoutRef.current);
         resetTimeoutRef.current = null;
+      }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      if (lightsOutTimeoutRef.current) {
+        clearTimeout(lightsOutTimeoutRef.current);
+        lightsOutTimeoutRef.current = null;
       }
     };
   }, []);
@@ -490,11 +498,11 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },

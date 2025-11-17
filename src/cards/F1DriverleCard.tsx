@@ -99,7 +99,7 @@ const F1DriverleCard: React.FC = () => {
   const getColorForMatch = (matchType: string): string => {
     switch (matchType) {
       case 'exact':
-        return '#4CAF50'; // Green
+        return '#FFD700'; // Green
       case 'none':
         return '#F44336'; // Red
       default:
@@ -299,7 +299,7 @@ const F1DriverleCard: React.FC = () => {
               <View style={styles.legendRow}>
                 <View style={styles.legendItem}>
                   <View
-                    style={[styles.legendBox, { backgroundColor: '#4CAF50' }]}
+                    style={[styles.legendBox, { backgroundColor: '#FFD700' }]}
                   />
                   <Text style={styles.legendText}>Correct</Text>
                 </View>
@@ -402,18 +402,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 14,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
   },
   guessCounter: {
     color: '#FF1E00',
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   playAgainButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 30,

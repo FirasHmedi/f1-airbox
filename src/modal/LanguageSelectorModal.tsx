@@ -72,7 +72,7 @@ const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                   <Text style={styles.languageCode}>{language.name}</Text>
                 </View>
                 {currentLanguage === language.code && (
-                  <MaterialIcons name="check" size={24} color="#4CAF50" />
+                  <MaterialIcons name="check" size={24} color="#FFD700" />
                 )}
               </TouchableOpacity>
             ))}
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   languageItemActive: {
     backgroundColor: '#2a3a2a',
-    borderColor: '#4CAF50',
+    borderColor: '#FFD700',
   },
   languageContent: {
     flex: 1,

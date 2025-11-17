@@ -391,18 +391,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 28,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 13,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
   },
   bingoCellCorrect: {
     backgroundColor: '#1a4d1a',
-    borderColor: '#4CAF50',
+    borderColor: '#FFD700',
   },
   bingoCellWrong: {
     backgroundColor: '#5a1616',
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   playAgainButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 30,

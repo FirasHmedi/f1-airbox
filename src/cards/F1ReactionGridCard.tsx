@@ -28,8 +28,8 @@ const GRID_ROWS = 6;
 const GRID_COLS = 6;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
 // const GAME_DURATION = 30000; // 30 seconds
-const LIGHT_DURATION = 1200; // Button stays lit for 1.2 seconds
-const LIGHT_INTERVAL = 1300; // New buttons light up every 1.3 seconds (after previous clear)
+const LIGHT_DURATION = 1700; // Button stays lit for 1.7 seconds
+const LIGHT_INTERVAL = 1800; // New buttons light up every 1.8 seconds (after previous clear)
 // const MIN_LIGHTS = 1; // Minimum buttons to light up at once
 // const MAX_LIGHTS = 5; // Maximum buttons to light up at once
 
@@ -596,18 +596,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 13,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
   },
   timerContainer: {
     alignItems: 'center',

@@ -320,18 +320,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 14,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
   },
   attemptsText: {
     color: '#FF6B00',
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 15,
     borderWidth: 2,
-    borderColor: '#4CAF50',
+    borderColor: '#FFD700',
   },
   resultTitle: {
     color: '#FFFFFF',
@@ -515,13 +515,13 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   resultAttempts: {
-    color: '#4CAF50',
+    color: '#FFD700',
     fontSize: 14,
     fontWeight: 'bold',
     marginBottom: 15,
   },
   playAgainButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 30,

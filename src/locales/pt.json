@@ -73,8 +73,8 @@
   "gameScreen": {
     "pitStopChallenge": "DESAFIO DE PITSTOP",
     "racersEdge": "VANTAGEM DO PILOTO",
-    "reactionGrid": "GRADE DE REAÇÃO",
-    "startReaction": "REAÇÃO DE INÍCIO",
+    "reactionGrid": "REAÇÃO",
+    "startReaction": "INÍCIO",
     "simonMemory": "MEMÓRIA SIMON",
     "tapPrecision": "PRECISÃO DE TOQUE",
     "comingSoon": "EM BREVE",

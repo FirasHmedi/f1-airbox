@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   saveButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
   },
   saveButtonDisabled: {
     backgroundColor: '#2a2a2a',

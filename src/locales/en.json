@@ -77,8 +77,8 @@
   "gameScreen": {
     "pitStopChallenge": "PITSTOP",
     "racersEdge": "RACER",
-    "reactionGrid": "REACTION GRID",
-    "startReaction": "START REACTION",
+    "reactionGrid": "REACTION",
+    "startReaction": "START",
     "simonMemory": "MEMO",
     "tapPrecision": "TAP",
     "comingSoon": "COMING SOON",

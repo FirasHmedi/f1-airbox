@@ -226,6 +226,13 @@
 -keep class * extends android.appwidget.AppWidgetHost { *; }
 
 # ===========================================
+# Audio Resources - Keep raw audio files
+# ===========================================
+
+# Keep raw audio resources from being removed by resource shrinking
+-keep class **.R$raw { *; }
+
+# ===========================================
 # Debugging and Development
 # ===========================================
 

@@ -13,6 +13,7 @@ interface GamePreviewCardProps {
   emoji: string;
   onPress: () => void;
   imageSource?: ImageSourcePropType;
+  isSelected?: boolean;
 }
 
 const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
@@ -20,9 +21,14 @@ const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
   emoji,
   onPress,
   imageSource,
+  isSelected = false,
 }) => {
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.card, isSelected && styles.selectedCard]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
       <View style={styles.content}>
         <View style={styles.topSection}>
           {imageSource ? (
@@ -57,6 +63,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  selectedCard: {
+    borderColor: '#E10600',
+    borderWidth: 2,
+    shadowColor: '#E10600',
+    shadowOpacity: 0.6,
+    shadowRadius: 12,
+    elevation: 12,
   },
   content: {
     flex: 1,
@@ -80,15 +96,14 @@ const styles = StyleSheet.create({
   titleContainer: {
     backgroundColor: '#E10600',
     width: '100%',
-    paddingVertical: 8,
+    paddingVertical: 6,
     paddingHorizontal: 4,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '900',
+    fontSize: 10,
+    fontWeight: '600',
     textAlign: 'center',
-    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
   centerImage: {

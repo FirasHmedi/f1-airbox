@@ -231,14 +231,6 @@ const SimonMemoryCard: React.FC = () => {
                 ))}
               </View>
             </View>
-
-            {/* Instructions */}
-            <View style={styles.instructionsBox}>
-              <Text style={styles.instructionsText}>
-                {t('games.simonMemory.instructions')}
-              </Text>
-            </View>
-
             {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -392,28 +384,26 @@ const SimonMemoryCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
   },
   card: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
     padding: 20,
     justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 13,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
   },
   instructionsBox: {
     backgroundColor: '#0a0a0a',
@@ -478,13 +468,16 @@ const styles = StyleSheet.create({
   },
   simonContainer: {
     gap: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
   },
   simonRow: {
     flexDirection: 'row',
     gap: 15,
   },
   simonButton: {
-    flex: 1,
+    width: '25%',
     aspectRatio: 1,
     borderRadius: 12,
     justifyContent: 'center',

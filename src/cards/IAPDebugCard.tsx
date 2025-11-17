@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   restoreButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
   },
   purchaseButton: {
     backgroundColor: '#FF4D4D',

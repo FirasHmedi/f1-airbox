@@ -91,7 +91,10 @@ const TopRacerCard: React.FC = () => {
   const roadWidthRef = useRef(ROAD_WIDTH);
   const isSlowedDownRef = useRef(false);
   const slowdownTimerRef = useRef<number | null>(null);
+  const spawnVehicleTimersRef = useRef<number[]>([]);
   const isFullScreenRef = useRef(false);
+  const gameStateRef = useRef<GameState>('idle');
+  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
   // const _savedSpeedMultiplierRef = useRef(1);
 
   // Load best scores (only once)
@@ -275,10 +278,21 @@ const TopRacerCard: React.FC = () => {
   const checkCollision = (
     vehicle: Vehicle
   ): { collision: boolean; type: 'crash' | 'collect' } => {
+    // Safety check: ensure gameHeightRef is valid
+    if (!gameHeightRef.current || gameHeightRef.current <= 0) {
+      return { collision: false, type: 'crash' };
+    }
+
     // Get player position (with -12 shrink applied)
     const playerXCenter =
       (playerX as any)._value ||
       lanePositionsRef.current[playerLaneRef.current];
+
+    // Safety check: ensure player position is valid
+    if (playerXCenter === undefined || playerXCenter === null) {
+      return { collision: false, type: 'crash' };
+    }
+
     const playerXLeft = playerXCenter - PLAYER_SIZE / 2 + 12; // Apply shrink
     const playerYTop = gameHeightRef.current - 120; // Apply shrink (use dynamic game height)
     const playerXRight = playerXLeft + (PLAYER_SIZE - 24);
@@ -290,6 +304,14 @@ const TopRacerCard: React.FC = () => {
     const vehicleYTop = vehicle.y + 12; // Apply shrink
     const vehicleXRight = vehicleXLeft + (VEHICLE_SIZE - 24);
     const vehicleYBottom = vehicleYTop + (VEHICLE_SIZE - 24);
+
+    // Safety check: ensure vehicle position is valid
+    if (
+      vehicle.y < -VEHICLE_SIZE ||
+      vehicle.y > gameHeightRef.current + VEHICLE_SIZE
+    ) {
+      return { collision: false, type: 'crash' }; // Vehicle is out of bounds
+    }
 
     // Check X axis overlap (must be in same lane horizontally)
     const xOverlap = playerXLeft < vehicleXRight && playerXRight > vehicleXLeft;
@@ -311,7 +333,13 @@ const TopRacerCard: React.FC = () => {
       return { collision: false, type: 'crash' }; // Vehicle hasn't caught up yet
     }
 
-    // Boxes overlap in Y axis = collision!
+    // Additional safety: ensure there's actual overlap (not just touching edges)
+    const yOverlap = vehicleYTop < playerYBottom && vehicleYBottom > playerYTop;
+    if (!yOverlap) {
+      return { collision: false, type: 'crash' };
+    }
+
+    // Boxes overlap in both X and Y axis = collision!
     const collisionType =
       vehicle.type === 'slowdown' || vehicle.type === 'scoreup'
         ? 'collect'
@@ -342,6 +370,15 @@ const TopRacerCard: React.FC = () => {
   };
 
   const gameLoop = () => {
+    // Stop the game loop if game is not in playing state (use ref for immediate check)
+    if (gameStateRef.current !== 'playing') {
+      if (gameLoopRef.current) {
+        cancelAnimationFrame(gameLoopRef.current);
+        gameLoopRef.current = null;
+      }
+      return;
+    }
+
     const now = Date.now();
     const deltaTime = (now - lastTimeRef.current) / 16.67;
     lastTimeRef.current = now;
@@ -466,6 +503,7 @@ const TopRacerCard: React.FC = () => {
   };
 
   const startGame = () => {
+    gameStateRef.current = 'playing';
     setGameState('playing');
     setScore(0);
     setVehicles([]);
@@ -488,9 +526,14 @@ const TopRacerCard: React.FC = () => {
     playerX.setValue(lanePositionsRef.current[1]);
     roadOffset.setValue(0);
 
+    // Clear any existing spawn vehicle timers
+    spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
+    spawnVehicleTimersRef.current = [];
+
     // Spawn initial vehicles
-    setTimeout(() => spawnVehicle(), 1000);
-    setTimeout(() => spawnVehicle(), 2500);
+    const timer1 = setTimeout(() => spawnVehicle(), 1000);
+    const timer2 = setTimeout(() => spawnVehicle(), 2500);
+    spawnVehicleTimersRef.current.push(timer1, timer2);
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
   };
@@ -498,12 +541,17 @@ const TopRacerCard: React.FC = () => {
   const endGame = () => {
     const finalScore = scoreRef.current;
 
+    gameStateRef.current = 'game_over';
     setGameState('game_over');
 
     if (gameLoopRef.current) {
       cancelAnimationFrame(gameLoopRef.current);
       gameLoopRef.current = null;
     }
+
+    // Clear spawn vehicle timers
+    spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
+    spawnVehicleTimersRef.current = [];
 
     roadOffset.setValue(0);
 
@@ -528,14 +576,22 @@ const TopRacerCard: React.FC = () => {
     return () => {
       if (gameLoopRef.current) {
         cancelAnimationFrame(gameLoopRef.current);
+        gameLoopRef.current = null;
       }
       if (slowdownTimerRef.current) {
         clearTimeout(slowdownTimerRef.current);
+        slowdownTimerRef.current = null;
       }
+      // Clear all spawn vehicle timers
+      spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
+      spawnVehicleTimersRef.current = [];
     };
   }, []);
 
   useEffect(() => {
+    // Sync ref with state
+    gameStateRef.current = gameState;
+
     if (gameState !== 'playing' && gameLoopRef.current) {
       cancelAnimationFrame(gameLoopRef.current);
       gameLoopRef.current = null;
@@ -616,9 +672,14 @@ const TopRacerCard: React.FC = () => {
     );
   };
 
-  const gameHeight = isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT;
+  // Use measured height if available, otherwise fall back to calculated height
+  // Reduce height by 15% to prevent overlap
+  const baseHeight =
+    measuredHeight ||
+    (isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT);
+  const gameHeight = baseHeight * 0.85;
 
-  // Update game dimensions when fullscreen changes
+  // Update game dimensions when fullscreen changes or measured height changes
   useEffect(() => {
     isFullScreenRef.current = isFullScreen;
     gameHeightRef.current = gameHeight;
@@ -630,19 +691,22 @@ const TopRacerCard: React.FC = () => {
     if (gameState !== 'playing') {
       playerX.setValue(lanePositionsRef.current[playerLaneRef.current]);
     }
-  }, [isFullScreen, gameHeight]);
+  }, [isFullScreen, gameHeight, measuredHeight]);
+
+  const handleGameContainerLayout = (event: any) => {
+    const { height } = event.nativeEvent.layout;
+    if (
+      height > 0 &&
+      (!measuredHeight || Math.abs(measuredHeight - height) > 10)
+    ) {
+      setMeasuredHeight(height);
+    }
+  };
 
   const gameContent = (
     <View style={styles.card}>
       {/* Game Area */}
-      <View
-        style={[
-          styles.gameContainer,
-          {
-            height: gameHeight,
-          },
-        ]}
-      >
+      <View style={styles.gameContainer} onLayout={handleGameContainerLayout}>
         {/* Road */}
         <View
           style={[
@@ -726,9 +790,24 @@ const TopRacerCard: React.FC = () => {
           {gameState === 'idle' && (
             <View style={styles.idleContainer}>
               <Text style={styles.idleTitle}>{t('gameScreen.racersEdge')}</Text>
-              <Text style={styles.idleDescription}>
-                {t('games.topRacer.instructions')}
-              </Text>
+              <View style={styles.idleBestScores}>
+                <Text style={styles.idleBestScoreText}>
+                  {t('common.yourBest')}:{' '}
+                  {isLoadingPersonal
+                    ? '---'
+                    : personalBest !== null
+                    ? personalBest
+                    : '---'}
+                </Text>
+                <Text style={styles.idleBestScoreText}>
+                  {t('common.globalBest')}:{' '}
+                  {isLoadingGlobal
+                    ? '---'
+                    : globalBest !== null
+                    ? globalBest
+                    : '---'}
+                </Text>
+              </View>
               <TouchableOpacity style={styles.startButton} onPress={startGame}>
                 <Text style={styles.startButtonText}>
                   {t('games.topRacer.startRace')}
@@ -777,6 +856,14 @@ const TopRacerCard: React.FC = () => {
             <View style={styles.gameOverContainer}>
               <Text style={styles.gameOverTitle}>GAME OVER!</Text>
               <Text style={styles.finalScoreText}>Score: {score}</Text>
+              <Text style={styles.bestScoreText}>
+                {t('common.yourBest')}:{' '}
+                {personalBest !== null ? personalBest : '---'}
+              </Text>
+              <Text style={styles.bestScoreText}>
+                {t('common.globalBest')}:{' '}
+                {globalBest !== null ? globalBest : '---'}
+              </Text>
               {(!personalBest || score > personalBest) && (
                 <Text style={styles.newRecordText}>
                   {t('common.newPersonalBest')}
@@ -797,23 +884,6 @@ const TopRacerCard: React.FC = () => {
           )}
         </View>
       </View>
-
-      {/* Stats */}
-      <View style={styles.statsContainer}>
-        <View style={styles.stat}>
-          <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
-          <Text style={styles.statValue}>
-            {personalBest !== null ? personalBest : '---'}
-          </Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.stat}>
-          <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
-          <Text style={styles.statValue}>
-            {globalBest !== null ? globalBest : '---'}
-          </Text>
-        </View>
-      </View>
     </View>
   );
 
@@ -830,14 +900,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 60,
+    paddingTop: 20,
+    paddingBottom: 0,
   },
   gameContainer: {
+    flex: 1,
     width: '100%',
+    maxWidth: '100%',
     backgroundColor: '#1a1a1a',
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
+    marginHorizontal: 20,
+    marginBottom: 10,
+    minHeight: 200,
   },
   road: {
     position: 'absolute',
@@ -900,7 +976,7 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   idleTitle: {
-    color: '#00FF00',
+    color: '#fff',
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 12,
@@ -912,6 +988,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 20,
+  },
+  idleBestScores: {
+    alignItems: 'center',
+    marginBottom: 20,
+    width: '100%',
+  },
+  idleBestScoreText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+    textAlign: 'center',
   },
   startButton: {
     backgroundColor: '#FF4D4D',
@@ -965,7 +1053,14 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginBottom: 15,
+  },
+  bestScoreText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+    textAlign: 'center',
   },
   newRecordText: {
     color: '#FFD700',
@@ -998,8 +1093,8 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   controlButton: {
-    width: 70,
-    height: 70,
+    width: 49,
+    height: 49,
     backgroundColor: '#FF4D4D',
     borderRadius: 8,
     alignItems: 'center',
@@ -1012,38 +1107,9 @@ const styles = StyleSheet.create({
   },
   controlButtonText: {
     color: '#FFFFFF',
-    fontSize: 32,
+    fontSize: 22,
     fontWeight: 'bold',
-    lineHeight: 32,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  stat: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statLabel: {
-    color: '#AAAAAA',
-    fontSize: 12,
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  statValue: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  divider: {
-    width: 1,
-    height: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    lineHeight: 22,
   },
   fullScreenContainer: {
     flex: 1,

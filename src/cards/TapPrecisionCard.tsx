@@ -50,7 +50,7 @@ const TapPrecisionCard: React.FC = () => {
   const hasLoadedRef = useRef<boolean>(false);
 
   const screenWidth = Dimensions.get('window').width - 80;
-  const screenHeight = 350;
+  const screenHeight = 263;
 
   // Load best scores (only once)
   useEffect(() => {
@@ -63,7 +63,7 @@ const TapPrecisionCard: React.FC = () => {
   useEffect(() => {
     return () => {
       if (targetTimeoutRef.current) clearTimeout(targetTimeoutRef.current);
-      if (countdownRef.current) clearTimeout(countdownRef.current);
+      if (countdownRef.current) clearInterval(countdownRef.current);
     };
   }, []);
 
@@ -223,13 +223,6 @@ const TapPrecisionCard: React.FC = () => {
             {/* Target Area - Show empty */}
             <View style={styles.targetArea} />
 
-            {/* Instructions */}
-            <View style={styles.instructionsBox}>
-              <Text style={styles.instructionsText}>
-                {t('games.tapPrecision.instructions')}
-              </Text>
-            </View>
-
             {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
@@ -323,7 +316,7 @@ const TapPrecisionCard: React.FC = () => {
                   styles.timerBarFill,
                   {
                     width: `${(timeLeft / 3000) * 100}%`,
-                    backgroundColor: timeLeft < 1000 ? '#F44336' : '#4CAF50',
+                    backgroundColor: timeLeft < 1000 ? '#F44336' : '#FFD700',
                   },
                 ]}
               />
@@ -412,18 +405,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
     color: '#CCCCCC',
-    fontSize: 13,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 3,
   },
   instructionsBox: {
     backgroundColor: '#0a0a0a',
@@ -477,7 +470,7 @@ const styles = StyleSheet.create({
   targetArea: {
     backgroundColor: '#2a2a2a',
     borderRadius: 12,
-    height: 350,
+    height: 263,
     position: 'relative',
     marginBottom: 15,
     borderWidth: 2,
@@ -493,7 +486,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   targetTapped: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
     borderColor: '#66BB6A',
   },
   targetEmoji: {
@@ -536,7 +529,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   playAgainButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FFD700',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 40,
