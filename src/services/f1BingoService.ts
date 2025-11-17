@@ -573,16 +573,16 @@ export const getRandomBingoDriver = (): F1Driver => {
   return famousDrivers[randomIndex];
 };
 
-// Generate random bingo grid (4x4 = 16 criteria)
-// Ensures at least 20 drivers from the pool can match the shown criteria
+// Generate random bingo grid (3x3 = 9 criteria)
+// Ensures at least 15 drivers from the pool can match the shown criteria
 export const generateBingoGrid = (): BingoCriterion[] => {
   let grid: BingoCriterion[] = [];
   let attempts = 0;
 
-  // Keep trying until we get a good grid where at least 20 drivers can match criteria
+  // Keep trying until we get a good grid where at least 15 drivers can match criteria
   while (attempts < 10) {
     const shuffled = [...BINGO_CRITERIA].sort(() => 0.5 - Math.random());
-    const candidateGrid = shuffled.slice(0, 16);
+    const candidateGrid = shuffled.slice(0, 9);
 
     // Check how many drivers match at least one criterion
     const driversWithMatches = new Set<string>();
@@ -594,8 +594,8 @@ export const generateBingoGrid = (): BingoCriterion[] => {
       });
     });
 
-    // If at least 20 unique drivers can match, use this grid
-    if (driversWithMatches.size >= 20) {
+    // If at least 15 unique drivers can match, use this grid
+    if (driversWithMatches.size >= 15) {
       grid = candidateGrid;
       break;
     }
@@ -606,7 +606,7 @@ export const generateBingoGrid = (): BingoCriterion[] => {
   // Fallback if no good grid found (shouldn't happen with our criteria)
   if (grid.length === 0) {
     const shuffled = [...BINGO_CRITERIA].sort(() => 0.5 - Math.random());
-    grid = shuffled.slice(0, 16);
+    grid = shuffled.slice(0, 9);
   }
 
   return grid;
@@ -620,36 +620,36 @@ export const getMatchingCriteria = (
   return grid.filter(criterion => criterion.checkMatch(driver)).map(c => c.id);
 };
 
-// Check for bingo (4 in a row - horizontal, vertical, or diagonal)
+// Check for bingo (3 in a row - horizontal, vertical, or diagonal)
 export const checkForBingo = (
   selectedIds: string[],
   grid: BingoCriterion[]
 ): boolean => {
   const gridIds = grid.map(c => c.id);
 
-  // Create 4x4 matrix
+  // Create 3x3 matrix
   const matrix: boolean[][] = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     matrix[i] = [];
-    for (let j = 0; j < 4; j++) {
-      const index = i * 4 + j;
+    for (let j = 0; j < 3; j++) {
+      const index = i * 3 + j;
       matrix[i][j] = selectedIds.includes(gridIds[index]);
     }
   }
 
   // Check rows
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     if (matrix[i].every(cell => cell)) return true;
   }
 
   // Check columns
-  for (let j = 0; j < 4; j++) {
+  for (let j = 0; j < 3; j++) {
     if (matrix.every(row => row[j])) return true;
   }
 
   // Check diagonals
-  if (matrix[0][0] && matrix[1][1] && matrix[2][2] && matrix[3][3]) return true;
-  if (matrix[0][3] && matrix[1][2] && matrix[2][1] && matrix[3][0]) return true;
+  if (matrix[0][0] && matrix[1][1] && matrix[2][2]) return true;
+  if (matrix[0][2] && matrix[1][1] && matrix[2][0]) return true;
 
   return false;
 };

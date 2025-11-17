@@ -11,13 +11,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import F1BingoCard from '../cards/F1BingoCard';
-import F1ConnectionsCard from '../cards/F1ConnectionsCard';
 import F1DriverleCard from '../cards/F1DriverleCard';
 import F1HigherLowerCard from '../cards/F1HigherLowerCard';
 import F1HotColdCard from '../cards/F1HotColdCard';
 import F1QuizCard from '../cards/F1QuizCard';
-import F1TeammateTimelineCard from '../cards/F1TeammateTimelineCard';
-import F1WordleCard from '../cards/F1WordleCard';
 import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
@@ -37,30 +34,19 @@ const KnowledgeGamesScreen = () => {
   const { t } = useTranslation();
 
   const QUIZ_GAMES: QuizGameInfo[] = [
-    { id: 'quiz', titleKey: 'knowledgeGamesScreen.quizChallenge', emoji: '🧠' },
-    {
-      id: 'driverle',
-      titleKey: 'knowledgeGamesScreen.whosThatDriver',
-      emoji: '🤔',
-    },
     { id: 'hotcold', titleKey: 'knowledgeGamesScreen.hotCold', emoji: '🌡️' },
-    { id: 'bingo', titleKey: 'knowledgeGamesScreen.f1Bingo', emoji: '🎯' },
-    {
-      id: 'timeline',
-      titleKey: 'knowledgeGamesScreen.teammateTimeline',
-      emoji: '📅',
-    },
     {
       id: 'higherlower',
       titleKey: 'knowledgeGamesScreen.higherOrLower',
       emoji: '⬆️⬇️',
     },
     {
-      id: 'connections',
-      titleKey: 'knowledgeGamesScreen.f1Connections',
-      emoji: '🔗',
+      id: 'driverle',
+      titleKey: 'knowledgeGamesScreen.whosThatDriver',
+      emoji: '🤔',
     },
-    { id: 'wordle', titleKey: 'knowledgeGamesScreen.f1Wordle', emoji: '🏁' },
+    { id: 'bingo', titleKey: 'knowledgeGamesScreen.f1Bingo', emoji: '🎯' },
+    { id: 'quiz', titleKey: 'knowledgeGamesScreen.quizChallenge', emoji: '🧠' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [marathonMode, setMarathonMode] = useState(false);
@@ -164,18 +150,12 @@ const KnowledgeGamesScreen = () => {
         return <F1QuizCard />;
       case 'driverle':
         return <F1DriverleCard />;
-      case 'wordle':
-        return <F1WordleCard />;
       case 'hotcold':
         return <F1HotColdCard />;
       case 'bingo':
         return <F1BingoCard />;
-      case 'timeline':
-        return <F1TeammateTimelineCard />;
       case 'higherlower':
         return <F1HigherLowerCard />;
-      case 'connections':
-        return <F1ConnectionsCard />;
       default:
         return null;
     }
@@ -248,18 +228,12 @@ const KnowledgeGamesScreen = () => {
                       ? require('../assets/quiz/quiz.webp')
                       : game.id === 'driverle'
                       ? require('../assets/quiz/driver.webp')
-                      : game.id === 'wordle'
-                      ? require('../assets/quiz/wordle.webp')
                       : game.id === 'hotcold'
                       ? require('../assets/quiz/hotcold.webp')
                       : game.id === 'bingo'
                       ? require('../assets/quiz/bingo.webp')
-                      : game.id === 'timeline'
-                      ? require('../assets/quiz/teammatetimeline.webp')
                       : game.id === 'higherlower'
                       ? require('../assets/quiz/higherlower.webp')
-                      : game.id === 'connections'
-                      ? require('../assets/quiz/connection.webp')
                       : undefined
                   }
                 />

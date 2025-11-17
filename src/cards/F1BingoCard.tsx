@@ -72,7 +72,7 @@ const F1BingoCard: React.FC = () => {
     setBingoGrid(grid);
 
     // Generate 30 UNIQUE drivers that can match the grid criteria
-    // At least 20 must match at least one criterion
+    // At least 15 must match at least one criterion
     const allDrivers = [...F1_DRIVERS];
 
     // Shuffle all drivers
@@ -91,11 +91,11 @@ const F1BingoCard: React.FC = () => {
       }
     });
 
-    // Take at least 20 matching drivers + up to 10 non-matching
+    // Take at least 15 matching drivers + up to 15 non-matching
     const selectedDrivers: F1Driver[] = [];
 
-    // Add 20-30 matching drivers
-    const numMatching = Math.min(30, Math.max(20, matchingDrivers.length));
+    // Add 15-30 matching drivers
+    const numMatching = Math.min(30, Math.max(15, matchingDrivers.length));
     selectedDrivers.push(...matchingDrivers.slice(0, numMatching));
 
     // Fill remaining slots with non-matching drivers if needed
@@ -134,7 +134,7 @@ const F1BingoCard: React.FC = () => {
     setFilledCells(newFilledCells);
 
     // Check if all cells are filled
-    if (Object.keys(newFilledCells).length === 16) {
+    if (Object.keys(newFilledCells).length === 9) {
       // Game complete! Show results
       setGameState('result');
       return;
@@ -192,10 +192,10 @@ const F1BingoCard: React.FC = () => {
   const renderBingoGrid = () => {
     return (
       <View style={styles.gridContainer}>
-        {[0, 1, 2, 3].map(row => (
+        {[0, 1, 2].map(row => (
           <View key={row} style={styles.gridRow}>
-            {[0, 1, 2, 3].map(col => {
-              const index = row * 4 + col;
+            {[0, 1, 2].map(col => {
+              const index = row * 3 + col;
               const criterion = bingoGrid[index];
               if (!criterion) return null;
 
@@ -263,7 +263,7 @@ const F1BingoCard: React.FC = () => {
             {/* Progress */}
             <View style={styles.progressContainer}>
               <View style={styles.progressStats}>
-                <Text style={styles.progressText}>{filledCount}/16 Filled</Text>
+                <Text style={styles.progressText}>{filledCount}/9 Filled</Text>
                 <Text style={styles.progressText}>
                   Driver {currentDriverIndex + 1}/{maxDrivers}
                 </Text>
@@ -272,7 +272,7 @@ const F1BingoCard: React.FC = () => {
                 <View
                   style={[
                     styles.progressBarFill,
-                    { width: `${(filledCount / 16) * 100}%` },
+                    { width: `${(filledCount / 9) * 100}%` },
                   ]}
                 />
               </View>
@@ -330,7 +330,7 @@ const F1BingoCard: React.FC = () => {
                         correctCount++;
                       }
                     });
-                    return correctCount === 16
+                    return correctCount === 9
                       ? '🎉 PERFECT BINGO!'
                       : '📊 Results';
                   })()}
@@ -347,14 +347,14 @@ const F1BingoCard: React.FC = () => {
                         correctCount++;
                       }
                     });
-                    return `${correctCount}/16`;
+                    return `${correctCount}/9`;
                   })()}
                 </Text>
                 <Text style={styles.resultText}>
-                  {filledCount === 16
+                  {filledCount === 9
                     ? `Completed with ${currentDriverIndex + 1} drivers!`
                     : `Used all ${maxDrivers} drivers • ${
-                        16 - filledCount
+                        9 - filledCount
                       } squares unfilled`}
                 </Text>
                 <TouchableOpacity

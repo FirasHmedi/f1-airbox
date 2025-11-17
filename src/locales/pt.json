@@ -77,7 +77,6 @@
     "startReaction": "REAÇÃO DE INÍCIO",
     "simonMemory": "MEMÓRIA SIMON",
     "tapPrecision": "PRECISÃO DE TOQUE",
-    "patternMemory": "MEMÓRIA DE PADRÕES",
     "comingSoon": "EM BREVE",
     "moreGamesComing": "🎮 Mais Jogos em Breve!",
     "newGamesDescription": "Novos desafios e jogos emocionantes de F1 estão sendo desenvolvidos.\nFique atento para atualizações!",
@@ -95,12 +94,9 @@
   "knowledgeGamesScreen": {
     "quizChallenge": "DESAFIO DE QUIZ",
     "whosThatDriver": "PILOTO?",
-    "f1Wordle": "WORDLE",
     "hotCold": "QUENTE E FRIO",
     "f1Bingo": "BINGO",
-    "teammateTimeline": "LINHA DO TEMPO DE COMPANHEIROS",
     "higherOrLower": "MAIOR OU MENOR",
-    "f1Connections": "CONEXÕES",
     "comingSoon": "EM BREVE",
     "moreQuizGamesComing": "🎮 Mais Jogos de Quiz em Breve!",
     "newQuizGamesDescription": "Novos desafios de quiz emocionantes de F1 estão sendo desenvolvidos.\nFique atento para atualizações!",
@@ -140,19 +136,6 @@
     "noAds": "Sem Anúncios"
   },
   "games": {
-    "patternMemory": {
-      "title": "🧩 MEMÓRIA DE PADRÕES",
-      "subtitle": "Memorize e recrie o padrão!",
-      "challenge": "Desafio de Memória de Padrões",
-      "instructions": "• Memorize o padrão\n• Recrie tocando nas células",
-      "memorize": "👀 Memorize este padrão...",
-      "recreate": "🧠 Toque nas células para recriar o padrão",
-      "perfectNextRound": "✅ Perfeito! Próxima rodada...",
-      "wrongPattern": "❌ Errado! {{correct}}/25 corretas",
-      "round": "Rodada",
-      "cells": "Células",
-      "score": "Pontuação"
-    },
     "tapPrecision": {
       "title": "🎯 PRECISÃO DE TOQUE",
       "subtitle": "Toque nos alvos antes que desapareçam!",
@@ -181,7 +164,7 @@
     "f1Bingo": {
       "title": "🎯 BINGO",
       "howToPlay": "Como Jogar",
-      "instructions": "• Você verá uma grade 4x4 de categorias\n• Cada piloto aparece um de cada vez\n• Atribua CADA piloto a UMA categoria\n• Sem feedback imediato - resultados no final!\n• Pule pilotos se necessário (pulos limitados)\n• O jogo termina quando a grade está cheia ou os pilotos acabam\n• Aponte para um BINGO PERFEITO (16/16)!",
+      "instructions": "• Você verá uma grade 3x3 de categorias\n• Cada piloto aparece um de cada vez\n• Atribua CADA piloto a UMA categoria\n• Sem feedback imediato - resultados no final!\n• Pule pilotos se necessário (pulos limitados)\n• O jogo termina quando a grade está cheia ou os pilotos acabam\n• Aponte para um BINGO PERFEITO (9/9)!",
       "assignDriver": "👆 Atribua este piloto a UMA categoria • Resultados mostrados no final!",
       "subtitle": "Atribua cada piloto a UMA categoria!"
     },
@@ -200,10 +183,6 @@
       "instructions": "• Adivinhe o piloto de F1 misterioso\n• Você tem {{maxGuesses}} tentativas\n• Dicas mostram se seu palpite está perto\n• Verde = Correspondência correta\n• Vermelho = Correspondência errada\n• Setas mostram se é maior/menor ou antes/depois",
       "subtitle": "Adivinhe o Piloto de F1!"
     },
-    "f1Wordle": {
-      "howToPlay": "Como Jogar",
-      "instructions": "• Adivinhe a palavra de F1 de 5 letras em {{maxGuesses}} tentativas\n• Verde = Letra correta no lugar correto\n• Amarelo = Letra correta no lugar errado\n• Cinza = Letra não está na palavra\n• Todas as palavras são relacionadas a F1!"
-    },
     "f1HotCold": {
       "howToPlay": "Como Jogar",
       "instructions": "• Adivinhe números relacionados a F1\n• Obtenha dicas de temperatura:\n  🔥 Fogo = Muito perto!\n  🌡️ Morno = Quase lá\n  🧊 Frio = Longe\n• Setas para cima/baixo mostram a direção\n• {{maxAttempts}} tentativas para encontrar a resposta!",
@@ -219,24 +198,6 @@
       "howToPlay": "Como Jogar",
       "instructions": "• Compare estatísticas de pilotos de F1\n• Adivinhe se a estatística do próximo piloto é MAIOR ou MENOR\n• O vencedor permanece para a próxima rodada\n• Primeiro palpite errado = Fim de Jogo!\n• Quão alto você pode pontuar?",
       "subtitle": "Compare estatísticas de pilotos de F1!"
-    },
-    "f1Connections": {
-      "howToPlay": "Como Jogar",
-      "instructions": "• Conecte dois pilotos de F1 através de companheiros de equipe\n• Comece com um piloto, adicione companheiros de equipe\n• Cada piloto adicionado deve ser um ex-companheiro de equipe\n• Continue até chegar ao piloto alvo\n• Tente fazer isso no mínimo de passos!\n• Use DICA se estiver preso (mostra o comprimento do caminho ótimo)",
-      "subtitle": "Conecte pilotos através de equipes!",
-      "connected": "🎉 Conectado!",
-      "connectedInSteps": "Você os conectou em {{steps}} passos!",
-      "optimalSolution": "⭐ Solução Ótima!",
-      "addDriver": "+ ADICIONAR PILOTO",
-      "undo": "↩️ DESFAZER",
-      "newChallenge": "NOVO DESAFIO",
-      "hint": "💡 DICA"
-    },
-    "f1TeammateTimeline": {
-      "howToPlay": "Como Jogar",
-      "instructions": "• Dois pilotos de F1 e sua equipe aparecem\n• Adivinhe o ano em que começaram como companheiros de equipe\n• {{maxRounds}} rodadas no total\n• Feedback instantâneo após cada palpite\n• Veja sua pontuação final no final!",
-      "subtitle": "Quando foram companheiros de equipe?",
-      "question": "Em que ano eles COMEÇARAM como companheiros de equipe?"
     },
     "f1PitStop": {
       "title": "🔧 DESAFIO DE PITSTOP",

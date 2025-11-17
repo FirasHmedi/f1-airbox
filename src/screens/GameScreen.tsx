@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import F1PitStopCard from '../cards/F1PitStopCard';
 import F1ReactionGridCard from '../cards/F1ReactionGridCard';
 import F1StartGameCard from '../cards/F1StartGameCard';
-import PatternMemoryCard from '../cards/PatternMemoryCard';
 import SimonMemoryCard from '../cards/SimonMemoryCard';
 import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
@@ -38,11 +37,10 @@ const GameScreen = () => {
   const GAMES: GameInfo[] = [
     { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
-    { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
     { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
     { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
     { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
-    { id: 'pattern', titleKey: 'gameScreen.patternMemory', emoji: '🧩' },
+    { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [marathonMode, setMarathonMode] = useState(false);
@@ -170,8 +168,6 @@ const GameScreen = () => {
         return <SimonMemoryCard />;
       case 'tapprecision':
         return <TapPrecisionCard />;
-      case 'pattern':
-        return <PatternMemoryCard />;
       default:
         return null;
     }
@@ -246,8 +242,6 @@ const GameScreen = () => {
                       ? require('../assets/game/reactiongrid.webp')
                       : game.id === 'simon'
                       ? require('../assets/game/colormemo.webp')
-                      : game.id === 'pattern'
-                      ? require('../assets/game/grid.webp')
                       : undefined
                   }
                 />

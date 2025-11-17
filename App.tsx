@@ -10,7 +10,6 @@ import {
 } from 'react-native-safe-area-context';
 import Sound from 'react-native-sound';
 import F1BingoCard from './src/cards/F1BingoCard';
-import F1ConnectionsCard from './src/cards/F1ConnectionsCard';
 import F1DriverleCard from './src/cards/F1DriverleCard';
 import F1HigherLowerCard from './src/cards/F1HigherLowerCard';
 import F1HotColdCard from './src/cards/F1HotColdCard';
@@ -18,9 +17,6 @@ import F1PitStopCard from './src/cards/F1PitStopCard';
 import F1QuizCard from './src/cards/F1QuizCard';
 import F1ReactionGridCard from './src/cards/F1ReactionGridCard';
 import F1StartGameCard from './src/cards/F1StartGameCard';
-import F1TeammateTimelineCard from './src/cards/F1TeammateTimelineCard';
-import F1WordleCard from './src/cards/F1WordleCard';
-import PatternMemoryCard from './src/cards/PatternMemoryCard';
 import SimonMemoryCard from './src/cards/SimonMemoryCard';
 import TapPrecisionCard from './src/cards/TapPrecisionCard';
 import TopRacerCard from './src/cards/TopRacerCard';
@@ -362,12 +358,6 @@ const GamesStack = ({
             <TapPrecisionCard />
           </GameScreenWrapper>
         );
-      case 'pattern':
-        return (
-          <GameScreenWrapper>
-            <PatternMemoryCard />
-          </GameScreenWrapper>
-        );
       default:
         return null;
     }
@@ -470,12 +460,6 @@ const KnowledgeGamesStack = ({
             <F1DriverleCard />
           </GameScreenWrapper>
         );
-      case 'wordle':
-        return (
-          <GameScreenWrapper>
-            <F1WordleCard />
-          </GameScreenWrapper>
-        );
       case 'hotcold':
         return (
           <GameScreenWrapper>
@@ -488,22 +472,10 @@ const KnowledgeGamesStack = ({
             <F1BingoCard />
           </GameScreenWrapper>
         );
-      case 'timeline':
-        return (
-          <GameScreenWrapper>
-            <F1TeammateTimelineCard />
-          </GameScreenWrapper>
-        );
       case 'higherlower':
         return (
           <GameScreenWrapper>
             <F1HigherLowerCard />
-          </GameScreenWrapper>
-        );
-      case 'connections':
-        return (
-          <GameScreenWrapper>
-            <F1ConnectionsCard />
           </GameScreenWrapper>
         );
       default:
