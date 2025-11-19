@@ -1,4 +1,18 @@
 #!/usr/bin/env node
+/**
+ * General Game Breakdown Script
+ *
+ * Analyzes game data for a specific date or date range
+ *
+ * Usage:
+ *   node analytics/game-breakdown.js MM-DD              # Single date
+ *   node analytics/game-breakdown.js MM-DD MM-DD        # Date range
+ *
+ * Examples:
+ *   node analytics/game-breakdown.js 11-18              # November 18 only
+ *   node analytics/game-breakdown.js 11-16 11-17        # November 16-17
+ */
+
 const fs = require('fs');
 const { initializeApp, deleteApp } = require('firebase/app');
 const { getDatabase, ref, get } = require('firebase/database');
@@ -74,7 +88,9 @@ function isDateInRange(dateStr, startDate, endDate) {
   if (!dateMatch) return false;
   const month = parseInt(dateMatch[1], 10);
   const day = parseInt(dateMatch[2], 10);
+
   let startMonth, startDay, endMonth, endDay;
+
   if (startDate.includes('-') && startDate.length > 5) {
     const [_year, m, d] = startDate.split('-');
     startMonth = parseInt(m, 10);
@@ -84,6 +100,7 @@ function isDateInRange(dateStr, startDate, endDate) {
     startMonth = parseInt(m, 10);
     startDay = parseInt(d, 10);
   }
+
   if (endDate.includes('-') && endDate.length > 5) {
     const [_year, m, d] = endDate.split('-');
     endMonth = parseInt(m, 10);
@@ -93,12 +110,14 @@ function isDateInRange(dateStr, startDate, endDate) {
     endMonth = parseInt(m, 10);
     endDay = parseInt(d, 10);
   }
+
   const now = new Date();
   const year = now.getFullYear();
   const date = new Date(year, month - 1, day);
   const start = new Date(year, startMonth - 1, startDay);
   const end = new Date(year, endMonth - 1, endDay);
   end.setHours(23, 59, 59, 999);
+
   return date >= start && date <= end;
 }
 
@@ -620,101 +639,260 @@ async function loadGamesFromFirebase() {
   }
 }
 
+function formatDateRange(startDate, endDate) {
+  if (startDate === endDate) {
+    const [month, day] = startDate.split('-');
+    const monthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return `${monthNames[parseInt(month) - 1]} ${parseInt(day)}, 2024`;
+  } else {
+    const [startMonth, startDay] = startDate.split('-');
+    const [endMonth, endDay] = endDate.split('-');
+    const monthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    if (startMonth === endMonth) {
+      return `${monthNames[parseInt(startMonth) - 1]} ${parseInt(
+        startDay
+      )}-${parseInt(endDay)}, 2024`;
+    } else {
+      return `${monthNames[parseInt(startMonth) - 1]} ${parseInt(startDay)} - ${
+        monthNames[parseInt(endMonth) - 1]
+      } ${parseInt(endDay)}, 2024`;
+    }
+  }
+}
+
 async function main() {
   try {
+    // Parse command line arguments
+    const args = process.argv.slice(2);
+
+    if (args.length === 0) {
+      console.error('Usage: node analytics/game-breakdown.js MM-DD [MM-DD]');
+      console.error('Examples:');
+      console.error(
+        '  node analytics/game-breakdown.js 11-18              # Single date'
+      );
+      console.error(
+        '  node analytics/game-breakdown.js 11-16 11-17        # Date range'
+      );
+      process.exit(1);
+    }
+
+    const startDate = args[0];
+    const endDate = args[1] || args[0]; // If no end date, use start date
+
+    // Validate date format
+    const datePattern = /^\d{2}-\d{2}$/;
+    if (!datePattern.test(startDate) || !datePattern.test(endDate)) {
+      console.error('Error: Date format must be MM-DD (e.g., 11-18)');
+      process.exit(1);
+    }
+
     // Load known mappings
     for (const [id, name] of Object.entries(knownMappings)) {
       idToNameMap.set(id, name);
     }
-    console.log('Loaded known ID to name mappings');
-
-    const startDate = '11-16';
-    const endDate = '11-17';
-    console.log(`\n=== ANALYZING USERS WHO PLAYED ON NOV 16-17 ===`);
+    console.log('Loaded known ID to name mappings\n');
 
     const gameData = await loadGamesFromFirebase();
-    const usersWhoPlayed = new Set();
+
+    // Breakdown by game type
+    const gameBreakdown = {};
+    const users = new Set();
     const userGameCounts = new Map();
-    const userGameDetails = new Map();
 
     for (const [gameType, gameTypeData] of Object.entries(gameData)) {
       if (gameType === 'globalUserSummary') continue;
 
       if (gameTypeData && gameTypeData.users) {
+        let plays = 0;
+
         for (const [userId, userPlays] of Object.entries(gameTypeData.users)) {
           if (Array.isArray(userPlays)) {
-            const playsInRange = userPlays.filter(play => {
+            let userPlaysInRange = 0;
+
+            for (const play of userPlays) {
+              let playDate = null;
+
               if (play.date) {
-                return isDateInRange(play.date, startDate, endDate);
-              }
-              return false;
-            });
-
-            if (playsInRange.length > 0) {
-              const userName = idToNameMap.has(userId)
-                ? idToNameMap.get(userId)
-                : generateRandomName(userId);
-
-              usersWhoPlayed.add(userName);
-
-              if (!userGameCounts.has(userName)) {
-                userGameCounts.set(userName, {});
-                userGameDetails.set(userName, []);
+                const dateStr = play.date.match(/^(\d{2}-\d{2})/)?.[1];
+                if (dateStr && isDateInRange(dateStr, startDate, endDate)) {
+                  playDate = dateStr;
+                }
+              } else if (play.timestamp) {
+                const dateStr = convertTimestampToDate(play.timestamp);
+                const dateMatch = dateStr.match(/^(\d{2}-\d{2})/);
+                if (
+                  dateMatch &&
+                  isDateInRange(dateMatch[1], startDate, endDate)
+                ) {
+                  playDate = dateMatch[1];
+                }
               }
 
-              const counts = userGameCounts.get(userName);
-              counts[gameType] = (counts[gameType] || 0) + playsInRange.length;
+              if (playDate) {
+                plays++;
+                userPlaysInRange++;
+                const userName = idToNameMap.has(userId)
+                  ? idToNameMap.get(userId)
+                  : generateRandomName(userId);
+                users.add(userName);
 
-              userGameDetails.get(userName).push({
-                gameType,
-                plays: playsInRange.length,
-                dates: playsInRange.map(p => p.date).filter(Boolean),
-              });
+                // Track user game counts
+                if (!userGameCounts.has(userName)) {
+                  userGameCounts.set(userName, {});
+                }
+                const userCounts = userGameCounts.get(userName);
+                userCounts[gameType] = (userCounts[gameType] || 0) + 1;
+              }
             }
           }
+        }
+
+        if (plays > 0) {
+          gameBreakdown[gameType] = plays;
         }
       }
     }
 
-    console.log(`\n=== SUMMARY ===`);
-    console.log(
-      `Total unique users who played on Nov 16-17: ${usersWhoPlayed.size}`
+    // Sort games by play count (descending)
+    const sortedGames = Object.entries(gameBreakdown).sort(
+      (a, b) => b[1] - a[1]
     );
-    console.log(`\n=== USERS WHO PLAYED ===\n`);
 
-    const sortedUsers = Array.from(usersWhoPlayed).sort();
-    for (const userName of sortedUsers) {
-      const counts = userGameCounts.get(userName);
-      const totalPlays = Object.values(counts).reduce(
-        (sum, count) => sum + count,
-        0
-      );
-      console.log(`${userName}:`);
-      console.log(`  Total plays: ${totalPlays}`);
-      console.log(`  Games played:`);
-      for (const [gameType, count] of Object.entries(counts)) {
-        console.log(`    - ${gameType}: ${count} plays`);
-      }
-      console.log('');
-    }
-
-    const output = {
-      dateRange: `${startDate} to ${endDate}`,
-      totalUsers: usersWhoPlayed.size,
-      users: sortedUsers.map(userName => ({
-        name: userName,
-        totalPlays: Object.values(userGameCounts.get(userName)).reduce(
+    // Calculate user statistics
+    const userStats = Array.from(users)
+      .map(userName => {
+        const counts = userGameCounts.get(userName) || {};
+        const totalPlays = Object.values(counts).reduce(
           (sum, count) => sum + count,
           0
-        ),
-        gameCounts: userGameCounts.get(userName),
-        gameDetails: userGameDetails.get(userName),
+        );
+        return {
+          name: userName,
+          totalPlays: totalPlays,
+          gameCounts: counts,
+        };
+      })
+      .sort((a, b) => b.totalPlays - a.totalPlays);
+
+    const totalPlays = Object.values(gameBreakdown).reduce(
+      (sum, count) => sum + count,
+      0
+    );
+    const dateRangeStr = formatDateRange(startDate, endDate);
+
+    // Print breakdown
+    console.log('='.repeat(80));
+    console.log(`GAME BREAKDOWN: ${dateRangeStr.toUpperCase()}`);
+    console.log('='.repeat(80));
+
+    console.log('\n📊 OVERALL STATISTICS');
+    console.log('-'.repeat(80));
+    console.log(`Total unique users: ${users.size}`);
+    console.log(`Total game plays: ${totalPlays}`);
+    console.log(
+      `Average plays per user: ${
+        users.size > 0 ? (totalPlays / users.size).toFixed(2) : 0
+      }`
+    );
+    console.log(`Total unique game types: ${sortedGames.length}`);
+
+    console.log('\n🎮 GAMES PLAYED (sorted by play count)');
+    console.log('-'.repeat(80));
+    if (sortedGames.length === 0) {
+      console.log('  No games played in this date range');
+    } else {
+      sortedGames.forEach(([gameType, count], index) => {
+        const percentage =
+          totalPlays > 0 ? ((count / totalPlays) * 100).toFixed(1) : 0;
+        console.log(
+          `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)`
+        );
+      });
+    }
+
+    console.log('\n👥 TOP USERS BY TOTAL PLAYS');
+    console.log('-'.repeat(80));
+    const topUsers = userStats.slice(0, 20); // Show top 20 users
+    if (topUsers.length === 0) {
+      console.log('  No users found');
+    } else {
+      topUsers.forEach((user, index) => {
+        console.log(
+          `  ${index + 1}. ${user.name}: ${user.totalPlays} total plays`
+        );
+        const topGames = Object.entries(user.gameCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
+        if (topGames.length > 0) {
+          const gameList = topGames
+            .map(([game, count]) => `${game} (${count})`)
+            .join(', ');
+          console.log(`      Top games: ${gameList}`);
+        }
+      });
+    }
+
+    // Save to JSON file
+    const dateStr =
+      startDate === endDate
+        ? startDate.replace(/-/g, '')
+        : `${startDate.replace(/-/g, '')}-${endDate.replace(/-/g, '')}`;
+
+    const output = {
+      dateRange: dateRangeStr,
+      startDate: startDate,
+      endDate: endDate,
+      statistics: {
+        totalPlays: totalPlays,
+        uniqueUsers: users.size,
+        averagePlaysPerUser:
+          users.size > 0 ? (totalPlays / users.size).toFixed(2) : 0,
+        totalUniqueGameTypes: sortedGames.length,
+      },
+      games: gameBreakdown,
+      sortedGames: sortedGames.map(([game, count]) => ({
+        game,
+        plays: count,
+        percentage:
+          totalPlays > 0 ? ((count / totalPlays) * 100).toFixed(1) : 0,
+      })),
+      users: userStats.map(user => ({
+        name: user.name,
+        totalPlays: user.totalPlays,
+        gameCounts: user.gameCounts,
       })),
     };
 
-    const outputFile = `/Users/firashmedi/f1-widgi/analytics/nov-16-17-users.json`;
+    const outputFile = `/Users/firashmedi/f1-widgi/analytics/game-breakdown-${dateStr}.json`;
     fs.writeFileSync(outputFile, JSON.stringify(output, null, 2), 'utf8');
-    console.log(`\nDetailed report saved to: ${outputFile}`);
+    console.log(`\n✅ Detailed breakdown saved to: ${outputFile}`);
 
     await deleteApp(app);
     process.exit(0);
