@@ -32,6 +32,8 @@ import {
   clearAllLocalStorage,
   getBackgroundMusicEnabled,
   saveBackgroundMusicEnabled,
+  getGameSoundsEnabled,
+  saveGameSoundsEnabled,
 } from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
 import { DriverItem, TeamItem } from '../utils/types';
@@ -74,6 +76,7 @@ const SettingsScreen = () => {
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [, setPrice] = useState<number>(1.99);
   const [musicEnabled, setMusicEnabled] = useState(true);
+  const [gameSoundsEnabled, setGameSoundsEnabled] = useState(true);
 
   // Fetch dynamic pricing on component mount
   useEffect(() => {
@@ -99,12 +102,29 @@ const SettingsScreen = () => {
     loadMusicPreference();
   }, []);
 
+  // Load game sounds preference on mount
+  useEffect(() => {
+    const loadGameSoundsPreference = async () => {
+      const enabled = await getGameSoundsEnabled();
+      setGameSoundsEnabled(enabled);
+    };
+    loadGameSoundsPreference();
+  }, []);
+
   // Handle music toggle
   const handleToggleMusic = async () => {
     const newValue = !musicEnabled;
     setMusicEnabled(newValue);
     await saveBackgroundMusicEnabled(newValue);
     logEvent('SettingsScreen: Background music toggled');
+  };
+
+  // Handle game sounds toggle
+  const handleToggleGameSounds = async () => {
+    const newValue = !gameSoundsEnabled;
+    setGameSoundsEnabled(newValue);
+    await saveGameSoundsEnabled(newValue);
+    logEvent('SettingsScreen: Game sounds toggled');
   };
 
   // Refresh pro status when SettingsScreen comes into focus
@@ -493,9 +513,6 @@ const SettingsScreen = () => {
 
         {/* Background Music Toggle */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {t('settings.backgroundMusic')}
-          </Text>
           <TouchableOpacity
             style={styles.musicToggleButton}
             onPress={handleToggleMusic}
@@ -508,9 +525,7 @@ const SettingsScreen = () => {
               />
               <View style={styles.musicToggleButtonText}>
                 <Text style={styles.musicToggleButtonTitle}>
-                  {musicEnabled
-                    ? t('settings.musicEnabled')
-                    : t('settings.musicDisabled')}
+                  {t('settings.backgroundMusic')}
                 </Text>
               </View>
               <View
@@ -523,6 +538,40 @@ const SettingsScreen = () => {
                   style={[
                     styles.toggleSwitchThumb,
                     musicEnabled && styles.toggleSwitchThumbActive,
+                  ]}
+                />
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        {/* Game Sounds Toggle */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.musicToggleButton}
+            onPress={handleToggleGameSounds}
+          >
+            <View style={styles.musicToggleButtonContent}>
+              <MaterialIcons
+                name={gameSoundsEnabled ? 'volume-up' : 'volume-off'}
+                size={24}
+                color="#FFFFFF"
+              />
+              <View style={styles.musicToggleButtonText}>
+                <Text style={styles.musicToggleButtonTitle}>
+                  {t('settings.gameSounds')}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.toggleSwitch,
+                  gameSoundsEnabled && styles.toggleSwitchActive,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.toggleSwitchThumb,
+                    gameSoundsEnabled && styles.toggleSwitchThumbActive,
                   ]}
                 />
               </View>

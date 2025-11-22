@@ -1,6 +1,16 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -37,59 +47,82 @@ const GameScreen = () => {
   const GAMES: GameInfo[] = [
     { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
-    { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
-    { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
     { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
+    { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
     { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
+    { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string>('pitstop');
+  const [isGamePlaying, setIsGamePlaying] = useState(false);
+  const stopGameRef = useRef<(() => void) | null>(null);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
+  const prevIsFocusedRef = useRef(isFocused);
 
-  // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
 
-  // Analytics context
   const analytics = useAnalytics();
 
-  // Level context
   const { levelInfo, refreshLevel } = useLevel();
 
-  // Refresh level info when screen comes into focus - fetch from Firebase to get latest
+  const handleGameStateChange = useCallback((isPlaying: boolean) => {
+    setIsGamePlaying(isPlaying);
+  }, []);
+
+  const handleStopGame = useCallback(() => {
+    if (stopGameRef.current) {
+      stopGameRef.current();
+    }
+    setIsGamePlaying(false);
+  }, []);
+
+  const handleStopGameRef = useCallback((stopFn: (() => void) | null) => {
+    stopGameRef.current = stopFn;
+  }, []);
+
+  useEffect(() => {
+    if (prevIsFocusedRef.current && !isFocused) {
+      handleStopGame();
+    }
+    prevIsFocusedRef.current = isFocused;
+  }, [isFocused, handleStopGame]);
+
   useFocusEffect(
     useCallback(() => {
-      refreshLevel(true); // Pass true to refresh from Firebase
+      refreshLevel(true);
     }, [refreshLevel])
   );
 
-  // Refresh pro status when GameScreen comes into focus
   useFocusEffect(
     useCallback(() => {
       refreshProStatus();
     }, [refreshProStatus])
   );
 
-  // Refresh pro status on component mount
+  useEffect(() => {
+    if (stopGameRef.current) {
+      stopGameRef.current();
+    }
+    setIsGamePlaying(false);
+  }, [selectedGameId]);
+
   useEffect(() => {
     refreshProStatus();
   }, [refreshProStatus]);
 
   const handleSettingsPress = () => {
-    // Track navigation to settings
     analytics.logCustomEvent('navigate_to_settings', {
       from_screen: 'Games',
     });
-    // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   const handleTrophyPress = () => {
-    // Track navigation to leaderboard
     analytics.logCustomEvent('navigate_to_leaderboard', {
       from_screen: 'Games',
     });
-    // Navigate to Leaderboard screen
     (navigation as any).navigate('Leaderboard');
   };
 
@@ -98,26 +131,60 @@ const GameScreen = () => {
       switch (gameId) {
         case 'pitstop':
           return (
-            <F1PitStopCard key="pitstop" onGameFinished={onGameFinished} />
+            <F1PitStopCard
+              key="pitstop"
+              onGameFinished={onGameFinished}
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
           );
         case 'topracer':
-          return <TopRacerCard key="topracer" />;
+          return (
+            <TopRacerCard
+              key="topracer"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
         case 'reactiongrid':
-          return <F1ReactionGridCard key="reactiongrid" />;
+          return (
+            <F1ReactionGridCard
+              key="reactiongrid"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
         case 'startreaction':
-          return <F1StartGameCard key="startreaction" />;
+          return (
+            <F1StartGameCard
+              key="startreaction"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
         case 'simon':
-          return <SimonMemoryCard key="simon" />;
+          return (
+            <SimonMemoryCard
+              key="simon"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
         case 'tapprecision':
-          return <TapPrecisionCard key="tapprecision" />;
+          return (
+            <TapPrecisionCard
+              key="tapprecision"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
         default:
           return null;
       }
     },
-    []
+    [handleGameStateChange, handleStopGameRef]
   );
 
-  // Memoize the game content to prevent unnecessary re-renders
   const gameContent = useMemo(
     () => renderGameContent(selectedGameId),
     [selectedGameId, renderGameContent]
@@ -127,90 +194,111 @@ const GameScreen = () => {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
-      {/* Header with PRO Status, Go Pro, and Settings Buttons */}
-      <View style={styles.headerBackground}>
-        <View style={styles.headerContent}>
-          <View style={styles.headerLeftSection}>
-            {/* PRO Status Badge */}
-            {isProUser && (
-              <View style={styles.proStatusBadge}>
-                <Text style={styles.proStatusText}>{t('gameScreen.pro')}</Text>
-              </View>
-            )}
-            <View style={styles.goProButtonContainer}>
-              <GoProButton onPress={() => setShowPremiumModal(true)} />
-            </View>
-          </View>
-          <View style={styles.headerRightButtons}>
-            <View style={styles.trophyContainer}>
-              {levelInfo && (
-                <LevelDisplay
-                  levelInfo={levelInfo}
-                  style={styles.levelDisplay}
-                />
+      {!(isGamePlaying && selectedGameId === 'topracer') && (
+        <View style={styles.headerBackground}>
+          <View style={styles.headerContent}>
+            <View style={styles.headerLeftSection}>
+              {isProUser && (
+                <View style={styles.proStatusBadge}>
+                  <Text style={styles.proStatusText}>
+                    {t('gameScreen.pro')}
+                  </Text>
+                </View>
               )}
+              <View style={styles.goProButtonContainer}>
+                <GoProButton onPress={() => setShowPremiumModal(true)} />
+              </View>
+            </View>
+            <View style={styles.headerRightButtons}>
+              <View style={styles.trophyContainer}>
+                {levelInfo && (
+                  <LevelDisplay
+                    levelInfo={levelInfo}
+                    style={styles.levelDisplay}
+                  />
+                )}
+                <TouchableOpacity
+                  style={styles.trophyButton}
+                  onPress={handleTrophyPress}
+                >
+                  <MaterialIcons
+                    name="emoji-events"
+                    size={24}
+                    color="#FFFFFF"
+                  />
+                </TouchableOpacity>
+              </View>
               <TouchableOpacity
-                style={styles.trophyButton}
-                onPress={handleTrophyPress}
+                style={styles.settingsButton}
+                onPress={handleSettingsPress}
               >
-                <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
+                <MaterialIcons name="settings" size={24} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={styles.settingsButton}
-              onPress={handleSettingsPress}
-            >
-              <MaterialIcons name="settings" size={24} color="#FFFFFF" />
-            </TouchableOpacity>
           </View>
         </View>
-      </View>
+      )}
+
+      {isGamePlaying && selectedGameId === 'topracer' && (
+        <View style={[styles.closeButtonContainer, { top: insets.top + 16 }]}>
+          <TouchableOpacity style={styles.closeButton} onPress={handleStopGame}>
+            <MaterialIcons name="close" size={40} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.contentContainer}>
-        {/* Main Game Area - 3/4 of screen */}
-        <View style={styles.mainGameArea} key={selectedGameId}>
+        <View
+          style={[
+            styles.mainGameArea,
+            isGamePlaying &&
+              selectedGameId === 'topracer' &&
+              styles.mainGameAreaFullScreen,
+          ]}
+          key={selectedGameId}
+        >
           {gameContent}
         </View>
 
-        {/* Games Carousel - 1/4 of screen */}
-        <View style={styles.carouselContainer}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.carouselContent}
-            style={styles.carouselScrollView}
-          >
-            {GAMES.map(game => (
-              <View key={game.id} style={styles.carouselCardWrapper}>
-                <GamePreviewCard
-                  title={t(game.titleKey)}
-                  emoji={game.emoji}
-                  isSelected={game.id === selectedGameId}
-                  gameId={game.id}
-                  screen="Games"
-                  onDisplay={analytics.logGameCardClick}
-                  onPress={() => {
-                    setSelectedGameId(game.id);
-                  }}
-                  imageSource={
-                    game.id === 'pitstop'
-                      ? require('../assets/game/pitstopcar.webp')
-                      : game.id === 'topracer'
-                      ? require('../assets/game/race.webp')
-                      : game.id === 'reactiongrid'
-                      ? require('../assets/game/reactiongrid.webp')
-                      : game.id === 'simon'
-                      ? require('../assets/game/colormemo.webp')
-                      : undefined
-                  }
-                />
-              </View>
-            ))}
-          </ScrollView>
-        </View>
+        {!(isGamePlaying && selectedGameId === 'topracer') && (
+          <View style={styles.carouselContainer}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.carouselContent}
+              style={styles.carouselScrollView}
+            >
+              {GAMES.map(game => (
+                <View key={game.id} style={styles.carouselCardWrapper}>
+                  <GamePreviewCard
+                    title={t(game.titleKey)}
+                    emoji={game.emoji}
+                    isSelected={game.id === selectedGameId}
+                    gameId={game.id}
+                    screen="Games"
+                    onDisplay={analytics.logGameCardClick}
+                    onPress={() => {
+                      setSelectedGameId(game.id);
+                    }}
+                    imageSource={
+                      game.id === 'pitstop'
+                        ? require('../assets/game/pitstopcar.webp')
+                        : game.id === 'topracer'
+                        ? require('../assets/game/race.webp')
+                        : game.id === 'reactiongrid'
+                        ? require('../assets/game/reactiongrid.webp')
+                        : game.id === 'simon'
+                        ? require('../assets/game/colormemo.webp')
+                        : undefined
+                    }
+                  />
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        )}
       </View>
 
-      {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
@@ -230,6 +318,9 @@ const styles = StyleSheet.create({
   mainGameArea: {
     flex: 3,
     backgroundColor: '#000',
+  },
+  mainGameAreaFullScreen: {
+    flex: 1,
   },
   carouselContainer: {
     borderTopWidth: 2,
@@ -261,8 +352,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  // Header styles
-  headerBackground: {},
+  headerBackground: {
+    height: 56,
+  },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -270,6 +362,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 0,
+    height: 56,
   },
   headerLeftSection: {
     flexDirection: 'row',
@@ -291,14 +384,25 @@ const styles = StyleSheet.create({
   trophyButton: {
     padding: 8,
     borderRadius: 8,
-    // Removed background color for transparency
   },
-  levelDisplay: {
-    // No additional margin needed
-  },
+  levelDisplay: {},
   settingsButton: {
     padding: 8,
     borderRadius: 8,
+  },
+  closeButtonContainer: {
+    position: 'absolute',
+    left: 20,
+    zIndex: 1000,
+  },
+  closeButton: {
+    padding: 16,
+    borderRadius: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 56,
+    minHeight: 56,
   },
 });
 export default GameScreen;

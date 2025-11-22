@@ -1,6 +1,16 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ScrollView,
   StatusBar,
@@ -15,9 +25,9 @@ import F1DriverleCard from '../cards/F1DriverleCard';
 import F1HigherLowerCard from '../cards/F1HigherLowerCard';
 import F1HotColdCard from '../cards/F1HotColdCard';
 import F1QuizCard from '../cards/F1QuizCard';
+import GamePreviewCard from '../components/GamePreviewCard';
 import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
-import QuizPreviewCard from '../components/QuizPreviewCard';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
@@ -49,127 +59,141 @@ const KnowledgeGamesScreen = () => {
     { id: 'quiz', titleKey: 'knowledgeGamesScreen.quizChallenge', emoji: '🧠' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [marathonMode, setMarathonMode] = useState(false);
-  const [currentMarathonIndex, setCurrentMarathonIndex] = useState(0);
-  const [gameFinished, setGameFinished] = useState(false);
+  const [selectedGameId, setSelectedGameId] = useState<string>('hotcold');
+  const [isGamePlaying, setIsGamePlaying] = useState(false);
+  const stopGameRef = useRef<(() => void) | null>(null);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
+  const prevIsFocusedRef = useRef(isFocused);
 
-  // Initialize IAP service
   const { isProUser, refreshProStatus } = useIAP();
 
-  // Analytics context
   const analytics = useAnalytics();
 
-  // Level context
-  const { levelInfo, refreshLevel, totalGamePlays } = useLevel();
+  const { levelInfo, refreshLevel } = useLevel();
 
-  // Refresh level info when screen comes into focus - fetch from Firebase to get latest
+  const handleGameStateChange = useCallback((isPlaying: boolean) => {
+    setIsGamePlaying(isPlaying);
+  }, []);
+
+  const handleStopGame = useCallback(() => {
+    if (stopGameRef.current) {
+      stopGameRef.current();
+    }
+    setIsGamePlaying(false);
+  }, []);
+
+  const handleStopGameRef = useCallback((stopFn: (() => void) | null) => {
+    stopGameRef.current = stopFn;
+  }, []);
+
+  useEffect(() => {
+    if (prevIsFocusedRef.current && !isFocused) {
+      handleStopGame();
+    }
+    prevIsFocusedRef.current = isFocused;
+  }, [isFocused, handleStopGame]);
+
   useFocusEffect(
     useCallback(() => {
-      refreshLevel(true); // Pass true to refresh from Firebase
+      refreshLevel(true);
     }, [refreshLevel])
   );
 
-  // Refresh pro status when KnowledgeGamesScreen comes into focus
   useFocusEffect(
     useCallback(() => {
       refreshProStatus();
     }, [refreshProStatus])
   );
 
-  // Refresh pro status on component mount
+  useEffect(() => {
+    if (stopGameRef.current) {
+      stopGameRef.current();
+    }
+    setIsGamePlaying(false);
+  }, [selectedGameId]);
+
   useEffect(() => {
     refreshProStatus();
   }, [refreshProStatus]);
 
   const handleSettingsPress = () => {
-    // Track navigation to settings
     analytics.logCustomEvent('navigate_to_settings', {
       from_screen: 'KnowledgeGames',
     });
-    // Navigate to Settings screen in the stack
     (navigation as any).navigate('Settings');
   };
 
   const handleTrophyPress = () => {
-    // Track navigation to leaderboard
     analytics.logCustomEvent('navigate_to_leaderboard', {
       from_screen: 'KnowledgeGames',
     });
-    // Navigate to Leaderboard screen
     (navigation as any).navigate('Leaderboard');
   };
 
-  const startMarathon = () => {
-    setMarathonMode(true);
-    setCurrentMarathonIndex(0);
-    setGameFinished(false);
-    navigation.navigate('QuizGame', { gameId: QUIZ_GAMES[0].id });
-    analytics.logCustomEvent('marathon_started', {
-      screen: 'KnowledgeGames',
-      total_games: QUIZ_GAMES.length,
-    });
-  };
+  const renderGameContent = useCallback(
+    (gameId: string, onGameFinished?: () => void) => {
+      switch (gameId) {
+        case 'quiz':
+          return (
+            <F1QuizCard
+              key="quiz"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
+        case 'driverle':
+          return (
+            <F1DriverleCard
+              key={`driverle-${selectedGameId}`}
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
+        case 'hotcold':
+          return (
+            <F1HotColdCard
+              key={`hotcold-${selectedGameId}`}
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
+        case 'bingo':
+          return (
+            <F1BingoCard
+              key={`bingo-${selectedGameId}`}
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
+        case 'higherlower':
+          return (
+            <F1HigherLowerCard
+              key="higherlower"
+              onGameStateChange={handleGameStateChange}
+              onStopGameRef={handleStopGameRef}
+            />
+          );
+        default:
+          return null;
+      }
+    },
+    [handleGameStateChange, handleStopGameRef]
+  );
 
-  const handleNextMarathonGame = () => {
-    if (currentMarathonIndex < QUIZ_GAMES.length - 1) {
-      const nextIndex = currentMarathonIndex + 1;
-      setCurrentMarathonIndex(nextIndex);
-      navigation.navigate('QuizGame', { gameId: QUIZ_GAMES[nextIndex].id });
-      setGameFinished(false);
-      analytics.logCustomEvent('marathon_next_game', {
-        screen: 'KnowledgeGames',
-        game_index: nextIndex,
-      });
-    }
-  };
-
-  const handleRestartMarathonGame = () => {
-    const currentGameId = QUIZ_GAMES[currentMarathonIndex].id;
-    setGameFinished(false);
-    navigation.navigate('QuizGame', { gameId: currentGameId });
-    analytics.logCustomEvent('marathon_restart_game', {
-      screen: 'KnowledgeGames',
-      game_index: currentMarathonIndex,
-    });
-  };
-
-  const handleCloseMarathon = () => {
-    setMarathonMode(false);
-    setCurrentMarathonIndex(0);
-    analytics.logCustomEvent('marathon_ended', {
-      screen: 'KnowledgeGames',
-      games_completed: currentMarathonIndex + 1,
-    });
-  };
-
-  const renderGameContent = (gameId: string, onGameFinished?: () => void) => {
-    switch (gameId) {
-      case 'quiz':
-        return <F1QuizCard />;
-      case 'driverle':
-        return <F1DriverleCard />;
-      case 'hotcold':
-        return <F1HotColdCard />;
-      case 'bingo':
-        return <F1BingoCard />;
-      case 'higherlower':
-        return <F1HigherLowerCard />;
-      default:
-        return null;
-    }
-  };
+  const gameContent = useMemo(
+    () => renderGameContent(selectedGameId),
+    [selectedGameId, renderGameContent]
+  );
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
-      {/* Header with PRO Status, Go Pro, and Settings Buttons */}
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>
           <View style={styles.headerLeftSection}>
-            {/* PRO Status Badge */}
             {isProUser && (
               <View style={styles.proStatusBadge}>
                 <Text style={styles.proStatusText}>
@@ -207,23 +231,28 @@ const KnowledgeGamesScreen = () => {
       </View>
 
       <View style={styles.contentContainer}>
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {/* Quiz Games Grid */}
-          <View style={styles.gamesGrid}>
+        <View style={[styles.mainGameArea]} key={selectedGameId}>
+          {gameContent}
+        </View>
+
+        <View style={styles.carouselContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carouselContent}
+            style={styles.carouselScrollView}
+          >
             {QUIZ_GAMES.map(game => (
-              <View key={game.id} style={styles.gameCardWrapper}>
-                <QuizPreviewCard
+              <View key={game.id} style={styles.carouselCardWrapper}>
+                <GamePreviewCard
                   title={t(game.titleKey)}
                   emoji={game.emoji}
+                  isSelected={game.id === selectedGameId}
                   gameId={game.id}
                   screen="KnowledgeGames"
                   onDisplay={analytics.logGameCardClick}
                   onPress={() => {
-                    navigation.navigate('QuizGame', { gameId: game.id });
+                    setSelectedGameId(game.id);
                   }}
                   imageSource={
                     game.id === 'quiz'
@@ -241,34 +270,10 @@ const KnowledgeGamesScreen = () => {
                 />
               </View>
             ))}
-          </View>
-
-          {/* Coming Soon */}
-          <View style={styles.gameSection}>
-            <View style={styles.gameSectionHeader}>
-              <Text style={styles.gameSectionEmoji}>🚀</Text>
-              <Text style={styles.gameSectionTitle}>
-                {t('knowledgeGamesScreen.comingSoon')}
-              </Text>
-            </View>
-            <View style={styles.comingSoonCard}>
-              <Text style={styles.comingSoonText}>
-                {t('knowledgeGamesScreen.moreQuizGamesComing')}
-              </Text>
-              <Text style={styles.comingSoonSubtext}>
-                {t('knowledgeGamesScreen.newQuizGamesDescription')}
-              </Text>
-            </View>
-          </View>
-
-          {/* Footer Spacing */}
-          <View style={styles.footer} />
-        </ScrollView>
-
-        {/* Banner Ad */}
+          </ScrollView>
+        </View>
       </View>
 
-      {/* Premium Subscription Modal */}
       <PremiumSubscriptionModal
         visible={showPremiumModal}
         onClose={() => setShowPremiumModal(false)}
@@ -286,112 +291,48 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'column',
   },
-  scrollView: {
+  mainGameArea: {
+    flex: 3,
+    backgroundColor: '#000',
+  },
+  mainGameAreaFullScreen: {
     flex: 1,
   },
-  scrollContent: { paddingTop: 20 },
-  gameSection: {
-    paddingHorizontal: 20,
-    marginTop: 40,
-    marginBottom: 30,
+  carouselContainer: {
+    borderTopWidth: 2,
+    borderTopColor: '#1a1a1a',
+    height: 104,
   },
-  gameSectionHeader: {
-    flexDirection: 'row',
+  carouselScrollView: {
+    flex: 1,
+  },
+  carouselContent: {
+    paddingHorizontal: 16,
     alignItems: 'center',
-    marginBottom: 15,
   },
-  gameSectionEmoji: {
-    fontSize: 24,
+  carouselCardWrapper: {
+    width: 91,
     marginRight: 12,
   },
-  gameSectionTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
-  },
-  cardSpacing: {
-    marginBottom: 10,
-  },
-  footer: {
-    height: 40,
-  },
-  gamesGrid: {
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 30,
-    marginTop: 12,
-  },
-  marathonSection: {
-    paddingHorizontal: 20,
-    marginBottom: 30,
-  },
-  marathonButton: {
-    backgroundColor: '#FF4D4D',
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#FF4D4D',
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 12,
-  },
-  marathonButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-    gap: 16,
-  },
-  marathonEmoji: {
-    fontSize: 36,
-  },
-  marathonTextContainer: {
-    flex: 1,
-  },
-  marathonTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    letterSpacing: 1.2,
-    marginBottom: 4,
-  },
-  marathonSubtitle: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    opacity: 0.9,
-  },
-  gameCardWrapper: {
-    width: '42%',
-  },
-  comingSoonCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 30,
-    alignItems: 'center',
+  proStatusBadge: {
+    backgroundColor: '#E10600',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2a2a2a',
-    borderStyle: 'dashed',
+    borderColor: '#C10500',
   },
-  comingSoonText: {
+  proStatusText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 12,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 10,
   },
-  comingSoonSubtext: {
-    color: '#AAAAAA',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  // Header styles
   headerBackground: {},
+  headerInvisible: {
+    opacity: 0,
+    pointerEvents: 'none',
+  },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -399,6 +340,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 0,
+    height: 56,
   },
   headerLeftSection: {
     flexDirection: 'row',
@@ -420,29 +362,25 @@ const styles = StyleSheet.create({
   trophyButton: {
     padding: 8,
     borderRadius: 8,
-    // Removed background color for transparency
   },
-  levelDisplay: {
-    // No additional margin needed
-  },
+  levelDisplay: {},
   settingsButton: {
     padding: 8,
     borderRadius: 8,
-    // Removed background color for transparency
   },
-  proStatusBadge: {
-    backgroundColor: '#E10600',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#C10500',
+  closeButtonContainer: {
+    position: 'absolute',
+    left: 20,
+    zIndex: 1000,
   },
-  proStatusText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: 'bold',
-    textAlign: 'center',
+  closeButton: {
+    padding: 16,
+    borderRadius: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 56,
+    minHeight: 56,
   },
 });
 

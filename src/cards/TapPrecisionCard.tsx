@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -27,7 +27,15 @@ import {
 
 const STORAGE_KEY = 'tap_precision_best_score';
 
-const TapPrecisionCard: React.FC = () => {
+interface TapPrecisionCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<'ready' | 'playing' | 'gameover'>(
@@ -52,6 +60,42 @@ const TapPrecisionCard: React.FC = () => {
   const screenWidth = Dimensions.get('window').width - 80;
   const screenHeight = 263;
 
+  const stopGame = useCallback(() => {
+    if (targetTimeoutRef.current) {
+      clearTimeout(targetTimeoutRef.current);
+      targetTimeoutRef.current = null;
+    }
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setGameState('ready');
+    setTargets([]);
+    setTappedTargets(new Set());
+    setScore(0);
+    setRound(0);
+    setTimeLeft(0);
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Notify parent when game state changes
+  useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
+
   // Load best scores (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
@@ -62,10 +106,18 @@ const TapPrecisionCard: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      // Notify parent that game is no longer playing
+      if (onGameStateChange) {
+        onGameStateChange(false);
+      }
+      // Clear stop function ref
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
       if (targetTimeoutRef.current) clearTimeout(targetTimeoutRef.current);
       if (countdownRef.current) clearInterval(countdownRef.current);
     };
-  }, []);
+  }, [onGameStateChange, onStopGameRef]);
 
   const loadPersonalBest = async () => {
     try {
@@ -395,11 +447,11 @@ const TapPrecisionCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000000',
   },
   card: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000000',
     padding: 20,
     justifyContent: 'center',
   },
@@ -468,7 +520,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   targetArea: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#000000',
     borderRadius: 12,
     height: 263,
     position: 'relative',

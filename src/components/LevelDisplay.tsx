@@ -49,15 +49,15 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   progressBar: {
-    height: 10,
-    backgroundColor: '#8B0000', // Dark red background
-    borderRadius: 5,
+    height: 6,
+    backgroundColor: '#808080', // Grey background
+    borderRadius: 3,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#E10600', // Bright red for active progress
-    borderRadius: 2,
+    backgroundColor: '#FFFFFF', // White for active progress
+    borderRadius: 3,
   },
 });
 

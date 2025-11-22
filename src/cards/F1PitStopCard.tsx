@@ -17,6 +17,7 @@ import {
   savePitStopAttempt,
   updateGlobalBestPitStopTime,
 } from '../services/f1PitStopService';
+import { getGameSoundsEnabled } from '../utils/storage';
 
 const STORAGE_KEY = 'f1_pitstop_best_time';
 
@@ -29,9 +30,15 @@ type GameState = 'idle' | 'ready' | 'changing' | 'result';
 
 interface F1PitStopCardProps {
   onGameFinished?: () => void;
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
 }
 
-const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
+const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
+  onGameFinished,
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -46,6 +53,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   const startTimeRef = useRef<number>(0);
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
   const wheelgunSoundRef = useRef<Sound | null>(null);
   const isWheelgunSoundLoadedRef = useRef<boolean>(false);
@@ -93,6 +101,14 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     loadWheelgunSound();
   }, [loadWheelgunSound]);
 
+  // Notify parent when game state changes
+  useEffect(() => {
+    if (onGameStateChange) {
+      const isPlaying = gameState === 'changing' || gameState === 'ready';
+      onGameStateChange(isPlaying);
+    }
+  }, [gameState, onGameStateChange]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -113,8 +129,20 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
         clearInterval(timerIntervalRef.current);
         timerIntervalRef.current = null;
       }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      // Notify parent that game is no longer playing
+      if (onGameStateChange) {
+        onGameStateChange(false);
+      }
+      // Clear stop function ref
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
     };
-  }, []);
+  }, [onGameStateChange, onStopGameRef]);
 
   const loadPersonalBest = async () => {
     try {
@@ -140,6 +168,30 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     } finally {
       setIsLoadingGlobal(false);
     }
+  };
+
+  // Calculate displayed global best based on user's personal best
+  const getDisplayedGlobalBest = (): number | null => {
+    // If no personal best or personal best > 1500ms, show 1500ms
+    if (!personalBest || personalBest > 1500) {
+      return 1500;
+    }
+
+    // If personal best <= 1500ms but > 900ms, show 900ms
+    if (personalBest > 900) {
+      return 900;
+    }
+
+    if (personalBest > 500) {
+      return 500;
+    }
+
+    if (personalBest > 300) {
+      return 300;
+    }
+
+    // If personal best <= 900ms, show real global best
+    return globalBest;
   };
 
   const savePersonalBest = async (time: number) => {
@@ -172,8 +224,49 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     }
   };
 
-  const playWheelgunSound = useCallback(() => {
+  const stopGame = useCallback(() => {
+    // Clear timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    // Clear timer
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+    // Clear reset timeout
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
+    }
+    // Reset game state
+    resetTires();
+    setGameState('idle');
+    setPitTime(null);
+    setCurrentTime(0);
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  const playWheelgunSound = useCallback(async () => {
     try {
+      // Check if game sounds are enabled
+      const soundsEnabled = await getGameSoundsEnabled();
+      if (!soundsEnabled) {
+        return; // Don't play sound if disabled
+      }
+
       // For pitstop, always create a new sound instance for each tire change
       // This ensures the sound can play multiple times in quick succession
       Sound.setCategory('Playback', true);
@@ -221,6 +314,11 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
       clearTimeout(resetTimeoutRef.current);
       resetTimeoutRef.current = null;
     }
+    // Clear any existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
 
     setGameState('changing');
     setCurrentTire(0);
@@ -232,7 +330,12 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     timerIntervalRef.current = setInterval(() => {
       setCurrentTime(Date.now() - startTimeRef.current);
     }, 10); // Update every 10ms for smooth timer
-  }, []);
+
+    // Set 10 second timeout
+    timeoutRef.current = setTimeout(() => {
+      stopGame();
+    }, 10000);
+  }, [stopGame]);
 
   const changeTire = useCallback(() => {
     if (gameState === 'changing' && currentTire < 4) {
@@ -283,17 +386,10 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
         // Clear any existing reset timeout
         if (resetTimeoutRef.current) {
           clearTimeout(resetTimeoutRef.current);
+          resetTimeoutRef.current = null;
         }
 
-        // Reset after 5 seconds (only if not in marathon mode)
-        if (!onGameFinished) {
-          resetTimeoutRef.current = setTimeout(() => {
-            setGameState('idle');
-            setPitTime(null);
-            setCurrentTime(0);
-            resetTimeoutRef.current = null;
-          }, 5000);
-        }
+        // Keep game in result state - user can click play again button (only if not in marathon mode)
       }
     }
   }, [
@@ -340,11 +436,13 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
     return (
       <View style={styles.carContainer}>
         {/* Car Image */}
-        <Image
-          source={require('../assets/game/pitStop/f1car.webp')}
-          style={styles.carImage}
-          resizeMode="contain"
-        />
+        <View style={styles.carImageWrapper} pointerEvents="none">
+          <Image
+            source={require('../assets/game/pitStop/f1car.webp')}
+            style={styles.carImage}
+            resizeMode="contain"
+          />
+        </View>
 
         {/* Tire Images positioned around the car */}
         {tirePositions.map(({ index, side, position }) => (
@@ -447,92 +545,100 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({ onGameFinished }) => {
   };
 
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.9}
-      style={styles.cardContainer}
-    >
-      <View style={styles.card}>
-        {/* Title */}
+    <View style={styles.cardContainer}>
+      <TouchableOpacity
+        onPress={handlePress}
+        activeOpacity={0.9}
+        disabled={gameState === 'changing'}
+        style={styles.cardTouchable}
+      >
+        <View style={styles.card}>
+          {/* Title */}
 
-        {/* Tires */}
-        {renderTires()}
+          {/* Tires */}
+          {renderTires()}
 
-        {/* Main Display */}
-        <View style={styles.mainDisplay}>
-          {gameState === 'idle' ? (
-            <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>
-                {t('gameScreen.pitStopChallenge')}
-              </Text>
-              <Text style={styles.idleDescription}>
-                {t('games.f1PitStop.instructions')}
-              </Text>
-              <TouchableOpacity
-                style={styles.idleStartButton}
-                onPress={() => setGameState('ready')}
-              >
-                <Text style={styles.idleStartButtonText}>
-                  {t('common.start')}
+          {/* Main Display */}
+          <View style={styles.mainDisplay}>
+            {gameState === 'idle' ? (
+              <View style={styles.idleContainer}>
+                <Text style={styles.idleTitle}>
+                  {t('gameScreen.pitStopChallenge')}
                 </Text>
-                <Text style={styles.idleStartButtonIcon}>▶</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <>
-              <Text
-                style={[
-                  styles.displayText,
-                  gameState === 'changing' && styles.changingText,
-                  gameState === 'result' && styles.resultText,
-                ]}
-              >
-                {getDisplayText()}
-              </Text>
-              {gameState === 'result' && (
-                <>
-                  <Text style={styles.subText}>{getSubText()}</Text>
-                  <TouchableOpacity
-                    style={styles.restartButton}
-                    onPress={() => setGameState('ready')}
-                  >
-                    <Text style={styles.restartButtonText}>
-                      {t('common.playAgain')}
-                    </Text>
-                    <Text style={styles.restartButtonIcon}>🔄</Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </>
-          )}
-        </View>
+                <Text style={styles.idleDescription}>
+                  {t('games.f1PitStop.instructions')}
+                </Text>
+                <TouchableOpacity
+                  style={styles.idleStartButton}
+                  onPress={() => setGameState('ready')}
+                >
+                  <Text style={styles.idleStartButtonText}>
+                    {t('common.start')}
+                  </Text>
+                  <Text style={styles.idleStartButtonIcon}>▶</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                <Text
+                  style={[
+                    styles.displayText,
+                    gameState === 'changing' && styles.changingText,
+                    gameState === 'result' && styles.resultText,
+                  ]}
+                >
+                  {getDisplayText()}
+                </Text>
+                {gameState === 'result' && (
+                  <>
+                    <Text style={styles.subText}>{getSubText()}</Text>
+                    <TouchableOpacity
+                      style={styles.restartButton}
+                      onPress={() => setGameState('ready')}
+                    >
+                      <Text style={styles.restartButtonText}>
+                        {t('common.playAgain')}
+                      </Text>
+                      <Text style={styles.restartButtonIcon}>🔄</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+              </>
+            )}
+          </View>
 
-        {/* Stats */}
-        <View style={styles.statsContainer}>
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
-            {isLoadingPersonal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
-            ) : (
-              <Text style={styles.statValue}>
-                {personalBest ? `${formatTime(personalBest)}s` : '---'}
-              </Text>
-            )}
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
-            {isLoadingGlobal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
-            ) : (
-              <Text style={styles.statValue}>
-                {globalBest ? `${formatTime(globalBest)}s` : '---'}
-              </Text>
-            )}
+          {/* Stats */}
+          <View style={styles.statsContainer}>
+            <View style={styles.stat}>
+              <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
+              {isLoadingPersonal ? (
+                <ActivityIndicator size="small" color="#FF4D4D" />
+              ) : (
+                <Text style={styles.statValue}>
+                  {personalBest ? `${formatTime(personalBest)}s` : '---'}
+                </Text>
+              )}
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.stat}>
+              <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
+              {isLoadingGlobal ? (
+                <ActivityIndicator size="small" color="#FF4D4D" />
+              ) : (
+                <Text style={styles.statValue}>
+                  {(() => {
+                    const displayedBest = getDisplayedGlobalBest();
+                    return displayedBest
+                      ? `${formatTime(displayedBest)}s`
+                      : '---';
+                  })()}
+                </Text>
+              )}
+            </View>
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
   );
 };
 
@@ -540,6 +646,9 @@ const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
     backgroundColor: '#000000',
+  },
+  cardTouchable: {
+    flex: 1,
   },
   card: {
     flex: 1,
@@ -565,10 +674,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  carImage: {
+  carImageWrapper: {
     width: '70%',
     height: '100%',
     zIndex: 1,
+  },
+  carImage: {
+    width: '100%',
+    height: '100%',
   },
   tireButton: {
     position: 'absolute',

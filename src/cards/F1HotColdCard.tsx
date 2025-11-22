@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -30,7 +30,15 @@ interface GuessHistory {
 
 type GameState = 'idle' | 'playing' | 'won';
 
-const F1HotColdCard: React.FC = () => {
+interface F1HotColdCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -39,6 +47,15 @@ const F1HotColdCard: React.FC = () => {
   const [guesses, setGuesses] = useState<GuessHistory[]>([]);
   const [attempts, setAttempts] = useState(0);
   const maxAttempts = 10;
+  const hasStartedRef = React.useRef(false);
+
+  const stopGame = useCallback(() => {
+    setGameState('idle');
+    setQuestion(null);
+    setCurrentGuess('');
+    setGuesses([]);
+    setAttempts(0);
+  }, []);
 
   const startNewGame = () => {
     const newQuestion = getRandomQuestion();
@@ -48,6 +65,20 @@ const F1HotColdCard: React.FC = () => {
     setGameState('playing');
     setAttempts(0);
   };
+
+  // Initialize game immediately - start in playing state
+  React.useEffect(() => {
+    // Always start a new game on mount or when game is idle
+    if (gameState === 'idle') {
+      const newQuestion = getRandomQuestion();
+      setQuestion(newQuestion);
+      setCurrentGuess('');
+      setGuesses([]);
+      setGameState('playing');
+      setAttempts(0);
+    }
+     
+  }, [gameState]);
 
   const handleSubmitGuess = () => {
     if (!question) return;
@@ -155,39 +186,66 @@ const F1HotColdCard: React.FC = () => {
     return guesses[guesses.length - 1].temperature;
   };
 
+  // Notify parent of game state changes
+  React.useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
+
+  // Provide stop function to parent
+  React.useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Restart game when component becomes visible again (after being stopped)
+  React.useEffect(() => {
+    // If game was stopped (idle with no question), restart it
+    if (gameState === 'idle' && question === null) {
+      const timer = setTimeout(() => {
+        const newQuestion = getRandomQuestion();
+        setQuestion(newQuestion);
+        setCurrentGuess('');
+        setGuesses([]);
+        setGameState('playing');
+        setAttempts(0);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+     
+  }, [gameState, question]);
+
   const lastTemp = getLastTemperature();
 
   return (
     <View style={styles.cardContainer}>
       <View style={styles.card}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>{t('knowledgeGamesScreen.hotCold')}</Text>
-          <Text style={styles.subtitle}>{t('games.f1HotCold.subtitle')}</Text>
-          {gameState !== 'idle' && question && (
-            <Text style={styles.attemptsText}>
-              {t('games.f1HotCold.attempts', {
-                current: attempts,
-                max: maxAttempts,
-              })}
+        {(gameState !== 'idle' || question !== null) && (
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.hotCold')}
             </Text>
-          )}
-        </View>
-
-        {/* Idle Screen */}
-        {gameState === 'idle' && (
-          <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
-            <Text style={styles.idleText}>
-              {t('games.f1HotCold.instructions', { maxAttempts })}
-            </Text>
-            <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>{t('common.start')}</Text>
-            </TouchableOpacity>
+            <Text style={styles.subtitle}>{t('games.f1HotCold.subtitle')}</Text>
+            {question && (
+              <Text style={styles.attemptsText}>
+                {t('games.f1HotCold.attempts', {
+                  current: attempts,
+                  max: maxAttempts,
+                })}
+              </Text>
+            )}
           </View>
         )}
 
-        {gameState !== 'idle' && (
+        {(gameState !== 'idle' || question !== null) && (
           <>
             {/* Legend */}
             <View style={styles.legendContainer}>
@@ -310,11 +368,11 @@ const F1HotColdCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
   },
   card: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
     padding: 20,
     justifyContent: 'center',
   },
@@ -340,7 +398,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   legendContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 10,
     marginBottom: 15,
@@ -364,7 +422,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   questionContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 15,
     marginBottom: 15,
@@ -418,7 +476,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 15,
     color: '#FFFFFF',
@@ -454,7 +512,7 @@ const styles = StyleSheet.create({
   historyItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
@@ -494,7 +552,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   resultContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 20,
     alignItems: 'center',
@@ -545,22 +603,29 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 1,
   },
-  idleContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  idleTopSection: {
+    flex: 1,
   },
-  idleTitle: {
+  idleInstructionsSection: {
+    width: '100%',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
+  },
+  instructionsTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 12,
+    textAlign: 'center',
   },
-  idleText: {
+  instructionsText: {
     color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: 'center',
+    paddingHorizontal: 10,
   },
   startButton: {
     backgroundColor: '#FF6347',

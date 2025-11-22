@@ -35,7 +35,15 @@ const LIGHT_INTERVAL = 1800; // New buttons light up every 1.8 seconds (after pr
 
 type GameState = 'idle' | 'playing' | 'result';
 
-const F1ReactionGridCard: React.FC = () => {
+interface F1ReactionGridCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -67,6 +75,33 @@ const F1ReactionGridCard: React.FC = () => {
   const gestureRefs = useRef(
     Array.from({ length: TOTAL_BUTTONS }, () => React.createRef())
   ).current;
+
+  const stopGame = useCallback(() => {
+    clearAllTimers();
+    setGameState('idle');
+    setScore(0);
+    setTimeLeft(30);
+    setLitButtons(new Set());
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Notify parent when game state changes
+  useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
 
   // Load personal best and global best on mount (only once)
   useEffect(() => {
@@ -312,14 +347,10 @@ const F1ReactionGridCard: React.FC = () => {
     // Clear any existing reset timeout
     if (resetTimeoutRef.current) {
       clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
     }
 
-    // Reset after 5 seconds
-    resetTimeoutRef.current = setTimeout(() => {
-      setGameState('idle');
-      setScore(0);
-      resetTimeoutRef.current = null;
-    }, 5000);
+    // Keep game in result state - user can click play again button
   }, [score, personalBest, globalBest]);
 
   const handleButtonPress = useCallback(
@@ -389,6 +420,14 @@ const F1ReactionGridCard: React.FC = () => {
     return () => {
       try {
         clearAllTimers();
+        // Notify parent that game is no longer playing
+        if (onGameStateChange) {
+          onGameStateChange(false);
+        }
+        // Clear stop function ref
+        if (onStopGameRef) {
+          onStopGameRef(null);
+        }
         if (resetTimeoutRef.current) {
           clearTimeout(resetTimeoutRef.current);
           resetTimeoutRef.current = null;

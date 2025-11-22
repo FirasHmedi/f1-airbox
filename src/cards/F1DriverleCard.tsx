@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Modal,
   ScrollView,
@@ -27,7 +27,15 @@ interface GuessResult {
 
 type GameState = 'idle' | 'playing' | 'won' | 'lost';
 
-const F1DriverleCard: React.FC = () => {
+interface F1DriverleCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -37,6 +45,16 @@ const F1DriverleCard: React.FC = () => {
   const [searchResults, setSearchResults] = useState<F1Driver[]>([]);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const maxGuesses = 8;
+  const hasStartedRef = React.useRef(false);
+
+  const stopGame = useCallback(() => {
+    setGameState('idle');
+    setTargetDriver(null);
+    setGuesses([]);
+    setSearchQuery('');
+    setSearchResults([]);
+    setShowSearchModal(false);
+  }, []);
 
   const startNewGame = () => {
     const newDriver = getRandomDriver();
@@ -47,6 +65,21 @@ const F1DriverleCard: React.FC = () => {
     setGameState('playing');
     setShowSearchModal(false);
   };
+
+  // Initialize game immediately - start in playing state
+  React.useEffect(() => {
+    // Always start a new game on mount or when game is idle
+    if (gameState === 'idle') {
+      const newDriver = getRandomDriver();
+      setTargetDriver(newDriver);
+      setGuesses([]);
+      setSearchQuery('');
+      setSearchResults([]);
+      setGameState('playing');
+      setShowSearchModal(false);
+    }
+     
+  }, [gameState]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -95,6 +128,43 @@ const F1DriverleCard: React.FC = () => {
     setSearchResults([]);
     setShowSearchModal(false);
   };
+
+  // Notify parent of game state changes
+  React.useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
+
+  // Provide stop function to parent
+  React.useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Restart game when component becomes visible again (after being stopped)
+  React.useEffect(() => {
+    // If game was stopped (idle with no target driver), restart it
+    if (gameState === 'idle' && targetDriver === null) {
+      const timer = setTimeout(() => {
+        const newDriver = getRandomDriver();
+        setTargetDriver(newDriver);
+        setGuesses([]);
+        setSearchQuery('');
+        setSearchResults([]);
+        setGameState('playing');
+        setShowSearchModal(false);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+     
+  }, [gameState, targetDriver]);
 
   const getColorForMatch = (matchType: string): string => {
     switch (matchType) {
@@ -267,32 +337,21 @@ const F1DriverleCard: React.FC = () => {
     <View style={styles.cardContainer}>
       <View style={styles.card}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            {t('knowledgeGamesScreen.whosThatDriver')}
-          </Text>
-          <Text style={styles.subtitle}>{t('games.f1Driverle.subtitle')}</Text>
-          {gameState !== 'idle' && (
+        {(gameState !== 'idle' || targetDriver !== null) && (
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.whosThatDriver')}
+            </Text>
+            <Text style={styles.subtitle}>
+              {t('games.f1Driverle.subtitle')}
+            </Text>
             <Text style={styles.guessCounter}>
               Guesses: {guesses.length}/{maxGuesses}
             </Text>
-          )}
-        </View>
-
-        {/* Idle Screen */}
-        {gameState === 'idle' && (
-          <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
-            <Text style={styles.idleText}>
-              {t('games.f1Driverle.instructions', { maxGuesses })}
-            </Text>
-            <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>{t('common.start')}</Text>
-            </TouchableOpacity>
           </View>
         )}
 
-        {gameState !== 'idle' && (
+        {(gameState !== 'idle' || targetDriver !== null) && (
           <>
             {/* Legend */}
             <View style={styles.legendContainer}>
@@ -371,14 +430,16 @@ const F1DriverleCard: React.FC = () => {
             )}
 
             {/* Guess Button */}
-            {gameState === 'playing' && (
-              <TouchableOpacity
-                style={styles.guessButton}
-                onPress={() => setShowSearchModal(true)}
-              >
-                <Text style={styles.guessButtonText}>MAKE A GUESS</Text>
-              </TouchableOpacity>
-            )}
+            {(gameState === 'playing' || targetDriver !== null) &&
+              gameState !== 'won' &&
+              gameState !== 'lost' && (
+                <TouchableOpacity
+                  style={styles.guessButton}
+                  onPress={() => setShowSearchModal(true)}
+                >
+                  <Text style={styles.guessButtonText}>MAKE A GUESS</Text>
+                </TouchableOpacity>
+              )}
           </>
         )}
 
@@ -392,11 +453,11 @@ const F1DriverleCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
   },
   card: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
     padding: 20,
     justifyContent: 'center',
   },
@@ -422,7 +483,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   legendContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 10,
     marginBottom: 15,
@@ -475,7 +536,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   driverNameContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     padding: 8,
     borderRadius: 8,
     marginBottom: 5,
@@ -536,7 +597,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   resultContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 20,
     alignItems: 'center',
@@ -581,7 +642,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -607,7 +668,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   searchInput: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 15,
     color: '#FFFFFF',
@@ -631,7 +692,7 @@ const styles = StyleSheet.create({
   searchResultItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 15,
     marginBottom: 10,
@@ -662,7 +723,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   alreadyGuessedBadge: {
-    backgroundColor: '#333333',
+    backgroundColor: '#000',
     color: '#999999',
     fontSize: 10,
     fontWeight: 'bold',
@@ -670,22 +731,29 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
-  idleContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  idleTopSection: {
+    flex: 1,
   },
-  idleTitle: {
+  idleInstructionsSection: {
+    width: '100%',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
+  },
+  instructionsTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 12,
+    textAlign: 'center',
   },
-  idleText: {
+  instructionsText: {
     color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: 'center',
+    paddingHorizontal: 10,
   },
   startButton: {
     backgroundColor: '#FF1E00',

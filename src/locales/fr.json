@@ -68,7 +68,14 @@
     "debugInformation": "Informations de débogage",
     "edit": "Modifier",
     "language": "Langue",
-    "languageDescription": "Sélectionnez votre langue préférée"
+    "languageDescription": "Sélectionnez votre langue préférée",
+    "backgroundMusic": "Musique de Fond",
+    "musicEnabled": "Musique Activée",
+    "musicDisabled": "Musique Désactivée",
+    "musicDescription": "Activer ou désactiver la musique de fond",
+    "gameSounds": "Sons du Jeu",
+    "gameSoundsEnabled": "Sons Activés",
+    "gameSoundsDisabled": "Sons Désactivés"
   },
   "gameScreen": {
     "pitStopChallenge": "DÉFI DES ARRÊTS AUX STANDS",
@@ -165,7 +172,7 @@
       "title": "🎯 BINGO",
       "howToPlay": "Comment jouer",
       "instructions": "• Vous verrez une grille 3x3 de catégories\n• Chaque pilote apparaît un à la fois\n• Attribuez CHAQUE pilote à UNE catégorie\n• Pas de retour immédiat - résultats à la fin !\n• Passez des pilotes si nécessaire (passes limitées)\n• Le jeu se termine lorsque la grille est pleine ou que les pilotes sont épuisés\n• Viser un BINGO PARFAIT (9/9) !",
-      "assignDriver": "👆 Attribuez ce pilote à UNE catégorie • Résultats affichés à la fin !",
+      "assignDriver": "Attribuez ce pilote à UNE catégorie • Résultats affichés à la fin !",
       "subtitle": "Attribuez chaque pilote à UNE catégorie !"
     },
     "f1Quiz": {

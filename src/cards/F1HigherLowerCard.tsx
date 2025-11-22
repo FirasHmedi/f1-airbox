@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
@@ -14,7 +14,15 @@ import {
 
 type GameState = 'idle' | 'playing' | 'gameover';
 
-const F1HigherLowerCard: React.FC = () => {
+interface F1HigherLowerCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -26,12 +34,30 @@ const F1HigherLowerCard: React.FC = () => {
   const [selectedAnswer, setSelectedAnswer] = useState<
     'higher' | 'lower' | null
   >(null);
+  const hasStartedRef = React.useRef(false);
+
+  const stopGame = useCallback(() => {
+    setGameState('idle');
+    setDriver1(null);
+    setDriver2(null);
+    setShowResult(false);
+    setScore(0);
+    setSelectedAnswer(null);
+  }, []);
 
   const startGame = () => {
     setGameState('playing');
     setScore(0);
     loadNewQuestion();
   };
+
+  // Initialize game immediately - start in playing state
+  React.useEffect(() => {
+    setGameState('playing');
+    setScore(0);
+    loadNewQuestion();
+     
+  }, []);
 
   const loadNewQuestion = () => {
     const [d1, d2] = getRandomDriverPair();
@@ -84,14 +110,16 @@ const F1HigherLowerCard: React.FC = () => {
     <View style={styles.cardContainer}>
       <View style={styles.card}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            {t('knowledgeGamesScreen.higherOrLower')}
-          </Text>
-          <Text style={styles.subtitle}>
-            {t('games.f1HigherLower.subtitle')}
-          </Text>
-        </View>
+        {gameState !== 'idle' && (
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {t('knowledgeGamesScreen.higherOrLower')}
+            </Text>
+            <Text style={styles.subtitle}>
+              {t('games.f1HigherLower.subtitle')}
+            </Text>
+          </View>
+        )}
 
         {/* Score Display */}
         {gameState !== 'idle' && gameState !== 'gameover' && (
@@ -101,17 +129,8 @@ const F1HigherLowerCard: React.FC = () => {
         )}
 
         {/* Game Over Screen */}
-        {gameState === 'idle' ? (
-          <View style={styles.idleContainer}>
-            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
-            <Text style={styles.idleText}>
-              {t('games.f1HigherLower.instructions')}
-            </Text>
-            <TouchableOpacity style={styles.startButton} onPress={startGame}>
-              <Text style={styles.startButtonText}>{t('common.start')}</Text>
-            </TouchableOpacity>
-          </View>
-        ) : gameState === 'gameover' ? (
+        {gameState === 'idle' && null}
+        {gameState === 'gameover' ? (
           <View style={styles.gameOverContainer}>
             <Text style={styles.gameOverTitle}>❌ {t('common.gameOver')}!</Text>
             <Text style={styles.finalScore}>{score}</Text>
@@ -225,11 +244,11 @@ const F1HigherLowerCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
   },
   card: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
     padding: 20,
     justifyContent: 'center',
   },
@@ -268,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   gameOverContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 12,
     padding: 30,
     alignItems: 'center',
@@ -307,7 +326,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   driverCard: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#000',
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
@@ -353,7 +372,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   categoryContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 10,
     marginBottom: 15,
@@ -414,22 +433,29 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  idleContainer: {
-    alignItems: 'center',
-    paddingVertical: 40,
+  idleTopSection: {
+    flex: 1,
   },
-  idleTitle: {
+  idleInstructionsSection: {
+    width: '100%',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
+  },
+  instructionsTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 12,
+    textAlign: 'center',
   },
-  idleText: {
+  instructionsText: {
     color: '#CCCCCC',
     fontSize: 14,
     lineHeight: 22,
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: 'center',
+    paddingHorizontal: 10,
   },
   startButton: {
     backgroundColor: '#3498DB',

@@ -20,6 +20,7 @@ const STORAGE_KEYS = {
   F1_START_GAME_BEST: 'f1_start_game_best_time',
   APP_LANGUAGE: 'app_language',
   BACKGROUND_MUSIC_ENABLED: 'background_music_enabled',
+  GAME_SOUNDS_ENABLED: 'game_sounds_enabled',
 } as const;
 
 export const saveUserSelections = async (
@@ -223,6 +224,38 @@ export const getBackgroundMusicEnabled = async (): Promise<boolean> => {
     return enabled === null ? true : enabled === 'true';
   } catch (error) {
     console.error('Failed to get background music preference:', error);
+    return true; // Default to enabled
+  }
+};
+
+/**
+ * Save game sounds enabled preference
+ */
+export const saveGameSoundsEnabled = async (
+  enabled: boolean
+): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.GAME_SOUNDS_ENABLED,
+      enabled ? 'true' : 'false'
+    );
+  } catch (error) {
+    console.error('Failed to save game sounds preference:', error);
+  }
+};
+
+/**
+ * Get game sounds enabled preference (defaults to true)
+ */
+export const getGameSoundsEnabled = async (): Promise<boolean> => {
+  try {
+    const enabled = await AsyncStorage.getItem(
+      STORAGE_KEYS.GAME_SOUNDS_ENABLED
+    );
+    // Default to true if not set
+    return enabled === null ? true : enabled === 'true';
+  } catch (error) {
+    console.error('Failed to get game sounds preference:', error);
     return true; // Default to enabled
   }
 };

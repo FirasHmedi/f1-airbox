@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -23,27 +23,27 @@ const STORAGE_KEY = 'top_racer_best_score';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const GAME_WIDTH = SCREEN_WIDTH - 40; // Use almost full width with small padding
-const NORMAL_GAME_HEIGHT = SCREEN_HEIGHT - 200; // Full height minus controls
+const NORMAL_GAME_HEIGHT = SCREEN_HEIGHT - 150; // Full height minus controls (reduced)
 const FULLSCREEN_GAME_HEIGHT = SCREEN_HEIGHT - 150; // Full screen height minus controls
 const FULLSCREEN_GAME_WIDTH = SCREEN_WIDTH;
-const FULLSCREEN_ROAD_WIDTH = FULLSCREEN_GAME_WIDTH * 0.7;
+const FULLSCREEN_ROAD_WIDTH = FULLSCREEN_GAME_WIDTH * 1.0; // Use 100% width (no grey on sides)
 const FULLSCREEN_ROAD_LEFT =
   (FULLSCREEN_GAME_WIDTH - FULLSCREEN_ROAD_WIDTH) / 2;
-const ROAD_WIDTH = GAME_WIDTH * 0.85; // Use 85% of game width for road
-const ROAD_LEFT = (GAME_WIDTH - ROAD_WIDTH) / 2 + 20; // Shift road to the right
+const ROAD_WIDTH = SCREEN_WIDTH * 1.0; // Use 100% of screen width for road
+const ROAD_LEFT = (SCREEN_WIDTH - ROAD_WIDTH) / 2; // Center the road (should be 0)
 
 const PLAYER_SIZE = 60; // Reduced from 75 to 60
 const VEHICLE_SIZE = 36; // Reduced from 45 to 36
 
 // Helper function to calculate lane positions (absolute positions from game container left)
 const getLanePositions = (isFullScreen: boolean) => {
-  const roadLeft = ROAD_LEFT;
+  const roadLeft = isFullScreen ? FULLSCREEN_ROAD_LEFT : ROAD_LEFT;
   const roadWidth = isFullScreen ? FULLSCREEN_ROAD_WIDTH : ROAD_WIDTH;
   return [
-    roadLeft + roadWidth * 0, // Lane 0 - centered in first quarter
-    roadLeft + roadWidth * 0.25, // Lane 1 - centered in second quarter
-    roadLeft + roadWidth * 0.5, // Lane 2 - centered in third quarter
-    roadLeft + roadWidth * 0.75, // Lane 3 - centered in fourth quarter
+    roadLeft + roadWidth * 0.125, // Lane 0 - centered in first quarter (12.5%)
+    roadLeft + roadWidth * 0.375, // Lane 1 - centered in second quarter (37.5%)
+    roadLeft + roadWidth * 0.625, // Lane 2 - centered in third quarter (62.5%)
+    roadLeft + roadWidth * 0.875, // Lane 3 - centered in fourth quarter (87.5%)
   ];
 };
 
@@ -60,7 +60,15 @@ interface Vehicle {
   type: 'truck' | 'taxi' | 'car' | 'slowdown' | 'scoreup';
 }
 
-const TopRacerCard: React.FC = () => {
+interface TopRacerCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const TopRacerCard: React.FC<TopRacerCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -582,21 +590,70 @@ const TopRacerCard: React.FC = () => {
         clearTimeout(slowdownTimerRef.current);
         slowdownTimerRef.current = null;
       }
+      // Notify parent that game is no longer playing
+      if (onGameStateChange) {
+        onGameStateChange(false);
+      }
+      // Clear stop function ref
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
       // Clear all spawn vehicle timers
       spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
       spawnVehicleTimersRef.current = [];
     };
   }, []);
 
+  const stopGame = useCallback(() => {
+    // Stop game loop
+    if (gameLoopRef.current) {
+      cancelAnimationFrame(gameLoopRef.current);
+      gameLoopRef.current = null;
+    }
+    // Clear spawn vehicle timers
+    spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
+    spawnVehicleTimersRef.current = [];
+    // Clear slowdown timer
+    if (slowdownTimerRef.current) {
+      clearTimeout(slowdownTimerRef.current);
+      slowdownTimerRef.current = null;
+    }
+    // Reset game state
+    gameStateRef.current = 'idle';
+    setGameState('idle');
+    setScore(0);
+    setVehicles([]);
+    roadOffset.setValue(0);
+    playerX.setValue(LANE_POSITIONS[1]);
+    playerLaneRef.current = 1;
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
   useEffect(() => {
     // Sync ref with state
     gameStateRef.current = gameState;
+
+    // Notify parent when game state changes
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
 
     if (gameState !== 'playing' && gameLoopRef.current) {
       cancelAnimationFrame(gameLoopRef.current);
       gameLoopRef.current = null;
     }
-  }, [gameState]);
+  }, [gameState, onGameStateChange]);
 
   const renderVehicle = (vehicle: Vehicle) => {
     // Calculate vehicle position centered on lane
@@ -677,7 +734,9 @@ const TopRacerCard: React.FC = () => {
   const baseHeight =
     measuredHeight ||
     (isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT);
-  const gameHeight = baseHeight * 0.85;
+  // Calculate game height: total height minus bottom grey area (button height 59 + 4 top + 4 bottom = 67)
+  const bottomGreyAreaHeight = 67;
+  const gameHeight = baseHeight - bottomGreyAreaHeight;
 
   // Update game dimensions when fullscreen changes or measured height changes
   useEffect(() => {
@@ -704,7 +763,7 @@ const TopRacerCard: React.FC = () => {
   };
 
   const gameContent = (
-    <View style={styles.card}>
+    <View style={[styles.card, isFullScreen && styles.cardFullScreen]}>
       {/* Game Area */}
       <View style={styles.gameContainer} onLayout={handleGameContainerLayout}>
         {/* Road */}
@@ -753,7 +812,7 @@ const TopRacerCard: React.FC = () => {
               style={[
                 styles.player,
                 {
-                  bottom: 80,
+                  bottom: 40,
                   left: 0,
                   transform: [{ translateX: playerX }],
                 },
@@ -900,8 +959,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 20,
+    paddingTop: 10,
     paddingBottom: 0,
+  },
+  cardFullScreen: {
+    paddingTop: 0,
   },
   gameContainer: {
     flex: 1,
@@ -911,8 +973,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    marginHorizontal: 20,
-    marginBottom: 10,
+    marginHorizontal: 0,
+    marginBottom: 0,
     minHeight: 200,
   },
   road: {
@@ -938,7 +1000,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     width: 4,
-    backgroundColor: '#FFD700',
+    backgroundColor: '#808080',
   },
   player: {
     position: 'absolute',
@@ -1088,13 +1150,16 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
+    alignItems: 'center',
     gap: 120,
     zIndex: 10,
-    paddingBottom: 10,
+    paddingBottom: 4,
+    paddingTop: 4,
+    height: 67, // Button height (59) + 4 top + 4 bottom padding
   },
   controlButton: {
-    width: 49,
-    height: 49,
+    width: 59, // Increased by 20% from 49
+    height: 59, // Increased by 20% from 49
     backgroundColor: '#FF4D4D',
     borderRadius: 8,
     alignItems: 'center',

@@ -476,7 +476,15 @@ const getRandomQuestions = () => {
 
 type GameState = 'idle' | 'playing' | 'result';
 
-const F1QuizCard: React.FC = () => {
+interface F1QuizCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1QuizCard: React.FC<F1QuizCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -484,14 +492,40 @@ const F1QuizCard: React.FC = () => {
   const [score, setScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [quizQuestions, setQuizQuestions] = useState(getRandomQuestions());
+  const [quizQuestions, setQuizQuestions] = useState(() =>
+    getRandomQuestions()
+  );
   const [timeLeft, setTimeLeft] = useState(120); // 120 seconds = 2 minutes
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
+  const hasStartedRef = React.useRef(false);
+  const timerStartedRef = React.useRef(false);
+
+  const stopGame = useCallback(() => {
+    // Clear timer
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    // Reset game state
+    setGameState('idle');
+    setCurrentQuestion(0);
+    setScore(0);
+    setSelectedAnswer(null);
+    setShowResult(false);
+    setTimeLeft(120);
+    timerStartedRef.current = false;
+  }, []);
 
   const startQuiz = useCallback(() => {
+    // Clear any existing timer first
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+
     // Clear any existing reset timeout
     if (resetTimeoutRef.current) {
       clearTimeout(resetTimeoutRef.current);
@@ -500,15 +534,39 @@ const F1QuizCard: React.FC = () => {
 
     const newQuestions = getRandomQuestions();
     setQuizQuestions(newQuestions);
-    setGameState('playing');
     setCurrentQuestion(0);
     setScore(0);
     setSelectedAnswer(null);
     setShowResult(false);
     setTimeLeft(120); // Reset timer to 2 minutes
+    timerStartedRef.current = false; // Reset timer started flag
+
+    setGameState('playing');
+  }, []);
+
+  // Initialize game immediately - start in playing state
+  React.useEffect(() => {
+    const newQuestions = getRandomQuestions();
+    setQuizQuestions(newQuestions);
+    setCurrentQuestion(0);
+    setScore(0);
+    setSelectedAnswer(null);
+    setShowResult(false);
+    setTimeLeft(120);
+    timerStartedRef.current = false; // Timer starts on first answer
+    setGameState('playing');
+     
   }, []);
 
   const endQuiz = useCallback(() => {
+    // Clear timer immediately when quiz ends
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    // Reset timer started flag so it can start again on next game
+    timerStartedRef.current = false;
+
     setGameState('result');
 
     // Save quiz attempt to Firebase
@@ -522,18 +580,46 @@ const F1QuizCard: React.FC = () => {
     // Clear any existing reset timeout
     if (resetTimeoutRef.current) {
       clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
     }
 
-    // Reset after 10 seconds (optional auto-reset, user can also click restart button)
-    resetTimeoutRef.current = setTimeout(() => {
-      setGameState('idle');
-      resetTimeoutRef.current = null;
-    }, 10000);
-  }, [score, quizQuestions.length]);
+    // Keep game in result state - user can click play again button
+  }, [score, quizQuestions.length, showInterstitialAdGlobal]);
 
   const selectAnswer = useCallback(
     (answerIndex: number) => {
       if (showResult) return;
+
+      // If game is in 'idle' state, transition to 'playing' state
+      // This handles the case when user leaves and returns
+      const shouldStartPlaying = gameState === 'idle';
+      if (shouldStartPlaying) {
+        setGameState('playing');
+      }
+
+      // Start timer on first answer click - only once per game
+      // Allow starting timer from both 'playing' and 'idle' states
+      if (
+        !timerStartedRef.current &&
+        (gameState === 'playing' || gameState === 'idle')
+      ) {
+        timerStartedRef.current = true;
+        if (!timerRef.current) {
+          timerRef.current = setInterval(() => {
+            setTimeLeft(prev => {
+              const newTime = prev - 1;
+              if (newTime <= 0) {
+                if (timerRef.current) {
+                  clearInterval(timerRef.current);
+                  timerRef.current = null;
+                }
+                return 0;
+              }
+              return newTime;
+            });
+          }, 1000);
+        }
+      }
 
       setSelectedAnswer(answerIndex);
       setShowResult(true);
@@ -554,48 +640,20 @@ const F1QuizCard: React.FC = () => {
         }
       }, 2000);
     },
-    [currentQuestion, showResult, quizQuestions, endQuiz]
+    [currentQuestion, showResult, quizQuestions, endQuiz, gameState]
   );
 
-  const handlePress = useCallback(() => {
-    if (gameState === 'idle' || gameState === 'result') {
-      startQuiz();
-    }
-    // Do nothing for playing state - let game continue
-  }, [gameState, startQuiz]);
-
-  // Start/stop timer based on game state
+  // Clear timer when game state changes away from playing (but don't reset timerStartedRef here)
+  // timerStartedRef should only be reset when game finishes or restarts
   React.useEffect(() => {
-    if (gameState === 'playing') {
-      // Clear any existing timer
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-
-      // Start countdown timer
-      timerRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
-      // Clear timer when not playing
+    if (gameState !== 'playing') {
+      // Clear timer when not playing, but keep timerStartedRef state
+      // so timer doesn't restart if user goes back to playing state
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
     }
-
-    // Cleanup on unmount or state change
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
   }, [gameState]);
 
   // Handle time running out
@@ -614,6 +672,25 @@ const F1QuizCard: React.FC = () => {
       }
     };
   }, []);
+
+  // Notify parent of game state changes
+  React.useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
+
+  // Provide stop function to parent
+  React.useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
 
   const getDisplayText = () => {
     switch (gameState) {
@@ -671,101 +748,65 @@ const F1QuizCard: React.FC = () => {
 
   return (
     <View style={styles.cardContainer}>
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        style={styles.card}
-        disabled={gameState === 'playing'}
-      >
+      <View style={styles.card}>
         {/* Main Display */}
         <View style={styles.mainDisplay}>
-          {gameState === 'idle' ? (
-            // Enhanced Idle State
-            <View style={styles.idleContainer}>
-              <Text style={styles.idleTitle}>
-                {t('games.f1Quiz.testYourF1Knowledge')}
-              </Text>
-              <Text style={styles.idleDescription}>
-                {t('games.f1Quiz.answer10Questions')}
-              </Text>
-              <View style={styles.idleStatsContainer}>
-                <View style={styles.idleStat}>
-                  <Text style={styles.idleStatNumber}>10</Text>
-                  <Text style={styles.idleStatLabel}>
-                    {t('common.questions')}
-                  </Text>
-                </View>
-                <View style={styles.idleStatDivider} />
-                <View style={styles.idleStat}>
-                  <Text style={styles.idleStatNumber}>2min</Text>
-                  <Text style={styles.idleStatLabel}>
-                    {t('common.duration')}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.idleStartButton}>
-                <Text style={styles.idleStartButtonText}>
-                  {t('common.tapToStart')}
-                </Text>
-                <Text style={styles.idleStartButtonIcon}>▶</Text>
-              </View>
-            </View>
-          ) : (
+          {(gameState === 'playing' ||
+            (gameState === 'idle' && quizQuestions.length > 0)) && (
             <>
               <View style={styles.topBar}>
-                <Text style={styles.displayText}>{getDisplayText()}</Text>
-                {gameState === 'playing' && (
-                  <View
-                    style={[
-                      styles.timerContainer,
-                      timeLeft <= 20 && styles.timerWarning,
-                    ]}
-                  >
-                    <Text style={styles.timerIcon}>⏱️</Text>
-                    <Text style={styles.timerText}>{formatTime(timeLeft)}</Text>
-                  </View>
-                )}
-              </View>
-
-              {gameState === 'playing' && (
-                <View style={styles.questionContainer}>
-                  <Text style={styles.questionText}>
-                    {quizQuestions[currentQuestion].question}
+                <View style={styles.questionNumberContainer}>
+                  <Text style={styles.questionNumberText}>
+                    {currentQuestion + 1}/{quizQuestions.length}
                   </Text>
-
-                  <View style={styles.answersContainer}>
-                    {quizQuestions[currentQuestion].options.map(
-                      (option, index) => (
-                        <TouchableOpacity
-                          key={index}
-                          style={getAnswerStyle(index)}
-                          onPress={() => selectAnswer(index)}
-                          disabled={showResult}
-                        >
-                          <Text style={styles.answerText}>{option}</Text>
-                        </TouchableOpacity>
-                      )
-                    )}
-                  </View>
                 </View>
-              )}
+                <View
+                  style={[
+                    styles.timerContainer,
+                    timeLeft <= 20 && styles.timerWarning,
+                  ]}
+                >
+                  <Text style={styles.timerIcon}>⏱️</Text>
+                  <Text style={styles.timerText}>{formatTime(timeLeft)}</Text>
+                </View>
+              </View>
+              <View style={styles.questionContainer}>
+                <Text style={styles.questionText}>
+                  {quizQuestions[currentQuestion].question}
+                </Text>
 
-              {gameState === 'result' && (
-                <>
-                  <Text style={styles.subText}>{getSubText()}</Text>
-                  <TouchableOpacity
-                    style={styles.restartButton}
-                    onPress={startQuiz}
-                  >
-                    <Text style={styles.restartButtonText}>START AGAIN</Text>
-                    <Text style={styles.restartButtonIcon}>🔄</Text>
-                  </TouchableOpacity>
-                </>
-              )}
+                <View style={styles.answersContainer}>
+                  {quizQuestions[currentQuestion].options.map(
+                    (option, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        style={getAnswerStyle(index)}
+                        onPress={() => selectAnswer(index)}
+                        disabled={showResult}
+                      >
+                        <Text style={styles.answerText}>{option}</Text>
+                      </TouchableOpacity>
+                    )
+                  )}
+                </View>
+              </View>
+            </>
+          )}
+
+          {gameState === 'result' && (
+            <>
+              <Text style={styles.subText}>{getSubText()}</Text>
+              <TouchableOpacity
+                style={styles.restartButton}
+                onPress={startQuiz}
+              >
+                <Text style={styles.restartButtonText}>START AGAIN</Text>
+                <Text style={styles.restartButtonIcon}>🔄</Text>
+              </TouchableOpacity>
             </>
           )}
         </View>
-      </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -773,15 +814,16 @@ const F1QuizCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#000',
   },
   card: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#000',
     padding: 20,
     justifyContent: 'center',
   },
   mainDisplay: {
+    backgroundColor: '#000',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 120,
@@ -803,10 +845,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flex: 1,
   },
+  questionNumberContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  questionNumberText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   timerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1a1a1a',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
@@ -816,7 +871,6 @@ const styles = StyleSheet.create({
   },
   timerWarning: {
     borderColor: '#FF0000',
-    backgroundColor: '#2a0000',
   },
   timerIcon: {
     fontSize: 14,
@@ -828,6 +882,7 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
   },
   questionContainer: {
+    backgroundColor: '#000',
     width: '100%',
     alignItems: 'center',
   },
@@ -840,11 +895,12 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   answersContainer: {
+    backgroundColor: '#000',
     width: '100%',
     gap: 10,
   },
   answerButton: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 12,
     borderWidth: 2,
@@ -902,11 +958,33 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   // Idle State Styles
-  idleContainer: {
+  idleTopSection: {
+    flex: 1,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 20,
+  },
+  idleInstructionsSection: {
+    width: '100%',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
+  },
+  instructionsTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  instructionsText: {
+    color: '#CCCCCC',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 20,
+    paddingHorizontal: 10,
   },
   idleTitle: {
     color: '#FFFFFF',
@@ -928,11 +1006,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1a1a1a',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
-    marginBottom: 20,
     borderWidth: 1,
     borderColor: '#333333',
     width: '100%',

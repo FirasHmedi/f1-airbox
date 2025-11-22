@@ -68,7 +68,14 @@
     "debugInformation": "Información de Depuración",
     "edit": "Editar",
     "language": "Idioma",
-    "languageDescription": "Selecciona tu idioma preferido"
+    "languageDescription": "Selecciona tu idioma preferido",
+    "backgroundMusic": "Música de Fondo",
+    "musicEnabled": "Música Activada",
+    "musicDisabled": "Música Desactivada",
+    "musicDescription": "Activar o desactivar la música de fondo",
+    "gameSounds": "Sonidos del Juego",
+    "gameSoundsEnabled": "Sonidos Activados",
+    "gameSoundsDisabled": "Sonidos Desactivados"
   },
   "gameScreen": {
     "pitStopChallenge": "DESAFÍO DE BOXES",
@@ -165,7 +172,7 @@
       "title": "🎯 BINGO",
       "howToPlay": "Cómo Jugar",
       "instructions": "• Verás una cuadrícula 3x3 de categorías\n• Cada piloto aparece uno a la vez\n• Asigna CADA piloto a UNA categoría\n• Sin retroalimentación inmediata - ¡resultados al final!\n• Omite pilotos si es necesario (omisiones limitadas)\n• El juego termina cuando la cuadrícula está llena o se acaban los pilotos\n• ¡Apunta a un BINGO PERFECTO (9/9)!",
-      "assignDriver": "👆 Asigna este piloto a UNA categoría • ¡Los resultados se muestran al final!",
+      "assignDriver": "Asigna este piloto a UNA categoría • ¡Los resultados se muestran al final!",
       "subtitle": "¡Asigna cada piloto a UNA categoría!"
     },
     "f1Quiz": {

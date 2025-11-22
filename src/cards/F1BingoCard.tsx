@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -19,7 +19,15 @@ import { F1Driver, F1_DRIVERS } from '../services/f1DriverleService';
 
 type GameState = 'idle' | 'playing' | 'result';
 
-const F1BingoCard: React.FC = () => {
+interface F1BingoCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1BingoCard: React.FC<F1BingoCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -31,6 +39,7 @@ const F1BingoCard: React.FC = () => {
   );
   const maxDrivers = 30;
   const hasSavedRef = React.useRef(false);
+  const hasStartedRef = React.useRef(false);
 
   // Save attempt when game completes
   useEffect(() => {
@@ -66,6 +75,14 @@ const F1BingoCard: React.FC = () => {
       hasSavedRef.current = false;
     }
   }, [gameState, bingoGrid, filledCells, showInterstitialAdGlobal]);
+
+  const stopGame = useCallback(() => {
+    setGameState('idle');
+    setBingoGrid([]);
+    setDriverPool([]);
+    setCurrentDriverIndex(0);
+    setFilledCells({});
+  }, []);
 
   const startNewGame = () => {
     const grid = generateBingoGrid();
@@ -112,6 +129,48 @@ const F1BingoCard: React.FC = () => {
     setFilledCells({});
     setGameState('playing');
   };
+
+  // Initialize game immediately - start in playing state
+  React.useEffect(() => {
+    // Always start a new game on mount or when game is idle
+    if (gameState === 'idle') {
+      const grid = generateBingoGrid();
+      setBingoGrid(grid);
+
+      // Generate 30 UNIQUE drivers that can match the grid criteria
+      const allDrivers = [...F1_DRIVERS];
+      const shuffled = allDrivers.sort(() => 0.5 - Math.random());
+
+      const matchingDrivers: F1Driver[] = [];
+      const nonMatchingDrivers: F1Driver[] = [];
+
+      shuffled.forEach(driver => {
+        const hasMatch = grid.some(criterion => criterion.checkMatch(driver));
+        if (hasMatch) {
+          matchingDrivers.push(driver);
+        } else {
+          nonMatchingDrivers.push(driver);
+        }
+      });
+
+      const selectedDrivers: F1Driver[] = [];
+      const numMatching = Math.min(30, Math.max(15, matchingDrivers.length));
+      selectedDrivers.push(...matchingDrivers.slice(0, numMatching));
+
+      const remaining = maxDrivers - selectedDrivers.length;
+      if (remaining > 0 && nonMatchingDrivers.length > 0) {
+        selectedDrivers.push(...nonMatchingDrivers.slice(0, remaining));
+      }
+
+      const finalPool = selectedDrivers.sort(() => 0.5 - Math.random());
+
+      setDriverPool(finalPool.slice(0, maxDrivers));
+      setCurrentDriverIndex(0);
+      setFilledCells({});
+      setGameState('playing');
+    }
+     
+  }, [gameState]);
 
   const handleCellPress = (criterionId: string) => {
     const currentDriver = driverPool[currentDriverIndex];
@@ -220,6 +279,70 @@ const F1BingoCard: React.FC = () => {
     );
   };
 
+  // Notify parent of game state changes
+  React.useEffect(() => {
+    if (onGameStateChange) {
+      onGameStateChange(gameState === 'playing');
+    }
+  }, [gameState, onGameStateChange]);
+
+  // Provide stop function to parent
+  React.useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Restart game when component becomes visible again (after being stopped)
+  React.useEffect(() => {
+    // If game was stopped (idle with no grid), restart it
+    if (gameState === 'idle' && bingoGrid.length === 0) {
+      const timer = setTimeout(() => {
+        const grid = generateBingoGrid();
+        setBingoGrid(grid);
+
+        // Generate 30 UNIQUE drivers that can match the grid criteria
+        const allDrivers = [...F1_DRIVERS];
+        const shuffled = allDrivers.sort(() => 0.5 - Math.random());
+
+        const matchingDrivers: F1Driver[] = [];
+        const nonMatchingDrivers: F1Driver[] = [];
+
+        shuffled.forEach(driver => {
+          const hasMatch = grid.some(criterion => criterion.checkMatch(driver));
+          if (hasMatch) {
+            matchingDrivers.push(driver);
+          } else {
+            nonMatchingDrivers.push(driver);
+          }
+        });
+
+        const selectedDrivers: F1Driver[] = [];
+        const numMatching = Math.min(30, Math.max(15, matchingDrivers.length));
+        selectedDrivers.push(...matchingDrivers.slice(0, numMatching));
+
+        const remaining = maxDrivers - selectedDrivers.length;
+        if (remaining > 0 && nonMatchingDrivers.length > 0) {
+          selectedDrivers.push(...nonMatchingDrivers.slice(0, remaining));
+        }
+
+        const finalPool = selectedDrivers.sort(() => 0.5 - Math.random());
+
+        setDriverPool(finalPool.slice(0, maxDrivers));
+        setCurrentDriverIndex(0);
+        setFilledCells({});
+        setGameState('playing');
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+     
+  }, [gameState, bingoGrid.length]);
+
   const filledCount = Object.keys(filledCells).length;
   const currentDriver = driverPool[currentDriverIndex];
   const driversRemaining = maxDrivers - currentDriverIndex - 1;
@@ -232,33 +355,24 @@ const F1BingoCard: React.FC = () => {
         contentContainerStyle={styles.card}
       >
         {/* Header - Only show when playing */}
-        {gameState !== 'idle' && (
+        {(gameState !== 'idle' || bingoGrid.length > 0) && (
           <View style={styles.header}>
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.f1Bingo')}
             </Text>
-            <Text style={styles.subtitle}>{t('games.f1Bingo.subtitle')}</Text>
+            {/* Instructions */}
+            {(gameState === 'playing' || bingoGrid.length > 0) &&
+              currentDriver && (
+                <View style={styles.instructionsContainer}>
+                  <Text style={styles.instructionsText}>
+                    {t('games.f1Bingo.assignDriver')}
+                  </Text>
+                </View>
+              )}
           </View>
         )}
 
-        {/* Idle Screen */}
-        {gameState === 'idle' && (
-          <View style={styles.idleContainer}>
-            <Text style={styles.title}>
-              {t('knowledgeGamesScreen.f1Bingo')}
-            </Text>
-            <Text style={styles.subtitle}>{t('games.f1Bingo.subtitle')}</Text>
-            <Text style={styles.idleTitle}>{t('common.howToPlay')}</Text>
-            <Text style={styles.idleText}>
-              {t('games.f1Bingo.instructions')}
-            </Text>
-            <TouchableOpacity style={styles.startButton} onPress={startNewGame}>
-              <Text style={styles.startButtonText}>{t('common.start')}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {gameState !== 'idle' && (
+        {(gameState !== 'idle' || bingoGrid.length > 0) && (
           <>
             {/* Progress */}
             <View style={styles.progressContainer}>
@@ -279,84 +393,33 @@ const F1BingoCard: React.FC = () => {
             </View>
 
             {/* Current Driver */}
-            {gameState === 'playing' && currentDriver && (
-              <View style={styles.driverCard}>
-                <View style={styles.driverCardContent}>
-                  <Text style={styles.driverName}>
-                    {currentDriver.name.toUpperCase()}
-                  </Text>
-                  <TouchableOpacity
-                    style={[
-                      styles.skipButton,
-                      driversRemaining <= 0 && styles.skipButtonDisabled,
-                    ]}
-                    onPress={handleSkip}
-                    disabled={driversRemaining <= 0}
-                  >
-                    <Text style={styles.skipButtonText}>SKIP</Text>
-                    <Text style={styles.skipsRemaining}>
-                      {driversRemaining} REMAINING
+            {(gameState === 'playing' || bingoGrid.length > 0) &&
+              currentDriver && (
+                <View style={styles.driverCard}>
+                  <View style={styles.driverCardContent}>
+                    <Text style={styles.driverName}>
+                      {currentDriver.name.toUpperCase()}
                     </Text>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.skipButton,
+                        driversRemaining <= 0 && styles.skipButtonDisabled,
+                      ]}
+                      onPress={handleSkip}
+                      disabled={driversRemaining <= 0}
+                    >
+                      <Text style={styles.skipButtonText}>SKIP</Text>
+                      <Text style={styles.skipsRemaining}>
+                        {driversRemaining} REMAINING
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
-            )}
-
-            {/* Instructions */}
-            {gameState === 'playing' && currentDriver && (
-              <View style={styles.instructionsContainer}>
-                <Text style={styles.instructionsText}>
-                  {t('games.f1Bingo.assignDriver')}
-                </Text>
-              </View>
-            )}
-
-            {/* Bingo Grid */}
-            {renderBingoGrid()}
+              )}
 
             {/* Win Screen */}
             {gameState === 'result' && (
               <View style={styles.resultContainer}>
-                <Text style={styles.resultTitle}>
-                  {(() => {
-                    // Calculate correct matches
-                    let correctCount = 0;
-                    bingoGrid.forEach(criterion => {
-                      const assignedDriver = filledCells[criterion.id];
-                      if (
-                        assignedDriver &&
-                        criterion.checkMatch(assignedDriver)
-                      ) {
-                        correctCount++;
-                      }
-                    });
-                    return correctCount === 9
-                      ? '🎉 PERFECT BINGO!'
-                      : '📊 Results';
-                  })()}
-                </Text>
-                <Text style={styles.resultScore}>
-                  {(() => {
-                    let correctCount = 0;
-                    bingoGrid.forEach(criterion => {
-                      const assignedDriver = filledCells[criterion.id];
-                      if (
-                        assignedDriver &&
-                        criterion.checkMatch(assignedDriver)
-                      ) {
-                        correctCount++;
-                      }
-                    });
-                    return `${correctCount}/9`;
-                  })()}
-                </Text>
-                <Text style={styles.resultText}>
-                  {filledCount === 9
-                    ? `Completed with ${currentDriverIndex + 1} drivers!`
-                    : `Used all ${maxDrivers} drivers • ${
-                        9 - filledCount
-                      } squares unfilled`}
-                </Text>
                 <TouchableOpacity
                   style={styles.playAgainButton}
                   onPress={startNewGame}
@@ -367,6 +430,9 @@ const F1BingoCard: React.FC = () => {
                 </TouchableOpacity>
               </View>
             )}
+
+            {/* Bingo Grid */}
+            {renderBingoGrid()}
           </>
         )}
       </ScrollView>
@@ -377,11 +443,11 @@ const F1BingoCard: React.FC = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
   },
   scrollView: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000',
   },
   card: {
     flexGrow: 1,
@@ -403,11 +469,11 @@ const styles = StyleSheet.create({
     color: '#CCCCCC',
     fontSize: 11,
     marginTop: 3,
-    marginBottom: 20,
+    marginBottom: 0,
     textAlign: 'center',
   },
   progressContainer: {
-    marginBottom: 15,
+    marginBottom: 0,
   },
   progressStats: {
     flexDirection: 'row',
@@ -420,21 +486,22 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   progressBar: {
-    height: 8,
-    backgroundColor: '#2a2a2a',
-    borderRadius: 4,
+    height: 5,
+    backgroundColor: '#808080',
+    borderRadius: 2.5,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#FFD700',
-    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 2.5,
   },
   driverCard: {
     backgroundColor: '#2a2a2a',
     borderRadius: 12,
-    padding: 15,
-    marginBottom: 15,
+    padding: 10,
+    marginBottom: 20,
+    marginTop: 20,
     borderWidth: 2,
     borderColor: '#FFD700',
   },
@@ -445,7 +512,7 @@ const styles = StyleSheet.create({
   },
   driverName: {
     color: '#FFD700',
-    fontSize: 22,
+    fontSize: 15,
     fontWeight: 'bold',
     letterSpacing: 1.5,
     flex: 1,
@@ -453,8 +520,8 @@ const styles = StyleSheet.create({
   skipButton: {
     backgroundColor: '#FF6B00',
     borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
     alignItems: 'center',
   },
   skipButtonDisabled: {
@@ -463,17 +530,17 @@ const styles = StyleSheet.create({
   },
   skipButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   skipsRemaining: {
     color: '#FFFFFF',
-    fontSize: 9,
+    fontSize: 8,
     fontWeight: '600',
   },
   instructionsContainer: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#000',
     borderRadius: 8,
     padding: 12,
     marginBottom: 15,
@@ -486,11 +553,13 @@ const styles = StyleSheet.create({
   },
   gridContainer: {
     marginBottom: 15,
+    alignItems: 'center',
   },
   gridRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 8,
+    width: '84%',
   },
   bingoCell: {
     flex: 1,
@@ -501,10 +570,10 @@ const styles = StyleSheet.create({
     borderColor: '#444444',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 4,
+    padding: 0,
   },
   bingoCellFilled: {
-    backgroundColor: '#3a3a4a',
+    backgroundColor: '#000',
     borderColor: '#FFD700',
   },
   bingoCellCorrect: {
@@ -526,62 +595,42 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   resultContainer: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    padding: 25,
+    backgroundColor: '#000',
+    borderRadius: 8,
+    padding: 10,
     alignItems: 'center',
-    marginVertical: 15,
-    borderWidth: 2,
-    borderColor: '#FFD700',
-  },
-  resultTitle: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  resultScore: {
-    color: '#FFD700',
-    fontSize: 48,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  resultText: {
-    color: '#CCCCCC',
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 15,
+    marginVertical: 10,
   },
   playAgainButton: {
     backgroundColor: '#FFD700',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 30,
+    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
   },
   playAgainButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: 'bold',
-    letterSpacing: 1.2,
+    letterSpacing: 1,
   },
-  idleContainer: {
+  idleTopSection: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  idleTitle: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    marginTop: 30,
+  idleInstructionsSection: {
+    width: '100%',
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
   },
-  idleText: {
-    color: '#CCCCCC',
-    fontSize: 14,
-    lineHeight: 22,
-    marginBottom: 30,
+  instructionsTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 12,
     textAlign: 'center',
   },
   startButton: {

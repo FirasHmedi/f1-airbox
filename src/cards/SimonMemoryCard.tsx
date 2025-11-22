@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -23,7 +23,15 @@ const STORAGE_KEY = 'simon_memory_best_score';
 
 type GameState = 'ready' | 'showing' | 'playing' | 'result' | 'gameover';
 
-const SimonMemoryCard: React.FC = () => {
+interface SimonMemoryCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('ready');
@@ -41,6 +49,38 @@ const SimonMemoryCard: React.FC = () => {
   const showTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
 
+  const stopGame = useCallback(() => {
+    if (showTimeoutRef.current) {
+      clearTimeout(showTimeoutRef.current);
+      showTimeoutRef.current = null;
+    }
+    setGameState('ready');
+    setSequence([]);
+    setUserSequence([]);
+    setScore(0);
+    setRound(0);
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Notify parent when game state changes
+  useEffect(() => {
+    if (onGameStateChange) {
+      const isPlaying = gameState === 'playing' || gameState === 'showing';
+      onGameStateChange(isPlaying);
+    }
+  }, [gameState, onGameStateChange]);
+
   // Load best scores (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
@@ -51,11 +91,19 @@ const SimonMemoryCard: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      // Notify parent that game is no longer playing
+      if (onGameStateChange) {
+        onGameStateChange(false);
+      }
+      // Clear stop function ref
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
       if (showTimeoutRef.current) {
         clearTimeout(showTimeoutRef.current);
       }
     };
-  }, []);
+  }, [onGameStateChange, onStopGameRef]);
 
   const loadPersonalBest = async () => {
     try {

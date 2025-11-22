@@ -72,7 +72,10 @@
     "backgroundMusic": "Background Music",
     "musicEnabled": "Music On",
     "musicDisabled": "Music Off",
-    "musicDescription": "Toggle background music on or off"
+    "musicDescription": "Toggle background music on or off",
+    "gameSounds": "Game Sounds",
+    "gameSoundsEnabled": "Sounds On",
+    "gameSoundsDisabled": "Sounds Off"
   },
   "gameScreen": {
     "pitStopChallenge": "PITSTOP",
@@ -169,7 +172,7 @@
       "title": "🎯 BINGO",
       "howToPlay": "How to Play",
       "instructions": "• You'll see a 3x3 grid of categories\n• Each driver appears one at a time\n• Assign EACH driver to ONE category\n• No immediate feedback - results at the end!\n• Skip drivers if needed (limited skips)\n• Game ends when grid is full or drivers run out\n• Aim for a PERFECT BINGO (9/9)!",
-      "assignDriver": "👆 Assign this driver to ONE category • Results shown at the end!",
+      "assignDriver": "Assign this driver to ONE category • Results shown at the end!",
       "subtitle": "Assign each driver to ONE category!"
     },
     "f1Quiz": {

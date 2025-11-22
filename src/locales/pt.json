@@ -68,7 +68,14 @@
     "debugInformation": "Informações de Depuração",
     "edit": "Editar",
     "language": "Idioma",
-    "languageDescription": "Selecione seu idioma preferido"
+    "languageDescription": "Selecione seu idioma preferido",
+    "backgroundMusic": "Música de Fundo",
+    "musicEnabled": "Música Ligada",
+    "musicDisabled": "Música Desligada",
+    "musicDescription": "Ativar ou desativar a música de fundo",
+    "gameSounds": "Sons do Jogo",
+    "gameSoundsEnabled": "Sons Ligados",
+    "gameSoundsDisabled": "Sons Desligados"
   },
   "gameScreen": {
     "pitStopChallenge": "DESAFIO DE PITSTOP",
@@ -165,7 +172,7 @@
       "title": "🎯 BINGO",
       "howToPlay": "Como Jogar",
       "instructions": "• Você verá uma grade 3x3 de categorias\n• Cada piloto aparece um de cada vez\n• Atribua CADA piloto a UMA categoria\n• Sem feedback imediato - resultados no final!\n• Pule pilotos se necessário (pulos limitados)\n• O jogo termina quando a grade está cheia ou os pilotos acabam\n• Aponte para um BINGO PERFEITO (9/9)!",
-      "assignDriver": "👆 Atribua este piloto a UMA categoria • Resultados mostrados no final!",
+      "assignDriver": "Atribua este piloto a UMA categoria • Resultados mostrados no final!",
       "subtitle": "Atribua cada piloto a UMA categoria!"
     },
     "f1Quiz": {

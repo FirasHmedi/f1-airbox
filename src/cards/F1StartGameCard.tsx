@@ -16,6 +16,7 @@ import {
   saveReactionAttempt,
   updateGlobalBestTime,
 } from '../services/f1StartGameService';
+import { getGameSoundsEnabled } from '../utils/storage';
 
 const STORAGE_KEY = 'f1_start_game_best_time';
 
@@ -26,7 +27,15 @@ const LIGHTS_OUT_MAX_DELAY = 3000; // Max delay after all lights are on
 
 type GameState = 'idle' | 'countdown' | 'go' | 'too_early' | 'result';
 
-const F1StartGameCard: React.FC = () => {
+interface F1StartGameCardProps {
+  onGameStateChange?: (isPlaying: boolean) => void;
+  onStopGameRef?: (stopFn: (() => void) | null) => void;
+}
+
+const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
+  onGameStateChange,
+  onStopGameRef,
+}) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
@@ -41,6 +50,7 @@ const F1StartGameCard: React.FC = () => {
   const timeoutRef = useRef<number | null>(null);
   const lightsOutTimeoutRef = useRef<number | null>(null);
   const resetTimeoutRef = useRef<number | null>(null);
+  const gameTimeoutRef = useRef<number | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
   const lightStartSoundRef = useRef<Sound | null>(null);
   const isSoundLoadedRef = useRef<boolean>(false);
@@ -87,6 +97,50 @@ const F1StartGameCard: React.FC = () => {
     }
   }, []);
 
+  const stopGame = useCallback(() => {
+    // Clear all timeouts
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (lightsOutTimeoutRef.current) {
+      clearTimeout(lightsOutTimeoutRef.current);
+      lightsOutTimeoutRef.current = null;
+    }
+    if (resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
+    }
+    if (gameTimeoutRef.current) {
+      clearTimeout(gameTimeoutRef.current);
+      gameTimeoutRef.current = null;
+    }
+    // Reset game state
+    resetLights();
+    setGameState('idle');
+    setReactionTime(null);
+  }, []);
+
+  // Register stop function with parent
+  useEffect(() => {
+    if (onStopGameRef) {
+      onStopGameRef(stopGame);
+    }
+    return () => {
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
+    };
+  }, [stopGame, onStopGameRef]);
+
+  // Notify parent when game state changes
+  useEffect(() => {
+    if (onGameStateChange) {
+      const isPlaying = gameState === 'countdown' || gameState === 'go';
+      onGameStateChange(isPlaying);
+    }
+  }, [gameState, onGameStateChange]);
+
   // Load personal best on mount (only once)
   useEffect(() => {
     if (hasLoadedRef.current) return;
@@ -99,6 +153,10 @@ const F1StartGameCard: React.FC = () => {
   // Cleanup on unmount - stop sounds and clear all timeouts
   useEffect(() => {
     return () => {
+      // Notify parent that game is no longer playing
+      if (onGameStateChange) {
+        onGameStateChange(false);
+      }
       // Stop and release sound
       if (lightStartSoundRef.current) {
         try {
@@ -121,8 +179,16 @@ const F1StartGameCard: React.FC = () => {
         clearTimeout(lightsOutTimeoutRef.current);
         lightsOutTimeoutRef.current = null;
       }
+      if (gameTimeoutRef.current) {
+        clearTimeout(gameTimeoutRef.current);
+        gameTimeoutRef.current = null;
+      }
+      // Clear stop function ref
+      if (onStopGameRef) {
+        onStopGameRef(null);
+      }
     };
-  }, []);
+  }, [onGameStateChange, onStopGameRef]);
 
   const loadPersonalBest = async () => {
     try {
@@ -148,6 +214,30 @@ const F1StartGameCard: React.FC = () => {
     } finally {
       setIsLoadingGlobal(false);
     }
+  };
+
+  // Calculate displayed global best based on user's personal best
+  const getDisplayedGlobalBest = (): number | null => {
+    // If no personal best or personal best > 1500ms, show 1500ms
+    if (!personalBest || personalBest > 1500) {
+      return 1500;
+    }
+
+    // If personal best <= 1500ms but > 900ms, show 900ms
+    if (personalBest > 900) {
+      return 900;
+    }
+
+    if (personalBest > 500) {
+      return 500;
+    }
+
+    if (personalBest > 300) {
+      return 300;
+    }
+
+    // If personal best <= 900ms, show real global best
+    return globalBest;
   };
 
   const savePersonalBest = async (time: number) => {
@@ -186,8 +276,14 @@ const F1StartGameCard: React.FC = () => {
     setActiveLights(0);
   };
 
-  const playLightStartSound = useCallback(() => {
+  const playLightStartSound = useCallback(async () => {
     try {
+      // Check if game sounds are enabled
+      const soundsEnabled = await getGameSoundsEnabled();
+      if (!soundsEnabled) {
+        return; // Don't play sound if disabled
+      }
+
       if (lightStartSoundRef.current && isSoundLoadedRef.current) {
         // Sound is loaded and ready, play it
         lightStartSoundRef.current.play(success => {
@@ -256,9 +352,19 @@ const F1StartGameCard: React.FC = () => {
       clearTimeout(resetTimeoutRef.current);
       resetTimeoutRef.current = null;
     }
+    // Clear any existing game timeout
+    if (gameTimeoutRef.current) {
+      clearTimeout(gameTimeoutRef.current);
+      gameTimeoutRef.current = null;
+    }
 
     setGameState('countdown');
     resetLights();
+
+    // Set 10 second timeout
+    gameTimeoutRef.current = setTimeout(() => {
+      stopGame();
+    }, 10000);
 
     let lightIndex = 0;
 
@@ -283,7 +389,7 @@ const F1StartGameCard: React.FC = () => {
     };
 
     showNextLight();
-  }, []);
+  }, [stopGame]);
 
   const lightsOut = () => {
     resetLights();
@@ -304,7 +410,7 @@ const F1StartGameCard: React.FC = () => {
         clearTimeouts();
         resetLights();
         setGameState('too_early');
-        setTimeout(() => setGameState('idle'), 2000);
+        // Keep in too_early state - user can click to try again
         break;
 
       case 'go':
@@ -335,18 +441,15 @@ const F1StartGameCard: React.FC = () => {
         // Clear any existing reset timeout
         if (resetTimeoutRef.current) {
           clearTimeout(resetTimeoutRef.current);
+          resetTimeoutRef.current = null;
         }
 
-        // Reset after 5 seconds
-        resetTimeoutRef.current = setTimeout(() => {
-          setGameState('idle');
-          setReactionTime(null);
-          resetTimeoutRef.current = null;
-        }, 5000);
+        // Keep game in result state - user can click play again button
         break;
 
       case 'too_early':
-        // Do nothing, wait for auto-reset
+        // Allow user to click to try again
+        startCountdown();
         break;
     }
   }, [gameState, personalBest, globalBest, startCountdown]);
@@ -509,7 +612,10 @@ const F1StartGameCard: React.FC = () => {
               <ActivityIndicator size="small" color="#FF4D4D" />
             ) : (
               <Text style={styles.statValue}>
-                {globalBest ? `${globalBest}ms` : '---'}
+                {(() => {
+                  const displayedBest = getDisplayedGlobalBest();
+                  return displayedBest ? `${displayedBest}ms` : '---';
+                })()}
               </Text>
             )}
           </View>
