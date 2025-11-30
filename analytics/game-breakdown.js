@@ -686,6 +686,39 @@ function formatDateRange(startDate, endDate) {
   }
 }
 
+function generateDateRange(startDate, endDate) {
+  const [startMonth, startDay] = startDate.split('-').map(Number);
+  const [endMonth, endDay] = endDate.split('-').map(Number);
+  const dates = [];
+
+  if (startMonth === endMonth) {
+    for (let day = startDay; day <= endDay; day++) {
+      dates.push(
+        `${String(startMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      );
+    }
+  } else {
+    // Handle cross-month ranges (assuming same year)
+    const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    // Add days from start month
+    for (let day = startDay; day <= daysInMonth[startMonth - 1]; day++) {
+      dates.push(
+        `${String(startMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      );
+    }
+
+    // Add days from end month
+    for (let day = 1; day <= endDay; day++) {
+      dates.push(
+        `${String(endMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      );
+    }
+  }
+
+  return dates;
+}
+
 async function main() {
   try {
     // Parse command line arguments
@@ -720,6 +753,17 @@ async function main() {
     console.log('Loaded known ID to name mappings\n');
 
     const gameData = await loadGamesFromFirebase();
+
+    // Generate date range for daily breakdowns
+    const dateRange = generateDateRange(startDate, endDate);
+    const dailyBreakdowns = {};
+    dateRange.forEach(date => {
+      dailyBreakdowns[date] = {
+        gameBreakdown: {},
+        users: new Set(),
+        userGameCounts: new Map(),
+      };
+    });
 
     // Breakdown by game type
     const gameBreakdown = {};
@@ -769,6 +813,21 @@ async function main() {
                 }
                 const userCounts = userGameCounts.get(userName);
                 userCounts[gameType] = (userCounts[gameType] || 0) + 1;
+
+                // Track daily breakdown
+                if (dailyBreakdowns[playDate]) {
+                  const daily = dailyBreakdowns[playDate];
+                  daily.gameBreakdown[gameType] =
+                    (daily.gameBreakdown[gameType] || 0) + 1;
+                  daily.users.add(userName);
+
+                  if (!daily.userGameCounts.has(userName)) {
+                    daily.userGameCounts.set(userName, {});
+                  }
+                  const dailyUserCounts = daily.userGameCounts.get(userName);
+                  dailyUserCounts[gameType] =
+                    (dailyUserCounts[gameType] || 0) + 1;
+                }
               }
             }
           }
@@ -859,6 +918,135 @@ async function main() {
       });
     }
 
+    // Daily breakdowns
+    let dailyOutput = {};
+    if (startDate !== endDate) {
+      console.log('\n' + '='.repeat(80));
+      console.log('📅 DAILY BREAKDOWNS');
+      console.log('='.repeat(80));
+
+      dateRange.forEach(date => {
+        const daily = dailyBreakdowns[date];
+        const dailyTotalPlays = Object.values(daily.gameBreakdown).reduce(
+          (sum, count) => sum + count,
+          0
+        );
+
+        if (dailyTotalPlays > 0) {
+          const [month, day] = date.split('-');
+          const monthNames = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+          ];
+          const dateLabel = `${monthNames[parseInt(month) - 1]} ${parseInt(
+            day
+          )}, 2024`;
+
+          console.log(`\n📆 ${dateLabel.toUpperCase()}`);
+          console.log('-'.repeat(80));
+          console.log(`Total unique users: ${daily.users.size}`);
+          console.log(`Total game plays: ${dailyTotalPlays}`);
+          console.log(
+            `Average plays per user: ${
+              daily.users.size > 0
+                ? (dailyTotalPlays / daily.users.size).toFixed(2)
+                : 0
+            }`
+          );
+
+          const dailySortedGames = Object.entries(daily.gameBreakdown).sort(
+            (a, b) => b[1] - a[1]
+          );
+          console.log(`Total unique game types: ${dailySortedGames.length}`);
+
+          console.log('\n🎮 GAMES PLAYED:');
+          dailySortedGames.forEach(([gameType, count], index) => {
+            const percentage =
+              dailyTotalPlays > 0
+                ? ((count / dailyTotalPlays) * 100).toFixed(1)
+                : 0;
+            console.log(
+              `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)`
+            );
+          });
+
+          const dailyUserStats = Array.from(daily.users)
+            .map(userName => {
+              const counts = daily.userGameCounts.get(userName) || {};
+              const totalPlays = Object.values(counts).reduce(
+                (sum, count) => sum + count,
+                0
+              );
+              return {
+                name: userName,
+                totalPlays: totalPlays,
+                gameCounts: counts,
+              };
+            })
+            .sort((a, b) => b.totalPlays - a.totalPlays);
+
+          console.log('\n👥 TOP USERS:');
+          const topDailyUsers = dailyUserStats.slice(0, 10);
+          if (topDailyUsers.length === 0) {
+            console.log('  No users found');
+          } else {
+            topDailyUsers.forEach((user, index) => {
+              console.log(
+                `  ${index + 1}. ${user.name}: ${user.totalPlays} total plays`
+              );
+              const topGames = Object.entries(user.gameCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+              if (topGames.length > 0) {
+                const gameList = topGames
+                  .map(([game, count]) => `${game} (${count})`)
+                  .join(', ');
+                console.log(`      Top games: ${gameList}`);
+              }
+            });
+          }
+
+          // Store for JSON output
+          dailyOutput[date] = {
+            date: dateLabel,
+            statistics: {
+              totalPlays: dailyTotalPlays,
+              uniqueUsers: daily.users.size,
+              averagePlaysPerUser:
+                daily.users.size > 0
+                  ? (dailyTotalPlays / daily.users.size).toFixed(2)
+                  : 0,
+              totalUniqueGameTypes: dailySortedGames.length,
+            },
+            games: daily.gameBreakdown,
+            sortedGames: dailySortedGames.map(([game, count]) => ({
+              game,
+              plays: count,
+              percentage:
+                dailyTotalPlays > 0
+                  ? ((count / dailyTotalPlays) * 100).toFixed(1)
+                  : 0,
+            })),
+            users: dailyUserStats.map(user => ({
+              name: user.name,
+              totalPlays: user.totalPlays,
+              gameCounts: user.gameCounts,
+            })),
+          };
+        }
+      });
+    }
+
     // Save to JSON file
     const dateStr =
       startDate === endDate
@@ -889,6 +1077,11 @@ async function main() {
         gameCounts: user.gameCounts,
       })),
     };
+
+    // Add daily breakdowns if date range
+    if (startDate !== endDate && Object.keys(dailyOutput).length > 0) {
+      output.dailyBreakdowns = dailyOutput;
+    }
 
     const outputFile = `/Users/firashmedi/f1-widgi/analytics/game-breakdown-${dateStr}.json`;
     fs.writeFileSync(outputFile, JSON.stringify(output, null, 2), 'utf8');
