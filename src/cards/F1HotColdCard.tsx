@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -77,7 +77,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
       setGameState('playing');
       setAttempts(0);
     }
-     
   }, [gameState]);
 
   const handleSubmitGuess = () => {
@@ -219,148 +218,156 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
       }, 0);
       return () => clearTimeout(timer);
     }
-     
   }, [gameState, question]);
 
   const lastTemp = getLastTemperature();
 
   return (
     <View style={styles.cardContainer}>
-      <View style={styles.card}>
-        {/* Header */}
-        {(gameState !== 'idle' || question !== null) && (
-          <View style={styles.header}>
-            <Text style={styles.title}>
-              {t('knowledgeGamesScreen.hotCold')}
-            </Text>
-            <Text style={styles.subtitle}>{t('games.f1HotCold.subtitle')}</Text>
-            {question && (
-              <Text style={styles.attemptsText}>
-                {t('games.f1HotCold.attempts', {
-                  current: attempts,
-                  max: maxAttempts,
-                })}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={true}
+      >
+        <View style={styles.card}>
+          {/* Header */}
+          {(gameState !== 'idle' || question !== null) && (
+            <View style={styles.header}>
+              <Text style={styles.title}>
+                {t('knowledgeGamesScreen.hotCold')}
               </Text>
-            )}
-          </View>
-        )}
-
-        {(gameState !== 'idle' || question !== null) && (
-          <>
-            {/* Legend */}
-            <View style={styles.legendContainer}>
-              <View style={styles.legendRow}>
-                <View style={styles.legendItem}>
-                  <Text style={styles.legendEmoji}>🔥</Text>
-                  <Text style={styles.legendText}>
-                    {t('games.f1HotCold.fire')}
-                  </Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <Text style={styles.legendEmoji}>🌡️</Text>
-                  <Text style={styles.legendText}>
-                    {t('games.f1HotCold.warm')}
-                  </Text>
-                </View>
-                <View style={styles.legendItem}>
-                  <Text style={styles.legendEmoji}>🧊</Text>
-                  <Text style={styles.legendText}>
-                    {t('games.f1HotCold.cold')}
-                  </Text>
-                </View>
-              </View>
+              <Text style={styles.subtitle}>
+                {t('games.f1HotCold.subtitle')}
+              </Text>
+              {question && (
+                <Text style={styles.attemptsText}>
+                  {t('games.f1HotCold.attempts', {
+                    current: attempts,
+                    max: maxAttempts,
+                  })}
+                </Text>
+              )}
             </View>
+          )}
 
-            {/* Question */}
-            {question && (
-              <View style={styles.questionContainer}>
-                <Text style={styles.categoryBadge}>
-                  {question.category.toUpperCase()}
-                </Text>
-                <Text style={styles.questionText}>{question.question}</Text>
-                {question.hint && (
-                  <Text style={styles.hintText}>
-                    {t('games.f1HotCold.hint')} {question.hint}
+          {(gameState !== 'idle' || question !== null) && (
+            <>
+              {/* Legend */}
+              <View style={styles.legendContainer}>
+                <View style={styles.legendRow}>
+                  <View style={styles.legendItem}>
+                    <Text style={styles.legendEmoji}>🔥</Text>
+                    <Text style={styles.legendText}>
+                      {t('games.f1HotCold.fire')}
+                    </Text>
+                  </View>
+                  <View style={styles.legendItem}>
+                    <Text style={styles.legendEmoji}>🌡️</Text>
+                    <Text style={styles.legendText}>
+                      {t('games.f1HotCold.warm')}
+                    </Text>
+                  </View>
+                  <View style={styles.legendItem}>
+                    <Text style={styles.legendEmoji}>🧊</Text>
+                    <Text style={styles.legendText}>
+                      {t('games.f1HotCold.cold')}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Question */}
+              {question && (
+                <View style={styles.questionContainer}>
+                  <Text style={styles.categoryBadge}>
+                    {question.category.toUpperCase()}
                   </Text>
-                )}
-                <Text style={styles.rangeText}>
-                  {t('games.f1HotCold.range')} {question.minRange} -{' '}
-                  {question.maxRange} {question.unit}
-                </Text>
-              </View>
-            )}
+                  <Text style={styles.questionText}>{question.question}</Text>
+                  {question.hint && (
+                    <Text style={styles.hintText}>
+                      {t('games.f1HotCold.hint')} {question.hint}
+                    </Text>
+                  )}
+                  <Text style={styles.rangeText}>
+                    {t('games.f1HotCold.range')} {question.minRange} -{' '}
+                    {question.maxRange} {question.unit}
+                  </Text>
+                </View>
+              )}
 
-            {/* Temperature Indicator */}
-            {lastTemp && gameState !== 'won' && (
-              <View
-                style={[
-                  styles.temperatureIndicator,
-                  { backgroundColor: getTemperatureColor(lastTemp) },
-                ]}
-              >
-                <Text style={styles.temperatureText}>
-                  {getTemperatureEmoji(lastTemp)} {getTemperatureText(lastTemp)}
-                </Text>
-              </View>
-            )}
+              {/* Temperature Indicator */}
+              {lastTemp && gameState !== 'won' && (
+                <View
+                  style={[
+                    styles.temperatureIndicator,
+                    { backgroundColor: getTemperatureColor(lastTemp) },
+                  ]}
+                >
+                  <Text style={styles.temperatureText}>
+                    {getTemperatureEmoji(lastTemp)}{' '}
+                    {getTemperatureText(lastTemp)}
+                  </Text>
+                </View>
+              )}
 
-            {/* Game Status */}
-            {gameState === 'won' && question && (
-              <View style={styles.resultContainer}>
-                <Text style={styles.resultTitle}>🎉 Correct!</Text>
-                <Text style={styles.resultText}>
-                  The answer is {question.answer} {question.unit}
-                </Text>
-                <Text style={styles.resultAttempts}>
-                  You guessed it in {attempts} attempts!
-                </Text>
+              {/* Game Status */}
+              {gameState === 'won' && question && (
+                <View style={styles.resultContainer}>
+                  <Text style={styles.resultTitle}>🎉 Correct!</Text>
+                  <Text style={styles.resultText}>
+                    The answer is {question.answer} {question.unit}
+                  </Text>
+                  <Text style={styles.resultAttempts}>
+                    You guessed it in {attempts} attempts!
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.playAgainButton}
+                    onPress={startNewGame}
+                  >
+                    <Text style={styles.playAgainButtonText}>
+                      {t('common.next')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Guess History */}
+              {renderGuessHistory()}
+
+              {/* Input Section */}
+              {gameState !== 'won' && question && (
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder={`Enter ${question.unit}...`}
+                    placeholderTextColor="#999"
+                    keyboardType="numeric"
+                    value={currentGuess}
+                    onChangeText={setCurrentGuess}
+                    onSubmitEditing={handleSubmitGuess}
+                  />
+                  <TouchableOpacity
+                    style={styles.submitButton}
+                    onPress={handleSubmitGuess}
+                  >
+                    <Text style={styles.submitButtonText}>GUESS</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* New Game Button (if lost or want to skip) */}
+              {gameState !== 'won' && attempts > 0 && (
                 <TouchableOpacity
-                  style={styles.playAgainButton}
+                  style={styles.skipButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>
-                    {t('common.next')}
-                  </Text>
+                  <Text style={styles.skipButtonText}>{t('common.skip')}</Text>
                 </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Guess History */}
-            {renderGuessHistory()}
-
-            {/* Input Section */}
-            {gameState !== 'won' && question && (
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={`Enter ${question.unit}...`}
-                  placeholderTextColor="#999"
-                  keyboardType="numeric"
-                  value={currentGuess}
-                  onChangeText={setCurrentGuess}
-                  onSubmitEditing={handleSubmitGuess}
-                />
-                <TouchableOpacity
-                  style={styles.submitButton}
-                  onPress={handleSubmitGuess}
-                >
-                  <Text style={styles.submitButtonText}>GUESS</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* New Game Button (if lost or want to skip) */}
-            {gameState !== 'won' && attempts > 0 && (
-              <TouchableOpacity
-                style={styles.skipButton}
-                onPress={startNewGame}
-              >
-                <Text style={styles.skipButtonText}>{t('common.skip')}</Text>
-              </TouchableOpacity>
-            )}
-          </>
-        )}
-      </View>
+              )}
+            </>
+          )}
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -370,11 +377,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
   },
-  card: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  card: {
     backgroundColor: '#000',
     padding: 20,
-    justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
