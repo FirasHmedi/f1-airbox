@@ -2008,33 +2008,36 @@
       }
     ],
     "raceSchedule": {
-      "race_number": 23,
-      "track_name": "Lusail International Circuit",
-      "country": "Qatar",
-      "circuit_short_name": "Lusail",
-      "event_interval": "28 - 30 NOV",
+      "race_number": 24,
+      "track_name": "Yas Marina Circuit",
+      "country": "United Arab Emirates",
+      "circuit_short_name": "Yas Marina",
+      "event_interval": "05 - 07 DEC",
       "practice_times": [
         {
           "session": "Practice 1",
-          "date_start": "2025-11-28T12:30:00Z",
-          "date_end": "2025-11-28T13:30:00Z"
+          "date_start": "2025-12-05T09:30:00Z",
+          "date_end": "2025-12-05T10:30:00Z"
+        },
+        {
+          "session": "Practice 2",
+          "date_start": "2025-12-05T13:00:00Z",
+          "date_end": "2025-12-05T14:00:00Z"
+        },
+        {
+          "session": "Practice 3",
+          "date_start": "2025-12-06T09:30:00Z",
+          "date_end": "2025-12-06T10:30:00Z"
         }
       ],
       "quali_time": {
-        "date_start": "2025-11-29T16:00:00Z",
-        "date_end": "2025-11-29T17:00:00Z"
+        "date_start": "2025-12-06T13:00:00Z",
+        "date_end": "2025-12-06T14:00:00Z"
       },
-      "sprint_time": {
-        "date_start": "2025-11-29T12:00:00Z",
-        "date_end": "2025-11-29T13:00:00Z"
-      },
-      "sprint_quali_time": {
-        "date_start": "2025-11-28T16:30:00Z",
-        "date_end": "2025-11-28T17:14:00Z"
-      },
+      "sprint_time": null,
       "race_time": {
-        "date_start": "2025-11-30T15:00:00Z",
-        "date_end": "2025-11-30T17:00:00Z"
+        "date_start": "2025-12-07T13:00:00Z",
+        "date_end": "2025-12-07T15:00:00Z"
       }
     }
   }

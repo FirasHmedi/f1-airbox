@@ -464,35 +464,35 @@ export const MOCK_RACE_SCHEDULE: RaceSchedule | null = dataJson.widgets
   ?.raceSchedule
   ? (dataJson.widgets.raceSchedule as RaceSchedule)
   : ({
-      race_number: 22,
-      track_name: 'Las Vegas Strip Circuit',
-      country: 'United States',
-      circuit_short_name: 'Las Vegas',
-      event_interval: '20 - 22 NOV',
+      race_number: 24,
+      track_name: 'Yas Marina Circuit',
+      country: 'United Arab Emirates',
+      circuit_short_name: 'Yas Marina',
+      event_interval: '05 - 07 DEC',
       practice_times: [
         {
           session: 'Practice 1',
-          date_start: '2025-11-20T06:00:00Z',
-          date_end: '2025-11-20T07:00:00Z',
+          date_start: '2025-12-05T09:30:00Z',
+          date_end: '2025-12-05T10:30:00Z',
         },
         {
           session: 'Practice 2',
-          date_start: '2025-11-20T10:00:00Z',
-          date_end: '2025-11-20T11:00:00Z',
+          date_start: '2025-12-05T13:00:00Z',
+          date_end: '2025-12-05T14:00:00Z',
         },
         {
           session: 'Practice 3',
-          date_start: '2025-11-21T06:00:00Z',
-          date_end: '2025-11-21T07:00:00Z',
+          date_start: '2025-12-06T09:30:00Z',
+          date_end: '2025-12-06T10:30:00Z',
         },
       ],
       quali_time: {
-        date_start: '2025-11-21T10:00:00Z',
-        date_end: '2025-11-21T11:00:00Z',
+        date_start: '2025-12-06T13:00:00Z',
+        date_end: '2025-12-06T14:00:00Z',
       },
       race_time: {
-        date_start: '2025-11-22T06:00:00Z',
-        date_end: '2025-11-22T08:00:00Z',
+        date_start: '2025-12-07T13:00:00Z',
+        date_end: '2025-12-07T15:00:00Z',
       },
     } as RaceSchedule);
 
