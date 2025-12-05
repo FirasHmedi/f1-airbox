@@ -11,12 +11,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { getTotalGamePlaysFromContext } from '../contexts/LevelContext';
 import { adMobService } from '../services/adMobService';
 import { useIAP } from './IAPContext';
 
 // Cooldown for full screen ads: 90 seconds
-export const INTERSTITIAL_AD_COOLDOWN_MS = 90 * 1000; // 90 seconds
+export const INTERSTITIAL_AD_COOLDOWN_MS = 60 * 1000; // 60 seconds
 
 interface AdContextType {
   isAdMobReady: boolean;
@@ -92,24 +91,11 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
 
   /**
    * Show interstitial ad globally (called from games when they finish)
-   * Only shows after 4 games, then every 4 games (4, 8, 12, 16, etc.)
-   * Only shows if ad is fully loaded to avoid requesting multiple times
+   * Only shows if cooldown has passed and ad is fully loaded
    */
   const showInterstitialAdGlobal = async (): Promise<void> => {
     if (!isAdMobReady || !showInterstitialAd) {
       return;
-    }
-
-    // Get current total games played from LevelContext
-    // Only show ad every 4 games (after 4, 8, 12, 16, etc.)
-
-    const totalGamesPlayed = getTotalGamePlaysFromContext();
-    if (
-      totalGamesPlayed === null ||
-      totalGamesPlayed < 4 ||
-      totalGamesPlayed % 4 !== 0
-    ) {
-      return; // Context not available yet
     }
 
     if (!canShowInterstitialAd()) {
