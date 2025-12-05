@@ -48,9 +48,9 @@ const GameScreen = () => {
     { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
     { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
-    { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
-    { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
     { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
+    { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
+    { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string>('pitstop');
@@ -282,9 +282,11 @@ const GameScreen = () => {
                     }}
                     imageSource={
                       game.id === 'pitstop'
-                        ? require('../assets/game/pitstopcar.webp')
+                        ? require('../assets/game/thumbnails/pitstop.webp')
                         : game.id === 'topracer'
-                        ? require('../assets/game/race.webp')
+                        ? require('../assets/game/thumbnails/topracer.webp')
+                        : game.id === 'startreaction'
+                        ? require('../assets/game/thumbnails/racestart.webp')
                         : game.id === 'reactiongrid'
                         ? require('../assets/game/reactiongrid.webp')
                         : game.id === 'simon'

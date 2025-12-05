@@ -258,13 +258,13 @@ const KnowledgeGamesScreen = () => {
                     game.id === 'quiz'
                       ? require('../assets/quiz/quiz.webp')
                       : game.id === 'driverle'
-                      ? require('../assets/quiz/driver.webp')
+                      ? require('../assets/game/thumbnails/driverle.webp')
                       : game.id === 'hotcold'
-                      ? require('../assets/quiz/hotcold.webp')
+                      ? require('../assets/game/thumbnails/hotcold.webp')
                       : game.id === 'bingo'
                       ? require('../assets/quiz/bingo.webp')
                       : game.id === 'higherlower'
-                      ? require('../assets/quiz/higherlower.webp')
+                      ? require('../assets/game/thumbnails/higherlower.webp')
                       : undefined
                   }
                 />

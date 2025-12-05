@@ -45,20 +45,17 @@ const GamePreviewCard: React.FC<GamePreviewCardProps> = ({
       activeOpacity={0.7}
     >
       <View style={styles.content}>
-        <View style={styles.topSection}>
-          {imageSource ? (
-            <Image
-              source={imageSource}
-              style={styles.centerImage}
-              resizeMode="contain"
-            />
-          ) : (
+        {imageSource ? (
+          <Image
+            source={imageSource}
+            style={styles.fullImage}
+            resizeMode="contain"
+          />
+        ) : (
+          <View style={styles.topSection}>
             <Text style={styles.emoji}>{emoji}</Text>
-          )}
-        </View>
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>{title}</Text>
-        </View>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -85,7 +82,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     alignItems: 'stretch',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     padding: 0,
   },
   topSection: {
@@ -99,23 +96,10 @@ const styles = StyleSheet.create({
     fontSize: 48,
     color: '#FFFFFF',
   },
-  titleContainer: {
+  fullImage: {
     width: '100%',
-    paddingBottom: 4,
-    paddingHorizontal: 4,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    textTransform: 'uppercase',
-  },
-  centerImage: {
-    width: '85%',
-    height: '85%',
-    maxWidth: '100%',
-    maxHeight: '100%',
+    height: '100%',
+    borderRadius: 14,
   },
 });
 
