@@ -45,7 +45,7 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
   const [showInterstitialAd, setShowInterstitialAd] = useState(true);
   const [adConfig, setAdConfig] = useState<any>(null);
   const { isProUser } = useIAP();
-  // Track last time a full screen ad was shown
+  // Track last time a full screen ad was shown (0 = first open, hasn't been set yet)
   const lastInterstitialAdTimestamp = useRef<number>(0);
 
   useEffect(() => {
@@ -92,14 +92,21 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
   /**
    * Show interstitial ad globally (called from games when they finish)
    * Only shows if cooldown has passed and ad is fully loaded
+   * On first open (timestamp is 0), sets timestamp and doesn't show ad
    */
   const showInterstitialAdGlobal = async (): Promise<void> => {
     if (!isAdMobReady || !showInterstitialAd) {
       return;
     }
 
+    // If first open (timestamp is 0), set it to now and don't show ad
+    if (lastInterstitialAdTimestamp.current === 0) {
+      lastInterstitialAdTimestamp.current = Date.now();
+      return;
+    }
+
     if (!canShowInterstitialAd()) {
-      return; // Still in cooldown
+      return; // Still in cooldown (handles 1 minute check)
     }
 
     if (!globalInterstitialAdRef) {
@@ -119,7 +126,6 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
     }
 
     // Small delay to avoid showing during quick transitions
-    // This helps avoid showing ads when users are about to leave
     await new Promise<void>(resolve => setTimeout(resolve, 300));
 
     const stillLoaded =

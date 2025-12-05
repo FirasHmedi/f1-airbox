@@ -268,34 +268,38 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
         return; // Don't play sound if disabled
       }
 
-      // For pitstop, always create a new sound instance for each tire change
-      // This ensures the sound can play multiple times in quick succession
-      Sound.setCategory('Playback', true);
-      const tryLoadSound = (filename: string) => {
-        const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
-          if (error) {
-            // If failed with extension, try without
-            if (filename.includes('.mp3')) {
-              tryLoadSound(filename.replace('.mp3', ''));
+      // Defer audio operations to next event loop tick to avoid blocking UI
+      // Using setTimeout(0) ensures audio plays without blocking the current frame
+      setTimeout(() => {
+        // For pitstop, always create a new sound instance for each tire change
+        // This ensures the sound can play multiple times in quick succession
+        Sound.setCategory('Playback', true);
+        const tryLoadSound = (filename: string) => {
+          const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
+            if (error) {
+              // If failed with extension, try without
+              if (filename.includes('.mp3')) {
+                tryLoadSound(filename.replace('.mp3', ''));
+                return;
+              }
+              // Both failed - silently fail
               return;
             }
-            // Both failed - silently fail
-            return;
-          }
-          sound.setVolume(1.0);
-          // Play immediately - no delay needed since we create a new instance each time
-          sound.play(success => {
-            if (!success) {
-              // If playback fails, try to reload the preloaded sound
-              isWheelgunSoundLoadedRef.current = false;
-              loadWheelgunSound();
-            }
-            // Release this instance after playing
-            sound.release();
+            sound.setVolume(1.0);
+            // Play immediately - no delay needed since we create a new instance each time
+            sound.play(success => {
+              if (!success) {
+                // If playback fails, try to reload the preloaded sound
+                isWheelgunSoundLoadedRef.current = false;
+                loadWheelgunSound();
+              }
+              // Release this instance after playing
+              sound.release();
+            });
           });
-        });
-      };
-      tryLoadSound('wheelgun.mp3');
+        };
+        tryLoadSound('wheelgun.mp3');
+      }, 0);
     } catch (error) {
       // Silently handle errors
     }
