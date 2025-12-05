@@ -639,6 +639,65 @@ async function loadGamesFromFirebase() {
   }
 }
 
+async function loadUsersFromFirebase() {
+  try {
+    console.log('Loading users data from Firebase...');
+    const usersRef = ref(database, 'users');
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(
+        () => reject(new Error('Firebase request timeout after 30 seconds')),
+        30000
+      );
+    });
+    const snapshotPromise = get(usersRef);
+    const snapshot = await Promise.race([snapshotPromise, timeoutPromise]);
+    if (snapshot.exists()) {
+      console.log('Users data loaded successfully');
+      return snapshot.val();
+    } else {
+      console.log('No users data found in Firebase, returning empty object');
+      return {};
+    }
+  } catch (error) {
+    console.error('Error loading users data:', error.message);
+    return {};
+  }
+}
+
+function formatUserTimestamp(timestamp) {
+  if (!timestamp) return null;
+
+  // If it's already a formatted string (MM-DD HH:mm:ss), return as is
+  if (
+    typeof timestamp === 'string' &&
+    timestamp.match(/^\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+  ) {
+    return timestamp;
+  }
+
+  // If it's a timestamp number or ISO string, convert it
+  try {
+    // Convert string numbers to actual numbers for proper Date parsing
+    let dateValue = timestamp;
+    if (typeof timestamp === 'string' && /^\d+$/.test(timestamp)) {
+      dateValue = parseInt(timestamp, 10);
+    }
+
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return timestamp; // Return original if invalid
+
+    const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+    const month = String(adjustedDate.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
+    const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
+    const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(adjustedDate.getUTCSeconds()).padStart(2, '0');
+    return `${month}-${day} ${hours}:${minutes}:${seconds}`;
+  } catch (e) {
+    return timestamp; // Return original if conversion fails
+  }
+}
+
 function formatDateRange(startDate, endDate) {
   if (startDate === endDate) {
     const [month, day] = startDate.split('-');
@@ -753,6 +812,7 @@ async function main() {
     console.log('Loaded known ID to name mappings\n');
 
     const gameData = await loadGamesFromFirebase();
+    const usersData = await loadUsersFromFirebase();
 
     // Generate date range for daily breakdowns
     const dateRange = generateDateRange(startDate, endDate);
@@ -762,6 +822,7 @@ async function main() {
         gameBreakdown: {},
         users: new Set(),
         userGameCounts: new Map(),
+        userIdMap: new Map(), // Track userId -> userName mapping for daily breakdowns
       };
     });
 
@@ -769,6 +830,7 @@ async function main() {
     const gameBreakdown = {};
     const users = new Set();
     const userGameCounts = new Map();
+    const userIdToUserNameMap = new Map(); // Track userId -> userName mapping
 
     for (const [gameType, gameTypeData] of Object.entries(gameData)) {
       if (gameType === 'globalUserSummary') continue;
@@ -806,6 +868,7 @@ async function main() {
                   ? idToNameMap.get(userId)
                   : generateRandomName(userId);
                 users.add(userName);
+                userIdToUserNameMap.set(userId, userName); // Track mapping
 
                 // Track user game counts
                 if (!userGameCounts.has(userName)) {
@@ -820,6 +883,12 @@ async function main() {
                   daily.gameBreakdown[gameType] =
                     (daily.gameBreakdown[gameType] || 0) + 1;
                   daily.users.add(userName);
+
+                  // Track userId mapping for daily breakdowns
+                  if (!daily.userIdMap) {
+                    daily.userIdMap = new Map();
+                  }
+                  daily.userIdMap.set(userName, userId);
 
                   if (!daily.userGameCounts.has(userName)) {
                     daily.userGameCounts.set(userName, {});
@@ -852,10 +921,34 @@ async function main() {
           (sum, count) => sum + count,
           0
         );
+
+        // Find userId for this userName
+        let userId = null;
+        for (const [uid, uname] of userIdToUserNameMap.entries()) {
+          if (uname === userName) {
+            userId = uid;
+            break;
+          }
+        }
+
+        // Get user metadata from usersData
+        let createdAt = null;
+        let totalGamePlays = null;
+
+        if (userId && usersData[userId]) {
+          const userData = usersData[userId];
+          createdAt = userData.createdAt
+            ? formatUserTimestamp(userData.createdAt)
+            : null;
+          totalGamePlays = userData.totalGamePlays || null;
+        }
+
         return {
           name: userName,
           totalPlays: totalPlays,
           gameCounts: counts,
+          createdAt: createdAt,
+          totalGamePlays: totalGamePlays,
         };
       })
       .sort((a, b) => b.totalPlays - a.totalPlays);
@@ -987,10 +1080,30 @@ async function main() {
                 (sum, count) => sum + count,
                 0
               );
+
+              // Get userId from daily mapping
+              const userId = daily.userIdMap
+                ? daily.userIdMap.get(userName)
+                : null;
+
+              // Get user metadata from usersData
+              let createdAt = null;
+              let totalGamePlays = null;
+
+              if (userId && usersData[userId]) {
+                const userData = usersData[userId];
+                createdAt = userData.createdAt
+                  ? formatUserTimestamp(userData.createdAt)
+                  : null;
+                totalGamePlays = userData.totalGamePlays || null;
+              }
+
               return {
                 name: userName,
                 totalPlays: totalPlays,
                 gameCounts: counts,
+                createdAt: createdAt,
+                totalGamePlays: totalGamePlays,
               };
             })
             .sort((a, b) => b.totalPlays - a.totalPlays);
@@ -1037,11 +1150,36 @@ async function main() {
                   ? ((count / dailyTotalPlays) * 100).toFixed(1)
                   : 0,
             })),
-            users: dailyUserStats.map(user => ({
-              name: user.name,
-              totalPlays: user.totalPlays,
-              gameCounts: user.gameCounts,
-            })),
+            users: dailyUserStats.map(user => {
+              // Find userId for this userName
+              let userId = null;
+              for (const [uid, uname] of userIdToUserNameMap.entries()) {
+                if (uname === user.name) {
+                  userId = uid;
+                  break;
+                }
+              }
+
+              // Get user metadata from usersData
+              let createdAt = null;
+              let totalGamePlays = null;
+
+              if (userId && usersData[userId]) {
+                const userData = usersData[userId];
+                createdAt = userData.createdAt
+                  ? formatUserTimestamp(userData.createdAt)
+                  : null;
+                totalGamePlays = userData.totalGamePlays || null;
+              }
+
+              return {
+                name: user.name,
+                totalPlays: user.totalPlays,
+                gameCounts: user.gameCounts,
+                createdAt: createdAt,
+                totalGamePlays: totalGamePlays,
+              };
+            }),
           };
         }
       });
@@ -1075,6 +1213,8 @@ async function main() {
         name: user.name,
         totalPlays: user.totalPlays,
         gameCounts: user.gameCounts,
+        createdAt: user.createdAt,
+        totalGamePlays: user.totalGamePlays,
       })),
     };
 
