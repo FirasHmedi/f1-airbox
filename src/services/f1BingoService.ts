@@ -662,24 +662,30 @@ export const calculateScore = (matchCount: number, isWin: boolean): number => {
 };
 
 const USERS_PATH = 'games/bingo/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/bingo/users';
 
 /**
  * Save a bingo attempt to the user's history
  * @param matchCount The number of criteria matched
  * @param isWin Whether the player got bingo
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
 export const saveBingoAttempt = async (
   matchCount: number,
-  isWin: boolean
+  isWin: boolean,
+  started: boolean = false
 ): Promise<boolean> => {
   try {
     console.log(
-      `🎯 Saving bingo attempt: ${matchCount} matches, won: ${isWin}`
+      `🎯 Saving bingo attempt: ${matchCount} matches, won: ${isWin}, started: ${started}`
     );
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -690,21 +696,28 @@ export const saveBingoAttempt = async (
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       matchCount: matchCount,
       isWin: isWin,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Bingo attempt saved for user ${userId}: ${matchCount} matches, won: ${isWin} (attempt #${attempts.length})`

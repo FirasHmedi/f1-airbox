@@ -57,6 +57,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
   const hasLoadedRef = useRef<boolean>(false);
   const wheelgunSoundRef = useRef<Sound | null>(null);
   const isWheelgunSoundLoadedRef = useRef<boolean>(false);
+  const startEventSavedRef = useRef(false);
   const tireAnimations = useRef([
     new Animated.Value(0),
     new Animated.Value(0),
@@ -320,6 +321,12 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
       timeoutRef.current = null;
     }
 
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      savePitStopAttempt(0, true);
+      startEventSavedRef.current = true;
+    }
+
     setGameState('changing');
     setCurrentTire(0);
     setCurrentTime(0);
@@ -370,8 +377,9 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
           updateGlobalBestPitStopTime(totalTime);
         }
 
-        // Save attempt to Firebase
-        savePitStopAttempt(totalTime);
+        // Save attempt to Firebase at end (without started flag)
+        savePitStopAttempt(totalTime, false);
+        startEventSavedRef.current = false;
 
         // Show interstitial ad after game finishes
         showInterstitialAdGlobal().catch(() => {

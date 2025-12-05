@@ -45,7 +45,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
   const [searchResults, setSearchResults] = useState<F1Driver[]>([]);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const maxGuesses = 8;
-  const hasStartedRef = React.useRef(false);
+  const startEventSavedRef = React.useRef(false);
 
   const stopGame = useCallback(() => {
     setGameState('idle');
@@ -78,7 +78,6 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
       setGameState('playing');
       setShowSearchModal(false);
     }
-     
   }, [gameState]);
 
   const handleSearch = (query: string) => {
@@ -99,6 +98,12 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
       return;
     }
 
+    // Save attempt with started=true when user makes first guess
+    if (!startEventSavedRef.current) {
+      saveDriverleAttempt(0, false, true);
+      startEventSavedRef.current = true;
+    }
+
     const comparison = compareDrivers(driver, targetDriver);
     const newGuess: GuessResult = { driver, comparison };
     const newGuesses = [...guesses, newGuess];
@@ -107,16 +112,18 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
     // Check win condition
     if (driver.name === targetDriver.name) {
       setGameState('won');
-      // Save attempt to Firebase
-      saveDriverleAttempt(newGuesses.length, true);
+      // Save attempt to Firebase at end (without started flag)
+      saveDriverleAttempt(newGuesses.length, true, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors
       });
     } else if (newGuesses.length >= maxGuesses) {
       setGameState('lost');
-      // Save attempt to Firebase
-      saveDriverleAttempt(newGuesses.length, false);
+      // Save attempt to Firebase at end (without started flag)
+      saveDriverleAttempt(newGuesses.length, false, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors
@@ -163,7 +170,6 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
       }, 0);
       return () => clearTimeout(timer);
     }
-     
   }, [gameState, targetDriver]);
 
   const getColorForMatch = (matchType: string): string => {

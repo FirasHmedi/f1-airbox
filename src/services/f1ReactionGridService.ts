@@ -10,21 +10,29 @@ import { getUserId } from './userIdService';
 
 // Firebase path for the reaction grid game
 const USERS_PATH = 'games/reactionGrid/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/reactionGrid/users';
 const GLOBAL_BEST_PATH = 'games/reactionGrid/globalBest';
 
 /**
  * Save a reaction grid attempt to the user's history
  * @param score The game score
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
 export const saveReactionGridAttempt = async (
-  score: number
+  score: number,
+  started: boolean = false
 ): Promise<boolean> => {
   try {
-    console.log(`⚡ Saving reaction grid attempt: ${score}`);
+    console.log(
+      `⚡ Saving reaction grid attempt: ${score}, started: ${started}`
+    );
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -35,20 +43,27 @@ export const saveReactionGridAttempt = async (
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       score: score,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Reaction grid attempt saved for user ${userId}: ${score} (attempt #${attempts.length})`

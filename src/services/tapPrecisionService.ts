@@ -74,6 +74,7 @@ export const calculateScore = (
 };
 
 const USERS_PATH = 'games/tapPrecision/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/tapPrecision/users';
 const GLOBAL_BEST_PATH = 'games/tapPrecision/bestScore';
 
 /**
@@ -138,19 +139,24 @@ export const updateGlobalBestScore = async (
  * Save a Tap Precision attempt to the user's history
  * @param score The final score
  * @param round The round reached
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
 export const saveTapPrecisionAttempt = async (
   score: number,
-  round: number
+  round: number,
+  started: boolean = false
 ): Promise<boolean> => {
   try {
     console.log(
-      `🎯 Saving Tap Precision attempt: score=${score}, round=${round}`
+      `🎯 Saving Tap Precision attempt: score=${score}, round=${round}, started: ${started}`
     );
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -161,21 +167,28 @@ export const saveTapPrecisionAttempt = async (
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       score: score,
       round: round,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Tap Precision attempt saved for user ${userId}: score=${score}, round=${round} (attempt #${attempts.length})`

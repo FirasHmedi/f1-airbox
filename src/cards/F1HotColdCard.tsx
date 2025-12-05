@@ -47,7 +47,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
   const [guesses, setGuesses] = useState<GuessHistory[]>([]);
   const [attempts, setAttempts] = useState(0);
   const maxAttempts = 10;
-  const hasStartedRef = React.useRef(false);
+  const startEventSavedRef = React.useRef(false);
 
   const stopGame = useCallback(() => {
     setGameState('idle');
@@ -81,6 +81,12 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 
   const handleSubmitGuess = () => {
     if (!question) return;
+
+    // Save attempt with started=true when user makes first guess
+    if (!startEventSavedRef.current) {
+      saveHotColdAttempt(0, false, true);
+      startEventSavedRef.current = true;
+    }
 
     const guess = parseInt(currentGuess, 10);
 
@@ -117,16 +123,18 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
     // Check if won
     if (guess === question.answer) {
       setGameState('won');
-      // Save attempt to Firebase
-      saveHotColdAttempt(newGuesses.length, true);
+      // Save attempt to Firebase at end (without started flag)
+      saveHotColdAttempt(newGuesses.length, true, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors
       });
     } else if (attempts + 1 >= maxAttempts) {
       // Game over - out of attempts
-      // Save attempt to Firebase
-      saveHotColdAttempt(newGuesses.length, false);
+      // Save attempt to Firebase at end (without started flag)
+      saveHotColdAttempt(newGuesses.length, false, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors

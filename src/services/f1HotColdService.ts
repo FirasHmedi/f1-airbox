@@ -645,22 +645,30 @@ export const getDirectionHint = (guess: number, answer: number): string => {
 };
 
 const USERS_PATH = 'games/hotcold/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/hotcold/users';
 
 /**
  * Save a hot/cold attempt to the user's history
  * @param guesses The number of guesses used
  * @param won Whether the player won
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
 export const saveHotColdAttempt = async (
   guesses: number,
-  won: boolean
+  won: boolean,
+  started: boolean = false
 ): Promise<boolean> => {
   try {
-    console.log(`🌡️ Saving hot/cold attempt: ${guesses} guesses, won: ${won}`);
+    console.log(
+      `🌡️ Saving hot/cold attempt: ${guesses} guesses, won: ${won}, started: ${started}`
+    );
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -671,21 +679,28 @@ export const saveHotColdAttempt = async (
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       guesses: guesses,
       won: won,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Hot/cold attempt saved for user ${userId}: ${guesses} guesses, won: ${won} (attempt #${attempts.length})`

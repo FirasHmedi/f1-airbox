@@ -165,7 +165,15 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
     }
   };
 
+  const startEventSavedRef = React.useRef(false);
+
   const startGame = () => {
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      saveTapPrecisionAttempt(0, 0, true);
+      startEventSavedRef.current = true;
+    }
+
     setScore(0);
     setRound(1);
     setGameState('playing');
@@ -199,10 +207,11 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
       setTimeLeft(0);
       // Missed! Game over
       setGameState('gameover');
-      // Save game attempt
-      saveTapPrecisionAttempt(score, round).catch(error =>
+      // Save game attempt at end (without started flag)
+      saveTapPrecisionAttempt(score, round, false).catch(error =>
         console.error('Failed to save Tap Precision attempt:', error)
       );
+      startEventSavedRef.current = false;
 
       // Check if new personal best
       if (!personalBest || score > personalBest) {

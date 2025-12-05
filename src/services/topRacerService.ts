@@ -11,6 +11,7 @@ import { getUserId } from './userIdService';
 // Firebase paths for the top racer game
 const GLOBAL_BEST_PATH = 'games/topRacer/bestScore';
 const USERS_PATH = 'games/topRacer/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/topRacer/users';
 
 /**
  * Get the current global best score
@@ -73,14 +74,21 @@ export const updateGlobalBestScore = async (
 /**
  * Save a race score to the user's history
  * @param score The final score
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the score was saved successfully
  */
-export const saveRaceScore = async (score: number): Promise<boolean> => {
+export const saveRaceScore = async (
+  score: number,
+  started: boolean = false
+): Promise<boolean> => {
   try {
-    console.log(`🏎️ Saving race score: ${score}`);
+    console.log(`🏎️ Saving race score: ${score}, started: ${started}`);
 
     const userId = await getUserId();
-    const userScoresRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userScoresRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing scores
     const snapshot = await get(userScoresRef);
@@ -91,10 +99,15 @@ export const saveRaceScore = async (score: number): Promise<boolean> => {
     }
 
     // Add new score to array
-    const newScore = {
+    const newScore: any = {
       score: score,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newScore.started = true;
+    }
 
     scores.push(newScore);
 
@@ -106,10 +119,12 @@ export const saveRaceScore = async (score: number): Promise<boolean> => {
     // Save updated array
     await set(userScoresRef, scores);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Race score saved for user ${userId}: ${score} (attempt #${scores.length})`

@@ -66,6 +66,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const currentDifficultyRef = useRef<number>(3); // Ref to always get latest difficulty
   const currentTimeRef = useRef<number>(30); // Track current time for lighting logic
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startEventSavedRef = useRef(false);
 
   // Button animations
   const buttonAnimations = useRef(
@@ -277,6 +278,12 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
       resetTimeoutRef.current = null;
     }
 
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      saveReactionGridAttempt(0, true);
+      startEventSavedRef.current = true;
+    }
+
     setGameState('playing');
     setScore(0);
     setTimeLeft(30);
@@ -326,8 +333,9 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
     setGameState('result');
 
-    // Save attempt to Firebase
-    saveReactionGridAttempt(score);
+    // Save attempt to Firebase at end (without started flag)
+    saveReactionGridAttempt(score, false);
+    startEventSavedRef.current = false;
 
     // Check if new personal best
     if (!personalBest || score > personalBest) {

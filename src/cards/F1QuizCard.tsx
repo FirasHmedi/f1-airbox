@@ -500,8 +500,8 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
   const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
-  const hasStartedRef = React.useRef(false);
   const timerStartedRef = React.useRef(false);
+  const startEventSavedRef = React.useRef(false);
 
   const stopGame = useCallback(() => {
     // Clear timer
@@ -517,6 +517,7 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     setShowResult(false);
     setTimeLeft(120);
     timerStartedRef.current = false;
+    startEventSavedRef.current = false;
   }, []);
 
   const startQuiz = useCallback(() => {
@@ -540,8 +541,13 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     setShowResult(false);
     setTimeLeft(120); // Reset timer to 2 minutes
     timerStartedRef.current = false; // Reset timer started flag
+    startEventSavedRef.current = false; // Reset start event saved flag
 
     setGameState('playing');
+
+    // Save quiz attempt with started=true when user clicks start again button
+    saveQuizAttempt(0, newQuestions.length, true);
+    startEventSavedRef.current = true;
   }, []);
 
   // Initialize game immediately - start in playing state
@@ -554,8 +560,8 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     setShowResult(false);
     setTimeLeft(120);
     timerStartedRef.current = false; // Timer starts on first answer
+    startEventSavedRef.current = false; // Track if start event was saved
     setGameState('playing');
-     
   }, []);
 
   const endQuiz = useCallback(() => {
@@ -564,13 +570,15 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    // Reset timer started flag so it can start again on next game
+
+    // Reset flags so it can start again on next game
     timerStartedRef.current = false;
+    startEventSavedRef.current = false;
 
     setGameState('result');
 
-    // Save quiz attempt to Firebase
-    saveQuizAttempt(score, quizQuestions.length);
+    // Save quiz attempt to Firebase at end (without started flag)
+    saveQuizAttempt(score, quizQuestions.length, false);
 
     // Show interstitial ad after game finishes
     showInterstitialAdGlobal().catch(() => {
@@ -589,6 +597,12 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
   const selectAnswer = useCallback(
     (answerIndex: number) => {
       if (showResult) return;
+
+      // Save quiz attempt with started=true when user clicks first question
+      if (!startEventSavedRef.current) {
+        saveQuizAttempt(0, quizQuestions.length, true);
+        startEventSavedRef.current = true;
+      }
 
       // If game is in 'idle' state, transition to 'playing' state
       // This handles the case when user leaves and returns

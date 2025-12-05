@@ -39,7 +39,7 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
   );
   const maxDrivers = 30;
   const hasSavedRef = React.useRef(false);
-  const hasStartedRef = React.useRef(false);
+  const startEventSavedRef = React.useRef(false);
 
   // Save attempt when game completes
   useEffect(() => {
@@ -66,7 +66,8 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
           .map(c => c.id),
         bingoGrid
       );
-      saveBingoAttempt(correctCount, isWin);
+      saveBingoAttempt(correctCount, isWin, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors
@@ -85,6 +86,9 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
   }, []);
 
   const startNewGame = () => {
+    // Reset start event saved flag for new game
+    startEventSavedRef.current = false;
+
     const grid = generateBingoGrid();
     setBingoGrid(grid);
 
@@ -169,7 +173,6 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
       setFilledCells({});
       setGameState('playing');
     }
-     
   }, [gameState]);
 
   const handleCellPress = (criterionId: string) => {
@@ -183,6 +186,12 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
         'This square is already assigned to a driver!'
       );
       return;
+    }
+
+    // Save attempt with started=true when user clicks first square
+    if (!startEventSavedRef.current) {
+      saveBingoAttempt(0, false, true);
+      startEventSavedRef.current = true;
     }
 
     // Fill the cell with current driver - NO VALIDATION YET!
@@ -340,7 +349,6 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
       }, 0);
       return () => clearTimeout(timer);
     }
-     
   }, [gameState, bingoGrid.length]);
 
   const filledCount = Object.keys(filledCells).length;

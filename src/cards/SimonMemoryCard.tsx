@@ -151,7 +151,15 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
     }
   };
 
+  const startEventSavedRef = React.useRef(false);
+
   const startGame = () => {
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      saveSimonMemoryAttempt(0, 0, 0, true);
+      startEventSavedRef.current = true;
+    }
+
     setScore(0);
     setRound(1);
     setGameState('showing');
@@ -212,10 +220,11 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
       } else {
         // Wrong! Game over
         setGameState('gameover');
-        // Save game attempt
-        saveSimonMemoryAttempt(score, round, sequence.length).catch(error =>
-          console.error('Failed to save Simon Memory attempt:', error)
+        // Save game attempt at end (without started flag)
+        saveSimonMemoryAttempt(score, round, sequence.length, false).catch(
+          error => console.error('Failed to save Simon Memory attempt:', error)
         );
+        startEventSavedRef.current = false;
 
         // Check if new personal best
         if (!personalBest || score > personalBest) {

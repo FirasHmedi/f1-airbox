@@ -34,7 +34,6 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
   const [selectedAnswer, setSelectedAnswer] = useState<
     'higher' | 'lower' | null
   >(null);
-  const hasStartedRef = React.useRef(false);
 
   const stopGame = useCallback(() => {
     setGameState('idle');
@@ -56,7 +55,6 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     setGameState('playing');
     setScore(0);
     loadNewQuestion();
-     
   }, []);
 
   const loadNewQuestion = () => {
@@ -69,8 +67,16 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     setSelectedAnswer(null);
   };
 
+  const startEventSavedRef = React.useRef(false);
+
   const handleGuess = (guess: 'higher' | 'lower') => {
     if (!driver1 || !driver2 || showResult) return;
+
+    // Save attempt with started=true when user makes first guess
+    if (!startEventSavedRef.current) {
+      saveHigherLowerAttempt(0, true);
+      startEventSavedRef.current = true;
+    }
 
     setSelectedAnswer(guess);
     setShowResult(true);
@@ -93,8 +99,9 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     } else {
       // GAME OVER on first wrong answer!
       setGameState('gameover');
-      // Save attempt to Firebase
-      saveHigherLowerAttempt(score);
+      // Save attempt to Firebase at end (without started flag)
+      saveHigherLowerAttempt(score, false);
+      startEventSavedRef.current = false;
       // Show interstitial ad after game finishes
       showInterstitialAdGlobal().catch(() => {
         // Silently handle errors

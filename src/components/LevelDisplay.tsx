@@ -17,7 +17,7 @@ const LevelDisplay: React.FC<LevelDisplayProps> = ({ levelInfo, style }) => {
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.levelText}>Level {levelInfo.level}</Text>
+      <Text style={styles.levelText}>Lv {levelInfo.level}</Text>
       <View style={styles.progressBarContainer}>
         <View style={styles.progressBar}>
           <View
@@ -35,7 +35,7 @@ const LevelDisplay: React.FC<LevelDisplayProps> = ({ levelInfo, style }) => {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'flex-start',
-    minWidth: 60,
+    minWidth: 40,
     marginRight: 8,
   },
   levelText: {

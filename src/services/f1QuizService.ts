@@ -10,22 +10,30 @@ import { getUserId } from './userIdService';
 
 // Firebase path for the quiz game
 const USERS_PATH = 'games/quiz/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/quiz/users';
 
 /**
  * Save a quiz attempt to the user's history
  * @param score The quiz score (X/10)
  * @param totalQuestions The total number of questions (always 10)
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
 export const saveQuizAttempt = async (
   score: number,
-  totalQuestions: number = 10
+  totalQuestions: number = 10,
+  started: boolean = false
 ): Promise<boolean> => {
   try {
-    console.log(`🧠 Saving quiz attempt: ${score}/${totalQuestions}`);
+    console.log(
+      `🧠 Saving quiz attempt: ${score}/${totalQuestions}, started: ${started}`
+    );
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -36,20 +44,27 @@ export const saveQuizAttempt = async (
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       score: score,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Quiz attempt saved for user ${userId}: ${score}/${totalQuestions} (attempt #${attempts.length})`

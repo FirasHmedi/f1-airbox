@@ -1,6 +1,10 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  useFocusEffect,
+  useIsFocused,
+} from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
 import { StatusBar, View } from 'react-native';
@@ -106,6 +110,7 @@ const WidgetsScreenWrapper = ({
   } = useAd();
   const shouldShowAdRef = React.useRef(false);
   const hasShownAdThisFocusRef = React.useRef(false); // Track if we've shown ad on this focus event
+  const isFocused = useIsFocused(); // Track if screen is focused
 
   React.useEffect(() => {
     if (currentUser) {
@@ -131,6 +136,11 @@ const WidgetsScreenWrapper = ({
 
       // Try to show ad immediately if loaded
       const tryShowAd = () => {
+        // Check if user is still on the screen before showing
+        if (!isFocused) {
+          return false; // User has navigated away
+        }
+
         if (
           !shouldShowAdRef.current ||
           !adInterstitialRef.current ||
@@ -191,11 +201,17 @@ const WidgetsScreenWrapper = ({
       showInterstitialAd,
       canShowInterstitialAd,
       recordInterstitialAdShown,
+      isFocused,
     ])
   );
 
   // Show ad when it loads (every time screen is focused)
   const handleAdLoaded = React.useCallback(() => {
+    // Only show if user is still on the screen
+    if (!isFocused) {
+      return; // User has navigated away
+    }
+
     if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
       // Only show if we haven't shown it yet on this focus event
       if (hasShownAdThisFocusRef.current) {
@@ -209,6 +225,11 @@ const WidgetsScreenWrapper = ({
 
       // Small delay to ensure ad is fully ready
       setTimeout(() => {
+        // Check again if user is still on screen before showing
+        if (!isFocused) {
+          return; // User has navigated away
+        }
+
         if (
           adInterstitialRef.current &&
           (adInterstitialRef.current.getIsLoaded?.() ||
@@ -236,6 +257,7 @@ const WidgetsScreenWrapper = ({
     showInterstitialAd,
     canShowInterstitialAd,
     recordInterstitialAdShown,
+    isFocused,
   ]);
 
   return (

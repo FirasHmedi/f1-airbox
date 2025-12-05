@@ -11,6 +11,7 @@ import { getUserId } from './userIdService';
 // Firebase paths for the start game
 const GLOBAL_BEST_PATH = 'games/raceStart/bestStart';
 const USERS_PATH = 'games/raceStart/users';
+const GAMES_ANALYTICS_PATH = 'games-analytics/raceStart/users';
 
 /**
  * Get the current global best reaction time
@@ -71,14 +72,21 @@ export const updateGlobalBestTime = async (time: number): Promise<boolean> => {
 /**
  * Save a reaction attempt to the user's history
  * @param time The reaction time in milliseconds
+ * @param started Whether the game was actually started (user interacted)
  * @returns True if the attempt was saved successfully
  */
-export const saveReactionAttempt = async (time: number): Promise<boolean> => {
+export const saveReactionAttempt = async (
+  time: number,
+  started: boolean = false
+): Promise<boolean> => {
   try {
-    console.log(`🏁 Saving reaction attempt: ${time}ms`);
+    console.log(`🏁 Saving reaction attempt: ${time}ms, started: ${started}`);
 
     const userId = await getUserId();
-    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
+
+    // Use new path if started=true, otherwise use old path
+    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
+    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);
@@ -89,20 +97,27 @@ export const saveReactionAttempt = async (time: number): Promise<boolean> => {
     }
 
     // Add new attempt to array
-    const newAttempt = {
+    const newAttempt: any = {
       time: time,
       timestamp: Date.now(),
     };
+
+    // Only include started field if it's true
+    if (started) {
+      newAttempt.started = true;
+    }
 
     attempts.push(newAttempt);
 
     // Save updated array
     await set(userAttemptsRef, attempts);
 
-    // Increment total game plays (fire-and-forget to avoid blocking UI)
-    incrementTotalGamePlays().catch(() => {
-      // Silently handle errors
-    });
+    // Increment total game plays only at end of game (not at start)
+    if (!started) {
+      incrementTotalGamePlays().catch(() => {
+        // Silently handle errors
+      });
+    }
 
     console.log(
       `✅ Reaction attempt saved for user ${userId}: ${time}ms (attempt #${attempts.length})`

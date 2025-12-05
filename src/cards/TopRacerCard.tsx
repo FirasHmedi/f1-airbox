@@ -510,7 +510,15 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     gameLoopRef.current = requestAnimationFrame(gameLoop);
   };
 
+  const startEventSavedRef = React.useRef(false);
+
   const startGame = () => {
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      saveRaceScore(0, true);
+      startEventSavedRef.current = true;
+    }
+
     gameStateRef.current = 'playing';
     setGameState('playing');
     setScore(0);
@@ -571,7 +579,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       updateGlobalBest(finalScore);
     }
 
-    saveRaceScore(finalScore);
+    saveRaceScore(finalScore, false);
+    startEventSavedRef.current = false;
 
     // Show interstitial ad after game finishes
     showInterstitialAdGlobal().catch(() => {

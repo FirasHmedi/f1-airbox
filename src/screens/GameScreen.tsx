@@ -379,7 +379,6 @@ const styles = StyleSheet.create({
   trophyContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 8,
   },
   trophyButton: {
     padding: 8,

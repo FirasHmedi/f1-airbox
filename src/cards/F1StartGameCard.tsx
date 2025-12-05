@@ -50,6 +50,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
   const timeoutRef = useRef<number | null>(null);
   const lightsOutTimeoutRef = useRef<number | null>(null);
   const resetTimeoutRef = useRef<number | null>(null);
+  const startEventSavedRef = useRef(false);
   const gameTimeoutRef = useRef<number | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
   const lightStartSoundRef = useRef<Sound | null>(null);
@@ -358,6 +359,12 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
       gameTimeoutRef.current = null;
     }
 
+    // Save attempt with started=true when user clicks start/start again
+    if (!startEventSavedRef.current) {
+      saveReactionAttempt(0, true);
+      startEventSavedRef.current = true;
+    }
+
     setGameState('countdown');
     resetLights();
 
@@ -430,8 +437,9 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
           updateGlobalBest(reaction);
         }
 
-        // Save attempt to Firebase
-        saveReactionAttempt(reaction);
+        // Save attempt to Firebase at end (without started flag)
+        saveReactionAttempt(reaction, false);
+        startEventSavedRef.current = false;
 
         // Show interstitial ad after game finishes
         showInterstitialAdGlobal().catch(() => {

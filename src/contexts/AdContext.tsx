@@ -93,6 +93,7 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
   /**
    * Show interstitial ad globally (called from games when they finish)
    * Only shows after 4 games, then every 4 games (4, 8, 12, 16, etc.)
+   * Only shows if ad is fully loaded to avoid requesting multiple times
    */
   const showInterstitialAdGlobal = async (): Promise<void> => {
     if (!isAdMobReady || !showInterstitialAd) {
@@ -119,11 +120,27 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
       return; // Ad ref not set
     }
 
+    // Only show if ad is fully loaded - don't request if not ready
+    // This prevents multiple requests without showing
     const isLoaded =
       globalInterstitialAdRef.getIsLoaded?.() ||
       globalInterstitialAdRef.isLoaded;
 
-    if (isLoaded) {
+    if (!isLoaded) {
+      // Ad is not loaded yet - don't request, just return
+      // The ad will be shown when it loads next time (if still on screen)
+      return;
+    }
+
+    // Small delay to avoid showing during quick transitions
+    // This helps avoid showing ads when users are about to leave
+    await new Promise<void>(resolve => setTimeout(resolve, 300));
+
+    const stillLoaded =
+      globalInterstitialAdRef.getIsLoaded?.() ||
+      globalInterstitialAdRef.isLoaded;
+
+    if (stillLoaded && canShowInterstitialAd()) {
       recordInterstitialAdShown();
       await globalInterstitialAdRef.showAd();
       // Reload ad after showing

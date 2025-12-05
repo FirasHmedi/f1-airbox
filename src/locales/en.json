@@ -133,7 +133,7 @@
     "top500": "Top 500"
   },
   "pro": {
-    "goPro": "Go PRO",
+    "goPro": "PRO",
     "goProPrice": "Go PRO - {{price}}",
     "proActive": "PRO ACTIVE ✓",
     "restorePurchase": "Restore Purchase",

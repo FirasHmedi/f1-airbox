@@ -30,7 +30,7 @@ const GoProButton: React.FC<GoProButtonProps> = ({ onPress, style }) => {
       onPress={handlePress}
       activeOpacity={0.7}
     >
-      <Text style={styles.buttonText}>Go Pro</Text>
+      <Text style={styles.buttonText}>Pro</Text>
     </TouchableOpacity>
   );
 };
@@ -38,7 +38,6 @@ const GoProButton: React.FC<GoProButtonProps> = ({ onPress, style }) => {
 const styles = StyleSheet.create({
   button: {
     backgroundColor: '#E10600',
-    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,
     shadowColor: '#000000',
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
-    minWidth: 60,
+    minWidth: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
