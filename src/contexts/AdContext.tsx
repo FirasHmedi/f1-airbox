@@ -14,8 +14,8 @@ import React, {
 import { adMobService } from '../services/adMobService';
 import { useIAP } from './IAPContext';
 
-// Cooldown for full screen ads: 90 seconds
-export const INTERSTITIAL_AD_COOLDOWN_MS = 60 * 1000; // 60 seconds
+// Cooldown for full screen ads: 50 seconds
+export const INTERSTITIAL_AD_COOLDOWN_MS = 50 * 1000; // 50 seconds
 
 interface AdContextType {
   isAdMobReady: boolean;
@@ -95,50 +95,92 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
    * On first open (timestamp is 0), sets timestamp and doesn't show ad
    */
   const showInterstitialAdGlobal = async (): Promise<void> => {
+    console.log('[AdContext] showInterstitialAdGlobal called');
+
     if (!isAdMobReady || !showInterstitialAd) {
+      console.log(
+        '[AdContext] Early return: isAdMobReady=',
+        isAdMobReady,
+        'showInterstitialAd=',
+        showInterstitialAd
+      );
       return;
     }
 
     // If first open (timestamp is 0), set it to now and don't show ad
     if (lastInterstitialAdTimestamp.current === 0) {
+      console.log('[AdContext] First open - setting timestamp, not showing ad');
       lastInterstitialAdTimestamp.current = Date.now();
       return;
     }
 
-    if (!canShowInterstitialAd()) {
+    const timeSinceLastAd = Date.now() - lastInterstitialAdTimestamp.current;
+    const canShow = canShowInterstitialAd();
+    console.log(
+      '[AdContext] Cooldown check: canShow=',
+      canShow,
+      'timeSinceLastAd=',
+      Math.round(timeSinceLastAd / 1000),
+      's'
+    );
+
+    if (!canShow) {
+      console.log('[AdContext] Early return: Still in cooldown period');
       return; // Still in cooldown (handles 1 minute check)
     }
 
     if (!globalInterstitialAdRef) {
+      console.log('[AdContext] Early return: globalInterstitialAdRef is null');
       return; // Ad ref not set
     }
 
-    // Only show if ad is fully loaded - don't request if not ready
-    // This prevents multiple requests without showing
-    const isLoaded =
-      globalInterstitialAdRef.getIsLoaded?.() ||
-      globalInterstitialAdRef.isLoaded;
+    // Check if ad is loaded - use getIsLoaded() method for current state
+    const isLoaded = globalInterstitialAdRef.getIsLoaded?.();
+
+    console.log('[AdContext] Ad loaded check: isLoaded=', isLoaded);
 
     if (!isLoaded) {
-      // Ad is not loaded yet - don't request, just return
-      // The ad will be shown when it loads next time (if still on screen)
+      // Ad is not loaded yet - request it so it's ready for next time
+      console.log('[AdContext] Ad not loaded - requesting ad load');
+      if (globalInterstitialAdRef.loadAd) {
+        globalInterstitialAdRef.loadAd();
+        console.log('[AdContext] loadAd() called');
+      } else {
+        console.log('[AdContext] WARNING: loadAd() method not available');
+      }
+      return; // Can't show now, but we've requested it
+    }
+
+    // Double-check cooldown one more time before showing
+    if (!canShowInterstitialAd()) {
+      console.log('[AdContext] Cooldown check failed at final step');
       return;
     }
 
-    // Small delay to avoid showing during quick transitions
-    await new Promise<void>(resolve => setTimeout(resolve, 300));
+    console.log('[AdContext] Showing ad now...');
+    recordInterstitialAdShown(); // Set cooldown timestamp
+    try {
+      // Check one more time right before showing (ad might have been consumed)
+      const finalCheck = globalInterstitialAdRef.getIsLoaded?.();
+      if (!finalCheck) {
+        console.log(
+          '[AdContext] Ad became unloaded right before show - requesting new ad'
+        );
+        if (globalInterstitialAdRef.loadAd) {
+          globalInterstitialAdRef.loadAd();
+        }
+        return;
+      }
 
-    const stillLoaded =
-      globalInterstitialAdRef.getIsLoaded?.() ||
-      globalInterstitialAdRef.isLoaded;
-
-    if (stillLoaded && canShowInterstitialAd()) {
-      recordInterstitialAdShown();
       await globalInterstitialAdRef.showAd();
-      // Reload ad after showing
+      console.log('[AdContext] Ad shown successfully');
+      // Load next ad immediately after showing
       if (globalInterstitialAdRef.loadAd) {
         globalInterstitialAdRef.loadAd();
+        console.log('[AdContext] Next ad requested after showing');
       }
+    } catch (error) {
+      console.error('[AdContext] Error showing ad:', error);
     }
   };
 

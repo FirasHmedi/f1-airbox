@@ -105,12 +105,12 @@ const WidgetsScreenWrapper = ({
   analytics: any;
   currentUser: any;
 }) => {
-  const adInterstitialRef = useRef<AdInterstitialRef>(null);
+  // Use the global interstitial ad function instead of creating a new AdInterstitial component
   const {
     isAdMobReady,
     showInterstitialAd,
     canShowInterstitialAd,
-    recordInterstitialAdShown,
+    showInterstitialAdGlobal,
   } = useAd();
   const shouldShowAdRef = React.useRef(false);
   const hasShownAdThisFocusRef = React.useRef(false); // Track if we've shown ad on this focus event
@@ -138,146 +138,35 @@ const WidgetsScreenWrapper = ({
       hasShownAdThisFocusRef.current = false;
       shouldShowAdRef.current = true;
 
-      // Try to show ad immediately if loaded
-      const tryShowAd = () => {
-        // Check if user is still on the screen before showing
-        if (!isFocused) {
-          return false; // User has navigated away
-        }
-
-        if (
-          !shouldShowAdRef.current ||
-          !adInterstitialRef.current ||
-          !isAdMobReady ||
-          !showInterstitialAd
-        ) {
-          return false;
-        }
-
-        // Check cooldown one more time before showing
-        if (!canShowInterstitialAd()) {
-          return false; // Cooldown still active
-        }
-
-        const isLoaded =
-          adInterstitialRef.current.getIsLoaded?.() ||
-          adInterstitialRef.current.isLoaded;
-
-        if (isLoaded && !hasShownAdThisFocusRef.current) {
-          // Show ad once per focus event
+      // Try to show ad once when screen comes into focus
+      if (!hasShownAdThisFocusRef.current) {
+        // Check if user is still on the screen
+        if (isFocused && shouldShowAdRef.current) {
           hasShownAdThisFocusRef.current = true;
-          shouldShowAdRef.current = false; // Prevent showing again on this focus
-          recordInterstitialAdShown(); // Update cooldown timestamp
-          adInterstitialRef.current.showAd().catch(() => {
+          shouldShowAdRef.current = false;
+          // Use showInterstitialAdGlobal which handles first open, cooldown, and showing
+          showInterstitialAdGlobal().catch(() => {
             // On error, allow retry on next focus
             hasShownAdThisFocusRef.current = false;
           });
-          return true;
         }
-        return false;
-      };
-
-      // Try immediately
-      if (tryShowAd()) {
-        return;
       }
-
-      // Retry periodically (only for first landing)
-      let retryCount = 0;
-      const maxRetries = 40; // Max 20 seconds (40 * 500ms)
-      const retryInterval = setInterval(() => {
-        retryCount++;
-        if (
-          retryCount >= maxRetries ||
-          !shouldShowAdRef.current ||
-          tryShowAd()
-        ) {
-          clearInterval(retryInterval);
-        }
-      }, 500);
 
       return () => {
         shouldShowAdRef.current = false;
-        clearInterval(retryInterval);
       };
     }, [
       isAdMobReady,
       showInterstitialAd,
       canShowInterstitialAd,
-      recordInterstitialAdShown,
+      showInterstitialAdGlobal,
       isFocused,
     ])
   );
 
-  // Show ad when it loads (every time screen is focused)
-  const handleAdLoaded = React.useCallback(() => {
-    // Only show if user is still on the screen
-    if (!isFocused) {
-      return; // User has navigated away
-    }
-
-    if (adInterstitialRef.current && isAdMobReady && showInterstitialAd) {
-      // Only show if we haven't shown it yet on this focus event
-      if (hasShownAdThisFocusRef.current) {
-        return;
-      }
-
-      // Check cooldown
-      if (!canShowInterstitialAd()) {
-        return; // Still in cooldown
-      }
-
-      // Small delay to ensure ad is fully ready
-      setTimeout(() => {
-        // Check again if user is still on screen before showing
-        if (!isFocused) {
-          return; // User has navigated away
-        }
-
-        if (
-          adInterstitialRef.current &&
-          (adInterstitialRef.current.getIsLoaded?.() ||
-            adInterstitialRef.current.isLoaded) &&
-          !hasShownAdThisFocusRef.current
-        ) {
-          // Check cooldown again before showing
-          if (!canShowInterstitialAd()) {
-            return; // Cooldown still active
-          }
-
-          // Mark as shown and display (once per focus)
-          hasShownAdThisFocusRef.current = true;
-          shouldShowAdRef.current = false;
-          recordInterstitialAdShown(); // Update cooldown timestamp
-          adInterstitialRef.current.showAd().catch(() => {
-            // On error, allow retry on next focus
-            hasShownAdThisFocusRef.current = false;
-          });
-        }
-      }, 500);
-    }
-  }, [
-    isAdMobReady,
-    showInterstitialAd,
-    canShowInterstitialAd,
-    recordInterstitialAdShown,
-    isFocused,
-  ]);
-
   return (
     <>
       <WidgetsScreen />
-      <AdInterstitial
-        ref={adInterstitialRef}
-        onAdLoaded={handleAdLoaded}
-        onAdClosed={() => {
-          // Reload ad after closing
-          if (adInterstitialRef.current) {
-            adInterstitialRef.current.loadAd();
-          }
-        }}
-        onAdFailedToLoad={() => {}}
-      />
     </>
   );
 };
@@ -905,15 +794,16 @@ function AppContent() {
       {/* Global Interstitial Ad - triggered when games finish */}
       <AdInterstitial
         ref={setInterstitialRef}
-        onAdLoaded={() => {}}
+        onAdLoaded={() => {
+          // Ad is loaded and ready to show
+        }}
         onAdFailedToLoad={() => {}}
         onAdClosed={() => {
-          // Reload ad after closing
-          if (interstitialAdRef.current) {
-            interstitialAdRef.current.loadAd();
-          }
+          // Ad closed - next ad already loaded after showAd() was called
         }}
-        onAdOpened={() => {}}
+        onAdOpened={() => {
+          // Ad opened - user is viewing it
+        }}
       />
     </View>
   );
