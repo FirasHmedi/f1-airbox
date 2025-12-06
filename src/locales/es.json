@@ -64,6 +64,7 @@
     "allDataCleared": "Todos los datos del almacenamiento local han sido eliminados.",
     "clearDataError": "Error al limpiar el almacenamiento local. Por favor, inténtalo de nuevo.",
     "testGetPro": "Probar Obtener Pro",
+    "testRateUsPopup": "Probar Popup Califícanos",
     "clearProData": "Limpiar Datos Pro",
     "debugInformation": "Información de Depuración",
     "edit": "Editar",
@@ -131,6 +132,12 @@
     "top300": "Top 300",
     "top400": "Top 400",
     "top500": "Top 500"
+  },
+  "rateUs": {
+    "title": "¿Te gusta la aplicación?",
+    "message": "¡Si te estás divirtiendo, por favor califícanos en Play Store!",
+    "rateUs": "Calificar",
+    "maybeLater": "Quizás más tarde"
   },
   "pro": {
     "goPro": "Hazte PRO",

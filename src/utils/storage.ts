@@ -21,6 +21,7 @@ const STORAGE_KEYS = {
   APP_LANGUAGE: 'app_language',
   BACKGROUND_MUSIC_ENABLED: 'background_music_enabled',
   GAME_SOUNDS_ENABLED: 'game_sounds_enabled',
+  RATE_US_POPUP_SHOWN: 'rate_us_popup_shown',
 } as const;
 
 export const saveUserSelections = async (
@@ -257,5 +258,29 @@ export const getGameSoundsEnabled = async (): Promise<boolean> => {
   } catch (error) {
     console.error('Failed to get game sounds preference:', error);
     return true; // Default to enabled
+  }
+};
+
+/**
+ * Mark rate us popup as shown
+ */
+export const setRateUsPopupShown = async (): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.RATE_US_POPUP_SHOWN, 'true');
+  } catch (error) {
+    console.error('Failed to save rate us popup shown state:', error);
+  }
+};
+
+/**
+ * Check if rate us popup has been shown
+ */
+export const getRateUsPopupShown = async (): Promise<boolean> => {
+  try {
+    const shown = await AsyncStorage.getItem(STORAGE_KEYS.RATE_US_POPUP_SHOWN);
+    return shown === 'true';
+  } catch (error) {
+    console.error('Failed to get rate us popup shown state:', error);
+    return false;
   }
 };

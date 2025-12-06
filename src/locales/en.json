@@ -64,6 +64,7 @@
     "allDataCleared": "All local storage data has been cleared.",
     "clearDataError": "Failed to clear local storage. Please try again.",
     "testGetPro": "Test Get Pro",
+    "testRateUsPopup": "Test Rate Us Popup",
     "clearProData": "Clear Pro Data",
     "debugInformation": "Debug Information",
     "edit": "Edit",
@@ -131,6 +132,12 @@
     "top300": "Top 300",
     "top400": "Top 400",
     "top500": "Top 500"
+  },
+  "rateUs": {
+    "title": "Enjoying the App?",
+    "message": "If you're having fun, please rate us on the Play Store!",
+    "rateUs": "Rate Us",
+    "maybeLater": "Maybe Later"
   },
   "pro": {
     "goPro": "PRO",

@@ -31,8 +31,8 @@ import { logEvent, recordError } from '../utils/crashlytics';
 import {
   clearAllLocalStorage,
   getBackgroundMusicEnabled,
-  saveBackgroundMusicEnabled,
   getGameSoundsEnabled,
+  saveBackgroundMusicEnabled,
   saveGameSoundsEnabled,
 } from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
@@ -511,6 +511,20 @@ const SettingsScreen = () => {
           </View>
         )}
 
+        {/* Rate us */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.rateUsIconButton}
+            onPress={handleRateUsPress}
+          >
+            <View style={styles.rateUsHeader}>
+              <Text style={styles.rateUsTitle}>{t('settings.rateUs')}</Text>
+
+              <MaterialIcons name="star" size={24} color="#FFD700" />
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {/* Background Music Toggle */}
         <View style={styles.section}>
           <TouchableOpacity
@@ -785,19 +799,6 @@ const SettingsScreen = () => {
           </View>
         </View>
 
-        {/* Rate us */}
-        <View style={styles.section}>
-          <View style={styles.rateUsHeader}>
-            <Text style={styles.rateUsTitle}>{t('settings.rateUs')}</Text>
-            <TouchableOpacity
-              style={styles.rateUsIconButton}
-              onPress={handleRateUsPress}
-            >
-              <MaterialIcons name="star" size={24} color="#FFD700" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
         {/* Legal Links */}
         <View style={styles.section}>
           <View style={styles.legalLinksContainer}>
@@ -885,8 +886,8 @@ const styles = StyleSheet.create({
     top: 50,
     left: 20,
     zIndex: 1000,
-    width: 50,
-    height: 50,
+    width: 60,
+    height: 60,
     borderRadius: 25,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
@@ -1374,9 +1375,15 @@ const styles = StyleSheet.create({
   },
   // Rate us styles
   rateUsHeader: {
+    width: 160,
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
   },
   rateUsTitle: {
     fontSize: 18,
@@ -1385,6 +1392,9 @@ const styles = StyleSheet.create({
   },
   rateUsIconButton: {
     padding: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   // Legal links styles
   legalLinksContainer: {

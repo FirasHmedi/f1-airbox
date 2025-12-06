@@ -64,6 +64,7 @@
     "allDataCleared": "Todos os dados do armazenamento local foram limpos.",
     "clearDataError": "Falha ao limpar o armazenamento local. Por favor, tente novamente.",
     "testGetPro": "Testar Obter Pro",
+    "testRateUsPopup": "Testar Popup Avalie-nos",
     "clearProData": "Limpar Dados Pro",
     "debugInformation": "Informações de Depuração",
     "edit": "Editar",
@@ -131,6 +132,12 @@
     "top300": "Top 300",
     "top400": "Top 400",
     "top500": "Top 500"
+  },
+  "rateUs": {
+    "title": "Gostando do aplicativo?",
+    "message": "Se você está se divertindo, por favor nos avalie na Play Store!",
+    "rateUs": "Avaliar",
+    "maybeLater": "Talvez mais tarde"
   },
   "pro": {
     "goPro": "Torne-se PRO",

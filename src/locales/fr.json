@@ -64,6 +64,7 @@
     "allDataCleared": "Toutes les données du stockage local ont été effacées.",
     "clearDataError": "Échec de l'effacement du stockage local. Veuillez réessayer.",
     "testGetPro": "Tester Obtenir Pro",
+    "testRateUsPopup": "Tester Popup Notez-nous",
     "clearProData": "Effacer les données Pro",
     "debugInformation": "Informations de débogage",
     "edit": "Modifier",
@@ -131,6 +132,12 @@
     "top300": "Top 300",
     "top400": "Top 400",
     "top500": "Top 500"
+  },
+  "rateUs": {
+    "title": "Vous aimez l'application ?",
+    "message": "Si vous vous amusez, veuillez nous noter sur le Play Store !",
+    "rateUs": "Noter",
+    "maybeLater": "Peut-être plus tard"
   },
   "pro": {
     "goPro": "Devenir PRO",

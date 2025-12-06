@@ -31,6 +31,7 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import GameScreenWrapper from './src/components/GameScreenWrapper';
 import LevelUpCelebration from './src/components/LevelUpCelebration';
 import OfflineModal from './src/components/OfflineModal';
+import RateUsPopup from './src/components/RateUsPopup';
 import ScreenBannerAd from './src/components/ScreenBannerAd';
 import { AdProvider, useAd } from './src/contexts/AdContext';
 import {
@@ -41,6 +42,7 @@ import { IAPProvider } from './src/contexts/IAPContext';
 import { LevelProvider, useLevel } from './src/contexts/LevelContext';
 import { NetworkProvider } from './src/contexts/NetworkContext';
 import { NotificationProvider } from './src/contexts/NotificationContext';
+import { RateUsProvider, useRateUs } from './src/contexts/RateUsContext';
 import { UserProvider, useUser } from './src/contexts/UserContext';
 import { UserPreferencesProvider } from './src/contexts/UserPreferencesContext';
 import { UsersProvider, useUsers } from './src/contexts/UsersContext';
@@ -53,7 +55,9 @@ import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 import {
   getBackgroundMusicEnabled,
+  getRateUsPopupShown,
   getTotalGamePlays,
+  setRateUsPopupShown,
 } from './src/utils/storage';
 
 const Tab = createBottomTabNavigator();
@@ -537,13 +541,15 @@ function App() {
                 <NotificationProvider>
                   <UserPreferencesProvider>
                     <LevelProviderWrapper>
-                      <AdProvider>
-                        <AnalyticsProvider>
-                          <AppInitializer />
-                          <BackgroundMusic />
-                          <AppContent />
-                        </AnalyticsProvider>
-                      </AdProvider>
+                      <RateUsProvider>
+                        <AdProvider>
+                          <AnalyticsProvider>
+                            <AppInitializer />
+                            <BackgroundMusic />
+                            <AppContent />
+                          </AnalyticsProvider>
+                        </AdProvider>
+                      </RateUsProvider>
                     </LevelProviderWrapper>
                   </UserPreferencesProvider>
                 </NotificationProvider>
@@ -789,8 +795,10 @@ function LevelProviderWrapper({ children }: { children: React.ReactNode }) {
 }
 
 function AppContent() {
-  const { showLevelUp, newLevel, userRank, dismissLevelUp } = useLevel();
+  const { showLevelUp, newLevel, userRank, dismissLevelUp, totalGamePlays } =
+    useLevel();
   const { setInterstitialAdRef } = useAd();
+  const { showRateUsPopup, setShowRateUsPopup } = useRateUs();
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
 
   // Initialize Sound category globally once at app startup
@@ -800,6 +808,38 @@ function AppContent() {
     } catch (error) {
       // Silently handle - sound may not be available
     }
+  }, []);
+
+  // Check if rate us popup should be shown
+  React.useEffect(() => {
+    const checkRateUsPopup = async () => {
+      try {
+        // Only show if user has played 10+ games
+        if (totalGamePlays >= 10) {
+          // Check if popup has already been shown
+          const hasShown = await getRateUsPopupShown();
+          if (!hasShown) {
+            setShowRateUsPopup(true);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to check rate us popup:', error);
+      }
+    };
+
+    checkRateUsPopup();
+  }, [totalGamePlays, setShowRateUsPopup]);
+
+  const handleRateUsDismiss = React.useCallback(async () => {
+    setShowRateUsPopup(false);
+    // Mark as shown even if user dismisses
+    await setRateUsPopupShown();
+  }, []);
+
+  const handleRateUs = React.useCallback(async () => {
+    setShowRateUsPopup(false);
+    // Mark as shown when user clicks rate us
+    await setRateUsPopupShown();
   }, []);
 
   // Set global interstitial ad ref using callback ref
@@ -854,6 +894,11 @@ function AppContent() {
         newLevel={newLevel || 1}
         userRank={userRank}
         onAnimationComplete={dismissLevelUp}
+      />
+      <RateUsPopup
+        visible={showRateUsPopup}
+        onDismiss={handleRateUsDismiss}
+        onRateUs={handleRateUs}
       />
       {/* Global Banner Ad - shown on all screens */}
       <ScreenBannerAd />
