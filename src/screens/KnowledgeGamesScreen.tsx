@@ -256,13 +256,13 @@ const KnowledgeGamesScreen = () => {
                   }}
                   imageSource={
                     game.id === 'quiz'
-                      ? require('../assets/quiz/quiz.webp')
+                      ? require('../assets/game/thumbnails/quiz.webp')
                       : game.id === 'driverle'
                       ? require('../assets/game/thumbnails/driverle.webp')
                       : game.id === 'hotcold'
                       ? require('../assets/game/thumbnails/hotcold.webp')
                       : game.id === 'bingo'
-                      ? require('../assets/quiz/bingo.webp')
+                      ? require('../assets/game/thumbnails/bingo.webp')
                       : game.id === 'higherlower'
                       ? require('../assets/game/thumbnails/higherlower.webp')
                       : undefined

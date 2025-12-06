@@ -288,9 +288,11 @@ const GameScreen = () => {
                         : game.id === 'startreaction'
                         ? require('../assets/game/thumbnails/racestart.webp')
                         : game.id === 'reactiongrid'
-                        ? require('../assets/game/reactiongrid.webp')
+                        ? require('../assets/game/thumbnails/reaction.webp')
                         : game.id === 'simon'
-                        ? require('../assets/game/colormemo.webp')
+                        ? require('../assets/game/thumbnails/memo.webp')
+                        : game.id === 'tapprecision'
+                        ? require('../assets/game/thumbnails/precision.webp')
                         : undefined
                     }
                   />
