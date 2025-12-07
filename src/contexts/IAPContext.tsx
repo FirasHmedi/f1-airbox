@@ -13,7 +13,6 @@ import {
   purchaseUpdatedListener,
   requestPurchase,
 } from 'react-native-iap';
-import { syncSubscriptionStatus } from '../utils/androidSharedPreferences';
 import { logEvent, recordError, setCustomKey } from '../utils/crashlytics';
 import {
   clearPurchaseData,
@@ -101,9 +100,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
                 logEvent(
                   `IAP: Purchase processed successfully - Product: ${purchase.productId}, Transaction: ${purchase.transactionId}, Date: ${purchase.transactionDate}`
                 );
-
-                // Update widgets
-                await syncSubscriptionStatus(true);
 
                 // Update context state
                 await checkProStatus();
@@ -224,9 +220,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       // User is considered pro if they have purchased OR have active trial
       const isPro = proStatus;
       setIsProUser(isPro);
-
-      // Sync subscription status with Android SharedPreferences for widgets
-      await syncSubscriptionStatus(isPro);
 
       // Validate data integrity
       const validation = await validatePurchaseData();
@@ -351,9 +344,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
               }, Token: ${purchase.purchaseToken ? 'present' : 'missing'}`
             );
 
-            // Simple widget update - just sync subscription status
-            await syncSubscriptionStatus(true);
-
             // THEN check pro status to update context state
             await checkProStatus();
           } else {
@@ -454,9 +444,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
               }, Token: ${proPurchase.purchaseToken ? 'present' : 'missing'}`
             );
 
-            // Simple widget update - just sync subscription status
-            await syncSubscriptionStatus(true);
-
             // THEN check pro status to update context state
             await checkProStatus();
 
@@ -518,9 +505,6 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       setCustomKey('pro_user', false);
       setCustomKey('purchase_date', '');
       setCustomKey('purchase_restored', false);
-
-      // Simple widget update - just sync subscription status
-      await syncSubscriptionStatus(false);
 
       // IMPORTANT: Refresh pro status to update context state
       // Add a small delay to ensure all clearing operations are complete

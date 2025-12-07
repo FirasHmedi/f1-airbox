@@ -14,8 +14,8 @@ import React, {
 import { adMobService } from '../services/adMobService';
 import { useIAP } from './IAPContext';
 
-// Cooldown for full screen ads: 50 seconds
-export const INTERSTITIAL_AD_COOLDOWN_MS = 50 * 1000; // 50 seconds
+// Cooldown for full screen ads: 45 seconds
+export const INTERSTITIAL_AD_COOLDOWN_MS = 45 * 1000; // 45 seconds
 
 interface AdContextType {
   isAdMobReady: boolean;

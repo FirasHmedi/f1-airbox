@@ -39,7 +39,6 @@
   },
   "app": {
     "games": "Jeux",
-    "widgets": "Widgets",
     "quiz": "Quiz"
   },
   "settings": {
@@ -89,15 +88,6 @@
     "moreGamesComing": "🎮 Plus de jeux à venir !",
     "newGamesDescription": "De nouveaux défis et jeux passionnants de F1 sont en cours de développement.\nRestez à l'écoute pour les mises à jour !",
     "pro": "PRO ✓"
-  },
-  "widgetsScreen": {
-    "setWidgetsHomescreen": "Configurer les widgets sur l'écran d'accueil",
-    "raceInformation": "INFORMATIONS SUR LA COURSE",
-    "driversTeams": "PILOTES ET ÉQUIPES",
-    "f1Legends": "LÉGENDES DE LA F1",
-    "inspiration": "INSPIRATION",
-    "f1News": "ACTUALITÉS F1",
-    "media": "MÉDIAS"
   },
   "knowledgeGamesScreen": {
     "quizChallenge": "DÉFI QUIZ",

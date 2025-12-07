@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Dimensions,
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -94,12 +93,7 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
     }
   };
 
-  const premiumFeatures = [
-    t('pro.allF1Drivers'),
-    t('pro.allF1Teams'),
-    t('pro.f1Legends'),
-    t('pro.noAds'),
-  ];
+  const premiumFeatures = [t('pro.noAds')];
 
   return (
     <Modal
@@ -121,16 +115,6 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
         >
           {/* Header */}
           <Text style={styles.title}>{t('pro.goPro')}</Text>
-
-          {/* Features Grid - 2 columns */}
-          <View style={styles.featuresContainer}>
-            {premiumFeatures.map((feature, index) => (
-              <View key={index} style={styles.featureItem}>
-                <Text style={styles.checkmark}>✓</Text>
-                <Text style={styles.featureText}>{feature}</Text>
-              </View>
-            ))}
-          </View>
 
           {/* Purchase Button */}
           <TouchableOpacity
@@ -157,13 +141,6 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
               {isLoading ? t('common.processing') : t('pro.restorePurchase')}
             </Text>
           </TouchableOpacity>
-
-          {/* Device Image */}
-          <Image
-            source={require('../assets/img/device.jpg')}
-            style={styles.deviceImage}
-            resizeMode="contain"
-          />
         </ScrollView>
       </View>
     </Modal>

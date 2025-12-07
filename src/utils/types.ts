@@ -24,33 +24,6 @@ export type UserSelections = {
   team?: TeamItem;
 };
 
-// API Response Types
-export type DriverStanding = {
-  position: number;
-  driver: string;
-  team: string;
-  points: number;
-};
-
-export type ConstructorStanding = {
-  position: number;
-  name: string;
-  points: number;
-};
-
-export type RaceResult = {
-  id: string;
-  name: string;
-  country: string;
-  flag: string;
-  winningDriver: string;
-  laps?: number; // Optional - not displayed
-  time?: string; // Optional - not displayed
-  team: string;
-  date: string;
-  driverFlag: string; // Added driver flag
-};
-
 export type Quote = {
   driver: string;
   quote: string;

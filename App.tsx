@@ -1,13 +1,9 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import {
-  NavigationContainer,
-  useFocusEffect,
-  useIsFocused,
-} from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useRef } from 'react';
-import { StatusBar, View } from 'react-native';
+import { AppState, StatusBar, View } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -51,7 +47,6 @@ import GameScreen from './src/screens/GameScreen';
 import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 import {
   getBackgroundMusicEnabled,
@@ -97,79 +92,6 @@ const SettingsScreenWrapper = ({
 };
 
 // Note: Cooldown is now managed centrally in AdContext (90 seconds)
-
-const WidgetsScreenWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  // Use the global interstitial ad function instead of creating a new AdInterstitial component
-  const {
-    isAdMobReady,
-    showInterstitialAd,
-    canShowInterstitialAd,
-    showInterstitialAdGlobal,
-  } = useAd();
-  const shouldShowAdRef = React.useRef(false);
-  const hasShownAdThisFocusRef = React.useRef(false); // Track if we've shown ad on this focus event
-  const isFocused = useIsFocused(); // Track if screen is focused
-
-  React.useEffect(() => {
-    if (currentUser) {
-      analytics.logScreenView('Widgets');
-    }
-  }, [analytics, currentUser]);
-
-  // Show full screen ad every time screen comes into focus (when navigating to it)
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!isAdMobReady || !showInterstitialAd) {
-        return;
-      }
-
-      // Check cooldown before showing ad
-      if (!canShowInterstitialAd()) {
-        return; // Still in cooldown period
-      }
-
-      // Reset the flag when screen comes into focus (new navigation event)
-      hasShownAdThisFocusRef.current = false;
-      shouldShowAdRef.current = true;
-
-      // Try to show ad once when screen comes into focus
-      if (!hasShownAdThisFocusRef.current) {
-        // Check if user is still on the screen
-        if (isFocused && shouldShowAdRef.current) {
-          hasShownAdThisFocusRef.current = true;
-          shouldShowAdRef.current = false;
-          // Use showInterstitialAdGlobal which handles first open, cooldown, and showing
-          showInterstitialAdGlobal().catch(() => {
-            // On error, allow retry on next focus
-            hasShownAdThisFocusRef.current = false;
-          });
-        }
-      }
-
-      return () => {
-        shouldShowAdRef.current = false;
-      };
-    }, [
-      isAdMobReady,
-      showInterstitialAd,
-      canShowInterstitialAd,
-      showInterstitialAdGlobal,
-      isFocused,
-    ])
-  );
-
-  return (
-    <>
-      <WidgetsScreen />
-    </>
-  );
-};
 
 const KnowledgeGamesScreenWrapper = ({
   analytics,
@@ -470,6 +392,9 @@ function BackgroundMusic() {
   const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasInitializedRef = useRef(false);
   const isSoundLoadedRef = useRef<boolean>(false);
+  const isPlayingRef = useRef<boolean>(false);
+  const wasPlayingBeforeBackgroundRef = useRef<boolean>(false);
+  const appStateRef = useRef<string>(AppState.currentState);
 
   React.useEffect(() => {
     // Initialize Sound category early
@@ -510,6 +435,11 @@ function BackgroundMusic() {
       return;
     }
 
+    // Don't play music if app is in background
+    if (appStateRef.current !== 'active') {
+      return;
+    }
+
     if (musicEnabled) {
       if (!bgMusicRef.current || !isSoundLoadedRef.current) {
         // Load and play background music if not already loaded
@@ -533,40 +463,52 @@ function BackgroundMusic() {
             isSoundLoadedRef.current = true;
             // Wait a small delay to ensure sound is ready, then play
             setTimeout(() => {
-              sound.play(success => {
-                // If playback fails, reload the sound
-                if (!success) {
-                  isSoundLoadedRef.current = false;
-                  bgMusicRef.current = null;
-                  // Retry loading after a short delay
-                  setTimeout(() => {
-                    if (musicEnabled) {
-                      Sound.setCategory('Playback', true);
-                      const tryLoadRetry = (filename: string) => {
-                        const retrySound = new Sound(
-                          filename,
-                          Sound.MAIN_BUNDLE,
-                          error => {
-                            if (error) {
-                              if (filename.includes('.mp3')) {
-                                tryLoadRetry(filename.replace('.mp3', ''));
+              // Check app state before playing
+              if (appStateRef.current === 'active') {
+                sound.play(success => {
+                  if (success) {
+                    isPlayingRef.current = true;
+                  } else {
+                    // If playback fails, reload the sound
+                    isSoundLoadedRef.current = false;
+                    isPlayingRef.current = false;
+                    bgMusicRef.current = null;
+                    // Retry loading after a short delay
+                    setTimeout(() => {
+                      if (musicEnabled && appStateRef.current === 'active') {
+                        Sound.setCategory('Playback', true);
+                        const tryLoadRetry = (filename: string) => {
+                          const retrySound = new Sound(
+                            filename,
+                            Sound.MAIN_BUNDLE,
+                            error => {
+                              if (error) {
+                                if (filename.includes('.mp3')) {
+                                  tryLoadRetry(filename.replace('.mp3', ''));
+                                  return;
+                                }
                                 return;
                               }
-                              return;
+                              retrySound.setVolume(0.1);
+                              retrySound.setNumberOfLoops(-1);
+                              bgMusicRef.current = retrySound;
+                              isSoundLoadedRef.current = true;
+                              if (appStateRef.current === 'active') {
+                                retrySound.play(success => {
+                                  if (success) {
+                                    isPlayingRef.current = true;
+                                  }
+                                });
+                              }
                             }
-                            retrySound.setVolume(0.1);
-                            retrySound.setNumberOfLoops(-1);
-                            bgMusicRef.current = retrySound;
-                            isSoundLoadedRef.current = true;
-                            retrySound.play();
-                          }
-                        );
-                      };
-                      tryLoadRetry('bg.mp3');
-                    }
-                  }, 1000);
-                }
-              });
+                          );
+                        };
+                        tryLoadRetry('bg.mp3');
+                      }
+                    }, 1000);
+                  }
+                });
+              }
             }, 100);
           });
         };
@@ -580,42 +522,56 @@ function BackgroundMusic() {
           bgMusicRef.current.setNumberOfLoops(-1);
           // Small delay to ensure sound is ready
           setTimeout(() => {
-            bgMusicRef.current?.play(success => {
-              // If playback fails, reload the sound
-              if (!success) {
-                isSoundLoadedRef.current = false;
-                const oldSound = bgMusicRef.current;
-                bgMusicRef.current = null;
-                if (oldSound) {
-                  try {
-                    oldSound.release();
-                  } catch (e) {}
-                }
-                // Retry loading
-                Sound.setCategory('Playback', true);
-                const tryLoadRetry = (filename: string) => {
-                  const retrySound = new Sound(
-                    filename,
-                    Sound.MAIN_BUNDLE,
-                    error => {
-                      if (error) {
-                        if (filename.includes('.mp3')) {
-                          tryLoadRetry(filename.replace('.mp3', ''));
-                          return;
+            // Check app state before playing
+            if (appStateRef.current === 'active') {
+              bgMusicRef.current?.play(success => {
+                if (success) {
+                  isPlayingRef.current = true;
+                } else {
+                  // If playback fails, reload the sound
+                  isSoundLoadedRef.current = false;
+                  isPlayingRef.current = false;
+                  const oldSound = bgMusicRef.current;
+                  bgMusicRef.current = null;
+                  if (oldSound) {
+                    try {
+                      oldSound.release();
+                    } catch (e) {}
+                  }
+                  // Retry loading
+                  if (appStateRef.current === 'active') {
+                    Sound.setCategory('Playback', true);
+                    const tryLoadRetry = (filename: string) => {
+                      const retrySound = new Sound(
+                        filename,
+                        Sound.MAIN_BUNDLE,
+                        error => {
+                          if (error) {
+                            if (filename.includes('.mp3')) {
+                              tryLoadRetry(filename.replace('.mp3', ''));
+                              return;
+                            }
+                            return;
+                          }
+                          retrySound.setVolume(0.1);
+                          retrySound.setNumberOfLoops(-1);
+                          bgMusicRef.current = retrySound;
+                          isSoundLoadedRef.current = true;
+                          if (appStateRef.current === 'active') {
+                            retrySound.play(success => {
+                              if (success) {
+                                isPlayingRef.current = true;
+                              }
+                            });
+                          }
                         }
-                        return;
-                      }
-                      retrySound.setVolume(0.1);
-                      retrySound.setNumberOfLoops(-1);
-                      bgMusicRef.current = retrySound;
-                      isSoundLoadedRef.current = true;
-                      retrySound.play();
-                    }
-                  );
-                };
-                tryLoadRetry('bg.mp3');
-              }
-            });
+                      );
+                    };
+                    tryLoadRetry('bg.mp3');
+                  }
+                }
+              });
+            }
           }, 50);
         } catch (error) {}
       }
@@ -624,10 +580,112 @@ function BackgroundMusic() {
       if (bgMusicRef.current) {
         try {
           bgMusicRef.current.stop();
+          isPlayingRef.current = false;
         } catch (error) {}
         // Don't release here - we'll release on unmount only
       }
     }
+  }, [musicEnabled]);
+
+  // Handle app state changes (background/foreground)
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      appStateRef.current = nextAppState;
+
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        // App is going to background - immediately stop music
+        if (bgMusicRef.current && isSoundLoadedRef.current) {
+          try {
+            const wasPlaying = isPlayingRef.current;
+            wasPlayingBeforeBackgroundRef.current = wasPlaying;
+
+            // Aggressively stop: set volume to 0, stop, and reset
+            bgMusicRef.current.setVolume(0);
+            bgMusicRef.current.stop();
+            bgMusicRef.current.setCurrentTime(0);
+            isPlayingRef.current = false;
+          } catch (error) {
+            // Silently handle errors - try to stop anyway
+            try {
+              if (bgMusicRef.current) {
+                bgMusicRef.current.setVolume(0);
+                bgMusicRef.current.stop();
+              }
+            } catch (e) {}
+            wasPlayingBeforeBackgroundRef.current = false;
+            isPlayingRef.current = false;
+          }
+        } else {
+          wasPlayingBeforeBackgroundRef.current = false;
+        }
+      } else if (nextAppState === 'active') {
+        // App is coming to foreground - resume music if it was playing
+        // Use a small delay to ensure app is fully active
+        setTimeout(async () => {
+          // Check current music preference
+          const currentMusicEnabled = await getBackgroundMusicEnabled();
+
+          if (
+            currentMusicEnabled &&
+            wasPlayingBeforeBackgroundRef.current &&
+            bgMusicRef.current &&
+            isSoundLoadedRef.current
+          ) {
+            try {
+              // Restore volume and play
+              bgMusicRef.current.setVolume(0.1);
+              bgMusicRef.current.play(success => {
+                if (success) {
+                  isPlayingRef.current = true;
+                } else {
+                  isPlayingRef.current = false;
+                  // If play fails, try to reset and play again
+                  try {
+                    bgMusicRef.current?.stop();
+                    bgMusicRef.current?.setCurrentTime(0);
+                    bgMusicRef.current?.play(playSuccess => {
+                      if (playSuccess) {
+                        isPlayingRef.current = true;
+                      }
+                    });
+                  } catch (e) {
+                    isPlayingRef.current = false;
+                  }
+                }
+              });
+              wasPlayingBeforeBackgroundRef.current = false;
+            } catch (error) {
+              // If resume fails, try to reload and play
+              try {
+                if (bgMusicRef.current) {
+                  bgMusicRef.current.setVolume(0.1);
+                  bgMusicRef.current.stop();
+                  bgMusicRef.current.setCurrentTime(0);
+                  bgMusicRef.current.play(success => {
+                    if (success) {
+                      isPlayingRef.current = true;
+                    } else {
+                      isPlayingRef.current = false;
+                    }
+                  });
+                  wasPlayingBeforeBackgroundRef.current = false;
+                }
+              } catch (e) {
+                isPlayingRef.current = false;
+                wasPlayingBeforeBackgroundRef.current = false;
+              }
+            }
+          } else {
+            // Reset flag if we're not resuming
+            wasPlayingBeforeBackgroundRef.current = false;
+          }
+        }, 100);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
   }, [musicEnabled]);
 
   // Cleanup on unmount only (separate useEffect)
@@ -640,6 +698,7 @@ function BackgroundMusic() {
         } catch (error) {}
         bgMusicRef.current = null;
         isSoundLoadedRef.current = false;
+        isPlayingRef.current = false;
       }
       if (checkIntervalRef.current) {
         clearInterval(checkIntervalRef.current);
@@ -834,8 +893,6 @@ function MainTabNavigator() {
             let iconName: string = 'circle'; // Default fallback icon
             if (route.name === 'Games') {
               iconName = 'sports-esports';
-            } else if (route.name === 'Widgets') {
-              iconName = 'widgets';
             } else if (route.name === 'KnowledgeGames') {
               iconName = 'quiz';
             }
@@ -883,20 +940,6 @@ function MainTabNavigator() {
             () => () =>
               (
                 <KnowledgeGamesStack
-                  analytics={analytics}
-                  currentUser={currentUser}
-                />
-              ),
-            [analytics, currentUser]
-          )}
-        />
-        <Tab.Screen
-          name="Widgets"
-          options={{ tabBarLabel: t('app.widgets') }}
-          component={React.useMemo(
-            () => () =>
-              (
-                <WidgetsScreenWrapper
                   analytics={analytics}
                   currentUser={currentUser}
                 />

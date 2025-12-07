@@ -1,32 +1,5 @@
 <resources>
     <string name="app_name">Airbox</string>
-    
-    <!-- Widget Titles -->
-    <string name="driver_widget_title">1. Driver</string>
-    <string name="team_widget_title">2. Team</string>
-    <string name="legend_widget_title">4. Legend Driver</string>
-    <string name="legend_team_widget_title">5. Legend Team</string>
-    <string name="quote_widget_title">3. Quote</string>
-    <string name="countdown_widget_title">7. Race Countdown</string>
-    <string name="image_widget_title">9. Image</string>
-    <string name="race_schedule_widget_title">6. Race Schedule</string>
-    <string name="news_widget_title">8. News</string>
-    
-    <!-- Widget Descriptions -->
-    <string name="driver_widget_description">Live driver standings, points, and achievements</string>
-    <string name="team_widget_description">Live team standings, drivers, and achievements</string>
-    <string name="legend_widget_description">Legendary driver stats</string>
-    <string name="legend_team_widget_description">Legendary team stats</string>
-    <string name="quote_widget_description">Inspirational quotes from F1 drivers</string>
-    <string name="countdown_widget_description">Next race countdown timer</string>
-    <string name="image_widget_description">Beautiful F1 images and wallpapers</string>
-    <string name="race_schedule_widget_description">Upcoming race sessions and schedule</string>
-    <string name="news_widget_description">Latest F1 news and updates</string>
-    
-    <!-- Widget Content -->
-    <string name="quote_text">Loading quote...</string>
-    <string name="quote_author">Loading author...</string>
-    
     <!-- Large Screen Optimizations -->
     <string name="large_screen_optimized">Optimized for large screens</string>
     <string name="landscape_optimized">Optimized for landscape orientation</string>

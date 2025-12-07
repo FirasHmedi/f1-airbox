@@ -17,16 +17,13 @@ import { useIAP } from '../contexts/IAPContext';
 import { useUser } from '../contexts/UserContext';
 import { useUserPreferences } from '../contexts/UserPreferencesContext';
 import { useTranslation } from '../hooks/useTranslation';
-import DriverTeamSearchModal from '../modal/DriverTeamSearchModal';
 import EditUserNameModal from '../modal/EditUserNameModal';
 import LanguageSelectorModal from '../modal/LanguageSelectorModal';
 import PrivacyPolicyModal from '../modal/PrivacyPolicyModal';
 import TermsOfUseModal from '../modal/TermsOfUseModal';
-import WidgetInstructionModal from '../modal/WidgetInstructionModal';
 import { getCurrentPrice } from '../services/firebasePricingService';
 import { fetchRateLinkFromFirebase } from '../services/firebaseService';
 import userService from '../services/userService';
-import { TEAM_COLORS } from '../utils/constants';
 import { logEvent, recordError } from '../utils/crashlytics';
 import {
   clearAllLocalStorage,
@@ -36,7 +33,6 @@ import {
   saveGameSoundsEnabled,
 } from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
-import { DriverItem, TeamItem } from '../utils/types';
 
 // Use React Native's built-in __DEV__ flag
 
@@ -61,16 +57,9 @@ const SettingsScreen = () => {
   const { userSelections, setUserSelections, clearUserSelections } =
     useUserPreferences();
 
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [modalMode, setModalMode] = useState<'drivers' | 'teams'>('drivers');
-  const [currentDriverSlot, setCurrentDriverSlot] = useState<
-    'driver1' | 'driver2'
-  >('driver1');
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
   const [isPrivacyModalVisible, setIsPrivacyModalVisible] = useState(false);
-  const [isWidgetInstructionModalVisible, setIsWidgetInstructionModalVisible] =
-    useState(false);
   const [isEditUserNameModalVisible, setIsEditUserNameModalVisible] =
     useState(false);
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
@@ -133,43 +122,6 @@ const SettingsScreen = () => {
       refreshProStatus();
     }, [refreshProStatus])
   );
-
-  const handleOpenDriverModal = (driverSlot: 'driver1' | 'driver2') => {
-    setCurrentDriverSlot(driverSlot);
-    setModalMode('drivers');
-    setIsModalVisible(true);
-  };
-
-  const handleOpenTeamModal = () => {
-    setModalMode('teams');
-    setIsModalVisible(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalVisible(false);
-  };
-
-  const handleSelectDriver = async (driver: DriverItem) => {
-    // Check if the driver is already selected in the other slot
-    const otherSlot = currentDriverSlot === 'driver1' ? 'driver2' : 'driver1';
-    if (
-      userSelections[otherSlot] &&
-      userSelections[otherSlot].id === driver.id
-    ) {
-      console.log('Driver already selected in the other slot');
-      return; // Prevent selecting the same driver twice
-    }
-
-    const newSelections = { ...userSelections, [currentDriverSlot]: driver };
-    await setUserSelections(newSelections);
-    console.log(`Selected ${currentDriverSlot}:`, driver.name);
-  };
-
-  const handleSelectTeam = async (team: TeamItem) => {
-    const newSelections = { ...userSelections, team };
-    await setUserSelections(newSelections);
-    console.log('Selected team:', team.name);
-  };
 
   const handleClearPreferences = async () => {
     try {
@@ -257,16 +209,6 @@ const SettingsScreen = () => {
 
   const handleClosePrivacyModal = () => {
     setIsPrivacyModalVisible(false);
-  };
-
-  // Widget instruction modal handlers
-  const handleWidgetInstructionPress = () => {
-    setIsWidgetInstructionModalVisible(true);
-    logEvent('SettingsScreen: Widget instructions pressed');
-  };
-
-  const handleCloseWidgetInstructionModal = () => {
-    setIsWidgetInstructionModalVisible(false);
   };
 
   // Rate us handler - Android only
@@ -593,146 +535,6 @@ const SettingsScreen = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Preferences */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('settings.preferences')}</Text>
-          <Text style={styles.sectionDescription}>
-            {t('settings.preferencesDescription')}
-          </Text>
-          <View style={styles.teamButtons}>
-            {/* Driver 1 */}
-            <TouchableOpacity
-              style={[
-                styles.teamButton,
-                {
-                  backgroundColor: userSelections.driver1
-                    ? TEAM_COLORS[userSelections.driver1.team] || '#666'
-                    : '#666',
-                },
-              ]}
-              onPress={() => handleOpenDriverModal('driver1')}
-            >
-              {userSelections.driver1 ? (
-                <>
-                  <Text style={styles.teamNumber}>
-                    #{userSelections.driver1.id}
-                  </Text>
-                  <Text style={styles.driverName}>
-                    {userSelections.driver1.name}
-                  </Text>
-                </>
-              ) : (
-                <View style={styles.plusButtonContainer}>
-                  <Text style={styles.plusIcon}>+</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Driver 2 */}
-            <TouchableOpacity
-              style={[
-                styles.teamButton,
-                {
-                  backgroundColor: userSelections.driver2
-                    ? TEAM_COLORS[userSelections.driver2.team] || '#666'
-                    : '#666',
-                },
-              ]}
-              onPress={() => handleOpenDriverModal('driver2')}
-            >
-              {userSelections.driver2 ? (
-                <>
-                  <Text style={styles.teamNumber}>
-                    #{userSelections.driver2.id}
-                  </Text>
-                  <Text style={styles.driverName}>
-                    {userSelections.driver2.name}
-                  </Text>
-                </>
-              ) : (
-                <View style={styles.plusButtonContainer}>
-                  <Text style={styles.plusIcon}>+</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Team */}
-            <TouchableOpacity
-              style={[
-                styles.teamButton,
-                {
-                  backgroundColor: userSelections.team
-                    ? TEAM_COLORS[userSelections.team.name] || '#666'
-                    : '#666',
-                },
-              ]}
-              onPress={handleOpenTeamModal}
-            >
-              {userSelections.team ? (
-                <>
-                  <View style={styles.teamInfo}>
-                    {userSelections.team.car && (
-                      <Text style={styles.teamNumber}>
-                        {userSelections.team.car}
-                      </Text>
-                    )}
-                    <Text style={styles.driverName}>
-                      {userSelections.team.name}
-                    </Text>
-                  </View>
-                </>
-              ) : (
-                <View style={styles.plusButtonContainer}>
-                  <Text style={styles.plusIcon}>+</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* Clear Preferences Button - Only in development */}
-          {__DEV__ && (
-            <TouchableOpacity
-              style={[
-                styles.clearPreferencesButton,
-                isLoading && styles.buttonDisabled,
-              ]}
-              onPress={handleClearPreferences}
-              disabled={isLoading}
-            >
-              <Text style={styles.clearPreferencesButtonText}>
-                {t('settings.clearPreferences')}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Widget Instructions */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}> {t('settings.instructions')}</Text>
-          <TouchableOpacity
-            style={styles.widgetInstructionButton}
-            onPress={handleWidgetInstructionPress}
-          >
-            <View style={styles.widgetInstructionButtonContent}>
-              <Text style={styles.widgetInstructionButtonIcon}>📱</Text>
-              <View style={styles.widgetInstructionButtonText}>
-                <Text style={styles.widgetInstructionButtonTitle}>
-                  {t('settings.howToAddWidgets')}
-                </Text>
-                <Text style={styles.widgetInstructionButtonSubtitle}>
-                  {t('settings.widgetInstructionsSubtitle')}
-                </Text>
-              </View>
-              <MaterialIcons
-                name="chevron-right"
-                size={32}
-                color="#FF4D4D"
-                style={styles.widgetInstructionButtonArrow}
-              />
-            </View>
-          </TouchableOpacity>
-        </View>
-
         {/* Language Selector */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
@@ -816,30 +618,6 @@ const SettingsScreen = () => {
           </View>
         </View>
 
-        {/* Driver/Team Search Modal */}
-        <DriverTeamSearchModal
-          visible={isModalVisible}
-          onClose={handleCloseModal}
-          onSelectDriver={handleSelectDriver}
-          onSelectTeam={handleSelectTeam}
-          selectedDriver={
-            modalMode === 'drivers'
-              ? currentDriverSlot === 'driver1'
-                ? userSelections.driver1
-                : userSelections.driver2
-              : undefined
-          }
-          selectedTeam={modalMode === 'teams' ? userSelections.team : undefined}
-          mode={modalMode}
-          otherSelectedDriver={
-            modalMode === 'drivers'
-              ? currentDriverSlot === 'driver1'
-                ? userSelections.driver2
-                : userSelections.driver1
-              : undefined
-          }
-        />
-
         {/* Terms of Use Modal */}
         <TermsOfUseModal
           visible={isTermsModalVisible}
@@ -850,12 +628,6 @@ const SettingsScreen = () => {
         <PrivacyPolicyModal
           visible={isPrivacyModalVisible}
           onClose={handleClosePrivacyModal}
-        />
-
-        {/* Widget Instruction Modal */}
-        <WidgetInstructionModal
-          visible={isWidgetInstructionModalVisible}
-          onClose={handleCloseWidgetInstructionModal}
         />
 
         {/* Edit User Name Modal */}
@@ -1253,43 +1025,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 20,
     fontWeight: 'bold',
-  },
-  // Widget instruction styles
-  widgetInstructionButton: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#3a3a3a',
-    marginTop: 15,
-  },
-  widgetInstructionButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-  },
-  widgetInstructionButtonIcon: {
-    fontSize: 28,
-    marginRight: 12,
-  },
-  widgetInstructionButtonText: {
-    flex: 1,
-  },
-  widgetInstructionButtonTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 3,
-  },
-  widgetInstructionButtonSubtitle: {
-    fontSize: 12,
-    color: '#CCCCCC',
-  },
-  widgetInstructionButtonArrow: {
-    shadowColor: 'rgba(0, 0, 0, 0.3)',
-    shadowOffset: { width: 1, height: 1 },
-    shadowOpacity: 0.5,
-    shadowRadius: 2,
-    elevation: 3,
   },
   // Language button styles
   languageButton: {

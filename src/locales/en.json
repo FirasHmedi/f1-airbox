@@ -39,7 +39,6 @@
   },
   "app": {
     "games": "Games",
-    "widgets": "Widgets",
     "quiz": "Quiz"
   },
   "settings": {
@@ -90,15 +89,6 @@
     "newGamesDescription": "New exciting F1 challenges and games are being developed.\nStay tuned for updates!",
     "pro": "PRO ✓"
   },
-  "widgetsScreen": {
-    "setWidgetsHomescreen": "Set widgets in Homescreen",
-    "raceInformation": "RACE INFORMATION",
-    "driversTeams": "DRIVERS & TEAMS",
-    "f1Legends": "F1 LEGENDS",
-    "inspiration": "INSPIRATION",
-    "f1News": "F1 NEWS",
-    "media": "MEDIA"
-  },
   "knowledgeGamesScreen": {
     "quizChallenge": "QUIZ",
     "whosThatDriver": "DRIVER?",
@@ -140,7 +130,7 @@
     "maybeLater": "Maybe Later"
   },
   "pro": {
-    "goPro": "PRO",
+    "goPro": "No Ads",
     "goProPrice": "Go PRO - {{price}}",
     "proActive": "PRO ACTIVE ✓",
     "restorePurchase": "Restore Purchase",
