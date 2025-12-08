@@ -1264,8 +1264,7 @@ export const saveDriverleAttempt = async (
     const userId = await getUserId();
 
     // Use new path if started=true, otherwise use old path
-    const basePath = started ? GAMES_ANALYTICS_PATH : USERS_PATH;
-    const userAttemptsRef = ref(database, `${basePath}/${userId}`);
+    const userAttemptsRef = ref(database, `${USERS_PATH}/${userId}`);
 
     // Get existing attempts
     const snapshot = await get(userAttemptsRef);

@@ -69,10 +69,6 @@
     "edit": "Edit",
     "language": "Language",
     "languageDescription": "Select your preferred language",
-    "backgroundMusic": "Background Music",
-    "musicEnabled": "Music On",
-    "musicDisabled": "Music Off",
-    "musicDescription": "Toggle background music on or off",
     "gameSounds": "Game Sounds",
     "gameSoundsEnabled": "Sounds On",
     "gameSoundsDisabled": "Sounds Off"

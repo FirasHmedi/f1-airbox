@@ -11,7 +11,6 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		A1B2C3D4E5F6A7B8C9D0E1F2 /* bg.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E1F3 /* bg.mp3 */; };
 		B2C3D4E5F6A7B8C9D0E1F2A3 /* wheelgun.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7B8C9D0E1F2A4 /* wheelgun.mp3 */; };
 		C3D4E5F6A7B8C9D0E1F2A3B4 /* lightstart.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = C3D4E5F6A7B8C9D0E1F2A3B5 /* lightstart.mp3 */; };
 		D4E5F6A7B8C9D0E1F2A3B4C5 /* level.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = D4E5F6A7B8C9D0E1F2A3B4C6 /* level.mp3 */; };
@@ -28,7 +27,6 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = CARS WIDGIS/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = CARS WIDGIS/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		A1B2C3D4E5F6A7B8C9D0E1F3 /* bg.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "bg.mp3"; path = "CARS WIDGIS/bg.mp3"; sourceTree = "<group>"; };
 		B2C3D4E5F6A7B8C9D0E1F2A4 /* wheelgun.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "wheelgun.mp3"; path = "CARS WIDGIS/wheelgun.mp3"; sourceTree = "<group>"; };
 		C3D4E5F6A7B8C9D0E1F2A3B5 /* lightstart.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "lightstart.mp3"; path = "CARS WIDGIS/lightstart.mp3"; sourceTree = "<group>"; };
 		D4E5F6A7B8C9D0E1F2A3B4C6 /* level.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "level.mp3"; path = "CARS WIDGIS/level.mp3"; sourceTree = "<group>"; };
@@ -54,7 +52,6 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
-				A1B2C3D4E5F6A7B8C9D0E1F3 /* bg.mp3 */,
 				B2C3D4E5F6A7B8C9D0E1F2A4 /* wheelgun.mp3 */,
 				C3D4E5F6A7B8C9D0E1F2A3B5 /* lightstart.mp3 */,
 				D4E5F6A7B8C9D0E1F2A3B4C6 /* level.mp3 */,
@@ -171,7 +168,6 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				A1B2C3D4E5F6A7B8C9D0E1F2 /* bg.mp3 in Resources */,
 				B2C3D4E5F6A7B8C9D0E1F2A3 /* wheelgun.mp3 in Resources */,
 				C3D4E5F6A7B8C9D0E1F2A3B4 /* lightstart.mp3 in Resources */,
 				D4E5F6A7B8C9D0E1F2A3B4C5 /* level.mp3 in Resources */,

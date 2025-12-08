@@ -37,6 +37,20 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
     const isLoadedRef = useRef(false);
     const interstitialAdRef = useRef<InterstitialAd | null>(null);
 
+    // Store callbacks in refs to prevent effect re-runs when callbacks change
+    const onAdLoadedRef = useRef(onAdLoaded);
+    const onAdFailedToLoadRef = useRef(onAdFailedToLoad);
+    const onAdClosedRef = useRef(onAdClosed);
+    const onAdOpenedRef = useRef(onAdOpened);
+
+    // Update refs when callbacks change (without triggering effect)
+    useEffect(() => {
+      onAdLoadedRef.current = onAdLoaded;
+      onAdFailedToLoadRef.current = onAdFailedToLoad;
+      onAdClosedRef.current = onAdClosed;
+      onAdOpenedRef.current = onAdOpened;
+    }, [onAdLoaded, onAdFailedToLoad, onAdClosed, onAdOpened]);
+
     useEffect(() => {
       // Initialize AdMob if not already done
       if (!adMobService.isReady()) {
@@ -51,13 +65,13 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         requestNonPersonalizedAdsOnly: false,
       });
 
-      // Set up event listeners
+      // Set up event listeners - use refs to access latest callbacks
       const unsubscribeLoaded = ad.addAdEventListener(
         AdEventType.LOADED,
         () => {
           setIsLoaded(true);
           isLoadedRef.current = true;
-          onAdLoaded?.();
+          onAdLoadedRef.current?.();
         }
       );
 
@@ -83,7 +97,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
 
           // Only handle real errors, not "no fill" which is normal
           if (!isNoFillError) {
-            onAdFailedToLoad?.(error);
+            onAdFailedToLoadRef.current?.(error);
           }
 
           setIsLoaded(false);
@@ -94,7 +108,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
       const unsubscribeOpened = ad.addAdEventListener(
         AdEventType.OPENED,
         () => {
-          onAdOpened?.();
+          onAdOpenedRef.current?.();
         }
       );
 
@@ -103,7 +117,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         () => {
           setIsLoaded(false);
           isLoadedRef.current = false;
-          onAdClosed?.();
+          onAdClosedRef.current?.();
         }
       );
 
@@ -123,13 +137,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
         interstitialAdRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [
-      showInterstitialAd,
-      onAdLoaded,
-      onAdFailedToLoad,
-      onAdClosed,
-      onAdOpened,
-    ]);
+    }, [showInterstitialAd]); // Only depend on showInterstitialAd, not callbacks
 
     /**
      * Show the interstitial ad

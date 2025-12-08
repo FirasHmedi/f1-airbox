@@ -2,8 +2,8 @@ import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import React, { useRef } from 'react';
-import { AppState, StatusBar, View } from 'react-native';
+import React, { useCallback, useRef } from 'react';
+import { StatusBar, View } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -49,7 +49,6 @@ import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 import {
-  getBackgroundMusicEnabled,
   getRateUsPopupShown,
   getTotalGamePlays,
   setRateUsPopupShown,
@@ -356,7 +355,6 @@ function App() {
                         <AdProvider>
                           <AnalyticsProvider>
                             <AppInitializer />
-                            <BackgroundMusic />
                             <AppContent />
                           </AnalyticsProvider>
                         </AdProvider>
@@ -381,330 +379,6 @@ function AppInitializer() {
     // Fetch users once when app starts
     refreshUsers();
   }, [refreshUsers]);
-
-  return null;
-}
-
-// Component to play background music
-function BackgroundMusic() {
-  const bgMusicRef = useRef<Sound | null>(null);
-  const [musicEnabled, setMusicEnabled] = React.useState(false); // Start disabled until preference loads
-  const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const hasInitializedRef = useRef(false);
-  const isSoundLoadedRef = useRef<boolean>(false);
-  const isPlayingRef = useRef<boolean>(false);
-  const wasPlayingBeforeBackgroundRef = useRef<boolean>(false);
-  const appStateRef = useRef<string>(AppState.currentState);
-
-  React.useEffect(() => {
-    // Initialize Sound category early
-    try {
-      Sound.setCategory('Playback', true);
-    } catch (error) {}
-
-    // Load preference on mount
-    const loadPreference = async () => {
-      const enabled = await getBackgroundMusicEnabled();
-      setMusicEnabled(enabled);
-      hasInitializedRef.current = true;
-    };
-    loadPreference();
-
-    // Check preference periodically (every 500ms) to allow real-time toggling
-    checkIntervalRef.current = setInterval(async () => {
-      const enabled = await getBackgroundMusicEnabled();
-      setMusicEnabled(prev => {
-        if (prev !== enabled) {
-          return enabled;
-        }
-        return prev;
-      });
-    }, 500);
-
-    return () => {
-      if (checkIntervalRef.current) {
-        clearInterval(checkIntervalRef.current);
-      }
-    };
-  }, []);
-
-  React.useEffect(() => {
-    // Only control music after initial preference is loaded
-    if (!hasInitializedRef.current) {
-      // Don't start music until preference is loaded
-      return;
-    }
-
-    // Don't play music if app is in background
-    if (appStateRef.current !== 'active') {
-      return;
-    }
-
-    if (musicEnabled) {
-      if (!bgMusicRef.current || !isSoundLoadedRef.current) {
-        // Load and play background music if not already loaded
-        Sound.setCategory('Playback', true);
-        // Try with extension first, then without if that fails
-        const tryLoadSound = (filename: string) => {
-          const sound = new Sound(filename, Sound.MAIN_BUNDLE, error => {
-            if (error) {
-              // If failed with extension, try without
-              if (filename.includes('.mp3')) {
-                tryLoadSound(filename.replace('.mp3', ''));
-                return;
-              }
-              // Both failed - silently fail
-              isSoundLoadedRef.current = false;
-              return;
-            }
-            sound.setVolume(0.1);
-            sound.setNumberOfLoops(-1); // Loop forever
-            bgMusicRef.current = sound;
-            isSoundLoadedRef.current = true;
-            // Wait a small delay to ensure sound is ready, then play
-            setTimeout(() => {
-              // Check app state before playing
-              if (appStateRef.current === 'active') {
-                sound.play(success => {
-                  if (success) {
-                    isPlayingRef.current = true;
-                  } else {
-                    // If playback fails, reload the sound
-                    isSoundLoadedRef.current = false;
-                    isPlayingRef.current = false;
-                    bgMusicRef.current = null;
-                    // Retry loading after a short delay
-                    setTimeout(() => {
-                      if (musicEnabled && appStateRef.current === 'active') {
-                        Sound.setCategory('Playback', true);
-                        const tryLoadRetry = (filename: string) => {
-                          const retrySound = new Sound(
-                            filename,
-                            Sound.MAIN_BUNDLE,
-                            error => {
-                              if (error) {
-                                if (filename.includes('.mp3')) {
-                                  tryLoadRetry(filename.replace('.mp3', ''));
-                                  return;
-                                }
-                                return;
-                              }
-                              retrySound.setVolume(0.1);
-                              retrySound.setNumberOfLoops(-1);
-                              bgMusicRef.current = retrySound;
-                              isSoundLoadedRef.current = true;
-                              if (appStateRef.current === 'active') {
-                                retrySound.play(success => {
-                                  if (success) {
-                                    isPlayingRef.current = true;
-                                  }
-                                });
-                              }
-                            }
-                          );
-                        };
-                        tryLoadRetry('bg.mp3');
-                      }
-                    }, 1000);
-                  }
-                });
-              }
-            }, 100);
-          });
-        };
-        tryLoadSound('bg.mp3');
-      } else {
-        // If sound already exists, reset position, re-configure, and play it
-        try {
-          bgMusicRef.current.stop();
-          bgMusicRef.current.setCurrentTime(0);
-          bgMusicRef.current.setVolume(0.1);
-          bgMusicRef.current.setNumberOfLoops(-1);
-          // Small delay to ensure sound is ready
-          setTimeout(() => {
-            // Check app state before playing
-            if (appStateRef.current === 'active') {
-              bgMusicRef.current?.play(success => {
-                if (success) {
-                  isPlayingRef.current = true;
-                } else {
-                  // If playback fails, reload the sound
-                  isSoundLoadedRef.current = false;
-                  isPlayingRef.current = false;
-                  const oldSound = bgMusicRef.current;
-                  bgMusicRef.current = null;
-                  if (oldSound) {
-                    try {
-                      oldSound.release();
-                    } catch (e) {}
-                  }
-                  // Retry loading
-                  if (appStateRef.current === 'active') {
-                    Sound.setCategory('Playback', true);
-                    const tryLoadRetry = (filename: string) => {
-                      const retrySound = new Sound(
-                        filename,
-                        Sound.MAIN_BUNDLE,
-                        error => {
-                          if (error) {
-                            if (filename.includes('.mp3')) {
-                              tryLoadRetry(filename.replace('.mp3', ''));
-                              return;
-                            }
-                            return;
-                          }
-                          retrySound.setVolume(0.1);
-                          retrySound.setNumberOfLoops(-1);
-                          bgMusicRef.current = retrySound;
-                          isSoundLoadedRef.current = true;
-                          if (appStateRef.current === 'active') {
-                            retrySound.play(success => {
-                              if (success) {
-                                isPlayingRef.current = true;
-                              }
-                            });
-                          }
-                        }
-                      );
-                    };
-                    tryLoadRetry('bg.mp3');
-                  }
-                }
-              });
-            }
-          }, 50);
-        } catch (error) {}
-      }
-    } else {
-      // Stop music if disabled (but don't release so we can resume later)
-      if (bgMusicRef.current) {
-        try {
-          bgMusicRef.current.stop();
-          isPlayingRef.current = false;
-        } catch (error) {}
-        // Don't release here - we'll release on unmount only
-      }
-    }
-  }, [musicEnabled]);
-
-  // Handle app state changes (background/foreground)
-  React.useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      appStateRef.current = nextAppState;
-
-      if (nextAppState === 'background' || nextAppState === 'inactive') {
-        // App is going to background - immediately stop music
-        if (bgMusicRef.current && isSoundLoadedRef.current) {
-          try {
-            const wasPlaying = isPlayingRef.current;
-            wasPlayingBeforeBackgroundRef.current = wasPlaying;
-
-            // Aggressively stop: set volume to 0, stop, and reset
-            bgMusicRef.current.setVolume(0);
-            bgMusicRef.current.stop();
-            bgMusicRef.current.setCurrentTime(0);
-            isPlayingRef.current = false;
-          } catch (error) {
-            // Silently handle errors - try to stop anyway
-            try {
-              if (bgMusicRef.current) {
-                bgMusicRef.current.setVolume(0);
-                bgMusicRef.current.stop();
-              }
-            } catch (e) {}
-            wasPlayingBeforeBackgroundRef.current = false;
-            isPlayingRef.current = false;
-          }
-        } else {
-          wasPlayingBeforeBackgroundRef.current = false;
-        }
-      } else if (nextAppState === 'active') {
-        // App is coming to foreground - resume music if it was playing
-        // Use a small delay to ensure app is fully active
-        setTimeout(async () => {
-          // Check current music preference
-          const currentMusicEnabled = await getBackgroundMusicEnabled();
-
-          if (
-            currentMusicEnabled &&
-            wasPlayingBeforeBackgroundRef.current &&
-            bgMusicRef.current &&
-            isSoundLoadedRef.current
-          ) {
-            try {
-              // Restore volume and play
-              bgMusicRef.current.setVolume(0.1);
-              bgMusicRef.current.play(success => {
-                if (success) {
-                  isPlayingRef.current = true;
-                } else {
-                  isPlayingRef.current = false;
-                  // If play fails, try to reset and play again
-                  try {
-                    bgMusicRef.current?.stop();
-                    bgMusicRef.current?.setCurrentTime(0);
-                    bgMusicRef.current?.play(playSuccess => {
-                      if (playSuccess) {
-                        isPlayingRef.current = true;
-                      }
-                    });
-                  } catch (e) {
-                    isPlayingRef.current = false;
-                  }
-                }
-              });
-              wasPlayingBeforeBackgroundRef.current = false;
-            } catch (error) {
-              // If resume fails, try to reload and play
-              try {
-                if (bgMusicRef.current) {
-                  bgMusicRef.current.setVolume(0.1);
-                  bgMusicRef.current.stop();
-                  bgMusicRef.current.setCurrentTime(0);
-                  bgMusicRef.current.play(success => {
-                    if (success) {
-                      isPlayingRef.current = true;
-                    } else {
-                      isPlayingRef.current = false;
-                    }
-                  });
-                  wasPlayingBeforeBackgroundRef.current = false;
-                }
-              } catch (e) {
-                isPlayingRef.current = false;
-                wasPlayingBeforeBackgroundRef.current = false;
-              }
-            }
-          } else {
-            // Reset flag if we're not resuming
-            wasPlayingBeforeBackgroundRef.current = false;
-          }
-        }, 100);
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, [musicEnabled]);
-
-  // Cleanup on unmount only (separate useEffect)
-  React.useEffect(() => {
-    return () => {
-      if (bgMusicRef.current) {
-        try {
-          bgMusicRef.current.stop();
-          bgMusicRef.current.release();
-        } catch (error) {}
-        bgMusicRef.current = null;
-        isSoundLoadedRef.current = false;
-        isPlayingRef.current = false;
-      }
-      if (checkIntervalRef.current) {
-        clearInterval(checkIntervalRef.current);
-      }
-    };
-  }, []);
 
   return null;
 }
@@ -799,6 +473,23 @@ function AppContent() {
     [setInterstitialAdRef]
   );
 
+  // Memoize ad callbacks to prevent AdInterstitial from recreating ads on every render
+  const handleAdLoaded = useCallback(() => {
+    // Ad is loaded and ready to show
+  }, []);
+
+  const handleAdFailedToLoad = useCallback(() => {
+    // Ad failed to load - silently handle
+  }, []);
+
+  const handleAdClosed = useCallback(() => {
+    // Ad closed - next ad already loaded after showAd() was called
+  }, []);
+
+  const handleAdOpened = useCallback(() => {
+    // Ad opened - user is viewing it
+  }, []);
+
   return (
     <View testID="app-root" style={{ flex: 1, backgroundColor: '#000000' }}>
       <NavigationContainer
@@ -853,16 +544,10 @@ function AppContent() {
       {/* Global Interstitial Ad - triggered when games finish */}
       <AdInterstitial
         ref={setInterstitialRef}
-        onAdLoaded={() => {
-          // Ad is loaded and ready to show
-        }}
-        onAdFailedToLoad={() => {}}
-        onAdClosed={() => {
-          // Ad closed - next ad already loaded after showAd() was called
-        }}
-        onAdOpened={() => {
-          // Ad opened - user is viewing it
-        }}
+        onAdLoaded={handleAdLoaded}
+        onAdFailedToLoad={handleAdFailedToLoad}
+        onAdClosed={handleAdClosed}
+        onAdOpened={handleAdOpened}
       />
     </View>
   );

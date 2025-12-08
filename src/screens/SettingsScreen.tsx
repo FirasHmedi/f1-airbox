@@ -27,9 +27,7 @@ import userService from '../services/userService';
 import { logEvent, recordError } from '../utils/crashlytics';
 import {
   clearAllLocalStorage,
-  getBackgroundMusicEnabled,
   getGameSoundsEnabled,
-  saveBackgroundMusicEnabled,
   saveGameSoundsEnabled,
 } from '../utils/storage';
 import { simulatePurchase } from '../utils/testSecureStorage';
@@ -64,7 +62,6 @@ const SettingsScreen = () => {
     useState(false);
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [, setPrice] = useState<number>(1.99);
-  const [musicEnabled, setMusicEnabled] = useState(true);
   const [gameSoundsEnabled, setGameSoundsEnabled] = useState(true);
 
   // Fetch dynamic pricing on component mount
@@ -82,15 +79,6 @@ const SettingsScreen = () => {
     fetchPrice();
   }, []);
 
-  // Load music preference on mount
-  useEffect(() => {
-    const loadMusicPreference = async () => {
-      const enabled = await getBackgroundMusicEnabled();
-      setMusicEnabled(enabled);
-    };
-    loadMusicPreference();
-  }, []);
-
   // Load game sounds preference on mount
   useEffect(() => {
     const loadGameSoundsPreference = async () => {
@@ -99,14 +87,6 @@ const SettingsScreen = () => {
     };
     loadGameSoundsPreference();
   }, []);
-
-  // Handle music toggle
-  const handleToggleMusic = async () => {
-    const newValue = !musicEnabled;
-    setMusicEnabled(newValue);
-    await saveBackgroundMusicEnabled(newValue);
-    logEvent('SettingsScreen: Background music toggled');
-  };
 
   // Handle game sounds toggle
   const handleToggleGameSounds = async () => {
@@ -463,40 +443,6 @@ const SettingsScreen = () => {
               <Text style={styles.rateUsTitle}>{t('settings.rateUs')}</Text>
 
               <MaterialIcons name="star" size={24} color="#FFD700" />
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Background Music Toggle */}
-        <View style={styles.section}>
-          <TouchableOpacity
-            style={styles.musicToggleButton}
-            onPress={handleToggleMusic}
-          >
-            <View style={styles.musicToggleButtonContent}>
-              <MaterialIcons
-                name={musicEnabled ? 'music-note' : 'music-off'}
-                size={24}
-                color="#FFFFFF"
-              />
-              <View style={styles.musicToggleButtonText}>
-                <Text style={styles.musicToggleButtonTitle}>
-                  {t('settings.backgroundMusic')}
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.toggleSwitch,
-                  musicEnabled && styles.toggleSwitchActive,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.toggleSwitchThumb,
-                    musicEnabled && styles.toggleSwitchThumbActive,
-                  ]}
-                />
-              </View>
             </View>
           </TouchableOpacity>
         </View>

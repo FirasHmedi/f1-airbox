@@ -69,10 +69,6 @@
     "edit": "Modifier",
     "language": "Langue",
     "languageDescription": "Sélectionnez votre langue préférée",
-    "backgroundMusic": "Musique de Fond",
-    "musicEnabled": "Musique Activée",
-    "musicDisabled": "Musique Désactivée",
-    "musicDescription": "Activer ou désactiver la musique de fond",
     "gameSounds": "Sons du Jeu",
     "gameSoundsEnabled": "Sons Activés",
     "gameSoundsDisabled": "Sons Désactivés"
