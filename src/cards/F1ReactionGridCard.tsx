@@ -28,7 +28,7 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const LIGHT_DURATION = 1000; // Button stays lit for 1 seconds
+const LIGHT_DURATION = 800; // Button stays lit for 1 seconds
 const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
 const GAME_DURATION = 15; // 15 seconds total
 
@@ -285,7 +285,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
             if (showNextCellsRef.current) {
               showNextCellsRef.current();
             }
-          }, 600); // 600ms delay before showing next cells
+          }, 500); // 600ms delay before showing next cells
 
           // Store timeout ID to clean up if needed
           delayTimeoutRef.current = timeoutId;
