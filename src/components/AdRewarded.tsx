@@ -43,34 +43,75 @@ const AdRewarded = forwardRef<AdRewardedRef, AdRewardedProps>(
     // Use ref to track current loaded state for closure access
     const isLoadedRef = useRef(false);
     const rewardedAdRef = useRef<RewardedAd | null>(null);
+    // Store callbacks in refs to avoid recreating the effect
+    const callbacksRef = useRef({
+      onAdLoaded,
+      onAdFailedToLoad,
+      onAdClosed,
+      onAdOpened,
+      onRewarded,
+    });
+
+    // Update callbacks ref when they change
+    useEffect(() => {
+      callbacksRef.current = {
+        onAdLoaded,
+        onAdFailedToLoad,
+        onAdClosed,
+        onAdOpened,
+        onRewarded,
+      };
+    }, [onAdLoaded, onAdFailedToLoad, onAdClosed, onAdOpened, onRewarded]);
 
     useEffect(() => {
-      // Initialize AdMob if not already done
-      if (!adMobService.isReady()) {
-        adMobService.initialize().catch(() => {});
-      }
+      let unsubscribeLoaded: (() => void) | null = null;
+      let unsubscribeError: (() => void) | null = null;
+      let unsubscribeOpened: (() => void) | null = null;
+      let unsubscribeClosed: (() => void) | null = null;
+      let unsubscribeRewarded: (() => void) | null = null;
 
-      // Get the rewarded ad unit ID
-      const adUnitId = adMobService.getRewardedAdUnitId();
-
-      // Create rewarded ad
-      const ad = RewardedAd.createForAdRequest(adUnitId, {
-        requestNonPersonalizedAdsOnly: false,
-      });
-
-      // Set up event listeners
-      const unsubscribeLoaded = ad.addAdEventListener(
-        RewardedAdEventType.LOADED,
-        () => {
-          setIsLoaded(true);
-          isLoadedRef.current = true;
-          onAdLoaded?.();
+      const initializeAndLoad = async () => {
+        // Initialize AdMob if not already done
+        if (!adMobService.isReady()) {
+          try {
+            await adMobService.initialize();
+            // Wait a bit after initialization before loading ad
+            await new Promise<void>(resolve => {
+              setTimeout(() => resolve(), 1000);
+            });
+          } catch (error) {
+            console.error('[AdRewarded] Failed to initialize AdMob:', error);
+            return;
+          }
         }
-      );
 
-      const unsubscribeError = ad.addAdEventListener(
-        AdEventType.ERROR,
-        error => {
+        // Get the rewarded ad unit ID
+        const adUnitId = adMobService.getRewardedAdUnitId();
+
+        if (!adUnitId || adUnitId.includes('XXXX')) {
+          console.error('[AdRewarded] Invalid ad unit ID:', adUnitId);
+          callbacksRef.current.onAdFailedToLoad?.(
+            new Error('Invalid ad unit ID')
+          );
+          return;
+        }
+
+        // Create rewarded ad
+        const ad = RewardedAd.createForAdRequest(adUnitId, {
+          requestNonPersonalizedAdsOnly: false,
+        });
+
+        // Set up event listeners
+        unsubscribeLoaded = ad.addAdEventListener(
+          RewardedAdEventType.LOADED,
+          () => {
+            setIsLoaded(true);
+            isLoadedRef.current = true;
+            callbacksRef.current.onAdLoaded?.();
+          }
+        );
+
+        unsubscribeError = ad.addAdEventListener(AdEventType.ERROR, error => {
           // Check if this is a "no fill" error (normal - no ads available)
           const errorString = JSON.stringify(error || {});
           const errorMessage =
@@ -88,57 +129,61 @@ const AdRewarded = forwardRef<AdRewardedRef, AdRewardedProps>(
             errorMessage.includes('lack of ad inventory') ||
             errorString.includes('error-code-no-fill');
 
-          // Only handle real errors, not "no fill" which is normal
-          if (!isNoFillError) {
-            onAdFailedToLoad?.(error);
+          if (isNoFillError) {
+            // Try to reload after a delay if no fill
+            setTimeout(() => {
+              if (rewardedAdRef.current && !isLoadedRef.current) {
+                rewardedAdRef.current.load();
+              }
+            }, 5000);
+          } else {
+            callbacksRef.current.onAdFailedToLoad?.(error);
           }
 
           setIsLoaded(false);
           isLoadedRef.current = false;
-        }
-      );
+        });
 
-      const unsubscribeOpened = ad.addAdEventListener(
-        AdEventType.OPENED,
-        () => {
-          onAdOpened?.();
-        }
-      );
+        unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
+          callbacksRef.current.onAdOpened?.();
+        });
 
-      const unsubscribeClosed = ad.addAdEventListener(
-        AdEventType.CLOSED,
-        () => {
+        unsubscribeClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
           setIsLoaded(false);
           isLoadedRef.current = false;
-          onAdClosed?.();
-        }
-      );
+          callbacksRef.current.onAdClosed?.();
+        });
 
-      const unsubscribeRewarded = ad.addAdEventListener(
-        RewardedAdEventType.EARNED_REWARD,
-        reward => {
-          onRewarded?.(reward);
-        }
-      );
+        unsubscribeRewarded = ad.addAdEventListener(
+          RewardedAdEventType.EARNED_REWARD,
+          reward => {
+            callbacksRef.current.onRewarded?.(reward);
+          }
+        );
 
-      setRewardedAd(ad);
-      rewardedAdRef.current = ad;
-      isLoadedRef.current = false;
+        setRewardedAd(ad);
+        rewardedAdRef.current = ad;
+        isLoadedRef.current = false;
 
-      // Load the ad
-      ad.load();
+        // Load the ad
+        ad.load();
+      };
+
+      // Initialize and load asynchronously
+      initializeAndLoad();
 
       // Cleanup function
       return () => {
-        unsubscribeLoaded();
-        unsubscribeError();
-        unsubscribeOpened();
-        unsubscribeClosed();
-        unsubscribeRewarded();
+        unsubscribeLoaded?.();
+        unsubscribeError?.();
+        unsubscribeOpened?.();
+        unsubscribeClosed?.();
+        unsubscribeRewarded?.();
         rewardedAdRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [onAdLoaded, onAdFailedToLoad, onAdClosed, onAdOpened, onRewarded]);
+       
+    }, []); // Only run once on mount, callbacks are stable via refs
 
     /**
      * Show the rewarded ad

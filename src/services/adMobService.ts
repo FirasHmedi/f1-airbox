@@ -18,7 +18,7 @@ const ADMOB_CONFIG = {
 const PRODUCTION_AD_UNITS = {
   bannerAdUnitId: 'ca-app-pub-2567837825648976/3172321804', // Production banner ad unit ID
   interstitialAdUnitId: 'ca-app-pub-2567837825648976/1361219131', // Production interstitial ad unit ID
-  rewardedAdUnitId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX', // Replace with your rewarded ad unit ID
+  rewardedAdUnitId: 'ca-app-pub-2567837825648976/1192182140', // Production rewarded ad unit ID
 };
 
 class AdMobService {

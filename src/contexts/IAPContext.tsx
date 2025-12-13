@@ -76,6 +76,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
   // Ref to track connection status for reliable checking
   const connectedRef = useRef(false);
 
+  // Ref to track if Firebase verification has been done (verify only once)
+  const hasVerifiedRef = useRef(false);
+
   // Setup event listeners
   const setupEventListeners = (): void => {
     // Purchase update listener
@@ -230,11 +233,17 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       // Firebase verification for extra security (only for actual purchases)
-      if (proStatus) {
+      // Verify only once per app session
+      if (proStatus && !hasVerifiedRef.current) {
         const purchaseToken = await getPurchaseToken();
         if (purchaseToken) {
-          await verifyPurchaseWithFirebase(purchaseToken);
-        } else {
+          // Mark as verified immediately to prevent multiple calls
+          hasVerifiedRef.current = true;
+
+          // Verify asynchronously without blocking
+          verifyPurchaseWithFirebase(purchaseToken).catch(error => {
+            console.warn('[IAP] Firebase verification failed:', error);
+          });
         }
       }
 

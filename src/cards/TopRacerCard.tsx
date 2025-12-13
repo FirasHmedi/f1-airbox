@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -9,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AdRewarded, { AdRewardedRef } from '../components/AdRewarded';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -71,6 +73,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
+  const adRewardedRef = useRef<AdRewardedRef>(null);
+  const [isRewardedAdLoaded, setIsRewardedAdLoaded] = useState(false);
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
   const [personalBest, setPersonalBest] = useState<number | null>(null);
@@ -652,6 +656,65 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     gameLoopRef.current = requestAnimationFrame(gameLoop);
   };
 
+  const continueGame = () => {
+    // Continue game after watching rewarded ad - restart at initial speed but keep score
+    const currentScore = scoreRef.current; // Preserve the score
+    gameStateRef.current = 'playing';
+    // Freeze gameHeight when game continues
+    const currentBaseHeight =
+      measuredHeight ||
+      (isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT);
+    gameHeightRef.current = currentBaseHeight;
+    // Also freeze container height if not already set
+    if (!containerHeightRef.current) {
+      containerHeightRef.current = currentBaseHeight;
+    }
+    // Calculate and freeze player bottom position (30% from bottom = 70% from top)
+    const containerHeight = containerHeightRef.current;
+    const bottomOffset = containerHeight * 0.3;
+    playerBottomOffsetRef.current = bottomOffset;
+    playerBottomYRef.current = containerHeight - bottomOffset;
+    setGameState('playing');
+    // Keep the score from before game over
+    setScore(currentScore);
+    setVehicles([]);
+    setIsSlowedDown(false);
+    scoreRef.current = currentScore; // Preserve score
+    speedMultiplierRef.current = 1; // Reset to initial speed (will increase with score)
+    // Clean up vehicle Animated.Values
+    vehicleAnimatedValuesRef.current.forEach(value => {
+      // Values will be garbage collected when ref is cleared
+    });
+    vehicleAnimatedValuesRef.current.clear();
+    vehiclesRef.current = [];
+    nextVehicleId.current = 0;
+    playerLaneRef.current = 1;
+    lastTimeRef.current = Date.now();
+    lastUpdateTimeRef.current = Date.now();
+    frameCountRef.current = 0;
+    isSlowedDownRef.current = false;
+
+    // Clear any existing slowdown timer
+    if (slowdownTimerRef.current) {
+      clearTimeout(slowdownTimerRef.current);
+      slowdownTimerRef.current = null;
+    }
+
+    playerX.setValue(lanePositionsRef.current[1]);
+    roadOffset.setValue(0);
+
+    // Clear any existing spawn vehicle timers
+    spawnVehicleTimersRef.current.forEach(timer => clearTimeout(timer));
+    spawnVehicleTimersRef.current = [];
+
+    // Spawn initial vehicles
+    const timer1 = setTimeout(() => spawnVehicle(), 1000);
+    const timer2 = setTimeout(() => spawnVehicle(), 2500);
+    spawnVehicleTimersRef.current.push(timer1, timer2);
+
+    gameLoopRef.current = requestAnimationFrame(gameLoop);
+  };
+
   const endGame = () => {
     const finalScore = scoreRef.current;
 
@@ -685,6 +748,53 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       // Silently handle errors
     });
   };
+
+  // Memoize callbacks to prevent AdRewarded from re-rendering
+  const handleAdLoaded = useCallback(() => {
+    setIsRewardedAdLoaded(true);
+  }, []);
+
+  const handleAdFailedToLoad = useCallback((error: any) => {
+    setIsRewardedAdLoaded(false);
+  }, []);
+
+  const handleAdRewarded = useCallback(() => {
+    // When user fully watches the ad, continue the game at initial speed
+    continueGame();
+  }, []);
+
+  const handleAdClosed = useCallback(() => {
+    // Reload ad for next time after it's closed
+    setIsRewardedAdLoaded(false);
+    adRewardedRef.current?.loadAd();
+  }, []);
+
+  // Load rewarded ad once when component mounts
+  useEffect(() => {
+    // Wait a bit for AdMob to initialize, then check/load ad
+    const timer = setTimeout(() => {
+      const isLoaded = adRewardedRef.current?.getIsLoaded();
+      if (isLoaded && !isRewardedAdLoaded) {
+        setIsRewardedAdLoaded(true);
+      }
+    }, 2000);
+
+    // Periodically check if ad is loaded (in case callback didn't fire)
+    const checkInterval = setInterval(() => {
+      const isLoaded = adRewardedRef.current?.getIsLoaded();
+      if (isLoaded && !isRewardedAdLoaded) {
+        setIsRewardedAdLoaded(true);
+      } else if (!isLoaded && !isRewardedAdLoaded) {
+        // Try to reload if not loaded after some time
+        adRewardedRef.current?.loadAd();
+      }
+    }, 5000);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(checkInterval);
+    };
+  }, [isRewardedAdLoaded]);
 
   // Cleanup
   useEffect(() => {
@@ -758,6 +868,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     if (onGameStateChange) {
       onGameStateChange(gameState === 'playing');
     }
+
+    // Don't reload ad here - it's loaded once on mount and reloaded after being shown
 
     if (gameState !== 'playing' && gameLoopRef.current) {
       cancelAnimationFrame(gameLoopRef.current);
@@ -1078,6 +1190,27 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
                   {t('common.newGlobalRecord')}
                 </Text>
               )}
+              {isRewardedAdLoaded && (
+                <TouchableOpacity
+                  style={styles.continueButton}
+                  onPress={async () => {
+                    try {
+                      await adRewardedRef.current?.showAd();
+                    } catch (error) {
+                      console.error('Error showing rewarded ad:', error);
+                    }
+                  }}
+                >
+                  <View style={styles.continueButtonContent}>
+                    <Text style={styles.continueButtonText}>Continue</Text>
+                    <MaterialIcons
+                      name="video-camera-back"
+                      size={18}
+                      color="#FFFFFF"
+                    />
+                  </View>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 style={styles.restartButton}
                 onPress={startGame}
@@ -1091,7 +1224,19 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     </View>
   );
 
-  return <View style={styles.cardContainer}>{gameContent}</View>;
+  return (
+    <View style={styles.cardContainer}>
+      {gameContent}
+      <AdRewarded
+        ref={adRewardedRef}
+        onAdLoaded={handleAdLoaded}
+        onAdFailedToLoad={handleAdFailedToLoad}
+        onAdOpened={() => {}}
+        onRewarded={handleAdRewarded}
+        onAdClosed={handleAdClosed}
+      />
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
@@ -1386,6 +1531,26 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     marginBottom: 5,
+  },
+  continueButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 12,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+    marginTop: 10,
+    marginBottom: 8,
+  },
+  continueButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  continueButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginRight: 6,
   },
   restartButton: {
     backgroundColor: '#E10600',
