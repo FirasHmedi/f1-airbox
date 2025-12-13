@@ -14,6 +14,8 @@ export interface F1Driver {
   debutYear: number;
 }
 
+export type DriverleDifficulty = 'easy' | 'hard';
+
 // Comprehensive list of ALL F1 drivers who raced from 2000 onwards
 export const F1_DRIVERS: F1Driver[] = [
   // === 2000 Season ===
@@ -1191,6 +1193,39 @@ export const F1_DRIVERS: F1Driver[] = [
 export const getRandomDriver = (): F1Driver => {
   const randomIndex = Math.floor(Math.random() * F1_DRIVERS.length);
   return F1_DRIVERS[randomIndex];
+};
+
+// Champions used for EASY mode in Driverle/Bingo.
+// (We keep this lightweight without adding extra fields to the huge dataset.)
+const WORLD_CHAMPION_NAMES = new Set<string>([
+  'Michael Schumacher',
+  'Mika Hakkinen',
+  'Fernando Alonso',
+  'Kimi Raikkonen',
+  'Lewis Hamilton',
+  'Jenson Button',
+  'Sebastian Vettel',
+  'Nico Rosberg',
+  'Max Verstappen',
+  'Jacques Villeneuve',
+]);
+
+export const isWorldChampion = (driver: F1Driver): boolean =>
+  WORLD_CHAMPION_NAMES.has(driver.name);
+
+export const getDriversByDifficulty = (
+  difficulty: DriverleDifficulty
+): F1Driver[] =>
+  difficulty === 'easy'
+    ? F1_DRIVERS.filter(isWorldChampion)
+    : F1_DRIVERS.filter(d => !isWorldChampion(d));
+
+export const getRandomDriverByDifficulty = (
+  difficulty: DriverleDifficulty
+): F1Driver => {
+  const pool = getDriversByDifficulty(difficulty);
+  const randomIndex = Math.floor(Math.random() * pool.length);
+  return pool[randomIndex];
 };
 
 // Function to get a driver's current age

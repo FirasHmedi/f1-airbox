@@ -35,7 +35,9 @@
     "seconds": "secondes",
     "questions": "Questions",
     "duration": "Durée",
-    "howToPlay": "Comment jouer"
+    "howToPlay": "Comment jouer",
+    "higher": "Plus haut",
+    "lower": "Plus bas"
   },
   "app": {
     "games": "Jeux",

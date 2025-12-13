@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -21,6 +22,34 @@ import {
   saveHotColdAttempt,
   TemperatureLevel,
 } from '../services/f1HotColdService';
+import { getGameSoundsEnabled } from '../utils/storage';
+
+// Same sound approach as PitStop: MAIN_BUNDLE + fallback without extension + respects setting.
+const playBundledSound = async (filename: string) => {
+  try {
+    const soundsEnabled = await getGameSoundsEnabled();
+    if (!soundsEnabled) return;
+
+    setTimeout(() => {
+      Sound.setCategory('Playback', true);
+      const tryLoadSound = (name: string) => {
+        const sound = new Sound(name, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            if (name.includes('.mp3')) {
+              tryLoadSound(name.replace('.mp3', ''));
+            }
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(() => sound.release());
+        });
+      };
+      tryLoadSound(filename);
+    }, 0);
+  } catch {
+    // ignore
+  }
+};
 
 interface GuessHistory {
   guess: number;
@@ -33,11 +62,13 @@ type GameState = 'idle' | 'playing' | 'won';
 interface F1HotColdCardProps {
   onGameStateChange?: (isPlaying: boolean) => void;
   onStopGameRef?: (stopFn: (() => void) | null) => void;
+  difficulty?: 'easy' | 'hard';
 }
 
 const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
   onGameStateChange,
   onStopGameRef,
+  difficulty = 'easy',
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
@@ -57,8 +88,30 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
     setAttempts(0);
   }, []);
 
+  const adjustQuestionForDifficulty = (q: HotColdQuestion): HotColdQuestion => {
+    if (difficulty === 'hard') return q;
+
+    // EASY: smaller range (still contains the answer).
+    const baseMin = q.minRange;
+    const baseMax = q.maxRange;
+    const baseRange = baseMax - baseMin;
+    const easyRange = Math.max(10, Math.floor(baseRange * 0.5));
+
+    let min = Math.max(baseMin, q.answer - Math.floor(easyRange / 2));
+    let max = min + easyRange;
+    if (max > baseMax) {
+      max = baseMax;
+      min = Math.max(baseMin, max - easyRange);
+    }
+    // Ensure answer is inside
+    if (q.answer < min) min = q.answer;
+    if (q.answer > max) max = q.answer;
+
+    return { ...q, minRange: min, maxRange: max };
+  };
+
   const startNewGame = () => {
-    const newQuestion = getRandomQuestion();
+    const newQuestion = adjustQuestionForDifficulty(getRandomQuestion());
     setQuestion(newQuestion);
     setCurrentGuess('');
     setGuesses([]);
@@ -70,7 +123,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
   React.useEffect(() => {
     // Always start a new game on mount or when game is idle
     if (gameState === 'idle') {
-      const newQuestion = getRandomQuestion();
+      const newQuestion = adjustQuestionForDifficulty(getRandomQuestion());
       setQuestion(newQuestion);
       setCurrentGuess('');
       setGuesses([]);
@@ -78,6 +131,12 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
       setAttempts(0);
     }
   }, [gameState]);
+
+  React.useEffect(() => {
+    // If user changes difficulty, restart with new question/range.
+    startNewGame();
+     
+  }, [difficulty]);
 
   const handleSubmitGuess = () => {
     if (!question) return;
@@ -122,6 +181,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 
     // Check if won
     if (guess === question.answer) {
+      playBundledSound('correct.mp3').catch(() => {});
       setGameState('won');
       // Save attempt to Firebase at end (without started flag)
       saveHotColdAttempt(newGuesses.length, true, false);
@@ -217,7 +277,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
     // If game was stopped (idle with no question), restart it
     if (gameState === 'idle' && question === null) {
       const timer = setTimeout(() => {
-        const newQuestion = getRandomQuestion();
+        const newQuestion = adjustQuestionForDifficulty(getRandomQuestion());
         setQuestion(newQuestion);
         setCurrentGuess('');
         setGuesses([]);
@@ -291,11 +351,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
                     {question.category.toUpperCase()}
                   </Text>
                   <Text style={styles.questionText}>{question.question}</Text>
-                  {question.hint && (
-                    <Text style={styles.hintText}>
-                      {t('games.f1HotCold.hint')} {question.hint}
-                    </Text>
-                  )}
                   <Text style={styles.rangeText}>
                     {t('games.f1HotCold.range')} {question.minRange} -{' '}
                     {question.maxRange} {question.unit}
@@ -383,7 +438,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   scrollView: {
     flex: 1,
@@ -392,34 +447,33 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   card: {
-    backgroundColor: '#000',
-    padding: 20,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 16,
   },
   header: {
     alignItems: 'center',
     marginBottom: 10,
   },
   title: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.65)',
     fontSize: 11,
     marginTop: 3,
   },
   attemptsText: {
-    color: '#FF6B00',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
   },
   legendContainer: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 10,
+    paddingVertical: 6,
     marginBottom: 15,
   },
   legendRow: {
@@ -436,57 +490,53 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   legendText: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.65)',
     fontSize: 11,
     fontWeight: '600',
   },
   questionContainer: {
-    backgroundColor: '#000',
-    borderRadius: 12,
-    padding: 15,
-    marginBottom: 15,
-    borderWidth: 1,
-    borderColor: '#333333',
+    paddingVertical: 12,
+    marginBottom: 10,
+    alignItems: 'center',
   },
   categoryBadge: {
-    backgroundColor: '#FF6B00',
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-    marginBottom: 10,
+    color: 'rgba(244,245,247,0.55)',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginBottom: 12,
   },
   questionText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    fontWeight: '800',
+    marginBottom: 10,
     lineHeight: 22,
+    textAlign: 'center',
   },
   hintText: {
-    color: '#FFA500',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 13,
-    fontStyle: 'italic',
     marginBottom: 8,
+    textAlign: 'center',
   },
   rangeText: {
-    color: '#999999',
+    color: 'rgba(244,245,247,0.45)',
     fontSize: 12,
     fontWeight: '600',
   },
   temperatureIndicator: {
-    borderRadius: 12,
-    padding: 15,
-    marginBottom: 15,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginBottom: 14,
     alignItems: 'center',
   },
   temperatureText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: '#0A0A0A',
+    fontSize: 13,
+    fontWeight: '900',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -495,32 +545,35 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#000',
-    borderRadius: 12,
-    padding: 15,
-    color: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    color: '#ecf0f1',
     fontSize: 16,
-    borderWidth: 2,
-    borderColor: '#333333',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   submitButton: {
-    backgroundColor: '#FF6B00',
-    borderRadius: 12,
-    paddingVertical: 15,
-    paddingHorizontal: 25,
+    backgroundColor: '#E10600',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#C10500',
   },
   submitButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    color: '#ecf0f1',
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 1.0,
   },
   historyContainer: {
     marginBottom: 15,
   },
   historyTitle: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 14,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -531,8 +584,8 @@ const styles = StyleSheet.create({
   historyItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#000',
-    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 14,
     padding: 12,
     marginBottom: 8,
     borderLeftWidth: 4,
@@ -548,7 +601,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   historyGuess: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -560,64 +613,68 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   historyTempText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 11,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   historyDirection: {
-    color: '#FFA500',
+    color: 'rgba(244,245,247,0.7)',
     fontSize: 11,
     fontWeight: '600',
   },
   resultContainer: {
-    backgroundColor: '#000',
-    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     marginBottom: 15,
-    borderWidth: 2,
-    borderColor: '#FFD700',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   resultTitle: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
   },
   resultText: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 16,
     textAlign: 'center',
     marginBottom: 5,
   },
   resultAttempts: {
-    color: '#FFD700',
+    color: 'rgba(244,245,247,0.55)',
     fontSize: 14,
     fontWeight: 'bold',
     marginBottom: 15,
   },
   playAgainButton: {
-    backgroundColor: '#FFD700',
-    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 30,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   playAgainButtonText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 14,
     fontWeight: 'bold',
     letterSpacing: 1.2,
   },
   skipButton: {
-    backgroundColor: '#666666',
-    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
   },
   skipButtonText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 1,

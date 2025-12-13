@@ -1,31 +1,68 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   compareStats,
   DriverStats,
   getRandomDriverPair,
-  getRandomStatCategory,
   saveHigherLowerAttempt,
   STAT_LABELS,
   StatCategory,
 } from '../services/f1HigherLowerService';
+import { getGameSoundsEnabled } from '../utils/storage';
 
-type GameState = 'idle' | 'playing' | 'gameover';
+// Same sound approach as PitStop: MAIN_BUNDLE + fallback without extension + respects setting.
+const playBundledSound = async (filename: string) => {
+  try {
+    const soundsEnabled = await getGameSoundsEnabled();
+    if (!soundsEnabled) return;
+
+    setTimeout(() => {
+      Sound.setCategory('Playback', true);
+      const tryLoadSound = (name: string) => {
+        const sound = new Sound(name, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            if (name.includes('.mp3')) {
+              tryLoadSound(name.replace('.mp3', ''));
+            }
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(() => sound.release());
+        });
+      };
+      tryLoadSound(filename);
+    }, 0);
+  } catch {
+    // ignore
+  }
+};
+
+type GameState = 'playing' | 'gameover';
 
 interface F1HigherLowerCardProps {
   onGameStateChange?: (isPlaying: boolean) => void;
   onStopGameRef?: (stopFn: (() => void) | null) => void;
+  difficulty?: 'easy' | 'hard';
 }
 
 const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
   onGameStateChange,
   onStopGameRef,
+  difficulty = 'easy',
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
-  const [gameState, setGameState] = useState<GameState>('idle');
+  const [gameState, setGameState] = useState<GameState>('playing');
   const [driver1, setDriver1] = useState<DriverStats | null>(null);
   const [driver2, setDriver2] = useState<DriverStats | null>(null);
   const [statCategory, setStatCategory] = useState<StatCategory>('raceWins');
@@ -35,31 +72,47 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     'higher' | 'lower' | null
   >(null);
 
+  const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startEventSavedRef = useRef(false);
+
+  const clearRevealTimeout = useCallback(() => {
+    if (revealTimeoutRef.current) {
+      clearTimeout(revealTimeoutRef.current);
+      revealTimeoutRef.current = null;
+    }
+  }, []);
+
   const stopGame = useCallback(() => {
-    setGameState('idle');
-    setDriver1(null);
-    setDriver2(null);
-    setShowResult(false);
+    clearRevealTimeout();
+    // Keep the screen usable if the parent calls "stop" while still visible:
+    // reset to a fresh playing state instead of showing an idle screen.
+    setGameState('playing');
     setScore(0);
+    setShowResult(false);
     setSelectedAnswer(null);
+    startEventSavedRef.current = false;
+    loadNewQuestion();
   }, []);
 
   const startGame = () => {
+    clearRevealTimeout();
     setGameState('playing');
     setScore(0);
     loadNewQuestion();
   };
 
   // Initialize game immediately - start in playing state
-  React.useEffect(() => {
+  useEffect(() => {
     setGameState('playing');
     setScore(0);
     loadNewQuestion();
+    return () => {
+      clearRevealTimeout();
+    };
   }, []);
 
   const loadNewQuestion = () => {
-    const [d1, d2] = getRandomDriverPair();
-    const category = getRandomStatCategory();
+    const { d1, d2, category } = pickNonTieQuestion();
     setDriver1(d1);
     setDriver2(d2);
     setStatCategory(category);
@@ -67,7 +120,57 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     setSelectedAnswer(null);
   };
 
-  const startEventSavedRef = React.useRef(false);
+  const pickNonTieQuestion = (
+    seededDriver1?: DriverStats
+  ): { d1: DriverStats; d2: DriverStats; category: StatCategory } => {
+    // Avoid tie questions (same stat value), because they feel unfair/ambiguous.
+    // We retry a few times; with this dataset it's extremely likely to find a non-tie quickly.
+    const MAX_ATTEMPTS = 40;
+
+    const allowedCategories: StatCategory[] =
+      difficulty === 'easy'
+        ? ['championships', 'raceWins']
+        : ['podiums', 'poles', 'raceStarts'];
+
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) {
+      const category =
+        allowedCategories[Math.floor(Math.random() * allowedCategories.length)];
+
+      let d1: DriverStats;
+      let d2: DriverStats;
+
+      if (seededDriver1) {
+        d1 = seededDriver1;
+        // getRandomDriverPair returns 2 distinct drivers; use the first as candidate
+        const [candidate] = getRandomDriverPair();
+        d2 = candidate.name === d1.name ? getRandomDriverPair()[0] : candidate;
+      } else {
+        const [a, b] = getRandomDriverPair();
+        d1 = a;
+        d2 = b;
+      }
+
+      if (d1.name === d2.name) continue;
+      if (d1[category] === d2[category]) continue;
+
+      return { d1, d2, category };
+    }
+
+    // Fallback: return whatever (should be extremely rare)
+    const [d1, d2] = getRandomDriverPair();
+    const category =
+      allowedCategories[Math.floor(Math.random() * allowedCategories.length)];
+    return { d1, d2, category };
+  };
+
+  useEffect(() => {
+    onStopGameRef?.(stopGame);
+    return () => onStopGameRef?.(null);
+  }, [onStopGameRef, stopGame]);
+
+  useEffect(() => {
+    onGameStateChange?.(gameState === 'playing');
+  }, [gameState, onGameStateChange]);
 
   const handleGuess = (guess: 'higher' | 'lower') => {
     if (!driver1 || !driver2 || showResult) return;
@@ -84,19 +187,21 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     const isCorrect = compareStats(driver1, driver2, statCategory, guess);
 
     if (isCorrect) {
-      setScore(score + 1);
+      playBundledSound('correct.mp3').catch(() => {});
+      setScore(prev => prev + 1);
 
       // Load next question after 2.5 seconds - driver2 becomes driver1
-      setTimeout(() => {
-        const [newDriver] = getRandomDriverPair();
-        const category = getRandomStatCategory();
-        setDriver1(driver2); // Winner stays!
-        setDriver2(newDriver);
+      clearRevealTimeout();
+      revealTimeoutRef.current = setTimeout(() => {
+        const { d1, d2, category } = pickNonTieQuestion(driver2); // Winner stays!
+        setDriver1(d1);
+        setDriver2(d2);
         setStatCategory(category);
         setShowResult(false);
         setSelectedAnswer(null);
       }, 2500);
     } else {
+      playBundledSound('wrong.mp3').catch(() => {});
       // GAME OVER on first wrong answer!
       setGameState('gameover');
       // Save attempt to Firebase at end (without started flag)
@@ -113,12 +218,22 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
     startGame();
   };
 
+  const categoryLabel = useMemo(
+    () => STAT_LABELS[statCategory],
+    [statCategory]
+  );
+
+  const isCorrect = useMemo(() => {
+    if (!showResult || !driver1 || !driver2 || !selectedAnswer) return null;
+    return compareStats(driver1, driver2, statCategory, selectedAnswer);
+  }, [driver1, driver2, selectedAnswer, showResult, statCategory]);
+
   return (
     <View style={styles.cardContainer}>
       <View style={styles.card}>
-        {/* Header */}
-        {gameState !== 'idle' && (
-          <View style={styles.header}>
+        {/* Top bar */}
+        <View style={styles.topBar}>
+          <View style={styles.topBarLeft}>
             <Text style={styles.title}>
               {t('knowledgeGamesScreen.higherOrLower')}
             </Text>
@@ -126,123 +241,129 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
               {t('games.f1HigherLower.subtitle')}
             </Text>
           </View>
-        )}
-
-        {/* Score Display */}
-        {gameState !== 'idle' && gameState !== 'gameover' && (
-          <View style={styles.scoreContainer}>
-            <Text style={styles.scoreValue}>{score}</Text>
-          </View>
-        )}
-
-        {/* Game Over Screen */}
-        {gameState === 'idle' && null}
-        {gameState === 'gameover' ? (
-          <View style={styles.gameOverContainer}>
-            <Text style={styles.gameOverTitle}>❌ {t('common.gameOver')}!</Text>
-            <Text style={styles.finalScore}>{score}</Text>
-            <Text style={styles.gameOverText}>
-              {score === 0
-                ? 'Better luck next time!'
-                : score < 5
-                ? 'Good start!'
-                : score < 10
-                ? 'Nice run!'
-                : 'Amazing streak! 🔥'}
+          <View style={styles.topBarRight}>
+            <Text style={styles.scoreLabel}>SCORE</Text>
+            <Text
+              style={styles.scoreValue}
+              accessibilityLabel={`Score ${score}`}
+            >
+              {score}
             </Text>
-            <TouchableOpacity
-              style={styles.playAgainButton}
-              onPress={handleReset}
-            >
-              <Text style={styles.playAgainButtonText}>
-                {t('common.playAgain')}
-              </Text>
-            </TouchableOpacity>
           </View>
-        ) : (
-          <>
-            {/* Drivers Comparison */}
-            <View style={styles.comparisonContainer}>
-              {/* Driver 1 */}
-              {driver1 && (
-                <View style={styles.driverCard}>
-                  <Text style={styles.driverName}>{driver1.name}</Text>
-                  <View style={styles.statBox}>
-                    <Text style={styles.statValueLarge}>
-                      {driver1[statCategory]}
-                    </Text>
-                  </View>
-                </View>
-              )}
+        </View>
 
-              {/* VS */}
-              <Text style={styles.vsText}>VS</Text>
+        {/* Main */}
+        <View style={styles.main}>
+          <Text style={styles.categoryLabel}>{categoryLabel}</Text>
 
-              {/* Driver 2 */}
-              {driver2 && (
-                <View style={styles.driverCard}>
-                  <Text style={styles.driverName}>{driver2.name}</Text>
-                  <View style={styles.questionBox}>
-                    <Text style={styles.questionMark}>?</Text>
-                  </View>
-                </View>
-              )}
-            </View>
-
-            {/* Category Label */}
-            <View style={styles.categoryContainer}>
-              <Text style={styles.categoryText}>
-                {STAT_LABELS[statCategory]}
+          {gameState === 'gameover' ? (
+            <View style={styles.gameOver}>
+              <Text style={styles.gameOverTitle}>{t('common.gameOver')}</Text>
+              <Text style={styles.finalScore}>{score}</Text>
+              <Text style={styles.gameOverSubtitle}>
+                {score === 0
+                  ? 'Better luck next time.'
+                  : score < 5
+                  ? 'Good start.'
+                  : score < 10
+                  ? 'Nice run.'
+                  : 'Amazing streak.'}
               </Text>
+
+              <TouchableOpacity
+                style={styles.primaryButton}
+                onPress={handleReset}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.playAgain')}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {t('common.playAgain')}
+                </Text>
+              </TouchableOpacity>
             </View>
-          </>
-        )}
-
-        {/* Buttons */}
-        {gameState !== 'idle' && gameState !== 'gameover' && !showResult && (
-          <View style={styles.buttonsContainer}>
-            <TouchableOpacity
-              style={[styles.guessButton, styles.higherButton]}
-              onPress={() => handleGuess('higher')}
-            >
-              <Text style={styles.buttonArrow}>⬆️</Text>
-              <Text style={styles.buttonText}>HIGHER</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.guessButton, styles.lowerButton]}
-              onPress={() => handleGuess('lower')}
-            >
-              <Text style={styles.buttonArrow}>⬇️</Text>
-              <Text style={styles.buttonText}>LOWER</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* Result Display */}
-        {gameState !== 'idle' &&
-          gameState !== 'gameover' &&
-          showResult &&
-          driver2 && (
-            <View style={styles.resultContainer}>
-              <View style={styles.revealBox}>
-                <Text style={styles.revealValue}>{driver2[statCategory]}</Text>
+          ) : (
+            <View style={styles.compareRow}>
+              <View style={styles.driverCol}>
+                <Text style={styles.driverLabel} numberOfLines={1}>
+                  {driver1 ? `${driver1.flag} ${driver1.name}` : '—'}
+                </Text>
+                <Text style={styles.statValue}>
+                  {driver1 ? driver1[statCategory] : '—'}
+                </Text>
               </View>
-              <Text style={styles.resultText}>
-                {selectedAnswer === 'higher' &&
-                  driver2[statCategory] > driver1![statCategory] &&
-                  '✅ Correct!'}
-                {selectedAnswer === 'lower' &&
-                  driver2[statCategory] < driver1![statCategory] &&
-                  '✅ Correct!'}
-                {selectedAnswer === 'higher' &&
-                  driver2[statCategory] <= driver1![statCategory] &&
-                  '❌ Wrong!'}
-                {selectedAnswer === 'lower' &&
-                  driver2[statCategory] >= driver1![statCategory] &&
-                  '❌ Wrong!'}
-              </Text>
+
+              <View style={styles.vsDivider}>
+                <Text style={styles.vsText}>vs</Text>
+              </View>
+
+              <View style={styles.driverCol}>
+                <Text style={styles.driverLabel} numberOfLines={1}>
+                  {driver2 ? `${driver2.flag} ${driver2.name}` : '—'}
+                </Text>
+                <Text
+                  style={[
+                    styles.statValue,
+                    showResult ? styles.revealed : styles.hidden,
+                  ]}
+                >
+                  {driver2 ? (showResult ? driver2[statCategory] : '?') : '—'}
+                </Text>
+              </View>
             </View>
           )}
+
+          {/* Feedback (minimal) */}
+          {gameState !== 'gameover' && showResult && isCorrect !== null && (
+            <Text
+              style={[
+                styles.feedbackText,
+                isCorrect ? styles.feedbackGoodText : styles.feedbackBadText,
+              ]}
+              accessibilityLiveRegion="polite"
+            >
+              {isCorrect ? 'Correct' : 'Wrong'}
+            </Text>
+          )}
+        </View>
+
+        {/* Actions */}
+        {gameState === 'playing' && (
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={[
+                styles.actionButton,
+                styles.higherButton,
+                showResult && styles.actionButtonDisabled,
+              ]}
+              onPress={() => handleGuess('higher')}
+              disabled={showResult}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.higher')}
+            >
+              <MaterialIcons name="north" size={20} color="#ecf0f1" />
+              <Text style={[styles.actionText, styles.higherText]}>
+                {t('common.higher').toUpperCase()}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.actionButton,
+                styles.lowerButton,
+                showResult && styles.actionButtonDisabled,
+              ]}
+              onPress={() => handleGuess('lower')}
+              disabled={showResult}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.lower')}
+            >
+              <MaterialIcons name="south" size={20} color="#ecf0f1" />
+              <Text style={[styles.actionText, styles.lowerText]}>
+                {t('common.lower').toUpperCase()}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -251,238 +372,192 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   card: {
     flex: 1,
-    backgroundColor: '#000',
-    padding: 20,
-    justifyContent: 'center',
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 16,
   },
-  header: {
-    alignItems: 'center',
-    marginBottom: 10,
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  topBarLeft: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  topBarRight: {
+    alignItems: 'flex-end',
   },
   title: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
+    fontWeight: '700',
   },
   subtitle: {
-    color: '#CCCCCC',
-    fontSize: 10,
-    marginTop: 3,
+    color: 'rgba(244,245,247,0.65)',
+    fontSize: 12,
+    marginTop: 4,
   },
-  scoreContainer: {
-    backgroundColor: '#3498DB',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    marginBottom: 15,
-    alignSelf: 'center',
+  scoreLabel: {
+    color: 'rgba(244,245,247,0.45)',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.2,
   },
   scoreValue: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: 'bold',
+    color: '#ecf0f1',
+    fontSize: 18,
+    fontWeight: '800',
+    marginTop: 2,
   },
-  comparisonContainer: {
+  main: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  categoryLabel: {
+    color: 'rgba(244,245,247,0.55)',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginBottom: 16,
+  },
+  compareRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    marginBottom: 12,
+    width: '100%',
   },
-  gameOverContainer: {
-    backgroundColor: '#000',
-    borderRadius: 12,
-    padding: 30,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#F44336',
-    marginVertical: 20,
-  },
-  gameOverTitle: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 15,
-  },
-  finalScore: {
-    color: '#3498DB',
-    fontSize: 52,
-    fontWeight: 'bold',
-    marginBottom: 12,
-  },
-  gameOverText: {
-    color: '#CCCCCC',
-    fontSize: 15,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  playAgainButton: {
-    backgroundColor: '#3498DB',
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 40,
-  },
-  playAgainButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
-  },
-  driverCard: {
-    backgroundColor: '#000',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#444444',
+  driverCol: {
     flex: 1,
+    alignItems: 'center',
   },
-  driverName: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: 'bold',
+  driverLabel: {
+    color: 'rgba(244,245,247,0.85)',
+    fontSize: 12,
+    fontWeight: '600',
     textAlign: 'center',
     marginBottom: 10,
   },
-  statBox: {
-    backgroundColor: '#3498DB',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    alignItems: 'center',
+  statValue: {
+    color: '#ecf0f1',
+    fontSize: 44,
+    fontWeight: '900',
+    letterSpacing: -0.5,
   },
-  statValueLarge: {
-    color: '#FFFFFF',
-    fontSize: 32,
-    fontWeight: 'bold',
+  hidden: {
+    color: 'rgba(244,245,247,0.30)',
+  },
+  revealed: {
+    color: '#ecf0f1',
+  },
+  vsDivider: {
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   vsText: {
-    color: '#3498DB',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginHorizontal: 8,
+    color: 'rgba(244,245,247,0.45)',
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
   },
-  questionBox: {
-    backgroundColor: '#666666',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-  },
-  questionMark: {
-    color: '#FFFFFF',
-    fontSize: 32,
-    fontWeight: 'bold',
-  },
-  categoryContainer: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 15,
-  },
-  categoryText: {
-    color: '#3498DB',
-    fontSize: 13,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  buttonsContainer: {
+  actions: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
+    marginTop: 12,
   },
-  guessButton: {
+  actionButton: {
     flex: 1,
-    borderRadius: 10,
-    paddingVertical: 16,
+    height: 52,
+    borderRadius: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 2,
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  actionButtonDisabled: {
+    opacity: 0.55,
   },
   higherButton: {
-    backgroundColor: '#27AE60',
-    borderColor: '#2ECC71',
+    backgroundColor: '#2ecc71',
+    borderColor: '#2ecc71',
   },
   lowerButton: {
-    backgroundColor: '#E74C3C',
-    borderColor: '#F44336',
+    backgroundColor: '#e74c3c',
+    borderColor: '#e74c3c',
   },
-  buttonArrow: {
-    fontSize: 24,
-    marginBottom: 4,
-  },
-  buttonText: {
-    color: '#FFFFFF',
+  actionText: {
     fontSize: 14,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
-  resultContainer: {
+  feedbackText: {
+    marginTop: 14,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
+  feedbackGoodText: {
+    color: '#58E6B6',
+  },
+  feedbackBadText: {
+    color: '#FF8A8A',
+  },
+  higherText: {
+    color: '#ecf0f1',
+  },
+  lowerText: {
+    color: '#ecf0f1',
+  },
+  gameOver: {
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 10,
   },
-  revealBox: {
-    backgroundColor: '#3498DB',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  revealValue: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: 'bold',
-  },
-  resultText: {
-    color: '#FFFFFF',
+  gameOverTitle: {
+    color: '#ecf0f1',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
+    marginBottom: 6,
   },
-  idleTopSection: {
-    flex: 1,
+  finalScore: {
+    color: '#ecf0f1',
+    fontSize: 52,
+    fontWeight: '900',
+    letterSpacing: -1,
   },
-  idleInstructionsSection: {
-    width: '100%',
-    paddingTop: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#333333',
-  },
-  instructionsTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 12,
+  gameOverSubtitle: {
+    color: 'rgba(244,245,247,0.7)',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 4,
+    marginBottom: 18,
     textAlign: 'center',
   },
-  instructionsText: {
-    color: '#CCCCCC',
+  primaryButton: {
+    height: 52,
+    borderRadius: 16,
+    paddingHorizontal: 22,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    color: '#ecf0f1',
     fontSize: 14,
-    lineHeight: 22,
-    marginBottom: 20,
-    textAlign: 'center',
-    paddingHorizontal: 10,
-  },
-  startButton: {
-    backgroundColor: '#3498DB',
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 50,
-    shadowColor: '#3498DB',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  startButtonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    letterSpacing: 2,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
 });
 

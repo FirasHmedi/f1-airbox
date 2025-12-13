@@ -40,6 +40,8 @@ type QuizGameInfo = {
   emoji: string;
 };
 
+type Difficulty = 'easy' | 'hard';
+
 const KnowledgeGamesScreen = () => {
   const { t } = useTranslation();
 
@@ -60,6 +62,7 @@ const KnowledgeGamesScreen = () => {
   ];
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string>('hotcold');
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
   const [isGamePlaying, setIsGamePlaying] = useState(false);
   const stopGameRef = useRef<(() => void) | null>(null);
   const navigation = useNavigation();
@@ -138,7 +141,8 @@ const KnowledgeGamesScreen = () => {
         case 'quiz':
           return (
             <F1QuizCard
-              key="quiz"
+              key={`quiz-${difficulty}`}
+              difficulty={difficulty}
               onGameStateChange={handleGameStateChange}
               onStopGameRef={handleStopGameRef}
             />
@@ -146,7 +150,8 @@ const KnowledgeGamesScreen = () => {
         case 'driverle':
           return (
             <F1DriverleCard
-              key={`driverle-${selectedGameId}`}
+              key={`driverle-${difficulty}`}
+              difficulty={difficulty}
               onGameStateChange={handleGameStateChange}
               onStopGameRef={handleStopGameRef}
             />
@@ -154,7 +159,8 @@ const KnowledgeGamesScreen = () => {
         case 'hotcold':
           return (
             <F1HotColdCard
-              key={`hotcold-${selectedGameId}`}
+              key={`hotcold-${difficulty}`}
+              difficulty={difficulty}
               onGameStateChange={handleGameStateChange}
               onStopGameRef={handleStopGameRef}
             />
@@ -162,7 +168,8 @@ const KnowledgeGamesScreen = () => {
         case 'bingo':
           return (
             <F1BingoCard
-              key={`bingo-${selectedGameId}`}
+              key={`bingo-${difficulty}`}
+              difficulty={difficulty}
               onGameStateChange={handleGameStateChange}
               onStopGameRef={handleStopGameRef}
             />
@@ -170,7 +177,8 @@ const KnowledgeGamesScreen = () => {
         case 'higherlower':
           return (
             <F1HigherLowerCard
-              key="higherlower"
+              key={`higherlower-${difficulty}`}
+              difficulty={difficulty}
               onGameStateChange={handleGameStateChange}
               onStopGameRef={handleStopGameRef}
             />
@@ -179,7 +187,7 @@ const KnowledgeGamesScreen = () => {
           return null;
       }
     },
-    [handleGameStateChange, handleStopGameRef]
+    [difficulty, handleGameStateChange, handleStopGameRef, selectedGameId]
   );
 
   const gameContent = useMemo(
@@ -225,6 +233,55 @@ const KnowledgeGamesScreen = () => {
               onPress={handleSettingsPress}
             >
               <MaterialIcons name="settings" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Difficulty toggle (global for quiz games) */}
+        <View style={styles.difficultyRow}>
+          <View style={styles.difficultyToggle}>
+            <TouchableOpacity
+              style={[
+                styles.difficultyOption,
+                difficulty === 'easy' && styles.difficultyOptionActive,
+              ]}
+              onPress={() => {
+                if (difficulty === 'easy') return;
+                if (stopGameRef.current) stopGameRef.current();
+                setIsGamePlaying(false);
+                setDifficulty('easy');
+              }}
+            >
+              <Text
+                style={[
+                  styles.difficultyText,
+                  difficulty === 'easy' && styles.difficultyTextActive,
+                ]}
+              >
+                EASY
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.difficultyOption,
+                difficulty === 'hard' && styles.difficultyOptionActive,
+              ]}
+              onPress={() => {
+                if (difficulty === 'hard') return;
+                if (stopGameRef.current) stopGameRef.current();
+                setIsGamePlaying(false);
+                setDifficulty('hard');
+              }}
+            >
+              <Text
+                style={[
+                  styles.difficultyText,
+                  difficulty === 'hard' && styles.difficultyTextActive,
+                ]}
+              >
+                HARD
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -341,6 +398,37 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 0,
     height: 56,
+  },
+  difficultyRow: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  difficultyToggle: {
+    flexDirection: 'row',
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+    overflow: 'hidden',
+  },
+  difficultyOption: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  difficultyOptionActive: {
+    backgroundColor: '#E10600',
+  },
+  difficultyText: {
+    color: 'rgba(244,245,247,0.65)',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1.0,
+  },
+  difficultyTextActive: {
+    color: '#ecf0f1',
   },
   headerLeftSection: {
     flexDirection: 'row',

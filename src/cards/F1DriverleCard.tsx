@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -15,10 +16,38 @@ import {
   ComparisonResult,
   F1Driver,
   getDriverAge,
-  getRandomDriver,
+  getRandomDriverByDifficulty,
   saveDriverleAttempt,
   searchDrivers,
 } from '../services/f1DriverleService';
+import { getGameSoundsEnabled } from '../utils/storage';
+
+// Same sound approach as PitStop: MAIN_BUNDLE + fallback without extension + respects setting.
+const playBundledSound = async (filename: string) => {
+  try {
+    const soundsEnabled = await getGameSoundsEnabled();
+    if (!soundsEnabled) return;
+
+    setTimeout(() => {
+      Sound.setCategory('Playback', true);
+      const tryLoadSound = (name: string) => {
+        const sound = new Sound(name, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            if (name.includes('.mp3')) {
+              tryLoadSound(name.replace('.mp3', ''));
+            }
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(() => sound.release());
+        });
+      };
+      tryLoadSound(filename);
+    }, 0);
+  } catch {
+    // ignore
+  }
+};
 
 interface GuessResult {
   driver: F1Driver;
@@ -30,11 +59,13 @@ type GameState = 'idle' | 'playing' | 'won' | 'lost';
 interface F1DriverleCardProps {
   onGameStateChange?: (isPlaying: boolean) => void;
   onStopGameRef?: (stopFn: (() => void) | null) => void;
+  difficulty?: 'easy' | 'hard';
 }
 
 const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
   onGameStateChange,
   onStopGameRef,
+  difficulty = 'easy',
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
@@ -57,7 +88,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
   }, []);
 
   const startNewGame = () => {
-    const newDriver = getRandomDriver();
+    const newDriver = getRandomDriverByDifficulty(difficulty);
     setTargetDriver(newDriver);
     setGuesses([]);
     setSearchQuery('');
@@ -70,7 +101,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
   React.useEffect(() => {
     // Always start a new game on mount or when game is idle
     if (gameState === 'idle') {
-      const newDriver = getRandomDriver();
+      const newDriver = getRandomDriverByDifficulty(difficulty);
       setTargetDriver(newDriver);
       setGuesses([]);
       setSearchQuery('');
@@ -78,7 +109,13 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
       setGameState('playing');
       setShowSearchModal(false);
     }
-  }, [gameState]);
+  }, [gameState, difficulty]);
+
+  React.useEffect(() => {
+    // Difficulty changed: restart target selection.
+    startNewGame();
+     
+  }, [difficulty]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -111,6 +148,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
 
     // Check win condition
     if (driver.name === targetDriver.name) {
+      playBundledSound('correct.mp3').catch(() => {});
       setGameState('won');
       // Save attempt to Firebase at end (without started flag)
       saveDriverleAttempt(newGuesses.length, true, false);
@@ -160,7 +198,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
     // If game was stopped (idle with no target driver), restart it
     if (gameState === 'idle' && targetDriver === null) {
       const timer = setTimeout(() => {
-        const newDriver = getRandomDriver();
+        const newDriver = getRandomDriverByDifficulty(difficulty);
         setTargetDriver(newDriver);
         setGuesses([]);
         setSearchQuery('');
@@ -170,25 +208,26 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [gameState, targetDriver]);
+  }, [gameState, targetDriver, difficulty]);
 
   const getColorForMatch = (matchType: string): string => {
+    // Use soft tints to keep the UI clean (still clear feedback).
     switch (matchType) {
       case 'exact':
-        return '#FFD700'; // Green
+        return 'rgba(88,230,182,0.22)';
       case 'none':
-        return '#F44336'; // Red
+        return 'rgba(255,138,138,0.20)';
       default:
-        return '#666666'; // Grey
+        return 'rgba(255,255,255,0.06)';
     }
   };
 
-  const renderGuessRow = (guessResult: GuessResult, index: number) => {
+  const renderGuessRow = (guessResult: GuessResult) => {
     const { driver, comparison } = guessResult;
     const age = getDriverAge(driver);
 
     return (
-      <View key={index} style={styles.guessRow}>
+      <View key={driver.name} style={styles.guessRow}>
         <View style={styles.driverNameContainer}>
           <Text style={styles.driverNameText} numberOfLines={1}>
             {driver.name}
@@ -364,7 +403,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
               <View style={styles.legendRow}>
                 <View style={styles.legendItem}>
                   <View
-                    style={[styles.legendBox, { backgroundColor: '#FFD700' }]}
+                    style={[styles.legendBox, { backgroundColor: '#58E6B6' }]}
                   />
                   <Text style={styles.legendText}>Correct</Text>
                 </View>
@@ -393,7 +432,7 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
               style={styles.guessesContainer}
               showsVerticalScrollIndicator={false}
             >
-              {guesses.map((guess, index) => renderGuessRow(guess, index))}
+              {[...guesses].reverse().map(guess => renderGuessRow(guess))}
             </ScrollView>
 
             {/* Game Status */}
@@ -459,12 +498,13 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   card: {
     flex: 1,
-    backgroundColor: '#000',
-    padding: 20,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 16,
     justifyContent: 'center',
   },
   header: {
@@ -472,26 +512,24 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   subtitle: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.65)',
     fontSize: 11,
     marginTop: 3,
   },
   guessCounter: {
-    color: '#FF1E00',
-    fontSize: 16,
+    color: 'rgba(244,245,247,0.75)',
+    fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
   },
   legendContainer: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 10,
+    paddingVertical: 6,
     marginBottom: 15,
   },
   legendRow: {
@@ -511,15 +549,14 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   legendText: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.65)',
     fontSize: 12,
     fontWeight: '600',
   },
   legendHint: {
-    color: '#999999',
+    color: 'rgba(244,245,247,0.45)',
     fontSize: 11,
     textAlign: 'center',
-    fontStyle: 'italic',
   },
   columnHeaders: {
     flexDirection: 'row',
@@ -528,7 +565,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   columnHeader: {
-    color: '#999999',
+    color: 'rgba(244,245,247,0.45)',
     fontSize: 11,
     fontWeight: 'bold',
     flex: 1,
@@ -542,13 +579,16 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   driverNameContainer: {
-    backgroundColor: '#000',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 14,
     marginBottom: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
   },
   driverNameText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 14,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -561,10 +601,12 @@ const styles = StyleSheet.create({
   hintBox: {
     flex: 1,
     padding: 8,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 45,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
   },
   hintText: {
     color: '#FFFFFF',
@@ -582,61 +624,57 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   guessButton: {
-    backgroundColor: '#FF1E00',
-    borderRadius: 12,
+    backgroundColor: '#E10600',
+    borderRadius: 16,
     paddingVertical: 16,
     paddingHorizontal: 30,
     alignItems: 'center',
-    shadowColor: '#FF1E00',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#C10500',
   },
   guessButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
+    color: '#ecf0f1',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   resultContainer: {
-    backgroundColor: '#000',
-    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     marginBottom: 15,
-    borderWidth: 2,
-    borderColor: '#FF1E00',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   resultTitle: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
   },
   resultText: {
-    color: '#CCCCCC',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 16,
     textAlign: 'center',
     marginBottom: 5,
   },
   resultDetails: {
-    color: '#999999',
+    color: 'rgba(244,245,247,0.55)',
     fontSize: 14,
     textAlign: 'center',
     marginBottom: 15,
   },
   playAgainButton: {
-    backgroundColor: '#FFD700',
-    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 30,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   playAgainButtonText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 14,
     fontWeight: 'bold',
     letterSpacing: 1.2,
@@ -674,13 +712,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   searchInput: {
-    backgroundColor: '#000',
-    borderRadius: 12,
-    padding: 15,
-    color: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    color: '#ecf0f1',
     fontSize: 16,
-    borderWidth: 2,
-    borderColor: '#333333',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
     marginBottom: 15,
   },
   searchResultsContainer: {
@@ -698,12 +737,13 @@ const styles = StyleSheet.create({
   searchResultItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000',
-    borderRadius: 12,
-    padding: 15,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#333333',
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   searchResultItemDisabled: {
     opacity: 0.5,
@@ -716,7 +756,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchResultName: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 4,
@@ -725,7 +765,7 @@ const styles = StyleSheet.create({
     color: '#666666',
   },
   searchResultDetails: {
-    color: '#999999',
+    color: 'rgba(244,245,247,0.55)',
     fontSize: 12,
   },
   alreadyGuessedBadge: {

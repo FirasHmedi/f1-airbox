@@ -15,18 +15,23 @@ import {
   generateBingoGrid,
   saveBingoAttempt,
 } from '../services/f1BingoService';
-import { F1Driver, F1_DRIVERS } from '../services/f1DriverleService';
+import {
+  F1Driver,
+  getDriversByDifficulty,
+} from '../services/f1DriverleService';
 
 type GameState = 'idle' | 'playing' | 'result';
 
 interface F1BingoCardProps {
   onGameStateChange?: (isPlaying: boolean) => void;
   onStopGameRef?: (stopFn: (() => void) | null) => void;
+  difficulty?: 'easy' | 'hard';
 }
 
 const F1BingoCard: React.FC<F1BingoCardProps> = ({
   onGameStateChange,
   onStopGameRef,
+  difficulty = 'easy',
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
@@ -94,7 +99,7 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
 
     // Generate 30 UNIQUE drivers that can match the grid criteria
     // At least 15 must match at least one criterion
-    const allDrivers = [...F1_DRIVERS];
+    const allDrivers = getDriversByDifficulty(difficulty);
 
     // Shuffle all drivers
     const shuffled = allDrivers.sort(() => 0.5 - Math.random());
@@ -142,7 +147,7 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
       setBingoGrid(grid);
 
       // Generate 30 UNIQUE drivers that can match the grid criteria
-      const allDrivers = [...F1_DRIVERS];
+      const allDrivers = getDriversByDifficulty(difficulty);
       const shuffled = allDrivers.sort(() => 0.5 - Math.random());
 
       const matchingDrivers: F1Driver[] = [];
@@ -173,7 +178,13 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
       setFilledCells({});
       setGameState('playing');
     }
-  }, [gameState]);
+  }, [gameState, difficulty]);
+
+  React.useEffect(() => {
+    // Difficulty changed: restart the whole game.
+    startNewGame();
+     
+  }, [difficulty]);
 
   const handleCellPress = (criterionId: string) => {
     const currentDriver = driverPool[currentDriverIndex];
@@ -269,6 +280,9 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
 
               const isFilled = !!filledCells[criterion.id];
               const assignedDriver = filledCells[criterion.id];
+              const assignedShortName = assignedDriver
+                ? assignedDriver.name.split(' ').slice(-1)[0]
+                : '';
 
               return (
                 <TouchableOpacity
@@ -277,8 +291,23 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
                   onPress={() => handleCellPress(criterion.id)}
                   disabled={gameState === 'result' || isFilled}
                 >
-                  <Text style={styles.cellEmoji}>{criterion.emoji}</Text>
-                  <Text style={styles.cellText}>{criterion.shortLabel}</Text>
+                  {assignedDriver ? (
+                    <View style={styles.assignedContent}>
+                      <Text style={styles.assignedFlag}>
+                        {assignedDriver.flag}
+                      </Text>
+                      <Text style={styles.assignedName} numberOfLines={1}>
+                        {assignedShortName.toUpperCase()}
+                      </Text>
+                    </View>
+                  ) : (
+                    <>
+                      <Text style={styles.cellEmoji}>{criterion.emoji}</Text>
+                      <Text style={styles.cellText}>
+                        {criterion.shortLabel}
+                      </Text>
+                    </>
+                  )}
                 </TouchableOpacity>
               );
             })}
@@ -316,7 +345,7 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
         setBingoGrid(grid);
 
         // Generate 30 UNIQUE drivers that can match the grid criteria
-        const allDrivers = [...F1_DRIVERS];
+        const allDrivers = getDriversByDifficulty(difficulty);
         const shuffled = allDrivers.sort(() => 0.5 - Math.random());
 
         const matchingDrivers: F1Driver[] = [];
@@ -349,7 +378,7 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [gameState, bingoGrid.length]);
+  }, [gameState, bingoGrid.length, difficulty]);
 
   const filledCount = Object.keys(filledCells).length;
   const currentDriver = driverPool[currentDriverIndex];
@@ -451,15 +480,16 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   scrollView: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   card: {
     flexGrow: 1,
-    padding: 20,
+    paddingHorizontal: 18,
+    paddingTop: 18,
     paddingBottom: 40,
     justifyContent: 'center',
   },
@@ -468,7 +498,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
@@ -489,29 +519,30 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   progressText: {
-    color: '#FFD700',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 14,
     fontWeight: 'bold',
   },
   progressBar: {
     height: 5,
-    backgroundColor: '#808080',
+    backgroundColor: 'rgba(255,255,255,0.10)',
     borderRadius: 2.5,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#ecf0f1',
     borderRadius: 2.5,
   },
   driverCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    padding: 10,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     marginBottom: 20,
     marginTop: 20,
-    borderWidth: 2,
-    borderColor: '#FFD700',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   driverCardContent: {
     flexDirection: 'row',
@@ -519,42 +550,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   driverName: {
-    color: '#FFD700',
+    color: '#ecf0f1',
     fontSize: 15,
     fontWeight: 'bold',
     letterSpacing: 1.5,
     flex: 1,
   },
   skipButton: {
-    backgroundColor: '#FF6B00',
-    borderRadius: 8,
+    backgroundColor: '#E10600',
+    borderRadius: 16,
     paddingVertical: 7,
     paddingHorizontal: 14,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#C10500',
   },
   skipButtonDisabled: {
     backgroundColor: '#666666',
     opacity: 0.5,
   },
   skipButtonText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 11,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   skipsRemaining: {
-    color: '#FFFFFF',
+    color: 'rgba(236,240,241,0.80)',
     fontSize: 8,
     fontWeight: '600',
   },
   instructionsContainer: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 12,
+    paddingVertical: 10,
     marginBottom: 15,
   },
   instructionsText: {
-    color: '#FFFFFF',
+    color: 'rgba(244,245,247,0.75)',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,
@@ -565,42 +596,57 @@ const styles = StyleSheet.create({
   },
   gridRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
-    width: '84%',
+    gap: 6,
+    marginBottom: 6,
+    width: '74%',
   },
   bingoCell: {
     flex: 1,
     aspectRatio: 1,
-    backgroundColor: '#2a2a2a',
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#444444',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 0,
   },
   bingoCellFilled: {
-    backgroundColor: '#000',
-    borderColor: '#FFD700',
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderColor: 'rgba(244,245,247,0.40)',
   },
   bingoCellCorrect: {
-    backgroundColor: '#1a4d1a',
-    borderColor: '#FFD700',
+    backgroundColor: 'rgba(88,230,182,0.10)',
+    borderColor: 'rgba(88,230,182,0.35)',
   },
   bingoCellWrong: {
-    backgroundColor: '#5a1616',
-    borderColor: '#F44336',
+    backgroundColor: 'rgba(255,138,138,0.10)',
+    borderColor: 'rgba(255,138,138,0.35)',
   },
   cellEmoji: {
-    fontSize: 20,
-    marginBottom: 4,
+    fontSize: 18,
+    marginBottom: 3,
   },
   cellText: {
-    color: '#FFFFFF',
-    fontSize: 9,
+    color: '#ecf0f1',
+    fontSize: 8,
     fontWeight: 'bold',
     textAlign: 'center',
+  },
+  assignedContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  assignedFlag: {
+    fontSize: 20,
+    marginBottom: 5,
+  },
+  assignedName: {
+    color: '#ecf0f1',
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 0.8,
   },
   resultContainer: {
     backgroundColor: '#000',
@@ -610,13 +656,15 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   playAgainButton: {
-    backgroundColor: '#FFD700',
-    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   playAgainButtonText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 1,

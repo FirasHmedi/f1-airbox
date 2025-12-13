@@ -1,8 +1,37 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { saveQuizAttempt } from '../services/f1QuizService';
+import { getGameSoundsEnabled } from '../utils/storage';
+
+// Same sound approach as PitStop: MAIN_BUNDLE + fallback without extension + respects setting.
+const playBundledSound = async (filename: string) => {
+  try {
+    const soundsEnabled = await getGameSoundsEnabled();
+    if (!soundsEnabled) return;
+
+    setTimeout(() => {
+      Sound.setCategory('Playback', true);
+      const tryLoadSound = (name: string) => {
+        const sound = new Sound(name, Sound.MAIN_BUNDLE, error => {
+          if (error) {
+            if (name.includes('.mp3')) {
+              tryLoadSound(name.replace('.mp3', ''));
+            }
+            return;
+          }
+          sound.setVolume(1.0);
+          sound.play(() => sound.release());
+        });
+      };
+      tryLoadSound(filename);
+    }, 0);
+  } catch {
+    // ignore
+  }
+};
 
 // All F1 Quiz Questions (50 total)
 const ALL_QUIZ_QUESTIONS = [
@@ -468,10 +497,33 @@ const ALL_QUIZ_QUESTIONS = [
   },
 ];
 
-// Function to get 10 random questions
-const getRandomQuestions = () => {
-  const shuffled = [...ALL_QUIZ_QUESTIONS].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, 10);
+const EASY_QUIZ_QUESTION_TEXTS = new Set<string>([
+  "Which team has won the most F1 Constructors' Championships?",
+  'How many drivers are on the F1 grid?',
+  "Which circuit is known as 'The Cathedral of Speed'?",
+  'What does DRS stand for?',
+  'Which country hosts the Monaco Grand Prix?',
+  'Which flag indicates a safety car?',
+  'What is the minimum weight of an F1 car?',
+  'What does FIA stand for?',
+  "Which driver was known as 'The Iceman'?",
+  'Which driver has the most pole positions in F1 history?',
+]);
+
+// Difficulty:
+// - easy  => 5 easy questions
+// - hard  => 10 hard questions
+const getRandomQuestions = (difficulty: 'easy' | 'hard') => {
+  const targetCount = difficulty === 'easy' ? 5 : 10;
+  const pool =
+    difficulty === 'easy'
+      ? ALL_QUIZ_QUESTIONS.filter(q => EASY_QUIZ_QUESTION_TEXTS.has(q.question))
+      : ALL_QUIZ_QUESTIONS.filter(
+          q => !EASY_QUIZ_QUESTION_TEXTS.has(q.question)
+        );
+
+  const shuffled = [...pool].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, targetCount);
 };
 
 type GameState = 'idle' | 'playing' | 'result';
@@ -479,23 +531,26 @@ type GameState = 'idle' | 'playing' | 'result';
 interface F1QuizCardProps {
   onGameStateChange?: (isPlaying: boolean) => void;
   onStopGameRef?: (stopFn: (() => void) | null) => void;
+  difficulty?: 'easy' | 'hard';
 }
 
 const F1QuizCard: React.FC<F1QuizCardProps> = ({
   onGameStateChange,
   onStopGameRef,
+  difficulty = 'easy',
 }) => {
   const { t } = useTranslation();
   const { showInterstitialAdGlobal } = useAd();
+  const timeLimit = difficulty === 'easy' ? 30 : 60;
   const [gameState, setGameState] = useState<GameState>('idle');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [quizQuestions, setQuizQuestions] = useState(() =>
-    getRandomQuestions()
+    getRandomQuestions(difficulty)
   );
-  const [timeLeft, setTimeLeft] = useState(120); // 120 seconds = 2 minutes
+  const [timeLeft, setTimeLeft] = useState(timeLimit);
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -515,10 +570,10 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     setScore(0);
     setSelectedAnswer(null);
     setShowResult(false);
-    setTimeLeft(120);
+    setTimeLeft(timeLimit);
     timerStartedRef.current = false;
     startEventSavedRef.current = false;
-  }, []);
+  }, [timeLimit]);
 
   const startQuiz = useCallback(() => {
     // Clear any existing timer first
@@ -533,13 +588,13 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
       resetTimeoutRef.current = null;
     }
 
-    const newQuestions = getRandomQuestions();
+    const newQuestions = getRandomQuestions(difficulty);
     setQuizQuestions(newQuestions);
     setCurrentQuestion(0);
     setScore(0);
     setSelectedAnswer(null);
     setShowResult(false);
-    setTimeLeft(120); // Reset timer to 2 minutes
+    setTimeLeft(timeLimit);
     timerStartedRef.current = false; // Reset timer started flag
     startEventSavedRef.current = false; // Reset start event saved flag
 
@@ -548,21 +603,21 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     // Save quiz attempt with started=true when user clicks start again button
     saveQuizAttempt(0, newQuestions.length, true);
     startEventSavedRef.current = true;
-  }, []);
+  }, [difficulty, timeLimit]);
 
   // Initialize game immediately - start in playing state
   React.useEffect(() => {
-    const newQuestions = getRandomQuestions();
+    const newQuestions = getRandomQuestions(difficulty);
     setQuizQuestions(newQuestions);
     setCurrentQuestion(0);
     setScore(0);
     setSelectedAnswer(null);
     setShowResult(false);
-    setTimeLeft(120);
+    setTimeLeft(timeLimit);
     timerStartedRef.current = false; // Timer starts on first answer
     startEventSavedRef.current = false; // Track if start event was saved
     setGameState('playing');
-  }, []);
+  }, [difficulty, timeLimit]);
 
   const endQuiz = useCallback(() => {
     // Clear timer immediately when quiz ends
@@ -639,7 +694,10 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
       setShowResult(true);
 
       if (answerIndex === quizQuestions[currentQuestion].correct) {
+        playBundledSound('correct.mp3').catch(() => {});
         setScore(prev => prev + 1);
+      } else {
+        playBundledSound('wrong.mp3').catch(() => {});
       }
 
       // Move to next question after 2 seconds
@@ -828,29 +886,27 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#050507',
   },
   card: {
     flex: 1,
-    backgroundColor: '#000',
-    padding: 20,
-    justifyContent: 'center',
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 16,
   },
   mainDisplay: {
-    backgroundColor: '#000',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 120,
-    marginBottom: 20,
-    marginTop: 10,
+    marginBottom: 14,
+    marginTop: 6,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    marginBottom: 15,
-    paddingHorizontal: 5,
+    marginBottom: 14,
   },
   displayText: {
     color: '#FFFFFF',
@@ -862,113 +918,107 @@ const styles = StyleSheet.create({
   questionNumberContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
   },
   questionNumberText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#ecf0f1',
+    fontSize: 12,
+    fontWeight: '700',
   },
   timerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#00FF00',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
     gap: 6,
   },
   timerWarning: {
-    borderColor: '#FF0000',
+    borderColor: 'rgba(255,138,138,0.45)',
   },
   timerIcon: {
     fontSize: 14,
   },
   timerText: {
-    color: '#00FF00',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#ecf0f1',
+    fontSize: 12,
+    fontWeight: '800',
     fontFamily: 'monospace',
   },
   questionContainer: {
-    backgroundColor: '#000',
     width: '100%',
     alignItems: 'center',
   },
   questionText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '800',
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 22,
   },
   answersContainer: {
-    backgroundColor: '#000',
     width: '100%',
     gap: 10,
   },
   answerButton: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 12,
-    borderWidth: 2,
-    borderColor: '#333333',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   correctAnswer: {
-    backgroundColor: '#00AA00',
-    borderColor: '#00FF00',
+    backgroundColor: 'rgba(88,230,182,0.10)',
+    borderColor: 'rgba(88,230,182,0.45)',
   },
   wrongAnswer: {
-    backgroundColor: '#AA0000',
-    borderColor: '#FF0000',
+    backgroundColor: 'rgba(255,138,138,0.10)',
+    borderColor: 'rgba(255,138,138,0.45)',
   },
   answerText: {
-    color: '#FFFFFF',
+    color: '#ecf0f1',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '700',
     textAlign: 'center',
   },
   subText: {
-    color: '#00FF00',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 10,
-    marginBottom: 20,
+    color: '#ecf0f1',
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 8,
+    marginBottom: 14,
     textAlign: 'center',
   },
   restartButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#00FF00',
-    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 30,
     width: '100%',
     gap: 10,
-    shadowColor: '#00FF00',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   restartButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
+    color: '#ecf0f1',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   restartButtonIcon: {
-    color: '#FFFFFF',
     fontSize: 18,
   },
   // Idle State Styles
