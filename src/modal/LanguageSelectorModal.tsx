@@ -20,6 +20,9 @@ const languages: Language[] = [
   { code: 'es', name: 'Spanish', nativeName: 'Español' },
   { code: 'pt', name: 'Portuguese', nativeName: 'Português' },
   { code: 'fr', name: 'French', nativeName: 'Français' },
+  { code: 'tr', name: 'Turkish', nativeName: 'Türkçe' },
+  { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia' },
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية' },
 ];
 
 const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({

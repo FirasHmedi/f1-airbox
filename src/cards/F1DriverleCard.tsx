@@ -114,7 +114,6 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
   React.useEffect(() => {
     // Difficulty changed: restart target selection.
     startNewGame();
-     
   }, [difficulty]);
 
   const handleSearch = (query: string) => {
@@ -482,7 +481,9 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
                   style={styles.guessButton}
                   onPress={() => setShowSearchModal(true)}
                 >
-                  <Text style={styles.guessButtonText}>MAKE A GUESS</Text>
+                  <Text style={styles.guessButtonText}>
+                    {t('common.makeAGuess')}
+                  </Text>
                 </TouchableOpacity>
               )}
           </>

@@ -261,7 +261,7 @@ const KnowledgeGamesScreen = () => {
                   difficulty === 'easy' && styles.difficultyTextActive,
                 ]}
               >
-                EASY
+                {t('common.easy')}
               </Text>
             </TouchableOpacity>
 
@@ -283,7 +283,7 @@ const KnowledgeGamesScreen = () => {
                   difficulty === 'hard' && styles.difficultyTextActive,
                 ]}
               >
-                HARD
+                {t('common.hard')}
               </Text>
             </TouchableOpacity>
           </View>

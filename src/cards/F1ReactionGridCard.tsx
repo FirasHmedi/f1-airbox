@@ -355,7 +355,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
       case 'playing':
         return t('games.f1ReactionGrid.score', { score });
       case 'result':
-        return `Final Score: ${score}`;
+        return `${t('common.finalScoreLabel')} ${score}`;
       default:
         return '';
     }
@@ -499,8 +499,12 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
               </View>
             ) : gameState === 'result' ? (
               <>
-                <Text style={styles.resultText}>Game Over!</Text>
-                <Text style={styles.finalScoreText}>Final Score: {score}</Text>
+                <Text style={styles.resultText}>
+                  {t('common.gameOverTitle')}
+                </Text>
+                <Text style={styles.finalScoreText}>
+                  {t('common.finalScoreLabel')} {score}
+                </Text>
                 <Text style={styles.subText}>{getSubText()}</Text>
                 <TouchableOpacity
                   style={styles.restartButton}

@@ -28,6 +28,7 @@
     "yes": "Oui",
     "no": "Non",
     "gameOver": "Fin de partie",
+    "gameOverTitle": "FIN DE PARTIE !",
     "tapToStart": "APPUYEZ POUR COMMENCER",
     "tapWhenReady": "APPUYEZ QUAND VOUS ÊTES PRÊT",
     "newPersonalBest": "🏆 NOUVEAU MEILLEUR SCORE PERSONNEL !",
@@ -37,7 +38,16 @@
     "duration": "Durée",
     "howToPlay": "Comment jouer",
     "higher": "Plus haut",
-    "lower": "Plus bas"
+    "lower": "Plus bas",
+    "easy": "FACILE",
+    "hard": "DIFFICILE",
+    "score": "Score",
+    "scoreLabel": "Score :",
+    "finalScore": "Score Final",
+    "finalScoreLabel": "Score Final :",
+    "raceAgain": "COURIR ENCORE",
+    "guess": "DEVINER",
+    "makeAGuess": "FAIRE UNE DEVINETTE"
   },
   "app": {
     "games": "Jeux",

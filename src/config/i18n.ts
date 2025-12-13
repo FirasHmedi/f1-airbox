@@ -1,13 +1,16 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import ar from '../locales/ar.json';
 import en from '../locales/en.json';
 import es from '../locales/es.json';
 import fr from '../locales/fr.json';
+import id from '../locales/id.json';
 import pt from '../locales/pt.json';
+import tr from '../locales/tr.json';
 import { getAppLanguage } from '../utils/storage';
 
 // Supported languages
-const supportedLanguages = ['en', 'es', 'pt', 'fr'];
+const supportedLanguages = ['en', 'es', 'pt', 'fr', 'tr', 'id', 'ar'];
 
 // Get device language code (e.g., 'en', 'es', 'pt')
 const getDeviceLanguage = (): string => {
@@ -49,6 +52,15 @@ i18n.use(initReactI18next).init({
     },
     fr: {
       translation: fr,
+    },
+    tr: {
+      translation: tr,
+    },
+    id: {
+      translation: id,
+    },
+    ar: {
+      translation: ar,
     },
   },
   lng: deviceLanguage, // Start with device language

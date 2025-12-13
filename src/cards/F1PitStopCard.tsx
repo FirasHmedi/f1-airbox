@@ -614,7 +614,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
                 <ActivityIndicator size="small" color="#E10600" />
               ) : (
                 <Text style={styles.statValue}>
-                  {personalBest ? `${formatTime(personalBest)}s` : '---'}
+                  {personalBest ? `${personalBest}ms` : '---'}
                 </Text>
               )}
             </View>
@@ -627,9 +627,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
                 <Text style={styles.statValue}>
                   {(() => {
                     const displayedBest = getDisplayedGlobalBest();
-                    return displayedBest
-                      ? `${formatTime(displayedBest)}s`
-                      : '---';
+                    return displayedBest ? `${displayedBest}ms` : '---';
                   })()}
                 </Text>
               )}

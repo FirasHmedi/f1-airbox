@@ -242,7 +242,7 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
             </Text>
           </View>
           <View style={styles.topBarRight}>
-            <Text style={styles.scoreLabel}>SCORE</Text>
+            <Text style={styles.scoreLabel}>{t('common.score')}</Text>
             <Text
               style={styles.scoreValue}
               accessibilityLabel={`Score ${score}`}

@@ -28,6 +28,7 @@
     "yes": "Yes",
     "no": "No",
     "gameOver": "Game Over",
+    "gameOverTitle": "GAME OVER!",
     "tapToStart": "START",
     "tapWhenReady": "TAP WHEN READY",
     "newPersonalBest": "🏆 NEW PERSONAL BEST!",
@@ -37,7 +38,16 @@
     "duration": "Duration",
     "howToPlay": "How to Play",
     "higher": "Higher",
-    "lower": "Lower"
+    "lower": "Lower",
+    "easy": "EASY",
+    "hard": "HARD",
+    "score": "Score",
+    "scoreLabel": "Score:",
+    "finalScore": "Final Score",
+    "finalScoreLabel": "Final Score:",
+    "raceAgain": "RACE AGAIN",
+    "guess": "GUESS",
+    "makeAGuess": "MAKE A GUESS"
   },
   "app": {
     "games": "Games",

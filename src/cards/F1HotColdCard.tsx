@@ -135,7 +135,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
   React.useEffect(() => {
     // If user changes difficulty, restart with new question/range.
     startNewGame();
-     
   }, [difficulty]);
 
   const handleSubmitGuess = () => {
@@ -413,7 +412,9 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
                     style={styles.submitButton}
                     onPress={handleSubmitGuess}
                   >
-                    <Text style={styles.submitButtonText}>GUESS</Text>
+                    <Text style={styles.submitButtonText}>
+                      {t('common.guess')}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}

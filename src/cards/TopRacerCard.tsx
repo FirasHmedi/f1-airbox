@@ -1170,8 +1170,12 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 
           {gameState === 'game_over' && (
             <View style={styles.gameOverContainer}>
-              <Text style={styles.gameOverTitle}>GAME OVER!</Text>
-              <Text style={styles.finalScoreText}>Score: {score}</Text>
+              <Text style={styles.gameOverTitle}>
+                {t('common.gameOverTitle')}
+              </Text>
+              <Text style={styles.finalScoreText}>
+                {t('common.scoreLabel')} {score}
+              </Text>
               <Text style={styles.bestScoreText}>
                 {t('common.yourBest')}:{' '}
                 {personalBest !== null ? personalBest : '---'}
@@ -1202,7 +1206,9 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
                   }}
                 >
                   <View style={styles.continueButtonContent}>
-                    <Text style={styles.continueButtonText}>Continue</Text>
+                    <Text style={styles.continueButtonText}>
+                      {t('common.continue')}
+                    </Text>
                     <MaterialIcons
                       name="video-camera-back"
                       size={18}
@@ -1215,7 +1221,9 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
                 style={styles.restartButton}
                 onPress={startGame}
               >
-                <Text style={styles.restartButtonText}>RACE AGAIN</Text>
+                <Text style={styles.restartButtonText}>
+                  {t('common.raceAgain')}
+                </Text>
               </TouchableOpacity>
             </View>
           )}
