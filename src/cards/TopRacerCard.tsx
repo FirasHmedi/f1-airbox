@@ -55,7 +55,7 @@ type GameState = 'idle' | 'playing' | 'game_over';
 interface Vehicle {
   id: number;
   lane: number;
-  y: number;
+  y: Animated.Value; // Use Animated.Value for native-driven animation
   speed: number;
   type: 'truck' | 'taxi' | 'car' | 'slowdown' | 'scoreup';
 }
@@ -88,12 +88,20 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
   const nextVehicleId = useRef(0);
   const gameLoopRef = useRef<number | null>(null);
   const lastTimeRef = useRef(Date.now());
+  const lastUpdateTimeRef = useRef(Date.now());
   const scoreRef = useRef(0);
   // Internal speed multiplier based on score (not displayed as level)
   const speedMultiplierRef = useRef(1);
   const vehiclesRef = useRef<Vehicle[]>([]);
+  const vehicleAnimatedValuesRef = useRef<Map<number, Animated.Value>>(
+    new Map()
+  );
   const frameCountRef = useRef(0);
   const gameHeightRef = useRef(NORMAL_GAME_HEIGHT);
+  const containerHeightRef = useRef<number | null>(null); // Store actual measured container height
+  const playerBottomOffsetRef = useRef<number | null>(null); // Store exact player bottom offset (30% of height)
+  const playerBottomYRef = useRef<number | null>(null); // Store exact player bottom Y coordinate
+  const playerActualYRef = useRef<number | null>(null); // Store actual rendered Y position from onLayout
   const lanePositionsRef = useRef(LANE_POSITIONS);
   const roadLeftRef = useRef(ROAD_LEFT);
   const roadWidthRef = useRef(ROAD_WIDTH);
@@ -206,7 +214,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 
     // Mark lanes that have vehicles too close to top
     vehiclesRef.current.forEach(vehicle => {
-      if (vehicle.y < minSpawnDistance) {
+      const vehicleY = (vehicle.y as any)._value || 0;
+      if (vehicleY < minSpawnDistance) {
         occupiedLanes.add(vehicle.lane);
       }
     });
@@ -224,7 +233,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     // Check how many vehicles are at similar Y levels (to prevent horizontal blocks)
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      const vehicleY = (vehicle.y as any)._value || 0;
+      const levelBucket = Math.floor(vehicleY / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }
@@ -254,16 +264,21 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     // Vehicles move slower than road (you're overtaking them)
     const baseVehicleSpeed = 3.0; // Slower than road speed but more visible (20% faster)
     // Use the speedTier already calculated at the start of this function
-    speedMultiplierRef.current = Math.pow(1.4, speedTier - 1);
+    speedMultiplierRef.current = Math.pow(1.3, speedTier - 1);
     const speedMultiplier = speedMultiplierRef.current;
+    const vehicleId = nextVehicleId.current++;
+    const vehicleY = new Animated.Value(-VEHICLE_SIZE);
+    vehicleAnimatedValuesRef.current.set(vehicleId, vehicleY);
     const vehicle: Vehicle = {
-      id: nextVehicleId.current++,
+      id: vehicleId,
       lane: lane,
-      y: -VEHICLE_SIZE,
+      y: vehicleY,
       speed: baseVehicleSpeed * speedMultiplier,
       type: types[Math.floor(Math.random() * types.length)],
     };
     vehiclesRef.current.push(vehicle);
+    // Only update React state when vehicle is spawned
+    setVehicles([...vehiclesRef.current]);
   };
 
   // Rectangle collision detection (same as original game)
@@ -301,23 +316,36 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       return { collision: false, type: 'crash' };
     }
 
-    // Player is positioned with bottom: 40, so calculate exact bounds
+    // Player is positioned at 30% from bottom, so calculate exact bounds
     const playerXLeft = playerXCenter - PLAYER_SIZE / 2;
-    const playerYBottom = gameHeightRef.current - 40;
+    // Use actual rendered position if available, otherwise use calculated position
+    let playerYBottom: number;
+    if (playerActualYRef.current !== null) {
+      // Use actual rendered position + PLAYER_SIZE to get bottom
+      playerYBottom = playerActualYRef.current + PLAYER_SIZE;
+    } else {
+      // Fallback to calculated position
+      playerYBottom =
+        playerBottomYRef.current ||
+        (containerHeightRef.current || gameHeightRef.current) * 0.7;
+    }
+    if (!playerYBottom || playerYBottom <= 0) {
+      return { collision: false, type: 'crash' };
+    }
     const playerYTop = playerYBottom - PLAYER_SIZE;
     const playerXRight = playerXLeft + PLAYER_SIZE;
 
     // Get vehicle position (exact visual bounds for collision detection)
     const vehicleXLeft =
       lanePositionsRef.current[vehicle.lane] - VEHICLE_SIZE / 2;
-    const vehicleYTop = vehicle.y;
+    const vehicleYTop = (vehicle.y as any)._value || 0;
     const vehicleXRight = vehicleXLeft + VEHICLE_SIZE;
     const vehicleYBottom = vehicleYTop + VEHICLE_SIZE;
 
     // Safety check: ensure vehicle position is valid
     if (
-      vehicle.y < -VEHICLE_SIZE ||
-      vehicle.y > gameHeightRef.current + VEHICLE_SIZE
+      vehicleYTop < -VEHICLE_SIZE ||
+      vehicleYTop > gameHeightRef.current + VEHICLE_SIZE
     ) {
       return { collision: false, type: 'crash' }; // Vehicle is out of bounds
     }
@@ -337,8 +365,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       return { collision: false, type: 'crash' }; // No vertical overlap
     }
 
-    // Calculate overlap percentages - require at least 40% overlap
-    const MIN_OVERLAP_PERCENT = 0.4;
+    // Calculate overlap percentages - require at least 60% overlap for more accurate collision
+    const MIN_OVERLAP_PERCENT = 0.6;
 
     // Calculate X axis overlap
     const xOverlapStart = Math.max(playerXLeft, vehicleXLeft);
@@ -402,7 +430,18 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     const now = Date.now();
-    const deltaTime = (now - lastTimeRef.current) / 16.67;
+    // Limit to 30 FPS (33.33ms per frame)
+    const targetFrameTime = 1000 / 30; // 33.33ms for 30 FPS
+    const timeSinceLastUpdate = now - lastUpdateTimeRef.current;
+
+    if (timeSinceLastUpdate < targetFrameTime) {
+      // Not enough time has passed, skip this frame
+      gameLoopRef.current = requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    const deltaTime = timeSinceLastUpdate / 16.67; // Keep deltaTime calculation for compatibility
+    lastUpdateTimeRef.current = now;
     lastTimeRef.current = now;
 
     frameCountRef.current++;
@@ -412,7 +451,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 
     // Update road animation (player's speed - faster than vehicles)
     const baseRoadSpeed = 3.6; // Your speed (faster than other cars) - adjusted for optimal line animation (20% faster)
-    let speedMultiplier = Math.pow(1.4, currentSpeedTier - 1);
+    let speedMultiplier = Math.pow(1.3, currentSpeedTier - 1);
 
     // When slowed, set speed to base speed
     if (isSlowedDownRef.current) {
@@ -429,10 +468,11 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 
     // Calculate new speed tier after score increment
     const newSpeedTier = Math.floor(scoreRef.current / 300) + 1;
-    speedMultiplierRef.current = Math.pow(1.4, newSpeedTier - 1);
+    speedMultiplierRef.current = Math.pow(1.3, newSpeedTier - 1);
 
     // Update vehicles (they move slower than you - you're overtaking them)
-    vehiclesRef.current = vehiclesRef.current.map(vehicle => {
+    // Update Animated.Value directly on UI thread - no React state updates
+    vehiclesRef.current.forEach(vehicle => {
       const baseVehicleSpeed = 3.0; // Slower than your speed but more visible (20% faster)
       let vehicleSpeedMultiplier = speedMultiplierRef.current;
 
@@ -442,10 +482,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       }
 
       const currentLevelSpeed = baseVehicleSpeed * vehicleSpeedMultiplier;
-      return {
-        ...vehicle,
-        y: vehicle.y + currentLevelSpeed * deltaTime,
-      };
+      const currentY = (vehicle.y as any)._value || 0;
+      (vehicle.y as any).setValue(currentY + currentLevelSpeed * deltaTime);
     });
 
     // Check collisions
@@ -468,17 +506,43 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       }
     }
 
-    // Remove collected items
-    if (collectedVehicleIds.length > 0) {
-      vehiclesRef.current = vehiclesRef.current.filter(
-        v => !collectedVehicleIds.includes(v.id)
-      );
-    }
+    // Remove collected items and off-screen vehicles
+    const vehiclesToRemove: number[] = [...collectedVehicleIds];
 
-    // Remove off-screen vehicles
-    vehiclesRef.current = vehiclesRef.current.filter(
-      v => v.y < gameHeightRef.current + VEHICLE_SIZE
-    );
+    // Get player Y position for checking if vehicles are passed - use actual position if available
+    const playerYBottom =
+      playerActualYRef.current !== null
+        ? playerActualYRef.current + PLAYER_SIZE
+        : playerBottomYRef.current ||
+          (containerHeightRef.current || gameHeightRef.current) * 0.7;
+
+    // Check for off-screen vehicles and vehicles passed by player
+    vehiclesRef.current.forEach(vehicle => {
+      const currentY = (vehicle.y as any)._value || 0;
+      // Remove vehicles when they reach the bottom of the game area
+      if (currentY > gameHeightRef.current) {
+        vehiclesToRemove.push(vehicle.id);
+      }
+      // Remove vehicles when player passes them (vehicle is behind player)
+      else if (currentY > playerYBottom) {
+        vehiclesToRemove.push(vehicle.id);
+      }
+    });
+
+    // Clean up and remove vehicles
+    if (vehiclesToRemove.length > 0) {
+      vehiclesToRemove.forEach(id => {
+        const animatedValue = vehicleAnimatedValuesRef.current.get(id);
+        if (animatedValue) {
+          vehicleAnimatedValuesRef.current.delete(id);
+        }
+      });
+      vehiclesRef.current = vehiclesRef.current.filter(
+        v => !vehiclesToRemove.includes(v.id)
+      );
+      // Only update React state when vehicles are removed
+      setVehicles([...vehiclesRef.current]);
+    }
 
     // Spawn new vehicles - more in fullscreen mode with minimum guarantees
     const maxVehicles = isFullScreenRef.current ? 6 : 3;
@@ -488,7 +552,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     const levelStaggerDistance = 100;
     const vehiclesAtSimilarLevels = new Map<number, number[]>(); // Y level -> array of lanes
     vehiclesRef.current.forEach(vehicle => {
-      const levelBucket = Math.floor(vehicle.y / levelStaggerDistance);
+      const vehicleY = (vehicle.y as any)._value || 0;
+      const levelBucket = Math.floor(vehicleY / levelStaggerDistance);
       if (!vehiclesAtSimilarLevels.has(levelBucket)) {
         vehiclesAtSimilarLevels.set(levelBucket, []);
       }
@@ -513,8 +578,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       }
     }
 
-    // Update vehicles UI every frame for smooth movement
-    setVehicles([...vehiclesRef.current]);
+    // Vehicles are now animated via Animated.Value - no React state updates needed per frame
 
     // Update score UI every 5 frames
     if (frameCountRef.current % 5 === 0) {
@@ -534,16 +598,36 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     gameStateRef.current = 'playing';
+    // Freeze gameHeight when game starts - use current calculated height
+    const currentBaseHeight =
+      measuredHeight ||
+      (isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT);
+    gameHeightRef.current = currentBaseHeight;
+    // Also freeze container height if not already set
+    if (!containerHeightRef.current) {
+      containerHeightRef.current = currentBaseHeight;
+    }
+    // Calculate and freeze player bottom position (30% from bottom = 70% from top)
+    const containerHeight = containerHeightRef.current;
+    const bottomOffset = containerHeight * 0.3;
+    playerBottomOffsetRef.current = bottomOffset;
+    playerBottomYRef.current = containerHeight - bottomOffset;
     setGameState('playing');
     setScore(0);
     setVehicles([]);
     setIsSlowedDown(false);
     scoreRef.current = 0;
     speedMultiplierRef.current = 1;
+    // Clean up vehicle Animated.Values
+    vehicleAnimatedValuesRef.current.forEach(value => {
+      // Values will be garbage collected when ref is cleared
+    });
+    vehicleAnimatedValuesRef.current.clear();
     vehiclesRef.current = [];
     nextVehicleId.current = 0;
     playerLaneRef.current = 1;
     lastTimeRef.current = Date.now();
+    lastUpdateTimeRef.current = Date.now();
     frameCountRef.current = 0;
     isSlowedDownRef.current = false;
 
@@ -645,6 +729,9 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     gameStateRef.current = 'idle';
     setGameState('idle');
     setScore(0);
+    // Clean up vehicle Animated.Values
+    vehicleAnimatedValuesRef.current.clear();
+    vehiclesRef.current = [];
     setVehicles([]);
     roadOffset.setValue(0);
     playerX.setValue(LANE_POSITIONS[1]);
@@ -686,13 +773,13 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     if (vehicle.type === 'slowdown') {
       // Render slowdown item as a positive power-up
       return (
-        <View
+        <Animated.View
           key={vehicle.id}
           style={[
             styles.vehicle,
             {
               left: vehicleLeft,
-              top: vehicle.y,
+              top: vehicle.y, // Animated.Value drives this
             },
           ]}
         >
@@ -703,27 +790,27 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
               resizeMode="contain"
             />
           </View>
-        </View>
+        </Animated.View>
       );
     }
 
     if (vehicle.type === 'scoreup') {
       // Render score up item
       return (
-        <View
+        <Animated.View
           key={vehicle.id}
           style={[
             styles.vehicle,
             {
               left: vehicleLeft,
-              top: vehicle.y,
+              top: vehicle.y, // Animated.Value drives this
             },
           ]}
         >
           <View style={styles.scoreUpItem}>
             <Text style={styles.scoreUpItemText}>+100</Text>
           </View>
-        </View>
+        </Animated.View>
       );
     }
 
@@ -732,13 +819,13 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     const carColor = colors[vehicle.id % colors.length];
 
     return (
-      <View
+      <Animated.View
         key={vehicle.id}
         style={[
           styles.vehicle,
           {
             left: vehicleLeft,
-            top: vehicle.y,
+            top: vehicle.y, // Animated.Value drives this
           },
         ]}
       >
@@ -751,23 +838,27 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
           <View style={styles.wheelLeftBottom} />
           <View style={styles.wheelRightBottom} />
         </View>
-      </View>
+      </Animated.View>
     );
   };
 
   // Use measured height if available, otherwise fall back to calculated height
-  // Reduce height by 15% to prevent overlap
   const baseHeight =
     measuredHeight ||
     (isFullScreen ? FULLSCREEN_GAME_HEIGHT : NORMAL_GAME_HEIGHT);
-  // Calculate game height: total height minus bottom grey area (button height 59 + 4 top + 4 bottom = 67)
-  const bottomGreyAreaHeight = 67;
-  const gameHeight = baseHeight - bottomGreyAreaHeight;
+  // Use full height - no bottom grey area, controls overlay on top
+  // Freeze gameHeight during gameplay - use stored value if playing
+  const gameHeight =
+    gameState === 'playing' ? gameHeightRef.current || baseHeight : baseHeight;
 
   // Update game dimensions when fullscreen changes or measured height changes
+  // But freeze during gameplay
   useEffect(() => {
     isFullScreenRef.current = isFullScreen;
-    gameHeightRef.current = gameHeight;
+    // Only update gameHeightRef when not playing
+    if (gameState !== 'playing') {
+      gameHeightRef.current = gameHeight;
+    }
     lanePositionsRef.current = getLanePositions(isFullScreen);
     roadLeftRef.current = isFullScreen ? FULLSCREEN_ROAD_LEFT : ROAD_LEFT;
     roadWidthRef.current = isFullScreen ? FULLSCREEN_ROAD_WIDTH : ROAD_WIDTH;
@@ -776,15 +867,24 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     if (gameState !== 'playing') {
       playerX.setValue(lanePositionsRef.current[playerLaneRef.current]);
     }
-  }, [isFullScreen, gameHeight, measuredHeight]);
+  }, [isFullScreen, gameHeight, measuredHeight, gameState]);
 
   const handleGameContainerLayout = (event: any) => {
+    // Don't update layout during gameplay - freeze size once game starts
+    if (gameState === 'playing') {
+      return;
+    }
     const { height } = event.nativeEvent.layout;
     if (
       height > 0 &&
       (!measuredHeight || Math.abs(measuredHeight - height) > 10)
     ) {
       setMeasuredHeight(height);
+      containerHeightRef.current = height; // Store actual container height
+      // Update player position refs (we know we're not playing here due to early return above)
+      const bottomOffset = height * 0.3;
+      playerBottomOffsetRef.current = bottomOffset;
+      playerBottomYRef.current = height - bottomOffset;
     }
   };
 
@@ -792,18 +892,18 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     <View style={[styles.card, isFullScreen && styles.cardFullScreen]}>
       {/* Game Area */}
       <View style={styles.gameContainer} onLayout={handleGameContainerLayout}>
-        {/* Road */}
+        {/* Road - fills entire container to eliminate dark area */}
         <View
           style={[
             styles.road,
             {
-              height: gameHeight,
+              height: '100%', // Fill entire container
               left: roadLeftRef.current,
               width: roadWidthRef.current,
             },
           ]}
         >
-          {/* Lane Lines */}
+          {/* Lane Lines - Using native driver via Animated.View transform */}
           {[0, 1, 2].map(laneIndex => (
             <Animated.View
               key={laneIndex}
@@ -838,11 +938,23 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
               style={[
                 styles.player,
                 {
-                  bottom: 40,
+                  // Use stored player bottom offset to match collision detection exactly
+                  bottom:
+                    playerBottomOffsetRef.current ||
+                    (containerHeightRef.current ||
+                      gameHeightRef.current ||
+                      gameHeight) * 0.3,
                   left: 0,
                   transform: [{ translateX: playerX }],
                 },
               ]}
+              onLayout={event => {
+                // Capture actual rendered Y position for accurate collision detection
+                const { y } = event.nativeEvent.layout;
+                if (y > 0) {
+                  playerActualYRef.current = y;
+                }
+              }}
             >
               <Image
                 source={require('../assets/game/player-car.webp')}
@@ -989,7 +1101,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     maxWidth: '100%',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#404040', // Match road color to eliminate visible dark area
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
