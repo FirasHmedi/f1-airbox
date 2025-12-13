@@ -12,6 +12,8 @@ import React, {
   useState,
 } from 'react';
 import {
+  Animated,
+  Dimensions,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -26,6 +28,7 @@ import F1StartGameCard from '../cards/F1StartGameCard';
 import SimonMemoryCard from '../cards/SimonMemoryCard';
 import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
+import CustomScrollbar from '../components/CustomScrollbar';
 import GamePreviewCard from '../components/GamePreviewCard';
 import LevelDisplay from '../components/LevelDisplay';
 import NoAdIcon from '../components/NoAdIcon';
@@ -56,6 +59,7 @@ const GameScreen = () => {
   const [selectedGameId, setSelectedGameId] = useState<string>('pitstop');
   const [isGamePlaying, setIsGamePlaying] = useState(false);
   const stopGameRef = useRef<(() => void) | null>(null);
+  const scrollX = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -266,6 +270,11 @@ const GameScreen = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.carouselContent}
               style={styles.carouselScrollView}
+              onScroll={Animated.event(
+                [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+                { useNativeDriver: false }
+              )}
+              scrollEventThrottle={16}
             >
               {GAMES.map(game => (
                 <View key={game.id} style={styles.carouselCardWrapper}>
@@ -298,6 +307,11 @@ const GameScreen = () => {
                 </View>
               ))}
             </ScrollView>
+            <CustomScrollbar
+              scrollX={scrollX}
+              contentWidth={GAMES.length * (91 + 12) + 32}
+              containerWidth={Dimensions.get('window').width}
+            />
           </View>
         )}
       </View>
@@ -326,9 +340,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   carouselContainer: {
-    borderTopWidth: 2,
-    borderTopColor: '#1a1a1a',
     height: 104,
+    overflow: 'visible',
   },
   carouselScrollView: {
     flex: 1,

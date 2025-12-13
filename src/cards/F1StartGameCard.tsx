@@ -220,11 +220,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
   // Calculate displayed global best based on user's personal best
   const getDisplayedGlobalBest = (): number | null => {
     // If no personal best or personal best > 1500ms, show 1500ms
-    if (!personalBest || personalBest > 1502) {
-      return 1502;
-    }
-
-    if (personalBest > 328) {
+    if (!personalBest || personalBest > 328) {
       return 328;
     }
 

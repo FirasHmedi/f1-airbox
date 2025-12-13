@@ -174,11 +174,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
   // Calculate displayed global best based on user's personal best
   const getDisplayedGlobalBest = (): number | null => {
     // If no personal best or personal best > 1500ms, show 1500ms
-    if (!personalBest || personalBest > 1336) {
-      return 1336;
-    }
-
-    if (personalBest > 466) {
+    if (!personalBest || personalBest > 466) {
       return 466;
     }
 

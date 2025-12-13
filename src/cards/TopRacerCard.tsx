@@ -32,7 +32,7 @@ const FULLSCREEN_ROAD_LEFT =
 const ROAD_WIDTH = SCREEN_WIDTH * 1.0; // Use 100% of screen width for road
 const ROAD_LEFT = (SCREEN_WIDTH - ROAD_WIDTH) / 2; // Center the road (should be 0)
 
-const PLAYER_SIZE = 60; // Reduced from 75 to 60
+const PLAYER_SIZE = 36; // Same size as vehicles
 const VEHICLE_SIZE = 36; // Reduced from 45 to 36
 
 // Helper function to calculate lane positions (absolute positions from game container left)
@@ -430,8 +430,8 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     const now = Date.now();
-    // Limit to 30 FPS (33.33ms per frame)
-    const targetFrameTime = 1000 / 30; // 33.33ms for 30 FPS
+    // Limit to 60 FPS (16.67ms per frame)
+    const targetFrameTime = 1000 / 60; // 16.67ms for 60 FPS
     const timeSinceLastUpdate = now - lastUpdateTimeRef.current;
 
     if (timeSinceLastUpdate < targetFrameTime) {
@@ -815,7 +815,14 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     // Random color for opponent cars (consistent per vehicle)
-    const colors = ['#4169E1', '#FFD700', '#8A2BE2']; // Blue, Yellow, Violet
+    const colors = [
+      '#4169E1',
+      '#FFD700',
+      '#8A2BE2',
+      '#FFFFFF',
+      '#000000',
+      '#006400',
+    ]; // Blue, Yellow, Violet, White, Black, Dark Green
     const carColor = colors[vehicle.id % colors.length];
 
     return (
@@ -956,11 +963,17 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
                 }
               }}
             >
-              <Image
-                source={require('../assets/game/player-car.webp')}
-                style={styles.playerImage}
-                resizeMode="contain"
-              />
+              <View
+                style={[styles.playerCarBody, { backgroundColor: '#E10600' }]}
+              >
+                {/* Windshield */}
+                <View style={styles.playerWindshield} />
+                {/* Wheels */}
+                <View style={styles.playerWheelLeftTop} />
+                <View style={styles.playerWheelRightTop} />
+                <View style={styles.playerWheelLeftBottom} />
+                <View style={styles.playerWheelRightBottom} />
+              </View>
             </Animated.View>
           )}
         </View>
@@ -1139,10 +1152,64 @@ const styles = StyleSheet.create({
     width: PLAYER_SIZE,
     height: PLAYER_SIZE,
     marginLeft: -PLAYER_SIZE / 2, // Centers the car on the translateX position
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  playerImage: {
-    width: PLAYER_SIZE,
-    height: PLAYER_SIZE,
+  playerCarBody: {
+    width: PLAYER_SIZE * 0.65,
+    height: PLAYER_SIZE * 1.1,
+    borderRadius: 3,
+    borderWidth: 2,
+    borderColor: '#000000',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  playerWindshield: {
+    position: 'absolute',
+    top: 2,
+    left: '20%',
+    width: '60%',
+    height: '25%',
+    backgroundColor: 'rgba(173, 216, 230, 0.4)',
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  playerWheelLeftTop: {
+    position: 'absolute',
+    left: -3,
+    top: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  playerWheelRightTop: {
+    position: 'absolute',
+    right: -3,
+    top: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  playerWheelLeftBottom: {
+    position: 'absolute',
+    left: -3,
+    bottom: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  playerWheelRightBottom: {
+    position: 'absolute',
+    right: -3,
+    bottom: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
   },
   vehicle: {
     position: 'absolute',
@@ -1341,16 +1408,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 120,
+    gap: 140, // Increased gap between buttons
     zIndex: 10,
-    paddingBottom: 4,
+    paddingBottom: 24, // 20px space below buttons (4 + 20)
     paddingTop: 4,
-    height: 67, // Button height (59) + 4 top + 4 bottom padding
+    height: 87, // Button height (59) + 4 top + 24 bottom padding
   },
   controlButton: {
     width: 59, // Increased by 20% from 49
     height: 59, // Increased by 20% from 49
-    backgroundColor: '#E10600',
+    backgroundColor: '#808080',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
