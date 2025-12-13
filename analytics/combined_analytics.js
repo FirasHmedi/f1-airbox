@@ -774,6 +774,8 @@ const knownMappings = {
 
 // Map to store all ID to name mappings
 const idToNameMap = new Map();
+// Map to store name -> ID mappings for summaries/output
+const nameToIdMap = new Map();
 
 // Firebase configuration
 const firebaseConfig = {
@@ -812,7 +814,11 @@ function generateRandomName(id) {
     idToNameMap.set(id, name);
     console.log(`Generated new name for ID ${id}: ${name}`);
   }
-  return idToNameMap.get(id);
+  const name = idToNameMap.get(id);
+  if (name && !nameToIdMap.has(name)) {
+    nameToIdMap.set(name, id);
+  }
+  return name;
 }
 
 function convertTimestampToDate(timestamp) {
@@ -989,6 +995,7 @@ function aggregateAnalytics(raw, usersById) {
     lastEventTime: latestEvent,
     users: Object.keys(out).map(userName => ({
       name: userName,
+      userId: nameToIdMap.get(userName) || null,
       eventCount: out[userName].events.length,
       createdAt:
         out[userName].info.createdAt ||
@@ -1060,9 +1067,10 @@ async function loadUsersFromFirebase() {
 
 async function main() {
   const now = new Date();
-  const day = String(now.getDate()).padStart(2, '0');
-  const hour = String(now.getHours()).padStart(2, '0');
-  const minute = String(now.getMinutes()).padStart(2, '0');
+  // Use UTC for all date/time operations
+  const day = String(now.getUTCDate()).padStart(2, '0');
+  const hour = String(now.getUTCHours()).padStart(2, '0');
+  const minute = String(now.getUTCMinutes()).padStart(2, '0');
   const dateTimeString = `${day}-${hour}-${minute}`;
 
   const gameDataFile = `/Users/firashmedi/f1-widgi/analytics/game-data-${dateTimeString}.json`;
@@ -1072,6 +1080,7 @@ async function main() {
     // Load known mappings
     for (const [id, name] of Object.entries(knownMappings)) {
       idToNameMap.set(id, name);
+      nameToIdMap.set(name, id);
     }
     console.log('Loaded known ID to name mappings');
 
@@ -1131,6 +1140,7 @@ async function main() {
     const sortedUsersByDate = allUserNames
       .map(userName => ({
         name: userName,
+        userId: nameToIdMap.get(userName) || null,
         latestDate: userLatestDateMap.get(userName) || 'No data',
         initialDate: userInitialDateMap.get(userName) || 'No data',
         playCounts: userPlayCountsMap.get(userName) || {},
@@ -1148,6 +1158,7 @@ async function main() {
     const userLatestDates = {};
     for (const user of sortedUsersByDate) {
       userLatestDates[user.name] = {
+        userId: user.userId,
         latestDate: user.latestDate,
         initialDate: user.initialDate,
         playCounts: user.playCounts,
@@ -1176,7 +1187,9 @@ async function main() {
     const finalGameData = {
       summary: {
         totalUniqueUsers: allUserNames.length,
-        allUsers: allUserNames.sort(),
+        allUsers: allUserNames
+          .map(name => ({ name, userId: nameToIdMap.get(name) || null }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
         userLatestDates: userLatestDates,
         gameTotals: gameTotals,
       },

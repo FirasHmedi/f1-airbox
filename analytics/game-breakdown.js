@@ -111,12 +111,12 @@ function isDateInRange(dateStr, startDate, endDate) {
     endDay = parseInt(d, 10);
   }
 
+  // Use UTC for all date comparisons
   const now = new Date();
-  const year = now.getFullYear();
-  const date = new Date(year, month - 1, day);
-  const start = new Date(year, startMonth - 1, startDay);
-  const end = new Date(year, endMonth - 1, endDay);
-  end.setHours(23, 59, 59, 999);
+  const year = now.getUTCFullYear();
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const start = new Date(Date.UTC(year, startMonth - 1, startDay));
+  const end = new Date(Date.UTC(year, endMonth - 1, endDay, 23, 59, 59, 999));
 
   return date >= start && date <= end;
 }
@@ -820,16 +820,20 @@ async function main() {
     dateRange.forEach(date => {
       dailyBreakdowns[date] = {
         gameBreakdown: {},
+        startedCounts: {},
         users: new Set(),
         userGameCounts: new Map(),
+        userStartedCounts: new Map(), // Track started events per user per game
         userIdMap: new Map(), // Track userId -> userName mapping for daily breakdowns
       };
     });
 
     // Breakdown by game type
     const gameBreakdown = {};
+    const startedCounts = {};
     const users = new Set();
     const userGameCounts = new Map();
+    const userStartedCounts = new Map(); // Track started events per user per game
     const userIdToUserNameMap = new Map(); // Track userId -> userName mapping
 
     for (const [gameType, gameTypeData] of Object.entries(gameData)) {
@@ -837,6 +841,7 @@ async function main() {
 
       if (gameTypeData && gameTypeData.users) {
         let plays = 0;
+        let started = 0;
 
         for (const [userId, userPlays] of Object.entries(gameTypeData.users)) {
           if (Array.isArray(userPlays)) {
@@ -851,51 +856,133 @@ async function main() {
                   playDate = dateStr;
                 }
               } else if (play.timestamp) {
-                const dateStr = convertTimestampToDate(play.timestamp);
-                const dateMatch = dateStr.match(/^(\d{2}-\d{2})/);
-                if (
-                  dateMatch &&
-                  isDateInRange(dateMatch[1], startDate, endDate)
-                ) {
-                  playDate = dateMatch[1];
+                // Use the original timestamp date (UTC, without 2-hour adjustment) for date matching
+                // This ensures events are matched to their actual UTC date, not shifted by timezone adjustments
+                // Example: timestamp 1765234164429 = 2025-12-08T22:49:24.429Z matches "12-08"
+                const timestampDate = new Date(play.timestamp);
+                const month = String(timestampDate.getUTCMonth() + 1).padStart(
+                  2,
+                  '0'
+                );
+                const day = String(timestampDate.getUTCDate()).padStart(2, '0');
+                const dateStr = `${month}-${day}`;
+
+                // Check if the date matches using the timestamp's actual year (UTC)
+                // This handles cases where data spans multiple years (e.g., 2024 vs 2025)
+                const timestampYear = timestampDate.getUTCFullYear();
+                const [startMonth, startDay] = startDate.split('-').map(Number);
+                const [endMonth, endDay] = endDate.split('-').map(Number);
+
+                // Create dates using UTC for comparison
+                const playDateObj = new Date(
+                  Date.UTC(
+                    timestampYear,
+                    parseInt(month, 10) - 1,
+                    parseInt(day, 10)
+                  )
+                );
+                const startDateObj = new Date(
+                  Date.UTC(timestampYear, startMonth - 1, startDay)
+                );
+                const endDateObj = new Date(
+                  Date.UTC(timestampYear, endMonth - 1, endDay, 23, 59, 59, 999)
+                );
+
+                if (playDateObj >= startDateObj && playDateObj <= endDateObj) {
+                  playDate = dateStr;
                 }
               }
 
               if (playDate) {
-                plays++;
-                userPlaysInRange++;
-                const userName = idToNameMap.has(userId)
-                  ? idToNameMap.get(userId)
-                  : generateRandomName(userId);
-                users.add(userName);
-                userIdToUserNameMap.set(userId, userName); // Track mapping
+                // Check if this is a started event - if started property exists and is truthy, don't count as play
+                // Exclude false, 0, empty string, null, and undefined from being considered "started"
+                const isStarted =
+                  play.started !== undefined &&
+                  play.started !== null &&
+                  play.started !== false &&
+                  play.started !== 0 &&
+                  play.started !== '' &&
+                  Boolean(play.started);
 
-                // Track user game counts
-                if (!userGameCounts.has(userName)) {
-                  userGameCounts.set(userName, {});
-                }
-                const userCounts = userGameCounts.get(userName);
-                userCounts[gameType] = (userCounts[gameType] || 0) + 1;
+                if (isStarted) {
+                  // Count as started event, don't count in regular plays
+                  started++;
 
-                // Track daily breakdown
-                if (dailyBreakdowns[playDate]) {
-                  const daily = dailyBreakdowns[playDate];
-                  daily.gameBreakdown[gameType] =
-                    (daily.gameBreakdown[gameType] || 0) + 1;
-                  daily.users.add(userName);
+                  // Get or generate userName for started events
+                  const userName = idToNameMap.has(userId)
+                    ? idToNameMap.get(userId)
+                    : generateRandomName(userId);
+                  users.add(userName);
+                  userIdToUserNameMap.set(userId, userName); // Track mapping
 
-                  // Track userId mapping for daily breakdowns
-                  if (!daily.userIdMap) {
-                    daily.userIdMap = new Map();
+                  // Track user started counts
+                  if (!userStartedCounts.has(userName)) {
+                    userStartedCounts.set(userName, {});
                   }
-                  daily.userIdMap.set(userName, userId);
+                  const userStarted = userStartedCounts.get(userName);
+                  userStarted[gameType] = (userStarted[gameType] || 0) + 1;
 
-                  if (!daily.userGameCounts.has(userName)) {
-                    daily.userGameCounts.set(userName, {});
+                  // Track daily breakdown for started events
+                  if (dailyBreakdowns[playDate]) {
+                    const daily = dailyBreakdowns[playDate];
+                    daily.startedCounts[gameType] =
+                      (daily.startedCounts[gameType] || 0) + 1;
+
+                    // Track user started counts in daily breakdown
+                    if (!daily.userStartedCounts.has(userName)) {
+                      daily.userStartedCounts.set(userName, {});
+                    }
+                    const dailyUserStarted =
+                      daily.userStartedCounts.get(userName);
+                    dailyUserStarted[gameType] =
+                      (dailyUserStarted[gameType] || 0) + 1;
+
+                    // Add user to daily users set if not already there
+                    daily.users.add(userName);
+
+                    // Track userId mapping for daily breakdowns
+                    if (!daily.userIdMap) {
+                      daily.userIdMap = new Map();
+                    }
+                    daily.userIdMap.set(userName, userId);
                   }
-                  const dailyUserCounts = daily.userGameCounts.get(userName);
-                  dailyUserCounts[gameType] =
-                    (dailyUserCounts[gameType] || 0) + 1;
+                } else {
+                  // Regular play event
+                  plays++;
+                  userPlaysInRange++;
+                  const userName = idToNameMap.has(userId)
+                    ? idToNameMap.get(userId)
+                    : generateRandomName(userId);
+                  users.add(userName);
+                  userIdToUserNameMap.set(userId, userName); // Track mapping
+
+                  // Track user game counts
+                  if (!userGameCounts.has(userName)) {
+                    userGameCounts.set(userName, {});
+                  }
+                  const userCounts = userGameCounts.get(userName);
+                  userCounts[gameType] = (userCounts[gameType] || 0) + 1;
+
+                  // Track daily breakdown
+                  if (dailyBreakdowns[playDate]) {
+                    const daily = dailyBreakdowns[playDate];
+                    daily.gameBreakdown[gameType] =
+                      (daily.gameBreakdown[gameType] || 0) + 1;
+                    daily.users.add(userName);
+
+                    // Track userId mapping for daily breakdowns
+                    if (!daily.userIdMap) {
+                      daily.userIdMap = new Map();
+                    }
+                    daily.userIdMap.set(userName, userId);
+
+                    if (!daily.userGameCounts.has(userName)) {
+                      daily.userGameCounts.set(userName, {});
+                    }
+                    const dailyUserCounts = daily.userGameCounts.get(userName);
+                    dailyUserCounts[gameType] =
+                      (dailyUserCounts[gameType] || 0) + 1;
+                  }
                 }
               }
             }
@@ -904,6 +991,9 @@ async function main() {
 
         if (plays > 0) {
           gameBreakdown[gameType] = plays;
+        }
+        if (started > 0) {
+          startedCounts[gameType] = started;
         }
       }
     }
@@ -933,22 +1023,32 @@ async function main() {
 
         // Get user metadata from usersData
         let createdAt = null;
-        let totalGamePlays = null;
+        let totalLifetimePlays = null;
 
         if (userId && usersData[userId]) {
           const userData = usersData[userId];
           createdAt = userData.createdAt
             ? formatUserTimestamp(userData.createdAt)
             : null;
-          totalGamePlays = userData.totalGamePlays || null;
+          totalLifetimePlays = userData.totalGamePlays || null;
         }
+
+        // Get started counts for this user
+        const startedCountsForUser = userStartedCounts.get(userName) || {};
+        const allStartedCount = Object.values(startedCountsForUser).reduce(
+          (sum, count) => sum + count,
+          0
+        );
 
         return {
           name: userName,
+          userId: userId,
           totalPlays: totalPlays,
           gameCounts: counts,
+          allStartedCount: allStartedCount,
+          startedCounts: startedCountsForUser,
           createdAt: createdAt,
-          totalGamePlays: totalGamePlays,
+          totalLifetimePlays: totalLifetimePlays,
         };
       })
       .sort((a, b) => b.totalPlays - a.totalPlays);
@@ -983,9 +1083,28 @@ async function main() {
       sortedGames.forEach(([gameType, count], index) => {
         const percentage =
           totalPlays > 0 ? ((count / totalPlays) * 100).toFixed(1) : 0;
+        const startedCount = startedCounts[gameType] || 0;
         console.log(
-          `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)`
+          `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)${
+            startedCount > 0 ? `, ${startedCount} started` : ''
+          }`
         );
+      });
+    }
+
+    // Display started counts if any
+    const totalStarted = Object.values(startedCounts).reduce(
+      (sum, count) => sum + count,
+      0
+    );
+    if (totalStarted > 0) {
+      console.log('\n🚀 GAME STARTS (started events, not counted in plays)');
+      console.log('-'.repeat(80));
+      const sortedStarted = Object.entries(startedCounts).sort(
+        (a, b) => b[1] - a[1]
+      );
+      sortedStarted.forEach(([gameType, count], index) => {
+        console.log(`  ${index + 1}. ${gameType}: ${count} started`);
       });
     }
 
@@ -1068,10 +1187,30 @@ async function main() {
               dailyTotalPlays > 0
                 ? ((count / dailyTotalPlays) * 100).toFixed(1)
                 : 0;
+            const startedCount = daily.startedCounts[gameType] || 0;
             console.log(
-              `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)`
+              `  ${index + 1}. ${gameType}: ${count} plays (${percentage}%)${
+                startedCount > 0 ? `, ${startedCount} started` : ''
+              }`
             );
           });
+
+          // Display started counts for daily breakdown if any
+          const dailyTotalStarted = Object.values(daily.startedCounts).reduce(
+            (sum, count) => sum + count,
+            0
+          );
+          if (dailyTotalStarted > 0) {
+            console.log(
+              '\n🚀 GAME STARTS (started events, not counted in plays):'
+            );
+            const dailySortedStarted = Object.entries(daily.startedCounts).sort(
+              (a, b) => b[1] - a[1]
+            );
+            dailySortedStarted.forEach(([gameType, count], index) => {
+              console.log(`  ${index + 1}. ${gameType}: ${count} started`);
+            });
+          }
 
           const dailyUserStats = Array.from(daily.users)
             .map(userName => {
@@ -1081,6 +1220,13 @@ async function main() {
                 0
               );
 
+              // Get started counts for this user
+              const startedCountsForUser =
+                daily.userStartedCounts.get(userName) || {};
+              const allStartedCount = Object.values(
+                startedCountsForUser
+              ).reduce((sum, count) => sum + count, 0);
+
               // Get userId from daily mapping
               const userId = daily.userIdMap
                 ? daily.userIdMap.get(userName)
@@ -1088,22 +1234,25 @@ async function main() {
 
               // Get user metadata from usersData
               let createdAt = null;
-              let totalGamePlays = null;
+              let totalLifetimePlays = null;
 
               if (userId && usersData[userId]) {
                 const userData = usersData[userId];
                 createdAt = userData.createdAt
                   ? formatUserTimestamp(userData.createdAt)
                   : null;
-                totalGamePlays = userData.totalGamePlays || null;
+                totalLifetimePlays = userData.totalGamePlays || null;
               }
 
               return {
                 name: userName,
+                userId: userId,
                 totalPlays: totalPlays,
                 gameCounts: counts,
+                allStartedCount: allStartedCount,
+                startedCounts: startedCountsForUser,
                 createdAt: createdAt,
-                totalGamePlays: totalGamePlays,
+                totalLifetimePlays: totalLifetimePlays,
               };
             })
             .sort((a, b) => b.totalPlays - a.totalPlays);
@@ -1142,6 +1291,7 @@ async function main() {
               totalUniqueGameTypes: dailySortedGames.length,
             },
             games: daily.gameBreakdown,
+            startedCounts: daily.startedCounts,
             sortedGames: dailySortedGames.map(([game, count]) => ({
               game,
               plays: count,
@@ -1162,22 +1312,25 @@ async function main() {
 
               // Get user metadata from usersData
               let createdAt = null;
-              let totalGamePlays = null;
+              let totalLifetimePlays = null;
 
               if (userId && usersData[userId]) {
                 const userData = usersData[userId];
                 createdAt = userData.createdAt
                   ? formatUserTimestamp(userData.createdAt)
                   : null;
-                totalGamePlays = userData.totalGamePlays || null;
+                totalLifetimePlays = userData.totalGamePlays || null;
               }
 
               return {
                 name: user.name,
+                userId: userId,
                 totalPlays: user.totalPlays,
                 gameCounts: user.gameCounts,
+                allStartedCount: user.allStartedCount,
+                startedCounts: user.startedCounts,
                 createdAt: createdAt,
-                totalGamePlays: totalGamePlays,
+                totalLifetimePlays: totalLifetimePlays,
               };
             }),
           };
@@ -1203,6 +1356,7 @@ async function main() {
         totalUniqueGameTypes: sortedGames.length,
       },
       games: gameBreakdown,
+      startedCounts: startedCounts,
       sortedGames: sortedGames.map(([game, count]) => ({
         game,
         plays: count,
@@ -1211,10 +1365,13 @@ async function main() {
       })),
       users: userStats.map(user => ({
         name: user.name,
+        userId: user.userId,
         totalPlays: user.totalPlays,
         gameCounts: user.gameCounts,
+        allStartedCount: user.allStartedCount,
+        startedCounts: user.startedCounts,
         createdAt: user.createdAt,
-        totalGamePlays: user.totalGamePlays,
+        totalLifetimePlays: user.totalLifetimePlays,
       })),
     };
 
