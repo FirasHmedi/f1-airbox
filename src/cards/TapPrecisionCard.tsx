@@ -181,7 +181,7 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
   };
 
   const spawnTargets = (roundNum: number) => {
-    const numTargets = roundNum; // Round 1 = 1 target, Round 2 = 2 targets, etc.
+    const numTargets = roundNum + 2; // Round 1 = 3 targets, Round 2 = 4 targets, etc.
     const newTargets = generateTargets(numTargets, screenWidth, screenHeight);
     setTargets(newTargets);
     setTappedTargets(new Set());
@@ -262,9 +262,24 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
         updateGlobalBest(newScore);
       }
 
-      setTimeout(() => {
-        spawnTargets(nextRound);
-      }, 500);
+      // Check if we've completed 5 rounds
+      if (nextRound > 5) {
+        // Game completed! End the game
+        setGameState('gameover');
+        saveTapPrecisionAttempt(newScore, round, false).catch(error =>
+          console.error('Failed to save Tap Precision attempt:', error)
+        );
+        startEventSavedRef.current = false;
+
+        // Show interstitial ad after game finishes
+        showInterstitialAdGlobal().catch(() => {
+          // Silently handle errors
+        });
+      } else {
+        setTimeout(() => {
+          spawnTargets(nextRound);
+        }, 500);
+      }
     }
   };
 
@@ -319,55 +334,54 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
 
             {/* Target Area */}
             <View style={styles.targetArea}>
-              {targets.map(target => {
-                // Get or create ref for this target
-                if (!gestureRefs.current.has(target.id)) {
-                  gestureRefs.current.set(target.id, React.createRef());
-                }
-                const currentRef = gestureRefs.current.get(target.id);
+              {targets
+                .filter(target => !tappedTargets.has(target.id))
+                .map(target => {
+                  // Get or create ref for this target
+                  if (!gestureRefs.current.has(target.id)) {
+                    gestureRefs.current.set(target.id, React.createRef());
+                  }
+                  const currentRef = gestureRefs.current.get(target.id);
 
-                // Get all other refs for simultaneous handling
-                const otherRefs = Array.from(gestureRefs.current.entries())
-                  .filter(([id, _ref]) => id !== target.id)
-                  .map(([_id, ref]) => ref);
+                  // Get all other refs for simultaneous handling
+                  const otherRefs = Array.from(gestureRefs.current.entries())
+                    .filter(([id, _ref]) => id !== target.id)
+                    .map(([_id, ref]) => ref);
 
-                return (
-                  <TapGestureHandler
-                    key={target.id}
-                    ref={currentRef as any}
-                    onHandlerStateChange={({ nativeEvent }) => {
-                      if (
-                        nativeEvent.state === State.ACTIVE &&
-                        gameState === 'playing'
-                      ) {
-                        handleTargetTap(target.id);
+                  return (
+                    <TapGestureHandler
+                      key={target.id}
+                      ref={currentRef as any}
+                      onHandlerStateChange={({ nativeEvent }) => {
+                        if (
+                          nativeEvent.state === State.ACTIVE &&
+                          gameState === 'playing'
+                        ) {
+                          handleTargetTap(target.id);
+                        }
+                      }}
+                      shouldCancelWhenOutside={false}
+                      enabled={
+                        gameState === 'playing' && !tappedTargets.has(target.id)
                       }
-                    }}
-                    shouldCancelWhenOutside={false}
-                    enabled={
-                      gameState === 'playing' && !tappedTargets.has(target.id)
-                    }
-                    simultaneousHandlers={otherRefs}
-                  >
-                    <Animated.View
-                      style={[
-                        styles.target,
-                        {
-                          left: `${target.x}%`,
-                          top: `${target.y}%`,
-                          width: target.size,
-                          height: target.size,
-                        },
-                        tappedTargets.has(target.id) && styles.targetTapped,
-                      ]}
+                      simultaneousHandlers={otherRefs}
                     >
-                      <Text style={styles.targetEmoji}>
-                        {tappedTargets.has(target.id) ? '✓' : '🎯'}
-                      </Text>
-                    </Animated.View>
-                  </TapGestureHandler>
-                );
-              })}
+                      <Animated.View
+                        style={[
+                          styles.target,
+                          {
+                            left: `${target.x}%`,
+                            top: `${target.y}%`,
+                            width: target.size,
+                            height: target.size,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.targetEmoji}>🎯</Text>
+                      </Animated.View>
+                    </TapGestureHandler>
+                  );
+                })}
             </View>
 
             {/* Timer Bar */}
@@ -377,7 +391,7 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
                   styles.timerBarFill,
                   {
                     width: `${(timeLeft / 3000) * 100}%`,
-                    backgroundColor: timeLeft < 1000 ? '#F44336' : '#FFD700',
+                    backgroundColor: timeLeft < 1000 ? '#F44336' : '#E10600',
                   },
                 ]}
               />
@@ -543,11 +557,11 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 3,
+    borderWidth: 0,
     borderColor: '#FFFFFF',
   },
   targetTapped: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#E10600',
     borderColor: '#66BB6A',
   },
   targetEmoji: {
@@ -590,7 +604,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   playAgainButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 40,

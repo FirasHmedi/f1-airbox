@@ -47,8 +47,8 @@ const GameScreen = () => {
   const GAMES: GameInfo[] = [
     { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
-    { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
     { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
+    { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
     { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
     { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
   ];

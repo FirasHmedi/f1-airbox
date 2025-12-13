@@ -46,7 +46,7 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
   const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
 
-  const showTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const showTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
 
   const stopGame = useCallback(() => {
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   scoreValue: {
-    color: '#E10600',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   simonButton: {
-    width: '25%',
+    width: '28.75%',
     aspectRatio: 1,
     borderRadius: 12,
     justifyContent: 'center',

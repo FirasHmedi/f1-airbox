@@ -587,7 +587,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
                   style={[
                     styles.displayText,
                     gameState === 'changing' && styles.changingText,
-                    gameState === 'result' && styles.resultText,
+                    styles.resultText,
                   ]}
                 >
                   {getDisplayText()}
@@ -750,16 +750,16 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   changingText: {
-    color: '#E10600',
+    color: '#FFFFFF',
     fontSize: 20,
   },
   resultText: {
-    color: '#E10600',
-    fontSize: 36,
-    fontWeight: '900',
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: '600',
   },
   subText: {
-    color: '#E10600',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
