@@ -252,7 +252,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     const lane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
 
     // Vehicles move slower than road (you're overtaking them)
-    const baseVehicleSpeed = 2.5; // Slower than road speed but more visible
+    const baseVehicleSpeed = 3.0; // Slower than road speed but more visible (20% faster)
     // Use the speedTier already calculated at the start of this function
     speedMultiplierRef.current = Math.pow(1.4, speedTier - 1);
     const speedMultiplier = speedMultiplierRef.current;
@@ -397,7 +397,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     const currentSpeedTier = Math.floor(scoreRef.current / 300) + 1;
 
     // Update road animation (player's speed - faster than vehicles)
-    const baseRoadSpeed = 3; // Your speed (faster than other cars) - adjusted for optimal line animation
+    const baseRoadSpeed = 3.6; // Your speed (faster than other cars) - adjusted for optimal line animation (20% faster)
     let speedMultiplier = Math.pow(1.4, currentSpeedTier - 1);
 
     // When slowed, set speed to base speed
@@ -419,7 +419,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
 
     // Update vehicles (they move slower than you - you're overtaking them)
     vehiclesRef.current = vehiclesRef.current.map(vehicle => {
-      const baseVehicleSpeed = 2.5; // Slower than your speed but more visible
+      const baseVehicleSpeed = 3.0; // Slower than your speed but more visible (20% faster)
       let vehicleSpeedMultiplier = speedMultiplierRef.current;
 
       // When slowed, set vehicle speed to base speed
@@ -713,10 +713,9 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       );
     }
 
-    const vehicleSource =
-      vehicle.type === 'taxi'
-        ? require('../assets/game/taxi.webp')
-        : require('../assets/game/car.webp');
+    // Random color for opponent cars (consistent per vehicle)
+    const colors = ['#4169E1', '#FFD700', '#FF8C00']; // Blue, Yellow, Orange
+    const carColor = colors[vehicle.id % colors.length];
 
     return (
       <View
@@ -729,11 +728,15 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
           },
         ]}
       >
-        <Image
-          source={vehicleSource}
-          style={styles.vehicleImage}
-          resizeMode="contain"
-        />
+        <View style={[styles.carBody, { backgroundColor: carColor }]}>
+          {/* Windshield */}
+          <View style={styles.windshield} />
+          {/* Wheels */}
+          <View style={styles.wheelLeftTop} />
+          <View style={styles.wheelRightTop} />
+          <View style={styles.wheelLeftBottom} />
+          <View style={styles.wheelRightBottom} />
+        </View>
       </View>
     );
   };
@@ -806,7 +809,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
                 },
               ]}
             >
-              {[...Array(Math.ceil(gameHeight / 30))].map((_, i) => (
+              {[...Array(Math.ceil((gameHeight * 2.5) / 60))].map((_, i) => (
                 <View key={i} style={styles.roadLine} />
               ))}
             </Animated.View>
@@ -837,12 +840,6 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
         </View>
 
         {/* Side borders */}
-        <View
-          style={[
-            styles.roadBorder,
-            { left: roadLeftRef.current, height: gameHeight },
-          ]}
-        />
         <View
           style={[
             styles.roadBorder,
@@ -995,15 +992,15 @@ const styles = StyleSheet.create({
   },
   roadLines: {
     position: 'absolute',
-    width: 3,
-    marginLeft: -1.5,
+    width: 2,
+    marginLeft: -1,
   },
   roadLine: {
-    width: 3,
-    height: 20,
-    backgroundColor: '#FFFFFF',
-    marginBottom: 40,
-    borderRadius: 1.5,
+    width: 2,
+    height: 60,
+    backgroundColor: '#808080',
+    marginBottom: 0,
+    borderRadius: 1,
   },
   roadBorder: {
     position: 'absolute',
@@ -1025,10 +1022,68 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: VEHICLE_SIZE,
     height: VEHICLE_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   vehicleImage: {
     width: VEHICLE_SIZE,
     height: VEHICLE_SIZE,
+  },
+  carBody: {
+    width: VEHICLE_SIZE * 0.65,
+    height: VEHICLE_SIZE * 1.1,
+    borderRadius: 3,
+    borderWidth: 2,
+    borderColor: '#000000',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  windshield: {
+    position: 'absolute',
+    top: 2,
+    left: '20%',
+    width: '60%',
+    height: '25%',
+    backgroundColor: 'rgba(173, 216, 230, 0.4)',
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  wheelLeftTop: {
+    position: 'absolute',
+    left: -3,
+    top: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  wheelRightTop: {
+    position: 'absolute',
+    right: -3,
+    top: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  wheelLeftBottom: {
+    position: 'absolute',
+    left: -3,
+    bottom: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
+  },
+  wheelRightBottom: {
+    position: 'absolute',
+    right: -3,
+    bottom: '25%',
+    width: 8,
+    height: 6,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 2,
   },
   overlayUI: {
     position: 'absolute',
