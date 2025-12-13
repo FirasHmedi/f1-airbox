@@ -127,7 +127,7 @@
   },
   "pro": {
     "goPro": "No Ads",
-    "goProPrice": "Go PRO - {{price}}",
+    "goProPrice": "No Ads - {{price}}",
     "proActive": "PRO ACTIVE ✓",
     "restorePurchase": "Restore Purchase",
     "allF1Drivers": "All F1 Drivers",
@@ -250,7 +250,7 @@
   },
   "modals": {
     "premiumSubscription": {
-      "title": "Go PRO",
+      "title": "No Ads",
       "processing": "Processing..."
     },
     "editUserName": {

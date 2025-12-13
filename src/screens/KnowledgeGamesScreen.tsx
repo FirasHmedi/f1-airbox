@@ -26,7 +26,6 @@ import F1HigherLowerCard from '../cards/F1HigherLowerCard';
 import F1HotColdCard from '../cards/F1HotColdCard';
 import F1QuizCard from '../cards/F1QuizCard';
 import GamePreviewCard from '../components/GamePreviewCard';
-import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
@@ -201,25 +200,25 @@ const KnowledgeGamesScreen = () => {
                 </Text>
               </View>
             )}
-            <View style={styles.goProButtonContainer}>
-              <GoProButton onPress={() => setShowPremiumModal(true)} />
-            </View>
           </View>
           <View style={styles.headerRightButtons}>
-            <View style={styles.trophyContainer}>
-              {levelInfo && (
-                <LevelDisplay
-                  levelInfo={levelInfo}
-                  style={styles.levelDisplay}
-                />
-              )}
+            {levelInfo && (
+              <LevelDisplay levelInfo={levelInfo} style={styles.levelDisplay} />
+            )}
+            {!isProUser && (
               <TouchableOpacity
-                style={styles.trophyButton}
-                onPress={handleTrophyPress}
+                style={styles.blockButton}
+                onPress={() => setShowPremiumModal(true)}
               >
-                <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
+                <MaterialIcons name="block" size={24} color="#FFFFFF" />
               </TouchableOpacity>
-            </View>
+            )}
+            <TouchableOpacity
+              style={styles.trophyButton}
+              onPress={handleTrophyPress}
+            >
+              <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
             <TouchableOpacity
               style={styles.settingsButton}
               onPress={handleSettingsPress}
@@ -347,17 +346,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  goProButtonContainer: {
-    marginLeft: 10,
-  },
   headerRightButtons: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  trophyContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 8,
+  blockButton: {
+    padding: 8,
+    borderRadius: 8,
   },
   trophyButton: {
     padding: 8,
