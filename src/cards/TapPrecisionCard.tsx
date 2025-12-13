@@ -430,7 +430,7 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.yourBest')}</Text>
           {isLoadingPersonal ? (
-            <ActivityIndicator size="small" color="#FF4D4D" />
+            <ActivityIndicator size="small" color="#E10600" />
           ) : (
             <Text style={styles.bestStatValue}>
               {personalBest !== null ? personalBest : '---'}
@@ -441,7 +441,7 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
         <View style={styles.bestStat}>
           <Text style={styles.bestStatLabel}>{t('common.globalBest')}</Text>
           {isLoadingGlobal ? (
-            <ActivityIndicator size="small" color="#FF4D4D" />
+            <ActivityIndicator size="small" color="#E10600" />
           ) : (
             <Text style={styles.bestStatValue}>
               {globalBest !== null ? globalBest : '---'}
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
@@ -519,12 +519,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statLabel: {
-    color: '#999999',
+    color: '#FFFFFF',
     fontSize: 11,
     marginBottom: 5,
   },
   statValue: {
-    color: '#FF4D4D',
+    color: '#FFFFFF',
     fontSize: 22,
     fontWeight: 'bold',
   },
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   },
   target: {
     position: 'absolute',
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 100,
     justifyContent: 'center',
     alignItems: 'center',
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   finalScore: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 56,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -623,12 +623,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bestStatLabel: {
-    color: '#999999',
+    color: '#FFFFFF',
     fontSize: 12,
     marginBottom: 5,
   },
   bestStatValue: {
-    color: '#FF4D4D',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: 'bold',
   },

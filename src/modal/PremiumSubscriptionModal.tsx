@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   purchaseButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     paddingVertical: 16,
     borderRadius: 30,
     alignItems: 'center',
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   restoreLinkText: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 14,
     fontWeight: '500',
     textDecorationLine: 'underline',

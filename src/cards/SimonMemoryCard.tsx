@@ -415,7 +415,7 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
         <View style={styles.stat}>
           <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
           {isLoadingPersonal ? (
-            <ActivityIndicator size="small" color="#FF4D4D" />
+            <ActivityIndicator size="small" color="#E10600" />
           ) : (
             <Text style={styles.statValue}>
               {personalBest !== null ? personalBest : '---'}
@@ -426,7 +426,7 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
         <View style={styles.stat}>
           <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
           {isLoadingGlobal ? (
-            <ActivityIndicator size="small" color="#FF4D4D" />
+            <ActivityIndicator size="small" color="#E10600" />
           ) : (
             <Text style={styles.statValue}>
               {globalBest !== null ? globalBest : '---'}
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 20,
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   scoreValue: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   finalScore: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 56,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   playAgainButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 40,
@@ -602,12 +602,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statLabel: {
-    color: '#999999',
+    color: '#FFFFFF',
     fontSize: 12,
     marginBottom: 5,
   },
   statValue: {
-    color: '#FF4D4D',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: 'bold',
   },

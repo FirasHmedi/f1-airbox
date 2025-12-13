@@ -13,6 +13,7 @@ import {
   State,
   TapGestureHandler,
 } from 'react-native-gesture-handler';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
@@ -23,15 +24,13 @@ import {
 
 const STORAGE_KEY = 'f1_reaction_grid_best_score';
 
-// Game settings
-const GRID_ROWS = 6;
-const GRID_COLS = 6;
+// Game settings - 4x4 grid
+const GRID_ROWS = 4;
+const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-// const GAME_DURATION = 30000; // 30 seconds
-const LIGHT_DURATION = 1700; // Button stays lit for 1.7 seconds
-const LIGHT_INTERVAL = 1800; // New buttons light up every 1.8 seconds (after previous clear)
-// const MIN_LIGHTS = 1; // Minimum buttons to light up at once
-// const MAX_LIGHTS = 5; // Maximum buttons to light up at once
+const LIGHT_DURATION = 500; // Button stays lit for 0.5 seconds
+const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
+const GAME_DURATION = 15; // 15 seconds total
 
 type GameState = 'idle' | 'playing' | 'result';
 
@@ -48,29 +47,22 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const { showInterstitialAdGlobal } = useAd();
   const [gameState, setGameState] = useState<GameState>('idle');
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(30);
-  const [litButtons, setLitButtons] = useState<Set<number>>(new Set());
+  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  const [activeCells, setActiveCells] = useState<Set<number>>(new Set());
+  const [misses, setMisses] = useState(0);
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
   const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
-  const [_currentDifficulty, setCurrentDifficulty] = useState(3); // Start with 3 buttons
 
   const gameTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
-  const lightTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const buttonTimeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
-    new Map()
-  );
-  const startTimeRef = useRef<number>(0);
-  const currentDifficultyRef = useRef<number>(3); // Ref to always get latest difficulty
-  const currentTimeRef = useRef<number>(30); // Track current time for lighting logic
-  const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startEventSavedRef = useRef(false);
 
-  // Button animations
+  // Button animations for scale effect
   const buttonAnimations = useRef(
-    Array.from({ length: TOTAL_BUTTONS }, () => new Animated.Value(0))
+    Array.from({ length: TOTAL_BUTTONS }, () => new Animated.Value(1))
   ).current;
 
   const gestureRefs = useRef(
@@ -81,9 +73,12 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     clearAllTimers();
     setGameState('idle');
     setScore(0);
-    setTimeLeft(30);
-    setLitButtons(new Set());
-  }, []);
+    setTimeLeft(GAME_DURATION);
+    setActiveCells(new Set());
+    setMisses(0);
+    // Reset all button animations
+    buttonAnimations.forEach(anim => anim.setValue(1));
+  }, [buttonAnimations]);
 
   // Register stop function with parent
   useEffect(() => {
@@ -164,13 +159,9 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
         clearInterval(gameTimerRef.current);
         gameTimerRef.current = null;
       }
-      if (lightTimerRef.current) {
-        clearInterval(lightTimerRef.current);
-        lightTimerRef.current = null;
-      }
-      if (buttonTimeoutsRef.current) {
-        buttonTimeoutsRef.current.forEach(timeout => clearTimeout(timeout));
-        buttonTimeoutsRef.current.clear();
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
     } catch (error) {
       console.error('Error clearing timers:', error);
@@ -178,105 +169,23 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   };
 
   const animateButton = (index: number, toValue: number) => {
+    if (
+      index < 0 ||
+      index >= buttonAnimations.length ||
+      !buttonAnimations[index]
+    ) {
+      return;
+    }
     Animated.spring(buttonAnimations[index], {
       toValue,
-      useNativeDriver: false,
+      useNativeDriver: true,
       speed: 20,
       bounciness: 10,
     }).start();
   };
 
-  // const _lightUpButton = (index: number) => {
-  //   setLitButtons(prev => new Set(prev).add(index));
-  //   animateButton(index, 1);
-
-  //   // Auto-dim after duration (no penalty for missing)
-  //   const timeout = setTimeout(() => {
-  //     setLitButtons(prev => {
-  //       const newSet = new Set(prev);
-  //       if (newSet.has(index)) {
-  //         newSet.delete(index);
-  //         animateButton(index, 0);
-  //         // No penalty for missing - score stays the same
-  //       }
-  //       return newSet;
-  //     });
-  //     buttonTimeoutsRef.current.delete(index);
-  //   }, LIGHT_DURATION);
-
-  //   buttonTimeoutsRef.current.set(index, timeout);
-  // };
-
-  const getRandomButtonIndex = () => {
-    return Math.floor(Math.random() * TOTAL_BUTTONS);
-  };
-
-  const getRandomButtonIndices = (count: number) => {
-    const indices = new Set<number>();
-    while (indices.size < count) {
-      indices.add(getRandomButtonIndex());
-    }
-    return Array.from(indices);
-  };
-
-  const lightUpMultipleButtons = () => {
-    // Don't light up new buttons if less than 1 second remaining
-    if (currentTimeRef.current <= 1) {
-      console.log('⏱️ Time almost up, not lighting new buttons');
-      return;
-    }
-
-    // First, clear all existing lit buttons and their timeouts
-    setLitButtons(prev => {
-      // Clear previous buttons
-      prev.forEach(index => {
-        const timeout = buttonTimeoutsRef.current.get(index);
-        if (timeout) {
-          clearTimeout(timeout);
-          buttonTimeoutsRef.current.delete(index);
-        }
-        animateButton(index, 0);
-      });
-
-      // Get current difficulty from ref (always latest value)
-      const difficulty = currentDifficultyRef.current;
-
-      // Now light up new set of buttons based on current difficulty
-      const buttonIndices = getRandomButtonIndices(difficulty);
-      const newLitButtons = new Set<number>();
-
-      console.log(`⚡ Lighting ${difficulty} buttons:`, buttonIndices);
-
-      buttonIndices.forEach(index => {
-        newLitButtons.add(index);
-        animateButton(index, 1);
-
-        // Auto-dim after duration (no penalty for missing)
-        const timeout = setTimeout(() => {
-          setLitButtons(current => {
-            const updated = new Set(current);
-            updated.delete(index);
-            animateButton(index, 0);
-            return updated;
-          });
-          buttonTimeoutsRef.current.delete(index);
-        }, LIGHT_DURATION);
-
-        buttonTimeoutsRef.current.set(index, timeout);
-      });
-
-      return newLitButtons;
-    });
-  };
-
   const startGame = useCallback(() => {
     clearAllTimers();
-
-    // Clear any existing reset timeout
-    if (resetTimeoutRef.current) {
-      clearTimeout(resetTimeoutRef.current);
-      resetTimeoutRef.current = null;
-    }
 
     // Save attempt with started=true when user clicks start/start again
     if (!startEventSavedRef.current) {
@@ -286,51 +195,27 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
     setGameState('playing');
     setScore(0);
-    setTimeLeft(30);
-    currentTimeRef.current = 30; // Initialize time ref
-    setCurrentDifficulty(3); // Start with 3 buttons
-    currentDifficultyRef.current = 3; // Also update ref
-    setLitButtons(new Set());
-    buttonAnimations.forEach(anim => anim.setValue(0));
-    startTimeRef.current = Date.now();
+    setTimeLeft(GAME_DURATION);
+    setActiveCells(new Set());
+    setMisses(0);
+    buttonAnimations.forEach(anim => anim.setValue(1));
 
-    // Game timer (30 seconds)
+    // Game timer (15 seconds)
     gameTimerRef.current = setInterval(() => {
       setTimeLeft(prev => {
-        const newTime = prev - 1;
-        currentTimeRef.current = newTime; // Update ref
-        if (newTime <= 0) {
+        if (prev <= 1) {
           return 0;
         }
-        return newTime;
+        return prev - 1;
       });
     }, 1000);
-
-    // Light up random buttons (starting with 2)
-    lightTimerRef.current = setInterval(() => {
-      lightUpMultipleButtons();
-    }, LIGHT_INTERVAL);
-
-    // Light up first set of buttons immediately
-    lightUpMultipleButtons();
   }, [buttonAnimations]);
 
   const endGame = useCallback(() => {
     clearAllTimers();
-
-    // Immediately clear all lit buttons
-    setLitButtons(prev => {
-      prev.forEach(index => {
-        const timeout = buttonTimeoutsRef.current.get(index);
-        if (timeout) {
-          clearTimeout(timeout);
-          buttonTimeoutsRef.current.delete(index);
-        }
-        animateButton(index, 0);
-      });
-      return new Set();
-    });
-
+    setActiveCells(new Set());
+    // Reset all button animations to normal size
+    buttonAnimations.forEach(anim => anim.setValue(1));
     setGameState('result');
 
     // Save attempt to Firebase at end (without started flag)
@@ -351,46 +236,30 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     showInterstitialAdGlobal().catch(() => {
       // Silently handle errors
     });
-
-    // Clear any existing reset timeout
-    if (resetTimeoutRef.current) {
-      clearTimeout(resetTimeoutRef.current);
-      resetTimeoutRef.current = null;
-    }
-
-    // Keep game in result state - user can click play again button
-  }, [score, personalBest, globalBest]);
+  }, [score, personalBest, globalBest, buttonAnimations]);
 
   const handleButtonPress = useCallback(
     (index: number) => {
-      if (gameState !== 'playing') return;
+      if (gameState !== 'playing' || timeLeft === 0) return;
 
-      console.log(`🎯 Button ${index} pressed`);
-
-      if (litButtons.has(index)) {
+      if (activeCells.has(index)) {
         // Correct click!
-        console.log(`✅ Correct! Button ${index} was lit`);
-        setScore(prev => prev + 1);
-        setLitButtons(prev => {
+        setScore(prev => prev + 10);
+        setActiveCells(prev => {
           const newSet = new Set(prev);
           newSet.delete(index);
           return newSet;
         });
-        animateButton(index, 0);
+        animateButton(index, 1); // Reset scale to normal
 
-        // Clear the timeout for this button
-        const timeout = buttonTimeoutsRef.current.get(index);
-        if (timeout) {
-          clearTimeout(timeout);
-          buttonTimeoutsRef.current.delete(index);
+        // If all active cells are clicked, clear the timer to trigger next set
+        if (activeCells.size === 1 && timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
         }
-      } else {
-        // Wrong click - penalty
-        console.log(`❌ Wrong! Button ${index} was not lit`);
-        setScore(prev => Math.max(0, prev - 1));
       }
     },
-    [gameState, litButtons]
+    [gameState, activeCells, timeLeft]
   );
 
   const handlePress = useCallback(() => {
@@ -399,29 +268,66 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     }
   }, [gameState, startGame]);
 
-  // Handle difficulty progression based on time
-  useEffect(() => {
-    if (gameState === 'playing') {
-      if (timeLeft === 20) {
-        // After 10 seconds, increase to 4 buttons
-        setCurrentDifficulty(4);
-        currentDifficultyRef.current = 4; // Update ref too
-        console.log('🔥 Difficulty increased: 4 buttons');
-      } else if (timeLeft === 10) {
-        // After 20 seconds, increase to 5 buttons
-        setCurrentDifficulty(5);
-        currentDifficultyRef.current = 5; // Update ref too
-        console.log('🔥 Difficulty increased: 5 buttons');
-      }
-    }
-  }, [timeLeft, gameState]);
-
   // Handle game time ending
   useEffect(() => {
     if (timeLeft === 0 && gameState === 'playing') {
       endGame();
     }
   }, [timeLeft, gameState, endGame]);
+
+  // Show next target cells when playing
+  useEffect(() => {
+    if (gameState !== 'playing' || timeLeft === 0) return;
+
+    // Clear any existing timer
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    // Clear previous active cells
+    setActiveCells(prev => {
+      prev.forEach(cellIndex => {
+        animateButton(cellIndex, 1);
+      });
+      return new Set();
+    });
+
+    // Small delay to ensure previous cells are cleared
+    const delayTimeout = setTimeout(() => {
+      // Select 2 random cells
+      const newActiveCells = new Set<number>();
+      while (newActiveCells.size < ACTIVE_BOXES_COUNT) {
+        const randomIndex = Math.floor(Math.random() * TOTAL_BUTTONS);
+        newActiveCells.add(randomIndex);
+      }
+
+      // Activate new cells
+      newActiveCells.forEach(cellIndex => {
+        animateButton(cellIndex, 1.1);
+      });
+      setActiveCells(newActiveCells);
+
+      // Set timeout to clear cells after duration
+      timerRef.current = setTimeout(() => {
+        setActiveCells(prev => {
+          prev.forEach(cellIndex => {
+            animateButton(cellIndex, 1);
+          });
+          return new Set();
+        });
+        setMisses(prev => prev + ACTIVE_BOXES_COUNT);
+      }, LIGHT_DURATION);
+    }, 50); // Small delay to ensure smooth transition
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      clearTimeout(delayTimeout);
+    };
+  }, [gameState, score, timeLeft]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -435,10 +341,6 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
         // Clear stop function ref
         if (onStopGameRef) {
           onStopGameRef(null);
-        }
-        if (resetTimeoutRef.current) {
-          clearTimeout(resetTimeoutRef.current);
-          resetTimeoutRef.current = null;
         }
       } catch (error) {
         console.error('Error during cleanup:', error);
@@ -461,19 +363,10 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
   const getSubText = () => {
     if (gameState === 'result') {
-      if (!globalBest || score > globalBest) {
-        return t('common.newGlobalRecord');
-      } else if (!personalBest || score > personalBest) {
-        return t('common.newPersonalBest');
-      } else if (score >= 50) {
-        return t('common.amazingReflexes');
-      } else if (score >= 35) {
-        return t('common.goodReactionTime');
-      } else if (score >= 20) {
-        return t('common.notBad');
-      } else {
-        return t('common.keepPracticing');
-      }
+      const totalAttempts = score / 10 + misses;
+      const accuracy =
+        totalAttempts > 0 ? Math.round((score / 10 / totalAttempts) * 100) : 0;
+      return `Accuracy: ${accuracy}%`;
     }
     return '';
   };
@@ -485,6 +378,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
           <View key={rowIndex} style={styles.row}>
             {Array.from({ length: GRID_COLS }).map((_col, colIndex) => {
               const buttonIndex = rowIndex * GRID_COLS + colIndex;
+              const isActive = activeCells.has(buttonIndex);
 
               // Get all other gesture refs for simultaneous handling
               const otherRefs = gestureRefs.filter(
@@ -498,37 +392,68 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
                   onHandlerStateChange={({ nativeEvent }) => {
                     if (
                       nativeEvent.state === State.ACTIVE &&
-                      gameState === 'playing'
+                      gameState === 'playing' &&
+                      timeLeft > 0
                     ) {
                       handleButtonPress(buttonIndex);
                     }
                   }}
                   shouldCancelWhenOutside={false}
-                  enabled={gameState === 'playing'}
+                  enabled={gameState === 'playing' && timeLeft > 0}
                   simultaneousHandlers={otherRefs}
                 >
                   <Animated.View
                     style={[
                       styles.buttonWrapper,
-                      styles.button,
-                      {
-                        backgroundColor: buttonAnimations[
-                          buttonIndex
-                        ].interpolate({
-                          inputRange: [0, 1],
-                          outputRange: ['#1a1a1a', '#FF4D4D'],
-                        }),
-                        transform: [
-                          {
-                            scale: buttonAnimations[buttonIndex].interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [1, 1.1],
-                            }),
-                          },
-                        ],
-                      },
+                      buttonIndex < buttonAnimations.length &&
+                      buttonAnimations[buttonIndex]
+                        ? {
+                            transform: [
+                              {
+                                scale: buttonAnimations[buttonIndex],
+                              },
+                            ],
+                          }
+                        : {},
                     ]}
-                  />
+                  >
+                    {isActive ? (
+                      <Svg
+                        width="100%"
+                        height="100%"
+                        style={StyleSheet.absoluteFill}
+                      >
+                        <Defs>
+                          <LinearGradient
+                            id={`gradient-${buttonIndex}`}
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                          >
+                            <Stop
+                              offset="0%"
+                              stopColor="#E10600"
+                              stopOpacity="1"
+                            />
+                            <Stop
+                              offset="100%"
+                              stopColor="#FF4D4D"
+                              stopOpacity="1"
+                            />
+                          </LinearGradient>
+                        </Defs>
+                        <Rect
+                          width="100%"
+                          height="100%"
+                          rx={12}
+                          fill={`url(#gradient-${buttonIndex})`}
+                        />
+                      </Svg>
+                    ) : (
+                      <View style={styles.buttonInactive} />
+                    )}
+                  </Animated.View>
                 </TapGestureHandler>
               );
             })}
@@ -555,13 +480,6 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
             </Text>
           </View>
 
-          {/* Timer (only during gameplay) */}
-          {gameState === 'playing' && (
-            <View style={styles.timerContainer}>
-              <Text style={styles.timerText}>⏱️ {timeLeft}s</Text>
-            </View>
-          )}
-
           {/* Grid - show in both idle and playing */}
           {(gameState === 'playing' || gameState === 'idle') && renderGrid()}
 
@@ -569,34 +487,51 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
           <View style={styles.mainDisplay}>
             {gameState === 'idle' ? (
               <View style={styles.idleContainer}>
-                <View style={styles.idleStartButton}>
+                <TouchableOpacity
+                  style={styles.idleStartButton}
+                  onPress={startGame}
+                >
                   <Text style={styles.idleStartButtonText}>
                     {t('games.f1ReactionGrid.tapToStart')}
                   </Text>
                   <Text style={styles.idleStartButtonIcon}>▶</Text>
-                </View>
-              </View>
-            ) : gameState === 'playing' ? (
-              <View style={styles.scoreContainer}>
-                <Text style={styles.scoreLabel}>SCORE</Text>
-                <Text style={styles.scoreValue}>{score}</Text>
+                </TouchableOpacity>
               </View>
             ) : gameState === 'result' ? (
               <>
-                <Text style={styles.resultText}>{getDisplayText()}</Text>
+                <Text style={styles.resultText}>Game Over!</Text>
+                <Text style={styles.finalScoreText}>Final Score: {score}</Text>
                 <Text style={styles.subText}>{getSubText()}</Text>
                 <TouchableOpacity
                   style={styles.restartButton}
                   onPress={startGame}
                 >
                   <Text style={styles.restartButtonText}>
-                    {t('common.startAgain')}
+                    {score > 0 ? 'Play Again' : 'Start'}
                   </Text>
-                  <Text style={styles.restartButtonIcon}>🔄</Text>
+                  <Text style={styles.restartButtonIcon}>▶</Text>
                 </TouchableOpacity>
               </>
             ) : null}
           </View>
+
+          {/* Stats Row - Score, Time, Misses (at bottom during gameplay) */}
+          {gameState === 'playing' && (
+            <View style={styles.statsRow}>
+              <View style={styles.statItem}>
+                <Text style={styles.statLabel}>Score</Text>
+                <Text style={styles.statValue}>{score}</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statLabel}>Time</Text>
+                <Text style={styles.statValue}>{timeLeft}s</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statLabel}>Misses</Text>
+                <Text style={styles.statValue}>{misses}</Text>
+              </View>
+            </View>
+          )}
 
           {/* Stats */}
           {gameState !== 'playing' && (
@@ -604,7 +539,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
               <View style={styles.stat}>
                 <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
                 {isLoadingPersonal ? (
-                  <ActivityIndicator size="small" color="#FF4D4D" />
+                  <ActivityIndicator size="small" color="#E10600" />
                 ) : (
                   <Text style={styles.statValue}>
                     {personalBest !== null ? personalBest : '---'}
@@ -615,7 +550,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
               <View style={styles.stat}>
                 <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
                 {isLoadingGlobal ? (
-                  <ActivityIndicator size="small" color="#FF4D4D" />
+                  <ActivityIndicator size="small" color="#E10600" />
                 ) : (
                   <Text style={styles.statValue}>
                     {globalBest !== null ? globalBest : '---'}
@@ -645,24 +580,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  subtitle: {
+    color: '#CCCCCC',
+    fontSize: 11,
+    marginTop: 3,
+    marginBottom: 10, // Space between subtitle and Best/grid
+  },
   title: {
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
-  subtitle: {
-    color: '#CCCCCC',
-    fontSize: 11,
-    marginTop: 3,
-  },
   timerContainer: {
     alignItems: 'center',
     marginBottom: 10,
   },
   timerText: {
-    color: '#FF4D4D',
-    fontSize: 18,
+    color: '#E10600',
+    fontSize: 14,
     fontWeight: 'bold',
   },
   scoreContainer: {
@@ -672,34 +608,70 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     color: '#AAAAAA',
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '600',
     letterSpacing: 1,
     marginBottom: 4,
   },
   scoreValue: {
-    color: '#FF4D4D',
-    fontSize: 32,
+    color: '#E10600',
+    fontSize: 26,
     fontWeight: 'bold',
   },
   grid: {
-    marginBottom: 10,
+    marginBottom: 4, // Reduced space between grid and stats row
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 300,
+    alignSelf: 'center',
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
-    gap: 8,
+    marginBottom: 12,
+    gap: 12,
   },
   buttonWrapper: {
-    width: 45,
-    height: 45,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#333333',
+    width: 70,
+    height: 70,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
-  button: {
-    // Combined with buttonWrapper in TapGestureHandler
+  buttonInactive: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#334155', // slate-700 equivalent
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0, // Small space between grid and stats
+  },
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statLabel: {
+    color: '#FFFFFF', // white
+    fontSize: 11,
+    marginBottom: 4,
+  },
+  statValue: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  highScoreContainer: {
+    alignItems: 'center',
+    marginTop: 0,
+    marginBottom: 20,
+  },
+  highScoreText: {
+    color: '#FFFFFF', // white
+    fontSize: 11,
   },
   mainDisplay: {
     alignItems: 'center',
@@ -709,35 +681,39 @@ const styles = StyleSheet.create({
   },
   displayText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
     letterSpacing: 1.2,
   },
   resultText: {
-    color: '#FF4D4D',
-    fontSize: 28,
-    fontWeight: '900',
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  finalScoreText: {
+    color: '#94a3b8', // slate-400
+    fontSize: 14,
+    marginBottom: 8,
   },
   subText: {
-    color: '#FF4D4D',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginTop: 8,
-    marginBottom: 15,
+    color: '#64748b', // slate-500
+    fontSize: 11,
+    marginBottom: 20,
     textAlign: 'center',
   },
   restartButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600', // PRO button red
     borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 25,
+    paddingVertical: 16,
+    paddingHorizontal: 32,
     width: '100%',
     gap: 8,
-    shadowColor: '#FF4D4D',
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -750,7 +726,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
-    letterSpacing: 1.5,
   },
   restartButtonIcon: {
     color: '#FFFFFF',
@@ -758,7 +733,7 @@ const styles = StyleSheet.create({
   },
   instructionText: {
     color: '#AAAAAA',
-    fontSize: 14,
+    fontSize: 11,
     textAlign: 'center',
     marginTop: 8,
     lineHeight: 20,
@@ -772,7 +747,7 @@ const styles = StyleSheet.create({
   },
   idleInstructions: {
     color: '#CCCCCC',
-    fontSize: 13,
+    fontSize: 10,
     textAlign: 'center',
     marginBottom: 20,
     paddingHorizontal: 20,
@@ -782,13 +757,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600', // PRO button red
     borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 30,
+    paddingVertical: 16,
+    paddingHorizontal: 32,
     width: '100%',
-    gap: 10,
-    shadowColor: '#FF4D4D',
+    gap: 8,
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -799,13 +774,13 @@ const styles = StyleSheet.create({
   },
   idleStartButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
   idleStartButtonIcon: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: 'bold',
   },
   statsContainer: {
@@ -819,18 +794,6 @@ const styles = StyleSheet.create({
   stat: {
     alignItems: 'center',
     flex: 1,
-  },
-  statLabel: {
-    color: '#AAAAAA',
-    fontSize: 12,
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  statValue: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: 'bold',
   },
   divider: {
     width: 1,

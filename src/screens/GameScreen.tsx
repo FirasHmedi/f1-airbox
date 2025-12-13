@@ -28,6 +28,7 @@ import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
 import GamePreviewCard from '../components/GamePreviewCard';
 import LevelDisplay from '../components/LevelDisplay';
+import NoAdIcon from '../components/NoAdIcon';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
@@ -217,7 +218,7 @@ const GameScreen = () => {
                   style={styles.blockButton}
                   onPress={() => setShowPremiumModal(true)}
                 >
-                  <MaterialIcons name="block" size={24} color="#FFFFFF" />
+                  <NoAdIcon size={24} color="#FFFFFF" />
                 </TouchableOpacity>
               )}
               <TouchableOpacity
@@ -354,17 +355,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  headerBackground: {
-    height: 56,
-  },
+  headerBackground: {},
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 16,
     paddingBottom: 0,
-    height: 56,
   },
   headerLeftSection: {
     flexDirection: 'row',

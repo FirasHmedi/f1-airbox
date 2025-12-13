@@ -414,7 +414,7 @@ const F1RacingCard: React.FC = () => {
   const getDisplayText = () => {
     switch (gameState) {
       case 'idle':
-        return 'TAP TO START';
+        return 'START';
 
       case 'result':
         return `Total Laps: ${score}`;
@@ -574,7 +574,7 @@ const F1RacingCard: React.FC = () => {
                   style={styles.idleStartButton}
                   onPress={startGame}
                 >
-                  <Text style={styles.idleStartButtonText}>TAP TO START</Text>
+                  <Text style={styles.idleStartButtonText}>START</Text>
                   <Text style={styles.idleStartButtonIcon}>▶</Text>
                 </TouchableOpacity>
               </View>
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statLabel: {
-    color: '#AAAAAA',
+    color: '#FFFFFF',
     fontSize: 12,
     marginBottom: 4,
     textTransform: 'uppercase',
