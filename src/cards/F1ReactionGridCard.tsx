@@ -28,7 +28,7 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const LIGHT_DURATION = 1000; // Button stays lit for 0.7 seconds
+const LIGHT_DURATION = 1000; // Button stays lit for 1 seconds
 const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
 const GAME_DURATION = 15; // 15 seconds total
 
@@ -62,6 +62,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const startEventSavedRef = useRef(false);
   const isShowingCellsRef = useRef(false);
   const showNextCellsRef = useRef<(() => void) | null>(null);
+  const willShowCellsRef = useRef(false);
 
   // Button animations for scale effect
   const buttonAnimations = useRef(
@@ -80,6 +81,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setActiveCells(new Set());
     setMisses(0);
     isShowingCellsRef.current = false;
+    willShowCellsRef.current = false;
     // Reset all button animations
     buttonAnimations.forEach(anim => anim.setValue(1));
   }, [buttonAnimations]);
@@ -207,6 +209,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setActiveCells(new Set());
     setMisses(0);
     isShowingCellsRef.current = false;
+    willShowCellsRef.current = false;
     buttonAnimations.forEach(anim => anim.setValue(1));
 
     // Game timer (15 seconds)
@@ -271,16 +274,21 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
             clearTimeout(timerRef.current);
             timerRef.current = null;
           }
+          // Set flag to prevent useEffect from triggering
+          willShowCellsRef.current = true;
+          // Ensure isShowingCellsRef is false so showNextCells can run
+          isShowingCellsRef.current = false;
           // Trigger next cells after a delay to give player feedback
-          setTimeout(() => {
-            if (
-              gameState === 'playing' &&
-              timeLeft > 0 &&
-              showNextCellsRef.current
-            ) {
+          const timeoutId = setTimeout(() => {
+            willShowCellsRef.current = false;
+            // Check current state values inside the timeout
+            if (showNextCellsRef.current) {
               showNextCellsRef.current();
             }
           }, 600); // 600ms delay before showing next cells
+
+          // Store timeout ID to clean up if needed
+          delayTimeoutRef.current = timeoutId;
         }
       } else {
         // Wrong click! Decrease score
@@ -379,13 +387,14 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     };
   }, [gameState, showNextCells]);
 
-  // Show next cells when all active cells are clicked
+  // Show next cells when all active cells are clicked (backup if setTimeout doesn't work)
   useEffect(() => {
     if (
       gameState === 'playing' &&
       timeLeft > 0 &&
       activeCells.size === 0 &&
-      !isShowingCellsRef.current
+      !isShowingCellsRef.current &&
+      !willShowCellsRef.current
     ) {
       showNextCells();
     }
