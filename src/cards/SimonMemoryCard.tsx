@@ -291,6 +291,7 @@ const SimonMemoryCard: React.FC<SimonMemoryCardProps> = ({
             {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={startGame}>
               <Text style={styles.startButtonText}>{t('common.start')}</Text>
+              <Text style={styles.startButtonIcon}>▶</Text>
             </TouchableOpacity>
           </>
         )}
@@ -475,20 +476,34 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#E10600',
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    width: '30%',
-    alignSelf: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#E10600',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 30,
+    width: '100%',
+    gap: 10,
+    shadowColor: '#E10600',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
   },
   startButtonText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    letterSpacing: 2,
+    letterSpacing: 1.5,
+  },
+  startButtonIcon: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   scoreContainer: {
     flexDirection: 'row',

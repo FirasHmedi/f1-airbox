@@ -138,6 +138,13 @@ const KnowledgeGamesScreen = () => {
     (navigation as any).navigate('Leaderboard');
   };
 
+  const handleNoAdPress = () => {
+    analytics.logCustomEvent('no_ad_button_clicked', {
+      from_screen: 'KnowledgeGames',
+    });
+    setShowPremiumModal(true);
+  };
+
   const renderGameContent = useCallback(
     (gameId: string, onGameFinished?: () => void) => {
       switch (gameId) {
@@ -220,7 +227,7 @@ const KnowledgeGamesScreen = () => {
             {!isProUser && (
               <TouchableOpacity
                 style={styles.blockButton}
-                onPress={() => setShowPremiumModal(true)}
+                onPress={handleNoAdPress}
               >
                 <MaterialIcons name="block" size={24} color="#FFFFFF" />
               </TouchableOpacity>

@@ -130,6 +130,13 @@ const GameScreen = () => {
     (navigation as any).navigate('Leaderboard');
   };
 
+  const handleNoAdPress = () => {
+    analytics.logCustomEvent('no_ad_button_clicked', {
+      from_screen: 'Games',
+    });
+    setShowPremiumModal(true);
+  };
+
   const renderGameContent = useCallback(
     (gameId: string, onGameFinished?: () => void) => {
       switch (gameId) {
@@ -220,7 +227,7 @@ const GameScreen = () => {
               {!isProUser && (
                 <TouchableOpacity
                   style={styles.blockButton}
-                  onPress={() => setShowPremiumModal(true)}
+                  onPress={handleNoAdPress}
                 >
                   <NoAdIcon size={24} color="#FFFFFF" />
                 </TouchableOpacity>
