@@ -181,7 +181,7 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
   };
 
   const spawnTargets = (roundNum: number) => {
-    const numTargets = roundNum + 2; // Round 1 = 3 targets, Round 2 = 4 targets, etc.
+    const numTargets = roundNum + 3; // Round 1 = 4 targets, Round 2 = 5 targets, etc.
     const newTargets = generateTargets(numTargets, screenWidth, screenHeight);
     setTargets(newTargets);
     setTappedTargets(new Set());
@@ -262,24 +262,10 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
         updateGlobalBest(newScore);
       }
 
-      // Check if we've completed 5 rounds
-      if (nextRound > 5) {
-        // Game completed! End the game
-        setGameState('gameover');
-        saveTapPrecisionAttempt(newScore, round, false).catch(error =>
-          console.error('Failed to save Tap Precision attempt:', error)
-        );
-        startEventSavedRef.current = false;
-
-        // Show interstitial ad after game finishes
-        showInterstitialAdGlobal().catch(() => {
-          // Silently handle errors
-        });
-      } else {
-        setTimeout(() => {
-          spawnTargets(nextRound);
-        }, 500);
-      }
+      // Continue to next round
+      setTimeout(() => {
+        spawnTargets(nextRound);
+      }, 500);
     }
   };
 
