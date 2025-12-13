@@ -28,7 +28,7 @@
     "yes": "Yes",
     "no": "No",
     "gameOver": "Game Over",
-    "tapToStart": "TAP TO START",
+    "tapToStart": "START",
     "tapWhenReady": "TAP WHEN READY",
     "newPersonalBest": "🏆 NEW PERSONAL BEST!",
     "newGlobalRecord": "🌍 NEW GLOBAL RECORD!",
@@ -129,7 +129,7 @@
   },
   "pro": {
     "goPro": "No Ads",
-    "goProPrice": "Go PRO - {{price}}",
+    "goProPrice": "No Ads - {{price}}",
     "proActive": "PRO ACTIVE ✓",
     "restorePurchase": "Restore Purchase",
     "allF1Drivers": "All F1 Drivers",
@@ -174,7 +174,7 @@
       "title": "🧠 QUIZ",
       "testYourF1Knowledge": "Test Your F1 Knowledge",
       "answer10Questions": "Answer 10 questions about Formula 1 racing and prove you're a true fan!",
-      "tapToStartQuiz": "TAP TO START QUIZ",
+      "tapToStartQuiz": "START QUIZ",
       "question": "Question",
       "score": "Score",
       "timesUp": "⏰ Time's Up! Answered {{count}} questions",
@@ -207,7 +207,7 @@
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
       "bestTime": "Best Time",
-      "tapToStartPitStop": "TAP TO START PITSTOP",
+      "tapToStartPitStop": "START PITSTOP",
       "goodPitStop": "Good pit stop!",
       "mediumPitStop": "Medium pit stop",
       "slowPitStop": "Slow pit stop",
@@ -220,7 +220,7 @@
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
       "bestScore": "Best Score",
-      "tapToStart": "TAP TO START",
+      "tapToStart": "START",
       "instructions": "Tap the lit buttons as fast as you can!\n• Green buttons light up\n• Tap them before they dim\n• Score points for each correct tap\n• Wrong taps lose points\n• 30 seconds to score as high as possible!",
       "score": "Score: {{score}}"
     },
@@ -230,7 +230,7 @@
       "gameOver": "Game Over!",
       "finalTime": "Final Time",
       "bestTime": "Best Time",
-      "tapToStart": "TAP TO START",
+      "tapToStart": "START",
       "instructionsTitle": "React to the Lights",
       "instructions": "Click as fast as you can when the lights go out!",
       "waitForLightsOut": "WAIT FOR LIGHTS OUT...",
@@ -243,7 +243,7 @@
       "gameOver": "Game Over!",
       "finalScore": "Final Score",
       "bestScore": "Best Score",
-      "tapToStart": "TAP TO START",
+      "tapToStart": "START",
       "instructions": "Use LEFT and RIGHT buttons to avoid traffic!",
       "startRace": "START RACE",
       "score": "Score: {{score}}",
@@ -252,7 +252,7 @@
   },
   "modals": {
     "premiumSubscription": {
-      "title": "Go PRO",
+      "title": "No Ads",
       "processing": "Processing..."
     },
     "editUserName": {

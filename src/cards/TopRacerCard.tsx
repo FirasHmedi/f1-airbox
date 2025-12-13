@@ -1073,11 +1073,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   startButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     paddingVertical: 14,
     paddingHorizontal: 40,
     borderRadius: 12,
-    shadowColor: '#FF4D4D',
+    shadowColor: '#E10600',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   gameOverTitle: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 32,
     fontWeight: 'bold',
     marginBottom: 15,
@@ -1140,7 +1140,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   restartButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     paddingVertical: 12,
     paddingHorizontal: 30,
     borderRadius: 12,
@@ -1169,7 +1169,7 @@ const styles = StyleSheet.create({
   controlButton: {
     width: 59, // Increased by 20% from 49
     height: 59, // Increased by 20% from 49
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

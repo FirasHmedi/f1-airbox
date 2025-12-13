@@ -224,10 +224,10 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   success: {
-    color: '#FF4D4D',
+    color: '#E10600',
   },
   error: {
-    color: '#FF4D4D',
+    color: '#E10600',
   },
   warning: {
     color: '#FFE66D',
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFD700',
   },
   purchaseButton: {
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
   },
   clearButton: {
     backgroundColor: '#FF9800',

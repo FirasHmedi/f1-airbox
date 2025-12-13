@@ -27,8 +27,8 @@ import SimonMemoryCard from '../cards/SimonMemoryCard';
 import TapPrecisionCard from '../cards/TapPrecisionCard';
 import TopRacerCard from '../cards/TopRacerCard';
 import GamePreviewCard from '../components/GamePreviewCard';
-import GoProButton from '../components/GoProButton';
 import LevelDisplay from '../components/LevelDisplay';
+import NoAdIcon from '../components/NoAdIcon';
 import { useAnalytics } from '../contexts/AnalyticsContext';
 import { useIAP } from '../contexts/IAPContext';
 import { useLevel } from '../contexts/LevelContext';
@@ -47,8 +47,8 @@ const GameScreen = () => {
   const GAMES: GameInfo[] = [
     { id: 'pitstop', titleKey: 'gameScreen.pitStopChallenge', emoji: '🛞' },
     { id: 'topracer', titleKey: 'gameScreen.racersEdge', emoji: '🏁' },
-    { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
     { id: 'startreaction', titleKey: 'gameScreen.startReaction', emoji: '🚦' },
+    { id: 'tapprecision', titleKey: 'gameScreen.tapPrecision', emoji: '🎯' },
     { id: 'reactiongrid', titleKey: 'gameScreen.reactionGrid', emoji: '⚡' },
     { id: 'simon', titleKey: 'gameScreen.simonMemory', emoji: '🧠' },
   ];
@@ -205,29 +205,28 @@ const GameScreen = () => {
                   </Text>
                 </View>
               )}
-              <View style={styles.goProButtonContainer}>
-                <GoProButton onPress={() => setShowPremiumModal(true)} />
-              </View>
             </View>
             <View style={styles.headerRightButtons}>
-              <View style={styles.trophyContainer}>
-                {levelInfo && (
-                  <LevelDisplay
-                    levelInfo={levelInfo}
-                    style={styles.levelDisplay}
-                  />
-                )}
+              {levelInfo && (
+                <LevelDisplay
+                  levelInfo={levelInfo}
+                  style={styles.levelDisplay}
+                />
+              )}
+              {!isProUser && (
                 <TouchableOpacity
-                  style={styles.trophyButton}
-                  onPress={handleTrophyPress}
+                  style={styles.blockButton}
+                  onPress={() => setShowPremiumModal(true)}
                 >
-                  <MaterialIcons
-                    name="emoji-events"
-                    size={24}
-                    color="#FFFFFF"
-                  />
+                  <NoAdIcon size={24} color="#FFFFFF" />
                 </TouchableOpacity>
-              </View>
+              )}
+              <TouchableOpacity
+                style={styles.trophyButton}
+                onPress={handleTrophyPress}
+              >
+                <MaterialIcons name="emoji-events" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
               <TouchableOpacity
                 style={styles.settingsButton}
                 onPress={handleSettingsPress}
@@ -356,29 +355,26 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  headerBackground: {
-    height: 56,
-  },
+  headerBackground: {},
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 16,
     paddingBottom: 0,
-    height: 56,
   },
   headerLeftSection: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
   },
-  goProButtonContainer: {
-    marginLeft: 10,
-  },
   headerRightButtons: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  blockButton: {
+    padding: 8,
+    borderRadius: 8,
   },
   trophyContainer: {
     flexDirection: 'row',

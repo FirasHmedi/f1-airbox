@@ -470,7 +470,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
                 {
                   backgroundColor: lightAnimations[index].interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF4D4D'],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#E10600'],
                   }),
                 },
               ]}
@@ -487,7 +487,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
                 {
                   backgroundColor: lightAnimations[index].interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255, 255, 255, 0.2)', '#FF4D4D'],
+                    outputRange: ['rgba(255, 255, 255, 0.2)', '#E10600'],
                   }),
                 },
               ]}
@@ -601,7 +601,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
           <View style={styles.stat}>
             <Text style={styles.statLabel}>{t('common.yourBest')}</Text>
             {isLoadingPersonal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
+              <ActivityIndicator size="small" color="#E10600" />
             ) : (
               <Text style={styles.statValue}>
                 {personalBest ? `${personalBest}ms` : '---'}
@@ -612,7 +612,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
           <View style={styles.stat}>
             <Text style={styles.statLabel}>{t('common.globalBest')}</Text>
             {isLoadingGlobal ? (
-              <ActivityIndicator size="small" color="#FF4D4D" />
+              <ActivityIndicator size="small" color="#E10600" />
             ) : (
               <Text style={styles.statValue}>
                 {(() => {
@@ -687,16 +687,16 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   errorText: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 28,
   },
   resultText: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 42,
     fontWeight: '900',
   },
   subText: {
-    color: '#FF4D4D',
+    color: '#E10600',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 8,
@@ -707,13 +707,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 25,
     width: '100%',
     gap: 8,
-    shadowColor: '#FF4D4D',
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -759,13 +759,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF4D4D',
+    backgroundColor: '#E10600',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 30,
     width: '100%',
     gap: 10,
-    shadowColor: '#FF4D4D',
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statLabel: {
-    color: '#AAAAAA',
+    color: '#FFFFFF',
     fontSize: 12,
     marginBottom: 4,
     textTransform: 'uppercase',

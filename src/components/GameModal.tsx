@@ -8,9 +8,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLevel } from '../contexts/LevelContext';
 import LevelUpCelebration from './LevelUpCelebration';
 import ScreenBannerAd from './ScreenBannerAd';
-import { useLevel } from '../contexts/LevelContext';
 
 interface GameModalProps {
   visible: boolean;
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 77, 77, 0.9)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF4D4D',
+    shadowColor: '#E10600',
     shadowOffset: {
       width: 0,
       height: 4,

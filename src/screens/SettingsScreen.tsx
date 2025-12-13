@@ -501,7 +501,7 @@ const SettingsScreen = () => {
               <MaterialIcons
                 name="chevron-right"
                 size={32}
-                color="#FF4D4D"
+                color="#E10600"
                 style={styles.languageButtonArrow}
               />
             </View>
@@ -837,8 +837,8 @@ const styles = StyleSheet.create({
     borderColor: '#C10500',
   },
   freeBadge: {
-    backgroundColor: '#FF4D4D',
-    borderColor: '#FF4D4D',
+    backgroundColor: '#E10600',
+    borderColor: '#E10600',
   },
   statusText: {
     color: '#FFFFFF',
