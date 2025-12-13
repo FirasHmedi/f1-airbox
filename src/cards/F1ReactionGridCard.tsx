@@ -28,7 +28,7 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const LIGHT_DURATION = 700; // Button stays lit for 0.7 seconds
+const LIGHT_DURATION = 900; // Button stays lit for 0.7 seconds
 const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
 const GAME_DURATION = 15; // 15 seconds total
 
@@ -58,7 +58,9 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const gameTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasLoadedRef = useRef<boolean>(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startEventSavedRef = useRef(false);
+  const isShowingCellsRef = useRef(false);
 
   // Button animations for scale effect
   const buttonAnimations = useRef(
@@ -76,6 +78,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setTimeLeft(GAME_DURATION);
     setActiveCells(new Set());
     setMisses(0);
+    isShowingCellsRef.current = false;
     // Reset all button animations
     buttonAnimations.forEach(anim => anim.setValue(1));
   }, [buttonAnimations]);
@@ -163,6 +166,10 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+      if (delayTimeoutRef.current) {
+        clearTimeout(delayTimeoutRef.current);
+        delayTimeoutRef.current = null;
+      }
     } catch (error) {
       console.error('Error clearing timers:', error);
     }
@@ -198,6 +205,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setTimeLeft(GAME_DURATION);
     setActiveCells(new Set());
     setMisses(0);
+    isShowingCellsRef.current = false;
     buttonAnimations.forEach(anim => anim.setValue(1));
 
     // Game timer (15 seconds)
@@ -257,6 +265,9 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
           clearTimeout(timerRef.current);
           timerRef.current = null;
         }
+      } else {
+        // Wrong click! Decrease score
+        setScore(prev => Math.max(0, prev - 10));
       }
     },
     [gameState, activeCells, timeLeft]
@@ -275,14 +286,21 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     }
   }, [timeLeft, gameState, endGame]);
 
-  // Show next target cells when playing
-  useEffect(() => {
-    if (gameState !== 'playing' || timeLeft === 0) return;
+  // Function to show next target cells
+  const showNextCells = useCallback(() => {
+    if (gameState !== 'playing' || timeLeft === 0 || isShowingCellsRef.current)
+      return;
 
-    // Clear any existing timer
+    isShowingCellsRef.current = true;
+
+    // Clear any existing timers
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
+    }
+    if (delayTimeoutRef.current) {
+      clearTimeout(delayTimeoutRef.current);
+      delayTimeoutRef.current = null;
     }
 
     // Clear previous active cells
@@ -294,7 +312,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     });
 
     // Small delay to ensure previous cells are cleared
-    const delayTimeout = setTimeout(() => {
+    delayTimeoutRef.current = setTimeout(() => {
       // Select 2 random cells
       const newActiveCells = new Set<number>();
       while (newActiveCells.size < ACTIVE_BOXES_COUNT) {
@@ -307,6 +325,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
         animateButton(cellIndex, 1.1);
       });
       setActiveCells(newActiveCells);
+      isShowingCellsRef.current = false;
 
       // Set timeout to clear cells after duration
       timerRef.current = setTimeout(() => {
@@ -317,17 +336,38 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
           return new Set();
         });
         setMisses(prev => prev + ACTIVE_BOXES_COUNT);
+        // Show next cells after current ones expire
+        if (gameState === 'playing' && timeLeft > 0) {
+          showNextCells();
+        }
       }, LIGHT_DURATION);
     }, 50); // Small delay to ensure smooth transition
+  }, [gameState, timeLeft]);
 
+  // Show next target cells when playing starts
+  useEffect(() => {
+    if (gameState === 'playing' && timeLeft > 0) {
+      showNextCells();
+    }
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
+      if (delayTimeoutRef.current) {
+        clearTimeout(delayTimeoutRef.current);
+        delayTimeoutRef.current = null;
       }
-      clearTimeout(delayTimeout);
     };
-  }, [gameState, score, timeLeft]);
+  }, [gameState, showNextCells]);
+
+  // Show next cells when all active cells are clicked
+  useEffect(() => {
+    if (
+      gameState === 'playing' &&
+      timeLeft > 0 &&
+      activeCells.size === 0 &&
+      !isShowingCellsRef.current
+    ) {
+      showNextCells();
+    }
+  }, [activeCells.size, gameState, timeLeft, showNextCells]);
 
   // Cleanup on unmount
   useEffect(() => {
