@@ -28,7 +28,7 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const LIGHT_DURATION = 500; // Button stays lit for 0.5 seconds
+const LIGHT_DURATION = 700; // Button stays lit for 0.7 seconds
 const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
 const GAME_DURATION = 15; // 15 seconds total
 
