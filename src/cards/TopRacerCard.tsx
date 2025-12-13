@@ -291,7 +291,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       return { collision: false, type: 'crash' };
     }
 
-    // Get player position (with -12 shrink applied)
+    // Get player position (exact visual bounds for collision detection)
     const playerXCenter =
       (playerX as any)._value ||
       lanePositionsRef.current[playerLaneRef.current];
@@ -301,17 +301,18 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
       return { collision: false, type: 'crash' };
     }
 
-    const playerXLeft = playerXCenter - PLAYER_SIZE / 2 + 12; // Apply shrink
-    const playerYTop = gameHeightRef.current - 120; // Apply shrink (use dynamic game height)
-    const playerXRight = playerXLeft + (PLAYER_SIZE - 24);
-    const playerYBottom = playerYTop + (PLAYER_SIZE - 24);
+    // Player is positioned with bottom: 40, so calculate exact bounds
+    const playerXLeft = playerXCenter - PLAYER_SIZE / 2;
+    const playerYBottom = gameHeightRef.current - 40;
+    const playerYTop = playerYBottom - PLAYER_SIZE;
+    const playerXRight = playerXLeft + PLAYER_SIZE;
 
-    // Get vehicle position (with -12 shrink applied)
+    // Get vehicle position (exact visual bounds for collision detection)
     const vehicleXLeft =
-      lanePositionsRef.current[vehicle.lane] - VEHICLE_SIZE / 2 + 12; // Apply shrink
-    const vehicleYTop = vehicle.y + 12; // Apply shrink
-    const vehicleXRight = vehicleXLeft + (VEHICLE_SIZE - 24);
-    const vehicleYBottom = vehicleYTop + (VEHICLE_SIZE - 24);
+      lanePositionsRef.current[vehicle.lane] - VEHICLE_SIZE / 2;
+    const vehicleYTop = vehicle.y;
+    const vehicleXRight = vehicleXLeft + VEHICLE_SIZE;
+    const vehicleYBottom = vehicleYTop + VEHICLE_SIZE;
 
     // Safety check: ensure vehicle position is valid
     if (
@@ -322,32 +323,45 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     // Check X axis overlap (must be in same lane horizontally)
+    // Require actual overlap, not just touching
     const xOverlap = playerXLeft < vehicleXRight && playerXRight > vehicleXLeft;
     if (!xOverlap) {
       return { collision: false, type: 'crash' }; // Not in same lane, no collision possible
     }
 
     // Screen coordinates: Y increases going DOWN
-    // Player is at bottom (high Y ~320), vehicles come from top (low Y)
-    // When you overtake, vehicle goes PAST you (vehicle Y > player Y)
-
-    // If vehicle is completely below/past you (you've overtaken), no collision
-    if (vehicleYTop > playerYBottom) {
-      return { collision: false, type: 'crash' }; // Vehicle is behind you!
-    }
-
-    // If vehicle is completely above you (hasn't reached you yet)
-    if (vehicleYBottom < playerYTop) {
-      return { collision: false, type: 'crash' }; // Vehicle hasn't caught up yet
-    }
-
-    // Additional safety: ensure there's actual overlap (not just touching edges)
+    // Player is at bottom (high Y), vehicles come from top (low Y)
+    // Check Y axis overlap - require actual overlap
     const yOverlap = vehicleYTop < playerYBottom && vehicleYBottom > playerYTop;
     if (!yOverlap) {
-      return { collision: false, type: 'crash' };
+      return { collision: false, type: 'crash' }; // No vertical overlap
     }
 
-    // Boxes overlap in both X and Y axis = collision!
+    // Calculate overlap percentages - require at least 40% overlap
+    const MIN_OVERLAP_PERCENT = 0.4;
+
+    // Calculate X axis overlap
+    const xOverlapStart = Math.max(playerXLeft, vehicleXLeft);
+    const xOverlapEnd = Math.min(playerXRight, vehicleXRight);
+    const xOverlapWidth = xOverlapEnd - xOverlapStart;
+    const xOverlapPercent = xOverlapWidth / Math.min(PLAYER_SIZE, VEHICLE_SIZE);
+
+    // Calculate Y axis overlap
+    const yOverlapStart = Math.max(playerYTop, vehicleYTop);
+    const yOverlapEnd = Math.min(playerYBottom, vehicleYBottom);
+    const yOverlapHeight = yOverlapEnd - yOverlapStart;
+    const yOverlapPercent =
+      yOverlapHeight / Math.min(PLAYER_SIZE, VEHICLE_SIZE);
+
+    // Require at least 40% overlap in both X and Y axes
+    if (
+      xOverlapPercent < MIN_OVERLAP_PERCENT ||
+      yOverlapPercent < MIN_OVERLAP_PERCENT
+    ) {
+      return { collision: false, type: 'crash' }; // Not enough overlap
+    }
+
+    // Boxes overlap by at least 20% in both X and Y axis = collision!
     const collisionType =
       vehicle.type === 'slowdown' || vehicle.type === 'scoreup'
         ? 'collect'
@@ -714,7 +728,7 @@ const TopRacerCard: React.FC<TopRacerCardProps> = ({
     }
 
     // Random color for opponent cars (consistent per vehicle)
-    const colors = ['#4169E1', '#FFD700', '#FF8C00']; // Blue, Yellow, Orange
+    const colors = ['#4169E1', '#FFD700', '#8A2BE2']; // Blue, Yellow, Violet
     const carColor = colors[vehicle.id % colors.length];
 
     return (
