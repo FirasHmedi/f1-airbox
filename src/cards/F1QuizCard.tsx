@@ -867,6 +867,14 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
 
           {gameState === 'result' && (
             <>
+              <Text style={styles.resultScore}>
+                {t('games.f1Quiz.score')}: {score}/{quizQuestions.length}
+              </Text>
+              <Text style={styles.resultPercent}>
+                {quizQuestions.length > 0
+                  ? `${Math.round((score / quizQuestions.length) * 100)}%`
+                  : '0%'}
+              </Text>
               <Text style={styles.subText}>{getSubText()}</Text>
               <TouchableOpacity
                 style={styles.restartButton}
@@ -998,6 +1006,21 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 14,
     textAlign: 'center',
+  },
+  resultScore: {
+    color: '#ecf0f1',
+    fontSize: 22,
+    fontWeight: '900',
+    textAlign: 'center',
+    marginBottom: 6,
+    letterSpacing: 0.2,
+  },
+  resultPercent: {
+    color: 'rgba(236,240,241,0.82)',
+    fontSize: 14,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginBottom: 2,
   },
   restartButton: {
     flexDirection: 'row',
