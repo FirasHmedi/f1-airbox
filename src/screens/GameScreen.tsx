@@ -303,7 +303,7 @@ const GameScreen = () => {
                         : game.id === 'startreaction'
                         ? require('../assets/game/thumbnails/racestart.webp')
                         : game.id === 'reactiongrid'
-                        ? require('../assets/game/thumbnails/reaction.webp')
+                        ? require('../assets/game/thumbnails/reaction-grid.webp')
                         : game.id === 'simon'
                         ? require('../assets/game/thumbnails/memo.webp')
                         : game.id === 'tapprecision'
