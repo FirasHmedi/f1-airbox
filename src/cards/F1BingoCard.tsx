@@ -183,7 +183,6 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
   React.useEffect(() => {
     // Difficulty changed: restart the whole game.
     startNewGame();
-     
   }, [difficulty]);
 
   const handleCellPress = (criterionId: string) => {
@@ -193,8 +192,8 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
     // Check if cell already filled
     if (filledCells[criterionId]) {
       Alert.alert(
-        'Already Filled',
-        'This square is already assigned to a driver!'
+        t('games.f1Bingo.alerts.alreadyFilled.title'),
+        t('games.f1Bingo.alerts.alreadyFilled.message')
       );
       return;
     }
@@ -235,8 +234,8 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
     if (nextIndex >= maxDrivers) {
       // No more drivers - show results
       Alert.alert(
-        'No More Drivers',
-        'You have seen all 30 drivers! Showing results...'
+        t('games.f1Bingo.alerts.noMoreDrivers.title'),
+        t('games.f1Bingo.alerts.noMoreDrivers.message', { max: maxDrivers })
       );
       setGameState('result');
     } else {
@@ -304,7 +303,9 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
                     <>
                       <Text style={styles.cellEmoji}>{criterion.emoji}</Text>
                       <Text style={styles.cellText}>
-                        {criterion.shortLabel}
+                        {t(`games.f1Bingo.criteria.${criterion.id}.short`, {
+                          defaultValue: criterion.shortLabel,
+                        })}
                       </Text>
                     </>
                   )}
@@ -414,9 +415,17 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
             {/* Progress */}
             <View style={styles.progressContainer}>
               <View style={styles.progressStats}>
-                <Text style={styles.progressText}>{filledCount}/9 Filled</Text>
                 <Text style={styles.progressText}>
-                  Driver {currentDriverIndex + 1}/{maxDrivers}
+                  {t('games.f1Bingo.progress.filled', {
+                    filled: filledCount,
+                    total: 9,
+                  })}
+                </Text>
+                <Text style={styles.progressText}>
+                  {t('games.f1Bingo.progress.driver', {
+                    current: currentDriverIndex + 1,
+                    total: maxDrivers,
+                  })}
                 </Text>
               </View>
               <View style={styles.progressBar}>
@@ -445,9 +454,13 @@ const F1BingoCard: React.FC<F1BingoCardProps> = ({
                       onPress={handleSkip}
                       disabled={driversRemaining <= 0}
                     >
-                      <Text style={styles.skipButtonText}>SKIP</Text>
+                      <Text style={styles.skipButtonText}>
+                        {t('common.skip').toUpperCase()}
+                      </Text>
                       <Text style={styles.skipsRemaining}>
-                        {driversRemaining} REMAINING
+                        {t('games.f1Bingo.progress.remaining', {
+                          remaining: driversRemaining,
+                        })}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -488,18 +501,20 @@ const styles = StyleSheet.create({
   },
   card: {
     flexGrow: 1,
+    alignSelf: 'center',
+    width: '80%',
     paddingHorizontal: 18,
-    paddingTop: 18,
-    paddingBottom: 40,
+    paddingTop: 14,
+    paddingBottom: 24,
     justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   title: {
     color: '#ecf0f1',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
@@ -520,7 +535,7 @@ const styles = StyleSheet.create({
   },
   progressText: {
     color: 'rgba(244,245,247,0.75)',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: 'bold',
   },
   progressBar: {
@@ -537,10 +552,10 @@ const styles = StyleSheet.create({
   driverCard: {
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+    marginTop: 12,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
   },
@@ -551,7 +566,7 @@ const styles = StyleSheet.create({
   },
   driverName: {
     color: '#ecf0f1',
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: 'bold',
     letterSpacing: 1.5,
     flex: 1,
@@ -581,24 +596,26 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   instructionsContainer: {
-    paddingVertical: 10,
-    marginBottom: 15,
+    paddingVertical: 8,
+    marginBottom: 10,
   },
   instructionsText: {
     color: 'rgba(244,245,247,0.75)',
-    fontSize: 13,
+    fontSize: 12,
     textAlign: 'center',
     lineHeight: 18,
   },
   gridContainer: {
-    marginBottom: 15,
+    marginBottom: 10,
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 380,
   },
   gridRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 6,
-    width: '74%',
+    gap: 10,
+    marginBottom: 10,
+    width: '100%',
   },
   bingoCell: {
     flex: 1,

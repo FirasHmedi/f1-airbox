@@ -47,7 +47,10 @@
     "finalScoreLabel": "Final Score:",
     "raceAgain": "RACE AGAIN",
     "guess": "GUESS",
-    "makeAGuess": "MAKE A GUESS"
+    "makeAGuess": "MAKE A GUESS",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "vs": "vs"
   },
   "app": {
     "games": "Games",
@@ -178,7 +181,132 @@
       "howToPlay": "How to Play",
       "instructions": "• You'll see a 3x3 grid of categories\n• Each driver appears one at a time\n• Assign EACH driver to ONE category\n• No immediate feedback - results at the end!\n• Skip drivers if needed (limited skips)\n• Game ends when grid is full or drivers run out\n• Aim for a PERFECT BINGO (9/9)!",
       "assignDriver": "Assign this driver to ONE category • Results shown at the end!",
-      "subtitle": "Assign each driver to ONE category!"
+      "subtitle": "Assign each driver to ONE category!",
+      "progress": {
+        "filled": "{{filled}}/{{total}} Filled",
+        "driver": "Driver {{current}}/{{total}}",
+        "remaining": "{{remaining}} REMAINING"
+      },
+      "alerts": {
+        "alreadyFilled": {
+          "title": "Already Filled",
+          "message": "This square is already assigned to a driver!"
+        },
+        "noMoreDrivers": {
+          "title": "No More Drivers",
+          "message": "You have seen all {{max}} drivers! Showing results..."
+        }
+      },
+      "criteria": {
+        "ferrari": {
+          "short": "FERRARI"
+        },
+        "mercedes": {
+          "short": "MERCEDES"
+        },
+        "redbull": {
+          "short": "RED BULL"
+        },
+        "mclaren": {
+          "short": "MCLAREN"
+        },
+        "williams": {
+          "short": "WILLIAMS"
+        },
+        "alpine": {
+          "short": "ALPINE"
+        },
+        "british": {
+          "short": "GBR 🇬🇧"
+        },
+        "german": {
+          "short": "GER 🇩🇪"
+        },
+        "french": {
+          "short": "FRA 🇫🇷"
+        },
+        "spanish": {
+          "short": "ESP 🇪🇸"
+        },
+        "dutch": {
+          "short": "NED 🇳🇱"
+        },
+        "finnish": {
+          "short": "FIN 🇫🇮"
+        },
+        "brazilian": {
+          "short": "BRA 🇧🇷"
+        },
+        "australian": {
+          "short": "AUS 🇦🇺"
+        },
+        "debut_90s": {
+          "short": "90s DEBUT"
+        },
+        "debut_2000s": {
+          "short": "2000s DEBUT"
+        },
+        "debut_2010s": {
+          "short": "2010s DEBUT"
+        },
+        "debut_2020s": {
+          "short": "2020s DEBUT"
+        },
+        "young_talent": {
+          "short": "TEEN DEBUT"
+        },
+        "active_2024": {
+          "short": "ACTIVE NOW"
+        },
+        "teammate_hamilton": {
+          "short": "WITH HAMILTON"
+        },
+        "teammate_verstappen": {
+          "short": "WITH VERSTAPPEN"
+        },
+        "teammate_alonso": {
+          "short": "WITH ALONSO"
+        },
+        "teammate_norris": {
+          "short": "WITH NORRIS"
+        },
+        "teammate_leclerc": {
+          "short": "WITH LECLERC"
+        },
+        "teammate_russell": {
+          "short": "WITH RUSSELL"
+        },
+        "teammate_sainz": {
+          "short": "WITH SAINZ"
+        },
+        "multi_team": {
+          "short": "3+ TEAMS"
+        },
+        "world_champion": {
+          "short": "CHAMPION"
+        },
+        "multi_champion": {
+          "short": "MULTI CHAMP"
+        },
+        "race_winner": {
+          "short": "RACE WINNER"
+        },
+        "podium_master": {
+          "short": "30+ PODIUMS"
+        },
+        "pole_master": {
+          "short": "10+ POLES"
+        },
+        "born_80s": {
+          "short": "BORN 80s"
+        },
+        "born_90s": {
+          "short": "BORN 90s"
+        },
+        "born_2000s": {
+          "short": "BORN 2000s"
+        }
+      }
     },
     "f1Quiz": {
       "title": "🧠 QUIZ",
@@ -188,12 +316,35 @@
       "question": "Question",
       "score": "Score",
       "timesUp": "⏰ Time's Up! Answered {{count}} questions",
-      "of": "of"
+      "of": "of",
+      "performance": {
+        "expert": "🏆 F1 Expert!",
+        "good": "👍 Good knowledge!",
+        "studyMore": "📚 Study more F1!"
+      }
     },
     "f1Driverle": {
       "howToPlay": "How to Play",
       "instructions": "• Guess the mystery F1 driver\n• You have {{maxGuesses}} tries\n• Hints show if your guess is close\n• Green = Correct match\n• Red = Wrong match\n• Arrows show if higher/lower or earlier/later",
-      "subtitle": "Guess the F1 Driver!"
+      "subtitle": "Guess the F1 Driver!",
+      "guesses": "Guesses: {{current}}/{{max}}",
+      "legendHint": "↑↓ = Higher/Lower or Earlier/Later",
+      "guessed": "Guessed",
+      "columns": {
+        "team": "Team",
+        "flag": "Flag",
+        "age": "Age",
+        "debut": "Debut"
+      },
+      "labels": {
+        "ageValue": "{{age}} years",
+        "debutValue": "Debut: {{year}}"
+      },
+      "result": {
+        "correctTitle": "🎉 Correct!",
+        "youGuessed": "You guessed {{name}} in {{tries}} tries!",
+        "theDriverWas": "The driver was: {{name}}"
+      }
     },
     "f1HotCold": {
       "howToPlay": "How to Play",
@@ -204,12 +355,86 @@
       "cold": "Cold (Far)",
       "hint": "💡 Hint:",
       "range": "Range:",
-      "attempts": "Attempts: {{current}}/{{max}}"
+      "attempts": "Attempts: {{current}}/{{max}}",
+      "history": "Your Guesses (Latest First):",
+      "inputPlaceholder": "Enter {{unit}}...",
+      "alerts": {
+        "invalidInput": {
+          "title": "Invalid Input",
+          "message": "Please enter a valid number"
+        },
+        "outOfRange": {
+          "title": "Out of Range",
+          "message": "Please guess between {{min}} and {{max}}"
+        }
+      },
+      "result": {
+        "correctTitle": "🎉 Correct!",
+        "answerIs": "The answer is {{answer}} {{unit}}",
+        "attempts": "You guessed it in {{attempts}} attempts!"
+      },
+      "categories": {
+        "stats": "STATS",
+        "speed": "SPEED",
+        "year": "YEAR",
+        "distance": "DISTANCE",
+        "time": "TIME",
+        "age": "AGE"
+      },
+      "units": {
+        "championships": "championships",
+        "wins": "wins",
+        "poles": "poles",
+        "year": "year",
+        "seconds": "seconds",
+        "yearsOld": "years old",
+        "kg": "kg",
+        "km": "km",
+        "kmh": "km/h",
+        "hp": "hp",
+        "laps": "laps",
+        "corners": "corners",
+        "seasons": "seasons",
+        "teams": "teams",
+        "people": "people",
+        "gears": "gears",
+        "rpm": "RPM",
+        "races": "races",
+        "points": "points",
+        "drivers": "drivers",
+        "podiums": "podiums",
+        "fastestlaps": "fastest laps",
+        "consecutivewins": "consecutive wins",
+        "lapnumber": "lap number"
+      },
+      "temperature": {
+        "fire": "ON FIRE!",
+        "warm": "WARM",
+        "cold": "COLD"
+      },
+      "direction": {
+        "perfect": "Perfect!",
+        "higher": "↑ Higher!",
+        "lower": "↓ Lower!"
+      }
     },
     "f1HigherLower": {
       "howToPlay": "How to Play",
       "instructions": "• Compare F1 driver stats\n• Guess if the next driver's stat is HIGHER or LOWER\n• Winner stays for the next round\n• First wrong guess = Game Over!\n• How high can you score?",
-      "subtitle": "Compare F1 driver stats!"
+      "subtitle": "Compare F1 driver stats!",
+      "categories": {
+        "raceWins": "Race Wins",
+        "championships": "Championships",
+        "podiums": "Podiums",
+        "poles": "Pole Positions",
+        "raceStarts": "Race Starts"
+      },
+      "gameOverSubtitles": {
+        "zero": "Better luck next time.",
+        "low": "Good start.",
+        "mid": "Nice run.",
+        "high": "Amazing streak."
+      }
     },
     "f1PitStop": {
       "title": "🔧 PITSTOP",

@@ -28,9 +28,17 @@ const STORAGE_KEY = 'f1_reaction_grid_best_score';
 const GRID_ROWS = 4;
 const GRID_COLS = 4;
 const TOTAL_BUTTONS = GRID_ROWS * GRID_COLS;
-const LIGHT_DURATION = 800; // Button stays lit for 1 seconds
-const ACTIVE_BOXES_COUNT = 2; // Show 2 boxes at the same time
+const LIGHT_DURATION = 800; // Button stays lit for 0.8 seconds
 const GAME_DURATION = 15; // 15 seconds total
+
+const getActiveBoxesCount = (timeLeft: number) => {
+  // Difficulty ramp by elapsed time:
+  // 0-5s => 2 boxes, 5-10s => 3 boxes, 10-15s => 4 boxes
+  const elapsed = GAME_DURATION - timeLeft;
+  if (elapsed < 5) return 2;
+  if (elapsed < 10) return 3;
+  return 4;
+};
 
 type GameState = 'idle' | 'playing' | 'result';
 
@@ -50,6 +58,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [activeCells, setActiveCells] = useState<Set<number>>(new Set());
   const [misses, setMisses] = useState(0);
+  const [lastBoxVisibleMs, setLastBoxVisibleMs] = useState<number>(0);
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [globalBest, setGlobalBest] = useState<number | null>(null);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
@@ -63,6 +72,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const isShowingCellsRef = useRef(false);
   const showNextCellsRef = useRef<(() => void) | null>(null);
   const willShowCellsRef = useRef(false);
+  const activeShownAtRef = useRef<number | null>(null);
 
   // Button animations for scale effect
   const buttonAnimations = useRef(
@@ -80,6 +90,8 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setTimeLeft(GAME_DURATION);
     setActiveCells(new Set());
     setMisses(0);
+    setLastBoxVisibleMs(0);
+    activeShownAtRef.current = null;
     isShowingCellsRef.current = false;
     willShowCellsRef.current = false;
     // Reset all button animations
@@ -208,6 +220,8 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     setTimeLeft(GAME_DURATION);
     setActiveCells(new Set());
     setMisses(0);
+    setLastBoxVisibleMs(0);
+    activeShownAtRef.current = null;
     isShowingCellsRef.current = false;
     willShowCellsRef.current = false;
     buttonAnimations.forEach(anim => anim.setValue(1));
@@ -226,6 +240,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
   const endGame = useCallback(() => {
     clearAllTimers();
     setActiveCells(new Set());
+    activeShownAtRef.current = null;
     // Reset all button animations to normal size
     buttonAnimations.forEach(anim => anim.setValue(1));
     setGameState('result');
@@ -270,6 +285,10 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
         // If all active cells are clicked, clear the timer and trigger next set
         if (isLastCell) {
+          if (activeShownAtRef.current !== null) {
+            setLastBoxVisibleMs(Date.now() - activeShownAtRef.current);
+            activeShownAtRef.current = null;
+          }
           if (timerRef.current) {
             clearTimeout(timerRef.current);
             timerRef.current = null;
@@ -317,6 +336,7 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
       return;
 
     isShowingCellsRef.current = true;
+    const activeBoxesCount = getActiveBoxesCount(timeLeft);
 
     // Clear any existing timers
     if (timerRef.current) {
@@ -330,6 +350,10 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
     // Clear previous active cells
     setActiveCells(prev => {
+      if (prev.size > 0 && activeShownAtRef.current !== null) {
+        setLastBoxVisibleMs(Date.now() - activeShownAtRef.current);
+        activeShownAtRef.current = null;
+      }
       prev.forEach(cellIndex => {
         animateButton(cellIndex, 1);
       });
@@ -338,9 +362,9 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
 
     // Delay to ensure previous cells are cleared and give visual feedback
     delayTimeoutRef.current = setTimeout(() => {
-      // Select 2 random cells
+      // Select random cells based on elapsed time stage
       const newActiveCells = new Set<number>();
-      while (newActiveCells.size < ACTIVE_BOXES_COUNT) {
+      while (newActiveCells.size < activeBoxesCount) {
         const randomIndex = Math.floor(Math.random() * TOTAL_BUTTONS);
         newActiveCells.add(randomIndex);
       }
@@ -349,18 +373,23 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
       newActiveCells.forEach(cellIndex => {
         animateButton(cellIndex, 1.1);
       });
+      activeShownAtRef.current = Date.now();
       setActiveCells(newActiveCells);
       isShowingCellsRef.current = false;
 
       // Set timeout to clear cells after duration
       timerRef.current = setTimeout(() => {
         setActiveCells(prev => {
+          if (prev.size > 0 && activeShownAtRef.current !== null) {
+            setLastBoxVisibleMs(Date.now() - activeShownAtRef.current);
+            activeShownAtRef.current = null;
+          }
           prev.forEach(cellIndex => {
             animateButton(cellIndex, 1);
           });
           return new Set();
         });
-        setMisses(prev => prev + ACTIVE_BOXES_COUNT);
+        setMisses(prev => prev + activeBoxesCount);
         // Ensure isShowingCellsRef is false so the useEffect can trigger
         isShowingCellsRef.current = false;
         // Trigger next cells by setting activeCells to empty, which will trigger the useEffect
@@ -594,15 +623,21 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
           {gameState === 'playing' && (
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Score</Text>
+                <Text style={styles.statLabel}>
+                  {t('common.score', { defaultValue: 'Score' })}
+                </Text>
                 <Text style={styles.statValue}>{score}</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Time</Text>
+                <Text style={styles.statLabel}>
+                  {t('common.time', { defaultValue: 'Time' })}
+                </Text>
                 <Text style={styles.statValue}>{timeLeft}s</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Misses</Text>
+                <Text style={styles.statLabel}>
+                  {t('games.f1ReactionGrid.misses', { defaultValue: 'Misses' })}
+                </Text>
                 <Text style={styles.statValue}>{misses}</Text>
               </View>
             </View>

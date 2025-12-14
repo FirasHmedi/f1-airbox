@@ -12,12 +12,10 @@ import Sound from 'react-native-sound';
 import { useAd } from '../contexts/AdContext';
 import { useTranslation } from '../hooks/useTranslation';
 import {
-  getDirectionHint,
   getRandomQuestion,
   getTemperatureColor,
   getTemperatureEmoji,
   getTemperatureLevel,
-  getTemperatureText,
   HotColdQuestion,
   saveHotColdAttempt,
   TemperatureLevel,
@@ -54,7 +52,7 @@ const playBundledSound = async (filename: string) => {
 interface GuessHistory {
   guess: number;
   temperature: TemperatureLevel;
-  direction: string;
+  direction: 'higher' | 'lower' | 'perfect';
 }
 
 type GameState = 'idle' | 'playing' | 'won';
@@ -79,6 +77,25 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
   const [attempts, setAttempts] = useState(0);
   const maxAttempts = 10;
   const startEventSavedRef = React.useRef(false);
+
+  const getUnitKey = (unit: string) => {
+    switch (unit) {
+      case 'km/h':
+        return 'kmh';
+      case 'years old':
+        return 'yearsOld';
+      default:
+        return unit.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+  };
+
+  const getUnitLabel = (unit: string) =>
+    t(`games.f1HotCold.units.${getUnitKey(unit)}`, { defaultValue: unit });
+
+  const getCategoryLabel = (category: HotColdQuestion['category']) =>
+    t(`games.f1HotCold.categories.${category}`, {
+      defaultValue: category.toUpperCase(),
+    });
 
   const stopGame = useCallback(() => {
     setGameState('idle');
@@ -149,14 +166,20 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
     const guess = parseInt(currentGuess, 10);
 
     if (isNaN(guess)) {
-      Alert.alert('Invalid Input', 'Please enter a valid number');
+      Alert.alert(
+        t('games.f1HotCold.alerts.invalidInput.title'),
+        t('games.f1HotCold.alerts.invalidInput.message')
+      );
       return;
     }
 
     if (guess < question.minRange || guess > question.maxRange) {
       Alert.alert(
-        'Out of Range',
-        `Please guess between ${question.minRange} and ${question.maxRange}`
+        t('games.f1HotCold.alerts.outOfRange.title'),
+        t('games.f1HotCold.alerts.outOfRange.message', {
+          min: question.minRange,
+          max: question.maxRange,
+        })
       );
       return;
     }
@@ -166,7 +189,12 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 
     const range = question.maxRange - question.minRange;
     const temperature = getTemperatureLevel(guess, question.answer, range);
-    const direction = getDirectionHint(guess, question.answer);
+    const direction: GuessHistory['direction'] =
+      guess === question.answer
+        ? 'perfect'
+        : guess < question.answer
+        ? 'higher'
+        : 'lower';
 
     const newGuess: GuessHistory = {
       guess,
@@ -211,7 +239,7 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 
     return (
       <View style={styles.historyContainer}>
-        <Text style={styles.historyTitle}>Your Guesses (Latest First):</Text>
+        <Text style={styles.historyTitle}>{t('games.f1HotCold.history')}</Text>
         <ScrollView
           style={styles.historyScroll}
           showsVerticalScrollIndicator={true}
@@ -235,9 +263,11 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
                     {getTemperatureEmoji(guess.temperature)}
                   </Text>
                   <Text style={styles.historyTempText}>
-                    {getTemperatureText(guess.temperature)}
+                    {t(`games.f1HotCold.temperature.${guess.temperature}`)}
                   </Text>
-                  <Text style={styles.historyDirection}>{guess.direction}</Text>
+                  <Text style={styles.historyDirection}>
+                    {t(`games.f1HotCold.direction.${guess.direction}`)}
+                  </Text>
                 </View>
               </View>
             );
@@ -245,11 +275,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
         </ScrollView>
       </View>
     );
-  };
-
-  const getLastTemperature = (): TemperatureLevel | null => {
-    if (guesses.length === 0) return null;
-    return guesses[guesses.length - 1].temperature;
   };
 
   // Notify parent of game state changes
@@ -287,8 +312,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
     }
   }, [gameState, question]);
 
-  const lastTemp = getLastTemperature();
-
   return (
     <View style={styles.cardContainer}>
       <ScrollView
@@ -303,9 +326,6 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
               <Text style={styles.title}>
                 {t('knowledgeGamesScreen.hotCold')}
               </Text>
-              <Text style={styles.subtitle}>
-                {t('games.f1HotCold.subtitle')}
-              </Text>
               {question && (
                 <Text style={styles.attemptsText}>
                   {t('games.f1HotCold.attempts', {
@@ -319,55 +339,20 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
 
           {(gameState !== 'idle' || question !== null) && (
             <>
-              {/* Legend */}
-              <View style={styles.legendContainer}>
-                <View style={styles.legendRow}>
-                  <View style={styles.legendItem}>
-                    <Text style={styles.legendEmoji}>🔥</Text>
-                    <Text style={styles.legendText}>
-                      {t('games.f1HotCold.fire')}
-                    </Text>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <Text style={styles.legendEmoji}>🌡️</Text>
-                    <Text style={styles.legendText}>
-                      {t('games.f1HotCold.warm')}
-                    </Text>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <Text style={styles.legendEmoji}>🧊</Text>
-                    <Text style={styles.legendText}>
-                      {t('games.f1HotCold.cold')}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
               {/* Question */}
               {question && (
                 <View style={styles.questionContainer}>
                   <Text style={styles.categoryBadge}>
-                    {question.category.toUpperCase()}
+                    {getCategoryLabel(question.category)}
                   </Text>
-                  <Text style={styles.questionText}>{question.question}</Text>
+                  <Text style={styles.questionText}>
+                    {t(`games.f1HotCold.bank.${question.id}.question`, {
+                      defaultValue: question.question,
+                    })}
+                  </Text>
                   <Text style={styles.rangeText}>
                     {t('games.f1HotCold.range')} {question.minRange} -{' '}
-                    {question.maxRange} {question.unit}
-                  </Text>
-                </View>
-              )}
-
-              {/* Temperature Indicator */}
-              {lastTemp && gameState !== 'won' && (
-                <View
-                  style={[
-                    styles.temperatureIndicator,
-                    { backgroundColor: getTemperatureColor(lastTemp) },
-                  ]}
-                >
-                  <Text style={styles.temperatureText}>
-                    {getTemperatureEmoji(lastTemp)}{' '}
-                    {getTemperatureText(lastTemp)}
+                    {question.maxRange} {getUnitLabel(question.unit)}
                   </Text>
                 </View>
               )}
@@ -375,12 +360,17 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
               {/* Game Status */}
               {gameState === 'won' && question && (
                 <View style={styles.resultContainer}>
-                  <Text style={styles.resultTitle}>🎉 Correct!</Text>
+                  <Text style={styles.resultTitle}>
+                    {t('games.f1HotCold.result.correctTitle')}
+                  </Text>
                   <Text style={styles.resultText}>
-                    The answer is {question.answer} {question.unit}
+                    {t('games.f1HotCold.result.answerIs', {
+                      answer: question.answer,
+                      unit: getUnitLabel(question.unit),
+                    })}
                   </Text>
                   <Text style={styles.resultAttempts}>
-                    You guessed it in {attempts} attempts!
+                    {t('games.f1HotCold.result.attempts', { attempts })}
                   </Text>
                   <TouchableOpacity
                     style={styles.playAgainButton}
@@ -401,7 +391,9 @@ const F1HotColdCard: React.FC<F1HotColdCardProps> = ({
                 <View style={styles.inputContainer}>
                   <TextInput
                     style={styles.input}
-                    placeholder={`Enter ${question.unit}...`}
+                    placeholder={t('games.f1HotCold.inputPlaceholder', {
+                      unit: getUnitLabel(question.unit),
+                    })}
                     placeholderTextColor="#999"
                     keyboardType="numeric"
                     value={currentGuess}
@@ -446,6 +438,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: 'center',
   },
   card: {
     paddingHorizontal: 18,

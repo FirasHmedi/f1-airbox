@@ -219,8 +219,11 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
   };
 
   const categoryLabel = useMemo(
-    () => STAT_LABELS[statCategory],
-    [statCategory]
+    () =>
+      t(`games.f1HigherLower.categories.${statCategory}`, {
+        defaultValue: STAT_LABELS[statCategory],
+      }),
+    [statCategory, t]
   );
 
   const isCorrect = useMemo(() => {
@@ -231,139 +234,141 @@ const F1HigherLowerCard: React.FC<F1HigherLowerCardProps> = ({
   return (
     <View style={styles.cardContainer}>
       <View style={styles.card}>
-        {/* Top bar */}
-        <View style={styles.topBar}>
-          <View style={styles.topBarLeft}>
-            <Text style={styles.title}>
-              {t('knowledgeGamesScreen.higherOrLower')}
-            </Text>
-            <Text style={styles.subtitle}>
-              {t('games.f1HigherLower.subtitle')}
-            </Text>
-          </View>
-          <View style={styles.topBarRight}>
-            <Text style={styles.scoreLabel}>{t('common.score')}</Text>
-            <Text
-              style={styles.scoreValue}
-              accessibilityLabel={`Score ${score}`}
-            >
-              {score}
-            </Text>
-          </View>
-        </View>
-
-        {/* Main */}
-        <View style={styles.main}>
-          <Text style={styles.categoryLabel}>{categoryLabel}</Text>
-
-          {gameState === 'gameover' ? (
-            <View style={styles.gameOver}>
-              <Text style={styles.gameOverTitle}>{t('common.gameOver')}</Text>
-              <Text style={styles.finalScore}>{score}</Text>
-              <Text style={styles.gameOverSubtitle}>
-                {score === 0
-                  ? 'Better luck next time.'
-                  : score < 5
-                  ? 'Good start.'
-                  : score < 10
-                  ? 'Nice run.'
-                  : 'Amazing streak.'}
+        <View style={styles.centerBlock}>
+          {/* Top bar */}
+          <View style={styles.topBar}>
+            <View style={styles.topBarLeft}>
+              <Text style={styles.title}>
+                {t('knowledgeGamesScreen.higherOrLower')}
               </Text>
+              <Text style={styles.subtitle}>
+                {t('games.f1HigherLower.subtitle')}
+              </Text>
+            </View>
+            <View style={styles.topBarRight}>
+              <Text style={styles.scoreLabel}>{t('common.score')}</Text>
+              <Text
+                style={styles.scoreValue}
+                accessibilityLabel={`Score ${score}`}
+              >
+                {score}
+              </Text>
+            </View>
+          </View>
+
+          {/* Main */}
+          <View style={styles.main}>
+            <Text style={styles.categoryLabel}>{categoryLabel}</Text>
+
+            {gameState === 'gameover' ? (
+              <View style={styles.gameOver}>
+                <Text style={styles.gameOverTitle}>{t('common.gameOver')}</Text>
+                <Text style={styles.finalScore}>{score}</Text>
+                <Text style={styles.gameOverSubtitle}>
+                  {score === 0
+                    ? t('games.f1HigherLower.gameOverSubtitles.zero')
+                    : score < 5
+                    ? t('games.f1HigherLower.gameOverSubtitles.low')
+                    : score < 10
+                    ? t('games.f1HigherLower.gameOverSubtitles.mid')
+                    : t('games.f1HigherLower.gameOverSubtitles.high')}
+                </Text>
+
+                <TouchableOpacity
+                  style={styles.primaryButton}
+                  onPress={handleReset}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.playAgain')}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {t('common.playAgain')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.compareRow}>
+                <View style={styles.driverCol}>
+                  <Text style={styles.driverLabel} numberOfLines={1}>
+                    {driver1 ? `${driver1.flag} ${driver1.name}` : '—'}
+                  </Text>
+                  <Text style={styles.statValue}>
+                    {driver1 ? driver1[statCategory] : '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.vsDivider}>
+                  <Text style={styles.vsText}>{t('common.vs')}</Text>
+                </View>
+
+                <View style={styles.driverCol}>
+                  <Text style={styles.driverLabel} numberOfLines={1}>
+                    {driver2 ? `${driver2.flag} ${driver2.name}` : '—'}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.statValue,
+                      showResult ? styles.revealed : styles.hidden,
+                    ]}
+                  >
+                    {driver2 ? (showResult ? driver2[statCategory] : '?') : '—'}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {/* Feedback (minimal) */}
+            {gameState !== 'gameover' && showResult && isCorrect !== null && (
+              <Text
+                style={[
+                  styles.feedbackText,
+                  isCorrect ? styles.feedbackGoodText : styles.feedbackBadText,
+                ]}
+                accessibilityLiveRegion="polite"
+              >
+                {isCorrect ? t('common.correct') : t('common.wrong')}
+              </Text>
+            )}
+          </View>
+
+          {/* Actions */}
+          {gameState === 'playing' && (
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={[
+                  styles.actionButton,
+                  styles.higherButton,
+                  showResult && styles.actionButtonDisabled,
+                ]}
+                onPress={() => handleGuess('higher')}
+                disabled={showResult}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.higher')}
+              >
+                <MaterialIcons name="north" size={20} color="#ecf0f1" />
+                <Text style={[styles.actionText, styles.higherText]}>
+                  {t('common.higher').toUpperCase()}
+                </Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.primaryButton}
-                onPress={handleReset}
+                style={[
+                  styles.actionButton,
+                  styles.lowerButton,
+                  showResult && styles.actionButtonDisabled,
+                ]}
+                onPress={() => handleGuess('lower')}
+                disabled={showResult}
                 accessibilityRole="button"
-                accessibilityLabel={t('common.playAgain')}
+                accessibilityLabel={t('common.lower')}
               >
-                <Text style={styles.primaryButtonText}>
-                  {t('common.playAgain')}
+                <MaterialIcons name="south" size={20} color="#ecf0f1" />
+                <Text style={[styles.actionText, styles.lowerText]}>
+                  {t('common.lower').toUpperCase()}
                 </Text>
               </TouchableOpacity>
             </View>
-          ) : (
-            <View style={styles.compareRow}>
-              <View style={styles.driverCol}>
-                <Text style={styles.driverLabel} numberOfLines={1}>
-                  {driver1 ? `${driver1.flag} ${driver1.name}` : '—'}
-                </Text>
-                <Text style={styles.statValue}>
-                  {driver1 ? driver1[statCategory] : '—'}
-                </Text>
-              </View>
-
-              <View style={styles.vsDivider}>
-                <Text style={styles.vsText}>vs</Text>
-              </View>
-
-              <View style={styles.driverCol}>
-                <Text style={styles.driverLabel} numberOfLines={1}>
-                  {driver2 ? `${driver2.flag} ${driver2.name}` : '—'}
-                </Text>
-                <Text
-                  style={[
-                    styles.statValue,
-                    showResult ? styles.revealed : styles.hidden,
-                  ]}
-                >
-                  {driver2 ? (showResult ? driver2[statCategory] : '?') : '—'}
-                </Text>
-              </View>
-            </View>
-          )}
-
-          {/* Feedback (minimal) */}
-          {gameState !== 'gameover' && showResult && isCorrect !== null && (
-            <Text
-              style={[
-                styles.feedbackText,
-                isCorrect ? styles.feedbackGoodText : styles.feedbackBadText,
-              ]}
-              accessibilityLiveRegion="polite"
-            >
-              {isCorrect ? 'Correct' : 'Wrong'}
-            </Text>
           )}
         </View>
-
-        {/* Actions */}
-        {gameState === 'playing' && (
-          <View style={styles.actions}>
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                styles.higherButton,
-                showResult && styles.actionButtonDisabled,
-              ]}
-              onPress={() => handleGuess('higher')}
-              disabled={showResult}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.higher')}
-            >
-              <MaterialIcons name="north" size={20} color="#ecf0f1" />
-              <Text style={[styles.actionText, styles.higherText]}>
-                {t('common.higher').toUpperCase()}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                styles.lowerButton,
-                showResult && styles.actionButtonDisabled,
-              ]}
-              onPress={() => handleGuess('lower')}
-              disabled={showResult}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.lower')}
-            >
-              <MaterialIcons name="south" size={20} color="#ecf0f1" />
-              <Text style={[styles.actionText, styles.lowerText]}>
-                {t('common.lower').toUpperCase()}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
       </View>
     </View>
   );
@@ -380,11 +385,15 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 16,
   },
+  centerBlock: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 40,
   },
   topBarLeft: {
     flex: 1,
@@ -416,7 +425,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   main: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -470,7 +478,7 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 12,
+    marginTop: 40,
   },
   actionButton: {
     flex: 1,
@@ -488,12 +496,12 @@ const styles = StyleSheet.create({
     opacity: 0.55,
   },
   higherButton: {
-    backgroundColor: '#2ecc71',
-    borderColor: '#2ecc71',
+    backgroundColor: '#8A2BE2',
+    borderColor: '#8A2BE2',
   },
   lowerButton: {
-    backgroundColor: '#e74c3c',
-    borderColor: '#e74c3c',
+    backgroundColor: '#E10600',
+    borderColor: '#C10500',
   },
   actionText: {
     fontSize: 14,

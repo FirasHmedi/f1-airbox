@@ -47,7 +47,10 @@
     "finalScoreLabel": "Puntuación Final:",
     "raceAgain": "CORRER DE NUEVO",
     "guess": "ADIVINAR",
-    "makeAGuess": "HACER UNA ADIVINANZA"
+    "makeAGuess": "HACER UNA ADIVINANZA",
+    "correct": "Correcto",
+    "wrong": "Incorrecto",
+    "vs": "vs"
   },
   "app": {
     "games": "Juegos",
@@ -188,7 +191,435 @@
       "question": "Pregunta",
       "score": "Puntuación",
       "timesUp": "⏰ ¡Se Acabó el Tiempo! Respondiste {{count}} preguntas",
-      "of": "de"
+      "of": "de",
+      "performance": {
+        "expert": "🏆 ¡Experto en F1!",
+        "good": "👍 ¡Buen nivel!",
+        "studyMore": "📚 ¡Estudia un poco más de F1!"
+      },
+      "bank": {
+        "q01": {
+          "question": "¿Qué equipo ha ganado más campeonatos de constructores de F1?",
+          "options": ["Ferrari", "Mercedes", "Red Bull", "McLaren"]
+        },
+        "q02": {
+          "question": "¿Cuántos pilotos hay en la parrilla de F1?",
+          "options": ["18", "20", "22", "24"]
+        },
+        "q03": {
+          "question": "¿Qué circuito es conocido como «La catedral de la velocidad»?",
+          "options": ["Monaco", "Spa", "Monza", "Silverstone"]
+        },
+        "q04": {
+          "question": "¿Qué significa DRS?",
+          "options": [
+            "Sistema de reducción de resistencia",
+            "Sistema de carrera dinámica",
+            "Sistema de reducción de carga aerodinámica",
+            "Sistema de carrera del piloto"
+          ]
+        },
+        "q05": {
+          "question": "¿Qué país alberga el Gran Premio de Monaco?",
+          "options": ["France", "Italy", "Monaco", "Spain"]
+        },
+        "q06": {
+          "question": "¿Cuántas carreras hay en la temporada de F1 2024?",
+          "options": ["22", "23", "24", "25"]
+        },
+        "q07": {
+          "question": "¿Qué bandera indica un Safety Car?",
+          "options": ["Amarilla", "Roja", "Azul", "Verde"]
+        },
+        "q08": {
+          "question": "¿Cuál es el peso mínimo de un coche de F1?",
+          "options": ["700kg", "750kg", "800kg", "850kg"]
+        },
+        "q09": {
+          "question": "¿Qué piloto tiene más títulos de campeón del mundo de F1?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Sebastian Vettel",
+            "Alain Prost"
+          ]
+        },
+        "q10": {
+          "question": "¿Qué significa FIA?",
+          "options": [
+            "Federation Internationale de l'Automobile",
+            "Asociación Internacional de Fórmula",
+            "Federación Internacional del Automóvil",
+            "Automóvil Internacional de Fórmula"
+          ]
+        },
+        "q11": {
+          "question": "¿Qué piloto era conocido como «The Iceman»?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Nico Rosberg"
+          ]
+        },
+        "q12": {
+          "question": "¿Quién fue la primera mujer en puntuar en F1?",
+          "options": [
+            "Maria Teresa de Filippis",
+            "Lella Lombardi",
+            "Desiré Wilson",
+            "Giovanna Amati"
+          ]
+        },
+        "q13": {
+          "question": "¿Qué circuito es famoso por sus curvas en «S»?",
+          "options": ["Monaco", "Suzuka", "Silverstone", "Interlagos"]
+        },
+        "q14": {
+          "question": "¿Quién fue el piloto más joven en disputar una carrera de F1?",
+          "options": [
+            "Sebastian Vettel",
+            "Max Verstappen",
+            "Fernando Alonso",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q15": {
+          "question": "¿Qué piloto ganó el Gran Premio de Monaco un récord de 6 veces?",
+          "options": [
+            "Ayrton Senna",
+            "Michael Schumacher",
+            "Lewis Hamilton",
+            "Alain Prost"
+          ]
+        },
+        "q16": {
+          "question": "¿Cómo se llama el proveedor de neumáticos de la F1 (a partir de 2024)?",
+          "options": ["Pirelli", "Michelin", "Bridgestone", "Goodyear"]
+        },
+        "q17": {
+          "question": "¿Qué piloto tiene más pole positions en la historia de la F1?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Lewis Hamilton",
+            "Sebastian Vettel"
+          ]
+        },
+        "q18": {
+          "question": "¿Quién fue el primer piloto estadounidense en ganar el campeonato del mundo de F1?",
+          "options": [
+            "Mario Andretti",
+            "Phil Hill",
+            "Dan Gurney",
+            "Richie Ginther"
+          ]
+        },
+        "q19": {
+          "question": "¿Qué circuito acoge el Gran Premio de Bélgica?",
+          "options": [
+            "Circuit de Spa-Francorchamps",
+            "Circuit Paul Ricard",
+            "Nürburgring",
+            "Zandvoort"
+          ]
+        },
+        "q20": {
+          "question": "¿Quién ganó el GP de Brasil 2008 al adelantar a Timo Glock en la última curva?",
+          "options": [
+            "Lewis Hamilton",
+            "Kimi Räikkönen",
+            "Fernando Alonso",
+            "Sebastian Vettel"
+          ]
+        },
+        "q21": {
+          "question": "¿Qué piloto era conocido como «The Professor»?",
+          "options": [
+            "Alain Prost",
+            "Niki Lauda",
+            "Jackie Stewart",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q22": {
+          "question": "¿Quién fue el primer piloto en ganar dos campeonatos del mundo de F1 consecutivos?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Alberto Ascari",
+            "Jack Brabham",
+            "Jim Clark"
+          ]
+        },
+        "q23": {
+          "question": "¿Qué ciudad acoge el Gran Premio de Monaco?",
+          "options": ["Monte Carlo", "Nice", "Cannes", "Marseille"]
+        },
+        "q24": {
+          "question": "¿Quién fue el primer piloto en ganar un Gran Premio de F1 para Williams?",
+          "options": [
+            "Alan Jones",
+            "Clay Regazzoni",
+            "Keke Rosberg",
+            "Nigel Mansell"
+          ]
+        },
+        "q25": {
+          "question": "¿Quién es el único piloto que ganó el GP de Monaco, las 500 millas de Indianápolis y Le Mans?",
+          "options": [
+            "Mario Andretti",
+            "Jim Clark",
+            "Graham Hill",
+            "Jackie Stewart"
+          ]
+        },
+        "q26": {
+          "question": "¿Quién es el único piloto que ganó el campeonato del mundo de F1 y las 500 millas de Indianápolis el mismo año?",
+          "options": [
+            "Mario Andretti",
+            "Emerson Fittipaldi",
+            "Jacques Villeneuve",
+            "Jim Clark"
+          ]
+        },
+        "q27": {
+          "question": "¿Quién es el único piloto que ganó un Gran Premio de F1 en un coche que llevaba su propio nombre?",
+          "options": [
+            "Bruce McLaren",
+            "Jack Brabham",
+            "John Surtees",
+            "Dan Gurney"
+          ]
+        },
+        "q28": {
+          "question": "¿Qué circuito fue sede del GP de Francia de 1991 a 2008?",
+          "options": ["Paul Ricard", "Magny-Cours", "Le Mans", "Dijon-Prenois"]
+        },
+        "q29": {
+          "question": "¿Qué piloto volvió del retiro para ganar el campeonato del mundo de F1 de 1982?",
+          "options": [
+            "Niki Lauda",
+            "Keke Rosberg",
+            "Alan Jones",
+            "Mario Andretti"
+          ]
+        },
+        "q30": {
+          "question": "¿Quién ganó el campeonato del mundo de F1 de 1976 tras un accidente casi mortal?",
+          "options": [
+            "Niki Lauda",
+            "James Hunt",
+            "Mario Andretti",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q31": {
+          "question": "¿Qué equipo compitió en todos los campeonatos del mundo de F1 del siglo XX?",
+          "options": ["McLaren", "Ferrari", "Williams", "Lotus"]
+        },
+        "q32": {
+          "question": "¿Cuál es el número máximo de coches que pueden tomar la salida en una carrera de F1?",
+          "options": ["20", "22", "24", "26"]
+        },
+        "q33": {
+          "question": "¿Qué piloto tiene el récord de más victorias consecutivas?",
+          "options": [
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Nico Rosberg"
+          ]
+        },
+        "q34": {
+          "question": "¿En qué país se encuentra el Circuit of the Americas?",
+          "options": ["Canada", "United States", "Mexico", "Brazil"]
+        },
+        "q35": {
+          "question": "¿Cuál es la edad mínima para competir en la F1?",
+          "options": ["16", "17", "18", "21"]
+        },
+        "q36": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 1994?",
+          "options": [
+            "Damon Hill",
+            "Michael Schumacher",
+            "Gerhard Berger",
+            "Jean Alesi"
+          ]
+        },
+        "q37": {
+          "question": "¿Qué equipo es conocido como «The Prancing Horse»?",
+          "options": ["Ferrari", "McLaren", "Williams", "Lotus"]
+        },
+        "q38": {
+          "question": "¿Quién fue el primer piloto en alcanzar 100 victorias en Grandes Premios?",
+          "options": [
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Alain Prost"
+          ]
+        },
+        "q39": {
+          "question": "¿Qué circuito es conocido como «La catedral de la velocidad»?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Monaco"]
+        },
+        "q40": {
+          "question": "¿Quién fue el primer piloto en ganar un Gran Premio para Red Bull Racing?",
+          "options": [
+            "Sebastian Vettel",
+            "Mark Webber",
+            "David Coulthard",
+            "Christian Klien"
+          ]
+        },
+        "q41": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 2007?",
+          "options": [
+            "Lewis Hamilton",
+            "Fernando Alonso",
+            "Kimi Räikkönen",
+            "Felipe Massa"
+          ]
+        },
+        "q42": {
+          "question": "¿Qué significa «SC» en F1?",
+          "options": [
+            "Safety Car",
+            "Control de velocidad",
+            "Control de salida",
+            "Control de dirección"
+          ]
+        },
+        "q43": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 2012?",
+          "options": [
+            "Fernando Alonso",
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q44": {
+          "question": "¿Quién fue el primer piloto en ganar un Gran Premio para Mercedes (era moderna)?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Michael Schumacher",
+            "Valtteri Bottas"
+          ]
+        },
+        "q45": {
+          "question": "¿Qué circuito es conocido por la curva «Parabolica»?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q46": {
+          "question": "¿Quién ganó el campeonato del mundo de F1 de 2016?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Sebastian Vettel",
+            "Daniel Ricciardo"
+          ]
+        },
+        "q47": {
+          "question": "¿Qué piloto es conocido como «The Flying Finn»?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Heikki Kovalainen"
+          ]
+        },
+        "q48": {
+          "question": "¿Qué significa «VSC» en F1?",
+          "options": [
+            "Safety Car Virtual",
+            "Control de velocidad variable",
+            "Control de seguridad del vehículo",
+            "Control de velocidad"
+          ]
+        },
+        "q49": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 2021?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Valtteri Bottas",
+            "Sergio Perez"
+          ]
+        },
+        "q50": {
+          "question": "¿Quién fue el primer piloto en ganar un Gran Premio para McLaren?",
+          "options": [
+            "Emerson Fittipaldi",
+            "James Hunt",
+            "Niki Lauda",
+            "Alain Prost"
+          ]
+        },
+        "q51": {
+          "question": "¿Qué circuito es conocido por la curva «Copse»?",
+          "options": ["Silverstone", "Monza", "Spa-Francorchamps", "Monaco"]
+        },
+        "q52": {
+          "question": "¿Qué piloto es conocido como «The Honey Badger»?",
+          "options": [
+            "Daniel Ricciardo",
+            "Lando Norris",
+            "Pierre Gasly",
+            "Esteban Ocon"
+          ]
+        },
+        "q53": {
+          "question": "¿Qué significa «ERS» en F1?",
+          "options": [
+            "Sistema de recuperación de energía",
+            "Sistema de carrera electrónico",
+            "Sistema de respuesta del motor",
+            "Sistema de carrera mejorado"
+          ]
+        },
+        "q54": {
+          "question": "¿Quién ganó el primer campeonato del mundo de F1 en 1950?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Giuseppe Farina",
+            "Alberto Ascari",
+            "Stirling Moss"
+          ]
+        },
+        "q55": {
+          "question": "¿Qué equipo es conocido como «The Silver Arrows»?",
+          "options": ["McLaren", "Mercedes", "Williams", "Red Bull Racing"]
+        },
+        "q56": {
+          "question": "¿Qué circuito es conocido por la curva «Eau Rouge»?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q57": {
+          "question": "¿En qué año se celebró el primer campeonato del mundo oficial de F1?",
+          "options": ["1948", "1950", "1952", "1954"]
+        },
+        "q58": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 2022?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "George Russell"
+          ]
+        },
+        "q59": {
+          "question": "¿Qué piloto ganó el campeonato del mundo de F1 de 2023?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "Sergio Perez"
+          ]
+        }
+      }
     },
     "f1Driverle": {
       "howToPlay": "Cómo Jugar",

@@ -17,7 +17,6 @@ export interface HotColdQuestion {
 }
 
 export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
-  // === Championship & Wins Stats ===
   {
     id: 1,
     question: 'How many World Championships did Michael Schumacher win?',
@@ -222,24 +221,24 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     maxRange: 2015,
   },
 
-  // === Top Speeds ===
+  // === Speeds & Technical ===
   {
     id: 21,
     question: 'What is the top speed record in F1 (km/h)?',
     answer: 372,
     category: 'speed',
     unit: 'km/h',
-    hint: 'Valtteri Bottas at Mexico 2016',
+    hint: 'Valtteri Bottas, Mexico 2016',
     minRange: 300,
     maxRange: 400,
   },
   {
     id: 22,
     question: 'Average top speed at Monza (km/h)?',
-    answer: 360,
+    answer: 350,
     category: 'speed',
     unit: 'km/h',
-    hint: 'Temple of Speed',
+    hint: 'Fastest circuit',
     minRange: 320,
     maxRange: 380,
   },
@@ -259,7 +258,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 1000,
     category: 'stats',
     unit: 'hp',
-    hint: 'Around 1000 hp',
+    hint: 'Hybrid power unit',
     minRange: 800,
     maxRange: 1200,
   },
@@ -274,11 +273,11 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     maxRange: 330,
   },
 
-  // === Circuit Lengths & Laps ===
+  // === Circuits ===
   {
     id: 26,
     question: 'How long is the Monaco circuit (km)?',
-    answer: 3,
+    answer: 3.337,
     category: 'distance',
     unit: 'km',
     hint: 'Shortest circuit',
@@ -288,7 +287,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
   {
     id: 27,
     question: 'How long is the Spa-Francorchamps circuit (km)?',
-    answer: 7,
+    answer: 7.004,
     category: 'distance',
     unit: 'km',
     hint: 'Longest circuit',
@@ -321,12 +320,12 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 18,
     category: 'stats',
     unit: 'corners',
-    hint: 'Technical circuit',
+    hint: 'Figure-eight layout',
     minRange: 10,
     maxRange: 25,
   },
 
-  // === Age & Career Stats ===
+  // === Age & Career ===
   {
     id: 31,
     question: 'How old was Max Verstappen when he made his F1 debut?',
@@ -339,11 +338,12 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
   },
   {
     id: 32,
-    question: 'How old was Fernando Alonso when he became youngest champion?',
+    question:
+      'How old was Fernando Alonso when he became World Champion in 2005?',
     answer: 24,
     category: 'age',
     unit: 'years old',
-    hint: "Beat Vettel's later record",
+    hint: 'Youngest champion at the time',
     minRange: 20,
     maxRange: 30,
   },
@@ -373,19 +373,19 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 5,
     category: 'stats',
     unit: 'teams',
-    hint: 'Minardi, Renault, McLaren, Ferrari, Alpine/Aston',
+    hint: 'Minardi, Renault, McLaren, Ferrari, Aston Martin',
     minRange: 3,
     maxRange: 8,
   },
 
-  // === Pit Stops & Race Strategy ===
+  // === Pit Stops & Strategy ===
   {
     id: 36,
     question: 'What is the fastest pit stop record (seconds)?',
-    answer: 2,
+    answer: 1.82,
     category: 'time',
     unit: 'seconds',
-    hint: 'Red Bull 2019',
+    hint: 'McLaren, Qatar 2023',
     minRange: 1,
     maxRange: 5,
   },
@@ -395,7 +395,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 20,
     category: 'stats',
     unit: 'people',
-    hint: 'Around 20',
+    hint: 'Maximum allowed',
     minRange: 10,
     maxRange: 30,
   },
@@ -430,14 +430,14 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     maxRange: 20000,
   },
 
-  // === More Historical & Records ===
+  // === Records & Teams ===
   {
     id: 41,
     question: 'How many races are typically in a modern F1 season?',
     answer: 23,
     category: 'stats',
     unit: 'races',
-    hint: 'Record number',
+    hint: 'Record calendar',
     minRange: 15,
     maxRange: 30,
   },
@@ -453,11 +453,11 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
   },
   {
     id: 43,
-    question: 'How many constructors are currently in F1 (2024)?',
+    question: 'How many constructors are currently in F1?',
     answer: 10,
     category: 'stats',
     unit: 'teams',
-    hint: 'Standard grid size',
+    hint: 'Standard grid',
     minRange: 8,
     maxRange: 15,
   },
@@ -473,7 +473,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
   },
   {
     id: 45,
-    question: 'How many World Championships did Ferrari win?',
+    question: 'How many Constructors Championships did Ferrari win?',
     answer: 16,
     category: 'stats',
     unit: 'championships',
@@ -484,7 +484,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
   {
     id: 46,
     question:
-      'How many consecutive championships did Red Bull win (2010-2013)?',
+      'How many consecutive championships did Red Bull win (2010–2013)?',
     answer: 4,
     category: 'stats',
     unit: 'championships',
@@ -498,7 +498,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 326,
     category: 'stats',
     unit: 'races',
-    hint: 'Record for most race starts',
+    hint: 'Most race starts',
     minRange: 250,
     maxRange: 400,
   },
@@ -508,7 +508,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 155,
     category: 'stats',
     unit: 'podiums',
-    hint: 'Record holder',
+    hint: 'Ferrari legend',
     minRange: 100,
     maxRange: 200,
   },
@@ -518,7 +518,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 77,
     category: 'stats',
     unit: 'fastest laps',
-    hint: 'Most ever',
+    hint: 'Record holder',
     minRange: 50,
     maxRange: 100,
   },
@@ -528,17 +528,17 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 9,
     category: 'stats',
     unit: 'wins',
-    hint: 'Championship year before retirement',
+    hint: 'Championship season',
     minRange: 5,
     maxRange: 15,
   },
   {
     id: 51,
-    question: "How many constructors' championships has McLaren won?",
+    question: "How many Constructors' Championships has McLaren won?",
     answer: 8,
     category: 'stats',
     unit: 'championships',
-    hint: 'Historic team',
+    hint: 'Senna–Prost–Häkkinen era',
     minRange: 5,
     maxRange: 15,
   },
@@ -548,7 +548,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 9,
     category: 'stats',
     unit: 'consecutive wins',
-    hint: 'End of season dominance',
+    hint: 'End-of-season streak',
     minRange: 5,
     maxRange: 15,
   },
@@ -559,7 +559,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 58,
     category: 'stats',
     unit: 'lap number',
-    hint: 'Controversial championship decider',
+    hint: 'Title decider',
     minRange: 45,
     maxRange: 60,
   },
@@ -569,7 +569,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 19,
     category: 'stats',
     unit: 'wins',
-    hint: 'Dominated the season',
+    hint: 'Dominant season',
     minRange: 15,
     maxRange: 22,
   },
@@ -579,7 +579,7 @@ export const HOT_COLD_QUESTIONS: HotColdQuestion[] = [
     answer: 575,
     category: 'stats',
     unit: 'points',
-    hint: 'Record-breaking season',
+    hint: 'All-time record',
     minRange: 450,
     maxRange: 650,
   },

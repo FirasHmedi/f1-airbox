@@ -361,12 +361,20 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
                       {driver.name}
                     </Text>
                     <Text style={styles.searchResultDetails}>
-                      {driver.team} • {getDriverAge(driver)} years • Debut:{' '}
-                      {driver.debutYear}
+                      {driver.team} •{' '}
+                      {t('games.f1Driverle.labels.ageValue', {
+                        age: getDriverAge(driver),
+                      })}{' '}
+                      •{' '}
+                      {t('games.f1Driverle.labels.debutValue', {
+                        year: driver.debutYear,
+                      })}
                     </Text>
                   </View>
                   {alreadyGuessed && (
-                    <Text style={styles.alreadyGuessedBadge}>Guessed</Text>
+                    <Text style={styles.alreadyGuessedBadge}>
+                      {t('games.f1Driverle.guessed')}
+                    </Text>
                   )}
                 </TouchableOpacity>
               );
@@ -390,7 +398,10 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
               {t('games.f1Driverle.subtitle')}
             </Text>
             <Text style={styles.guessCounter}>
-              Guesses: {guesses.length}/{maxGuesses}
+              {t('games.f1Driverle.guesses', {
+                current: guesses.length,
+                max: maxGuesses,
+              })}
             </Text>
           </View>
         )}
@@ -404,26 +415,34 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
                   <View
                     style={[styles.legendBox, { backgroundColor: '#58E6B6' }]}
                   />
-                  <Text style={styles.legendText}>Correct</Text>
+                  <Text style={styles.legendText}>{t('common.correct')}</Text>
                 </View>
                 <View style={styles.legendItem}>
                   <View
                     style={[styles.legendBox, { backgroundColor: '#F44336' }]}
                   />
-                  <Text style={styles.legendText}>Wrong</Text>
+                  <Text style={styles.legendText}>{t('common.wrong')}</Text>
                 </View>
               </View>
               <Text style={styles.legendHint}>
-                ↑↓ = Higher/Lower or Earlier/Later
+                {t('games.f1Driverle.legendHint')}
               </Text>
             </View>
 
             {/* Column Headers */}
             <View style={styles.columnHeaders}>
-              <Text style={styles.columnHeader}>Team</Text>
-              <Text style={styles.columnHeader}>Flag</Text>
-              <Text style={styles.columnHeader}>Age</Text>
-              <Text style={styles.columnHeader}>Debut</Text>
+              <Text style={styles.columnHeader}>
+                {t('games.f1Driverle.columns.team')}
+              </Text>
+              <Text style={styles.columnHeader}>
+                {t('games.f1Driverle.columns.flag')}
+              </Text>
+              <Text style={styles.columnHeader}>
+                {t('games.f1Driverle.columns.age')}
+              </Text>
+              <Text style={styles.columnHeader}>
+                {t('games.f1Driverle.columns.debut')}
+              </Text>
             </View>
 
             {/* Guesses List */}
@@ -437,9 +456,14 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
             {/* Game Status */}
             {gameState === 'won' && targetDriver && (
               <View style={styles.resultContainer}>
-                <Text style={styles.resultTitle}>🎉 Correct!</Text>
+                <Text style={styles.resultTitle}>
+                  {t('games.f1Driverle.result.correctTitle')}
+                </Text>
                 <Text style={styles.resultText}>
-                  You guessed {targetDriver.name} in {guesses.length} tries!
+                  {t('games.f1Driverle.result.youGuessed', {
+                    name: targetDriver.name,
+                    tries: guesses.length,
+                  })}
                 </Text>
                 <TouchableOpacity
                   style={styles.playAgainButton}
@@ -458,17 +482,27 @@ const F1DriverleCard: React.FC<F1DriverleCardProps> = ({
                   😔 {t('common.gameOver')}
                 </Text>
                 <Text style={styles.resultText}>
-                  The driver was: {targetDriver.name}
+                  {t('games.f1Driverle.result.theDriverWas', {
+                    name: targetDriver.name,
+                  })}
                 </Text>
                 <Text style={styles.resultDetails}>
-                  {targetDriver.flag} {targetDriver.team} • Age:{' '}
-                  {getDriverAge(targetDriver)} • Debut: {targetDriver.debutYear}
+                  {targetDriver.flag} {targetDriver.team} •{' '}
+                  {t('games.f1Driverle.labels.ageValue', {
+                    age: getDriverAge(targetDriver),
+                  })}{' '}
+                  •{' '}
+                  {t('games.f1Driverle.labels.debutValue', {
+                    year: targetDriver.debutYear,
+                  })}
                 </Text>
                 <TouchableOpacity
                   style={styles.playAgainButton}
                   onPress={startNewGame}
                 >
-                  <Text style={styles.playAgainButtonText}>TRY AGAIN</Text>
+                  <Text style={styles.playAgainButtonText}>
+                    {t('common.tryAgain')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -500,9 +534,14 @@ const styles = StyleSheet.create({
   cardContainer: {
     flex: 1,
     backgroundColor: '#050507',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 16,
   },
   card: {
-    flex: 1,
+    width: '100%',
+    maxWidth: 560,
     paddingHorizontal: 18,
     paddingTop: 18,
     paddingBottom: 16,

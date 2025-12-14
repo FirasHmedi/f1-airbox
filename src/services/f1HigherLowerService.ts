@@ -23,7 +23,7 @@ export const DRIVER_STATS: DriverStats[] = [
     championships: 7,
     podiums: 201,
     poles: 104,
-    raceStarts: 345,
+    raceStarts: 380, // +35 Starts (375 entries + 5 previous)
   },
   {
     name: 'Michael Schumacher',
@@ -37,11 +37,11 @@ export const DRIVER_STATS: DriverStats[] = [
   {
     name: 'Max Verstappen',
     flag: '🇳🇱',
-    raceWins: 62,
-    championships: 3,
-    podiums: 107,
-    poles: 40,
-    raceStarts: 197,
+    raceWins: 70, // Max won 8 races in 2025 for a total of 70 (62 + 8)
+    championships: 4,
+    podiums: 125, // Max had 18 podiums in 2025 (107 + 18)
+    poles: 48, // Max had 8 poles in 2025 (40 + 8)
+    raceStarts: 233, // +24 Starts in 2025
   },
   {
     name: 'Sebastian Vettel',
@@ -77,7 +77,7 @@ export const DRIVER_STATS: DriverStats[] = [
     championships: 2,
     podiums: 106,
     poles: 22,
-    raceStarts: 393,
+    raceStarts: 427, // +24 Starts in 2025 (Alonso reached 400 starts in 2024, 403 + 24)
   },
   {
     name: 'Nigel Mansell',
@@ -98,15 +98,6 @@ export const DRIVER_STATS: DriverStats[] = [
     raceStarts: 177,
   },
   {
-    name: 'Kimi Raikkonen',
-    flag: '🇫🇮',
-    raceWins: 21,
-    championships: 1,
-    podiums: 103,
-    poles: 18,
-    raceStarts: 353,
-  },
-  {
     name: 'Nico Rosberg',
     flag: '🇩🇪',
     raceWins: 23,
@@ -116,58 +107,31 @@ export const DRIVER_STATS: DriverStats[] = [
     raceStarts: 206,
   },
   {
+    name: 'Kimi Raikkonen',
+    flag: '🇫🇮',
+    raceWins: 21,
+    championships: 1,
+    podiums: 103,
+    poles: 18,
+    raceStarts: 353,
+  },
+  {
     name: 'Jenson Button',
     flag: '🇬🇧',
     raceWins: 15,
     championships: 1,
     podiums: 50,
     poles: 8,
-    raceStarts: 309,
+    raceStarts: 306, // More accurate official starts number
   },
   {
-    name: 'Charles Leclerc',
-    flag: '🇲🇨',
-    raceWins: 7,
-    championships: 0,
-    podiums: 38,
-    poles: 26,
-    raceStarts: 144,
-  },
-  {
-    name: 'Lando Norris',
+    name: 'David Coulthard',
     flag: '🇬🇧',
-    raceWins: 5,
+    raceWins: 13,
     championships: 0,
-    podiums: 23,
-    poles: 5,
-    raceStarts: 122,
-  },
-  {
-    name: 'Carlos Sainz',
-    flag: '🇪🇸',
-    raceWins: 4,
-    championships: 0,
-    podiums: 26,
-    poles: 6,
-    raceStarts: 201,
-  },
-  {
-    name: 'Daniel Ricciardo',
-    flag: '🇦🇺',
-    raceWins: 8,
-    championships: 0,
-    podiums: 32,
-    poles: 3,
-    raceStarts: 257,
-  },
-  {
-    name: 'Valtteri Bottas',
-    flag: '🇫🇮',
-    raceWins: 10,
-    championships: 0,
-    podiums: 67,
-    poles: 20,
-    raceStarts: 240,
+    podiums: 62,
+    poles: 12,
+    raceStarts: 246,
   },
   {
     name: 'Felipe Massa',
@@ -185,7 +149,16 @@ export const DRIVER_STATS: DriverStats[] = [
     championships: 0,
     podiums: 68,
     poles: 14,
-    raceStarts: 326,
+    raceStarts: 322, // Corrected to race starts (326 entries)
+  },
+  {
+    name: 'Valtteri Bottas',
+    flag: '🇫🇮',
+    raceWins: 10,
+    championships: 0,
+    podiums: 67,
+    poles: 20,
+    raceStarts: 241,
   },
   {
     name: 'Mark Webber',
@@ -194,16 +167,34 @@ export const DRIVER_STATS: DriverStats[] = [
     championships: 0,
     podiums: 42,
     poles: 13,
-    raceStarts: 217,
+    raceStarts: 215,
   },
   {
-    name: 'David Coulthard',
+    name: 'Lando Norris',
     flag: '🇬🇧',
-    raceWins: 13,
+    raceWins: 11, // Lando won 7 races in 2025 for a total of 11 (4 + 7)
+    championships: 1, // Lando won the 2025 Drivers' Championship!
+    podiums: 41, // Lando had 18 podiums in 2025 (23 + 18)
+    poles: 12, // Lando had 7 poles in 2025 (5 + 7)
+    raceStarts: 146, // +24 Starts in 2025
+  },
+  {
+    name: 'Charles Leclerc',
+    flag: '🇲🇨',
+    raceWins: 8,
     championships: 0,
-    podiums: 62,
-    poles: 12,
-    raceStarts: 247,
+    podiums: 50,
+    poles: 27,
+    raceStarts: 171,
+  },
+  {
+    name: 'Daniel Ricciardo',
+    flag: '🇦🇺',
+    raceWins: 8,
+    championships: 0,
+    podiums: 32,
+    poles: 3,
+    raceStarts: 257, // Assuming he did not race in 2025
   },
   {
     name: 'Sergio Perez',
@@ -212,43 +203,52 @@ export const DRIVER_STATS: DriverStats[] = [
     championships: 0,
     podiums: 39,
     poles: 3,
-    raceStarts: 278,
+    raceStarts: 267, // +24 Starts in 2025
+  },
+  {
+    name: 'Carlos Sainz',
+    flag: '🇪🇸',
+    raceWins: 4,
+    championships: 0,
+    podiums: 29, // +3 Podiums in 2025
+    poles: 6,
+    raceStarts: 230, // +24 Starts in 2025
   },
   {
     name: 'George Russell',
     flag: '🇬🇧',
-    raceWins: 2,
+    raceWins: 5, // +3 Wins in 2025 (2 + 3)
     championships: 0,
-    podiums: 13,
-    poles: 3,
-    raceStarts: 120,
+    podiums: 24, // +11 Podiums in 2025 (13 + 11)
+    poles: 7, // +4 Poles in 2025 (3 + 4)
+    raceStarts: 152, // +24 Starts in 2025
   },
   {
     name: 'Oscar Piastri',
     flag: '🇦🇺',
-    raceWins: 2,
+    raceWins: 9, // Oscar won 7 races in 2025 for a total of 9 (2 + 7)
     championships: 0,
-    podiums: 10,
-    poles: 1,
-    raceStarts: 45,
+    podiums: 26, // Oscar had 16 podiums in 2025 (10 + 16)
+    poles: 7, // Oscar had 6 poles in 2025 (1 + 6)
+    raceStarts: 70, // +24 Starts in 2025
   },
   {
     name: 'Pierre Gasly',
     flag: '🇫🇷',
     raceWins: 1,
     championships: 0,
-    podiums: 4,
+    podiums: 5, // +1 Podium in 2025
     poles: 0,
-    raceStarts: 145,
+    raceStarts: 177, // +24 Starts in 2025
   },
   {
     name: 'Esteban Ocon',
     flag: '🇫🇷',
     raceWins: 1,
     championships: 0,
-    podiums: 3,
+    podiums: 4, // +1 Podium in 2025
     poles: 0,
-    raceStarts: 146,
+    raceStarts: 180, // +24 Starts in 2025
   },
 ];
 

@@ -33,8 +33,16 @@ const playBundledSound = async (filename: string) => {
   }
 };
 
-// All F1 Quiz Questions (50 total)
-const ALL_QUIZ_QUESTIONS = [
+type QuizQuestion = {
+  id: string;
+  question: string;
+  options: string[];
+  correct: number;
+};
+
+// All F1 Quiz Questions (50 total) - English source of truth (localized at render)
+// NOTE: IDs are stable (q01..q50) to avoid collisions and to make localization easy.
+const RAW_QUIZ_QUESTIONS: Omit<QuizQuestion, 'id'>[] = [
   {
     question: "Which team has won the most F1 Constructors' Championships?",
     options: ['Ferrari', 'Mercedes', 'Red Bull', 'McLaren'],
@@ -513,14 +521,31 @@ const EASY_QUIZ_QUESTION_TEXTS = new Set<string>([
 // Difficulty:
 // - easy  => 5 easy questions
 // - hard  => 10 hard questions
-const getRandomQuestions = (difficulty: 'easy' | 'hard') => {
+const getRandomQuestions = (difficulty: 'easy' | 'hard'): QuizQuestion[] => {
   const targetCount = difficulty === 'easy' ? 5 : 10;
+  const allQuestions: QuizQuestion[] = RAW_QUIZ_QUESTIONS.map(q => ({
+    ...q,
+    id: '', // set below
+  }));
+
+  // Assign stable ids (q01..q50)
+  allQuestions.forEach((q, idx) => {
+    q.id = `q${String(idx + 1).padStart(2, '0')}`;
+  });
+
+  const easyIds = new Set<string>(
+    RAW_QUIZ_QUESTIONS.map((q, idx) => ({
+      id: `q${String(idx + 1).padStart(2, '0')}`,
+      question: q.question,
+    }))
+      .filter(q => EASY_QUIZ_QUESTION_TEXTS.has(q.question))
+      .map(q => q.id)
+  );
+
   const pool =
     difficulty === 'easy'
-      ? ALL_QUIZ_QUESTIONS.filter(q => EASY_QUIZ_QUESTION_TEXTS.has(q.question))
-      : ALL_QUIZ_QUESTIONS.filter(
-          q => !EASY_QUIZ_QUESTION_TEXTS.has(q.question)
-        );
+      ? allQuestions.filter(q => easyIds.has(q.id))
+      : allQuestions.filter(q => !easyIds.has(q.id));
 
   const shuffled = [...pool].sort(() => 0.5 - Math.random());
   return shuffled.slice(0, targetCount);
@@ -788,11 +813,11 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
       }
       const percentage = Math.round((score / quizQuestions.length) * 100);
       if (percentage >= 80) {
-        return '🏆 F1 Expert!';
+        return t('games.f1Quiz.performance.expert');
       } else if (percentage >= 60) {
-        return '👍 Good knowledge!';
+        return t('games.f1Quiz.performance.good');
       } else {
-        return '📚 Study more F1!';
+        return t('games.f1Quiz.performance.studyMore');
       }
     }
     return '';
@@ -844,7 +869,10 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
               </View>
               <View style={styles.questionContainer}>
                 <Text style={styles.questionText}>
-                  {quizQuestions[currentQuestion].question}
+                  {t(
+                    `games.f1Quiz.bank.${quizQuestions[currentQuestion].id}.question`,
+                    { defaultValue: quizQuestions[currentQuestion].question }
+                  )}
                 </Text>
 
                 <View style={styles.answersContainer}>
@@ -856,7 +884,12 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
                         onPress={() => selectAnswer(index)}
                         disabled={showResult}
                       >
-                        <Text style={styles.answerText}>{option}</Text>
+                        <Text style={styles.answerText}>
+                          {t(
+                            `games.f1Quiz.bank.${quizQuestions[currentQuestion].id}.options.${index}`,
+                            { defaultValue: option }
+                          )}
+                        </Text>
                       </TouchableOpacity>
                     )
                   )}
@@ -880,7 +913,9 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
                 style={styles.restartButton}
                 onPress={startQuiz}
               >
-                <Text style={styles.restartButtonText}>START AGAIN</Text>
+                <Text style={styles.restartButtonText}>
+                  {t('common.startAgain')}
+                </Text>
                 <Text style={styles.restartButtonIcon}>🔄</Text>
               </TouchableOpacity>
             </>
@@ -903,11 +938,11 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   mainDisplay: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 120,
-    marginBottom: 14,
-    marginTop: 6,
+    paddingVertical: 8,
   },
   topBar: {
     flexDirection: 'row',

@@ -47,7 +47,10 @@
     "finalScoreLabel": "Score Final :",
     "raceAgain": "COURIR ENCORE",
     "guess": "DEVINER",
-    "makeAGuess": "FAIRE UNE DEVINETTE"
+    "makeAGuess": "FAIRE UNE DEVINETTE",
+    "correct": "Correct",
+    "wrong": "Faux",
+    "vs": "vs"
   },
   "app": {
     "games": "Jeux",
@@ -178,7 +181,132 @@
       "howToPlay": "Comment jouer",
       "instructions": "• Vous verrez une grille 3x3 de catégories\n• Chaque pilote apparaît un à la fois\n• Attribuez CHAQUE pilote à UNE catégorie\n• Pas de retour immédiat - résultats à la fin !\n• Passez des pilotes si nécessaire (passes limitées)\n• Le jeu se termine lorsque la grille est pleine ou que les pilotes sont épuisés\n• Viser un BINGO PARFAIT (9/9) !",
       "assignDriver": "Attribuez ce pilote à UNE catégorie • Résultats affichés à la fin !",
-      "subtitle": "Attribuez chaque pilote à UNE catégorie !"
+      "subtitle": "Attribuez chaque pilote à UNE catégorie !",
+      "progress": {
+        "filled": "{{filled}}/{{total}} remplis",
+        "driver": "Pilote {{current}}/{{total}}",
+        "remaining": "{{remaining}} RESTANTS"
+      },
+      "alerts": {
+        "alreadyFilled": {
+          "title": "Déjà rempli",
+          "message": "Cette case est déjà attribuée à un pilote !"
+        },
+        "noMoreDrivers": {
+          "title": "Plus de pilotes",
+          "message": "Vous avez vu les {{max}} pilotes ! Affichage des résultats..."
+        }
+      },
+      "criteria": {
+        "ferrari": {
+          "short": "FERRARI"
+        },
+        "mercedes": {
+          "short": "MERCEDES"
+        },
+        "redbull": {
+          "short": "RED BULL"
+        },
+        "mclaren": {
+          "short": "MCLAREN"
+        },
+        "williams": {
+          "short": "WILLIAMS"
+        },
+        "alpine": {
+          "short": "ALPINE"
+        },
+        "british": {
+          "short": "GBR 🇬🇧"
+        },
+        "german": {
+          "short": "GER 🇩🇪"
+        },
+        "french": {
+          "short": "FRA 🇫🇷"
+        },
+        "spanish": {
+          "short": "ESP 🇪🇸"
+        },
+        "dutch": {
+          "short": "NED 🇳🇱"
+        },
+        "finnish": {
+          "short": "FIN 🇫🇮"
+        },
+        "brazilian": {
+          "short": "BRA 🇧🇷"
+        },
+        "australian": {
+          "short": "AUS 🇦🇺"
+        },
+        "debut_90s": {
+          "short": "DÉBUT 90s"
+        },
+        "debut_2000s": {
+          "short": "DÉBUT 2000s"
+        },
+        "debut_2010s": {
+          "short": "DÉBUT 2010s"
+        },
+        "debut_2020s": {
+          "short": "DÉBUT 2020s"
+        },
+        "young_talent": {
+          "short": "DÉBUT ADO"
+        },
+        "active_2024": {
+          "short": "ACTIF"
+        },
+        "teammate_hamilton": {
+          "short": "AVEC HAMILTON"
+        },
+        "teammate_verstappen": {
+          "short": "AVEC VERSTAPPEN"
+        },
+        "teammate_alonso": {
+          "short": "AVEC ALONSO"
+        },
+        "teammate_norris": {
+          "short": "AVEC NORRIS"
+        },
+        "teammate_leclerc": {
+          "short": "AVEC LECLERC"
+        },
+        "teammate_russell": {
+          "short": "AVEC RUSSELL"
+        },
+        "teammate_sainz": {
+          "short": "AVEC SAINZ"
+        },
+        "multi_team": {
+          "short": "3+ ÉQUIPES"
+        },
+        "world_champion": {
+          "short": "CHAMPION"
+        },
+        "multi_champion": {
+          "short": "MULTI CHAMP"
+        },
+        "race_winner": {
+          "short": "VAINQUEUR GP"
+        },
+        "podium_master": {
+          "short": "30+ PODIUMS"
+        },
+        "pole_master": {
+          "short": "10+ POLES"
+        },
+        "born_80s": {
+          "short": "NÉ 80s"
+        },
+        "born_90s": {
+          "short": "NÉ 90s"
+        },
+        "born_2000s": {
+          "short": "NÉ 2000s"
+        }
+      }
     },
     "f1Quiz": {
       "title": "🧠 DÉFI QUIZ",
@@ -188,12 +316,458 @@
       "question": "Question",
       "score": "Score",
       "timesUp": "⏰ Le temps est écoulé ! Répondu à {{count}} questions",
-      "of": "sur"
+      "of": "sur",
+      "performance": {
+        "expert": "🏆 Expert F1 !",
+        "good": "👍 Bon niveau !",
+        "studyMore": "📚 Révise un peu la F1 !"
+      },
+      "bank": {
+        "q01": {
+          "question": "Quelle équipe a remporté le plus de championnats constructeurs de F1 ?",
+          "options": ["Ferrari", "Mercedes", "Red Bull", "McLaren"]
+        },
+        "q02": {
+          "question": "Combien de pilotes y a-t-il sur la grille de F1 ?",
+          "options": ["18", "20", "22", "24"]
+        },
+        "q03": {
+          "question": "Quel circuit est surnommé « la cathédrale de la vitesse » ?",
+          "options": ["Monaco", "Spa", "Monza", "Silverstone"]
+        },
+        "q04": {
+          "question": "Que signifie DRS ?",
+          "options": [
+            "Système de réduction de traînée",
+            "Système de course dynamique",
+            "Système de réduction d’appui",
+            "Système de course du pilote"
+          ]
+        },
+        "q05": {
+          "question": "Quel pays accueille le Grand Prix de Monaco ?",
+          "options": ["France", "Italie", "Monaco", "Espagne"]
+        },
+        "q06": {
+          "question": "Combien de courses y a-t-il dans la saison F1 2024 ?",
+          "options": ["22", "23", "24", "25"]
+        },
+        "q07": {
+          "question": "Quel drapeau indique une voiture de sécurité ?",
+          "options": ["Jaune", "Rouge", "Bleu", "Vert"]
+        },
+        "q08": {
+          "question": "Quel est le poids minimum d’une F1 ?",
+          "options": ["700kg", "750kg", "800kg", "850kg"]
+        },
+        "q09": {
+          "question": "Quel pilote a remporté le plus de titres de champion du monde de F1 ?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Sebastian Vettel",
+            "Alain Prost"
+          ]
+        },
+        "q10": {
+          "question": "Que signifie FIA ?",
+          "options": [
+            "Federation Internationale de l'Automobile",
+            "Association internationale de Formule",
+            "Fédération des automobiles internationales",
+            "Automobile internationale de Formule"
+          ]
+        },
+        "q11": {
+          "question": "Quel pilote était surnommé « The Iceman » ?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Nico Rosberg"
+          ]
+        },
+        "q12": {
+          "question": "Qui a été la première femme à marquer des points en F1 ?",
+          "options": [
+            "Maria Teresa de Filippis",
+            "Lella Lombardi",
+            "Desiré Wilson",
+            "Giovanna Amati"
+          ]
+        },
+        "q13": {
+          "question": "Quel circuit est célèbre pour ses enchaînements en « S » ?",
+          "options": ["Monaco", "Suzuka", "Silverstone", "Interlagos"]
+        },
+        "q14": {
+          "question": "Qui est le plus jeune pilote à avoir pris le départ d’un Grand Prix de F1 ?",
+          "options": [
+            "Sebastian Vettel",
+            "Max Verstappen",
+            "Fernando Alonso",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q15": {
+          "question": "Quel pilote a remporté un record de 6 Grand Prix de Monaco ?",
+          "options": [
+            "Ayrton Senna",
+            "Michael Schumacher",
+            "Lewis Hamilton",
+            "Alain Prost"
+          ]
+        },
+        "q16": {
+          "question": "Quel est le nom du fournisseur de pneus en F1 (en 2024) ?",
+          "options": ["Pirelli", "Michelin", "Bridgestone", "Goodyear"]
+        },
+        "q17": {
+          "question": "Quel pilote détient le record du plus grand nombre de pole positions en F1 ?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Lewis Hamilton",
+            "Sebastian Vettel"
+          ]
+        },
+        "q18": {
+          "question": "Quel a été le premier pilote américain champion du monde de F1 ?",
+          "options": [
+            "Mario Andretti",
+            "Phil Hill",
+            "Dan Gurney",
+            "Richie Ginther"
+          ]
+        },
+        "q19": {
+          "question": "Quel circuit accueille le Grand Prix de Belgique ?",
+          "options": [
+            "Circuit de Spa-Francorchamps",
+            "Circuit Paul Ricard",
+            "Nürburgring",
+            "Zandvoort"
+          ]
+        },
+        "q20": {
+          "question": "Qui a remporté le GP du Brésil 2008 en dépassant Timo Glock dans le dernier virage ?",
+          "options": [
+            "Lewis Hamilton",
+            "Kimi Räikkönen",
+            "Fernando Alonso",
+            "Sebastian Vettel"
+          ]
+        },
+        "q21": {
+          "question": "Quel pilote était surnommé « The Professor » ?",
+          "options": [
+            "Alain Prost",
+            "Niki Lauda",
+            "Jackie Stewart",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q22": {
+          "question": "Qui a été le premier pilote à remporter deux titres mondiaux de F1 consécutifs ?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Alberto Ascari",
+            "Jack Brabham",
+            "Jim Clark"
+          ]
+        },
+        "q23": {
+          "question": "Quelle ville accueille le Grand Prix de Monaco ?",
+          "options": ["Monte Carlo", "Nice", "Cannes", "Marseille"]
+        },
+        "q24": {
+          "question": "Qui a été le premier pilote à gagner un Grand Prix de F1 pour Williams ?",
+          "options": [
+            "Alan Jones",
+            "Clay Regazzoni",
+            "Keke Rosberg",
+            "Nigel Mansell"
+          ]
+        },
+        "q25": {
+          "question": "Qui est le seul pilote à avoir gagné Monaco, les 500 miles d’Indianapolis et Le Mans ?",
+          "options": [
+            "Mario Andretti",
+            "Jim Clark",
+            "Graham Hill",
+            "Jackie Stewart"
+          ]
+        },
+        "q26": {
+          "question": "Qui est le seul pilote à avoir remporté le championnat du monde de F1 et les 500 miles d’Indianapolis la même année ?",
+          "options": [
+            "Mario Andretti",
+            "Emerson Fittipaldi",
+            "Jacques Villeneuve",
+            "Jim Clark"
+          ]
+        },
+        "q27": {
+          "question": "Qui est le seul pilote à avoir gagné un GP de F1 dans une voiture portant son propre nom ?",
+          "options": [
+            "Bruce McLaren",
+            "Jack Brabham",
+            "John Surtees",
+            "Dan Gurney"
+          ]
+        },
+        "q28": {
+          "question": "Quel circuit a accueilli le GP de France de 1991 à 2008 ?",
+          "options": ["Paul Ricard", "Magny-Cours", "Le Mans", "Dijon-Prenois"]
+        },
+        "q29": {
+          "question": "Quel pilote est revenu de sa retraite pour remporter le championnat du monde F1 1982 ?",
+          "options": [
+            "Niki Lauda",
+            "Keke Rosberg",
+            "Alan Jones",
+            "Mario Andretti"
+          ]
+        },
+        "q30": {
+          "question": "Qui a remporté le championnat du monde F1 1976 après un accident presque fatal ?",
+          "options": [
+            "Niki Lauda",
+            "James Hunt",
+            "Mario Andretti",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q31": {
+          "question": "Quelle équipe a participé à tous les championnats du monde de F1 au XXe siècle ?",
+          "options": ["McLaren", "Ferrari", "Williams", "Lotus"]
+        },
+        "q32": {
+          "question": "Quel est le nombre maximal de voitures pouvant prendre le départ d’un Grand Prix de F1 ?",
+          "options": ["20", "22", "24", "26"]
+        },
+        "q33": {
+          "question": "Quel pilote détient le record de victoires consécutives en course ?",
+          "options": [
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Nico Rosberg"
+          ]
+        },
+        "q34": {
+          "question": "Dans quel pays se trouve le Circuit of the Americas ?",
+          "options": ["Canada", "États-Unis", "Mexique", "Brésil"]
+        },
+        "q35": {
+          "question": "Quel est l’âge minimum pour courir en F1 ?",
+          "options": ["16", "17", "18", "21"]
+        },
+        "q36": {
+          "question": "Quel pilote a remporté le championnat du monde F1 1994 ?",
+          "options": [
+            "Damon Hill",
+            "Michael Schumacher",
+            "Gerhard Berger",
+            "Jean Alesi"
+          ]
+        },
+        "q37": {
+          "question": "Quelle équipe est surnommée « le cheval cabré » ?",
+          "options": ["Ferrari", "McLaren", "Williams", "Lotus"]
+        },
+        "q38": {
+          "question": "Qui a été le premier pilote à atteindre 100 victoires en Grand Prix ?",
+          "options": [
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Alain Prost"
+          ]
+        },
+        "q39": {
+          "question": "Quel circuit est surnommé « la cathédrale de la vitesse » ?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Monaco"]
+        },
+        "q40": {
+          "question": "Qui a été le premier pilote à gagner un Grand Prix pour Red Bull Racing ?",
+          "options": [
+            "Sebastian Vettel",
+            "Mark Webber",
+            "David Coulthard",
+            "Christian Klien"
+          ]
+        },
+        "q41": {
+          "question": "Quel pilote a remporté le championnat du monde F1 2007 ?",
+          "options": [
+            "Lewis Hamilton",
+            "Fernando Alonso",
+            "Kimi Räikkönen",
+            "Felipe Massa"
+          ]
+        },
+        "q42": {
+          "question": "Que signifie « SC » en F1 ?",
+          "options": [
+            "Voiture de sécurité",
+            "Contrôle de vitesse",
+            "Contrôle du départ",
+            "Contrôle de direction"
+          ]
+        },
+        "q43": {
+          "question": "Quel pilote a remporté le championnat du monde F1 2012 ?",
+          "options": [
+            "Fernando Alonso",
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q44": {
+          "question": "Qui a été le premier pilote à gagner un Grand Prix pour Mercedes (ère moderne) ?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Michael Schumacher",
+            "Valtteri Bottas"
+          ]
+        },
+        "q45": {
+          "question": "Quel circuit est connu pour son virage « Parabolica » ?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q46": {
+          "question": "Qui a remporté le championnat du monde F1 2016 ?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Sebastian Vettel",
+            "Daniel Ricciardo"
+          ]
+        },
+        "q47": {
+          "question": "Quel pilote est surnommé « The Flying Finn » ?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Heikki Kovalainen"
+          ]
+        },
+        "q48": {
+          "question": "Que signifie « VSC » en F1 ?",
+          "options": [
+            "Voiture de sécurité virtuelle",
+            "Contrôle de vitesse variable",
+            "Contrôle de sécurité du véhicule",
+            "Contrôle de vitesse"
+          ]
+        },
+        "q49": {
+          "question": "Quel pilote a remporté le championnat du monde F1 2021 ?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Valtteri Bottas",
+            "Sergio Perez"
+          ]
+        },
+        "q50": {
+          "question": "Qui a été le premier pilote à gagner un Grand Prix pour McLaren ?",
+          "options": [
+            "Emerson Fittipaldi",
+            "James Hunt",
+            "Niki Lauda",
+            "Alain Prost"
+          ]
+        },
+        "q51": {
+          "question": "Quel circuit est connu pour son virage « Copse » ?",
+          "options": ["Silverstone", "Monza", "Spa-Francorchamps", "Monaco"]
+        },
+        "q52": {
+          "question": "Quel pilote est surnommé « The Honey Badger » ?",
+          "options": [
+            "Daniel Ricciardo",
+            "Lando Norris",
+            "Pierre Gasly",
+            "Esteban Ocon"
+          ]
+        },
+        "q53": {
+          "question": "Que signifie « ERS » en F1 ?",
+          "options": [
+            "Système de récupération d'énergie",
+            "Système de course électronique",
+            "Système de réponse moteur",
+            "Système de course amélioré"
+          ]
+        },
+        "q54": {
+          "question": "Qui a remporté le tout premier championnat du monde de F1 en 1950 ?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Giuseppe Farina",
+            "Alberto Ascari",
+            "Stirling Moss"
+          ]
+        },
+        "q55": {
+          "question": "Quelle équipe est surnommée « The Silver Arrows » ?",
+          "options": ["McLaren", "Mercedes", "Williams", "Red Bull Racing"]
+        },
+        "q56": {
+          "question": "Quel circuit est connu pour le virage « Eau Rouge » ?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q57": {
+          "question": "En quelle année s'est tenu le premier championnat du monde officiel de F1 ?",
+          "options": ["1948", "1950", "1952", "1954"]
+        },
+        "q58": {
+          "question": "Quel pilote a remporté le championnat du monde F1 2022 ?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "George Russell"
+          ]
+        },
+        "q59": {
+          "question": "Quel pilote a remporté le championnat du monde F1 2023 ?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "Sergio Perez"
+          ]
+        }
+      }
     },
     "f1Driverle": {
       "howToPlay": "Comment jouer",
       "instructions": "• Devinez le pilote F1 mystérieux\n• Vous avez {{maxGuesses}} essais\n• Les indices montrent si votre supposition est proche\n• Vert = Correspondance correcte\n• Rouge = Correspondance incorrecte\n• Les flèches montrent si c'est plus haut/plus bas ou plus tôt/plus tard",
-      "subtitle": "Devinez le Pilote F1 !"
+      "subtitle": "Devinez le Pilote F1 !",
+      "guesses": "Essais : {{current}}/{{max}}",
+      "legendHint": "↑↓ = Plus haut/plus bas ou plus tôt/plus tard",
+      "guessed": "Déjà deviné",
+      "columns": {
+        "team": "Équipe",
+        "flag": "Drapeau",
+        "age": "Âge",
+        "debut": "Début"
+      },
+      "labels": {
+        "ageValue": "{{age}} ans",
+        "debutValue": "Début : {{year}}"
+      },
+      "result": {
+        "correctTitle": "🎉 Correct !",
+        "youGuessed": "Vous avez trouvé {{name}} en {{tries}} essais !",
+        "theDriverWas": "Le pilote était : {{name}}"
+      }
     },
     "f1HotCold": {
       "howToPlay": "Comment jouer",
@@ -204,12 +778,253 @@
       "cold": "Froid (Loin)",
       "hint": "💡 Indice :",
       "range": "Plage :",
-      "attempts": "Tentatives : {{current}}/{{max}}"
+      "attempts": "Tentatives : {{current}}/{{max}}",
+      "history": "Vos essais (du plus récent au plus ancien) :",
+      "inputPlaceholder": "Entrez {{unit}}...",
+      "alerts": {
+        "invalidInput": {
+          "title": "Entrée invalide",
+          "message": "Veuillez entrer un nombre valide"
+        },
+        "outOfRange": {
+          "title": "Hors plage",
+          "message": "Veuillez deviner entre {{min}} et {{max}}"
+        }
+      },
+      "result": {
+        "correctTitle": "🎉 Correct !",
+        "answerIs": "La réponse est {{answer}} {{unit}}",
+        "attempts": "Trouvé en {{attempts}} tentatives !"
+      },
+      "categories": {
+        "stats": "STATS",
+        "speed": "VITESSE",
+        "year": "ANNÉE",
+        "distance": "DISTANCE",
+        "time": "TEMPS",
+        "age": "ÂGE"
+      },
+      "units": {
+        "championships": "titres",
+        "wins": "victoires",
+        "poles": "poles",
+        "year": "année",
+        "seconds": "secondes",
+        "yearsOld": "ans",
+        "kg": "kg",
+        "km": "km",
+        "kmh": "km/h",
+        "hp": "ch",
+        "laps": "tours",
+        "corners": "virages",
+        "seasons": "saisons",
+        "teams": "équipes",
+        "people": "personnes",
+        "gears": "vitesses",
+        "rpm": "tr/min",
+        "races": "courses",
+        "points": "points",
+        "drivers": "pilotes",
+        "podiums": "podiums",
+        "fastestlaps": "meilleurs tours",
+        "consecutivewins": "victoires consécutives",
+        "lapnumber": "tour"
+      },
+      "temperature": {
+        "fire": "EN FEU !",
+        "warm": "CHAUD",
+        "cold": "FROID"
+      },
+      "direction": {
+        "perfect": "Parfait !",
+        "higher": "↑ Plus haut !",
+        "lower": "↓ Plus bas !"
+      },
+      "bank": {
+        "1": {
+          "question": "Combien de titres de champion du monde Michael Schumacher a-t-il remportés ?"
+        },
+        "2": {
+          "question": "Combien de victoires en Grand Prix Lewis Hamilton a-t-il ?"
+        },
+        "3": {
+          "question": "Combien de courses Sebastian Vettel a-t-il gagnées ?"
+        },
+        "4": {
+          "question": "Combien de Grands Prix Ayrton Senna a-t-il remportés ?"
+        },
+        "5": {
+          "question": "Combien de courses Alain Prost a-t-il gagnées ?"
+        },
+        "6": {
+          "question": "Combien de pole positions Lewis Hamilton a-t-il ?"
+        },
+        "7": {
+          "question": "Combien de titres Juan Manuel Fangio a-t-il remportés ?"
+        },
+        "8": {
+          "question": "Combien de courses Kimi Raikkonen a-t-il gagnées ?"
+        },
+        "9": {
+          "question": "Combien de courses Fernando Alonso a-t-il gagnées ?"
+        },
+        "10": {
+          "question": "Combien de courses Max Verstappen a-t-il gagnées en 2023 ?"
+        },
+        "11": {
+          "question": "En quelle année Lewis Hamilton a-t-il remporté son premier titre ?"
+        },
+        "12": {
+          "question": "En quelle année Ayrton Senna est-il décédé ?"
+        },
+        "13": {
+          "question": "En quelle année Max Verstappen a-t-il fait ses débuts en F1 ?"
+        },
+        "14": {
+          "question": "En quelle année Michael Schumacher a-t-il pris sa retraite (la première fois) ?"
+        },
+        "15": {
+          "question": "En quelle année a eu lieu le premier championnat du monde de F1 ?"
+        },
+        "16": {
+          "question": "En quelle année Ferrari a-t-elle remporté son dernier titre constructeurs ?"
+        },
+        "17": {
+          "question": "En quelle année Red Bull a-t-elle remporté son premier titre ?"
+        },
+        "18": {
+          "question": "En quelle année le Grand Prix de Monaco a-t-il été disputé pour la première fois ?"
+        },
+        "19": {
+          "question": "En quelle année Mercedes est-elle revenue en F1 ?"
+        },
+        "20": {
+          "question": "En quelle année le DRS a-t-il été introduit en F1 ?"
+        },
+        "21": {
+          "question": "Quel est le record de vitesse de pointe en F1 (km/h) ?"
+        },
+        "22": {
+          "question": "Quelle est la vitesse de pointe moyenne à Monza (km/h) ?"
+        },
+        "23": {
+          "question": "Quel est le poids minimum d'une F1 actuelle (kg) ?"
+        },
+        "24": {
+          "question": "Combien de chevaux un moteur F1 moderne produit-il ?"
+        },
+        "25": {
+          "question": "Quelle est la vitesse de pointe à Monaco (km/h) ?"
+        },
+        "26": {
+          "question": "Quelle est la longueur du circuit de Monaco (km) ?"
+        },
+        "27": {
+          "question": "Quelle est la longueur du circuit de Spa-Francorchamps (km) ?"
+        },
+        "28": {
+          "question": "Combien de tours compte le Grand Prix de Monaco ?"
+        },
+        "29": {
+          "question": "Combien de tours compte le Grand Prix de Belgique à Spa ?"
+        },
+        "30": {
+          "question": "Combien de virages compte Suzuka ?"
+        },
+        "31": {
+          "question": "Quel âge avait Max Verstappen lors de ses débuts en F1 ?"
+        },
+        "32": {
+          "question": "Quel âge avait Fernando Alonso quand il est devenu le plus jeune champion ?"
+        },
+        "33": {
+          "question": "Quel âge avait Lewis Hamilton en 2024 ?"
+        },
+        "34": {
+          "question": "Combien de saisons Kimi Raikkonen a-t-il couru en F1 ?"
+        },
+        "35": {
+          "question": "Pour combien d'équipes Fernando Alonso a-t-il roulé ?"
+        },
+        "36": {
+          "question": "Quel est le record du pit stop le plus rapide (secondes) ?"
+        },
+        "37": {
+          "question": "Combien de membres de l'équipe travaillent sur la voiture pendant un arrêt ?"
+        },
+        "38": {
+          "question": "Quelle est la capacité maximale de carburant des F1 modernes (kg) ?"
+        },
+        "39": {
+          "question": "Combien de vitesses une F1 moderne a-t-elle ?"
+        },
+        "40": {
+          "question": "Quel est le régime moteur maximal autorisé en F1 moderne ?"
+        },
+        "41": {
+          "question": "Combien de courses y a-t-il généralement dans une saison F1 moderne ?"
+        },
+        "42": {
+          "question": "Combien de points rapporte une victoire ?"
+        },
+        "43": {
+          "question": "Combien de constructeurs y a-t-il actuellement en F1 (2024) ?"
+        },
+        "44": {
+          "question": "Combien de pilotes prennent généralement le départ de chaque course ?"
+        },
+        "45": {
+          "question": "Combien de titres de championnats du monde Ferrari a-t-elle remportés ?"
+        },
+        "46": {
+          "question": "Combien de titres consécutifs Red Bull a-t-elle gagnés (2010-2013) ?"
+        },
+        "47": {
+          "question": "Combien de courses Rubens Barrichello a-t-il disputées ?"
+        },
+        "48": {
+          "question": "Combien de podiums Michael Schumacher a-t-il obtenus ?"
+        },
+        "49": {
+          "question": "Combien de meilleurs tours Michael Schumacher a-t-il réalisés ?"
+        },
+        "50": {
+          "question": "Combien de victoires Nico Rosberg a-t-il remportées en 2016 ?"
+        },
+        "51": {
+          "question": "Combien de titres constructeurs McLaren a-t-elle remportés ?"
+        },
+        "52": {
+          "question": "Combien de victoires consécutives Sebastian Vettel a-t-il enchaînées en 2013 ?"
+        },
+        "53": {
+          "question": "À quel tour Max Verstappen a-t-il dépassé Lewis Hamilton à Abu Dhabi 2021 ?"
+        },
+        "54": {
+          "question": "Combien de victoires Mercedes a-t-elle obtenues en 2016 ?"
+        },
+        "55": {
+          "question": "Combien de points Max Verstappen a-t-il marqué en 2023 ?"
+        }
+      }
     },
     "f1HigherLower": {
       "howToPlay": "Comment jouer",
       "instructions": "• Comparez les statistiques des pilotes F1\n• Devinez si la statistique du pilote suivant est PLUS HAUTE ou PLUS BASSE\n• Le gagnant reste pour la manche suivante\n• Première supposition incorrecte = Fin de partie !\n• À quel point pouvez-vous marquer ?",
-      "subtitle": "Comparez les statistiques des pilotes F1 !"
+      "subtitle": "Comparez les statistiques des pilotes F1 !",
+      "categories": {
+        "raceWins": "Victoires",
+        "championships": "Titres",
+        "podiums": "Podiums",
+        "poles": "Poles",
+        "raceStarts": "Départs"
+      },
+      "gameOverSubtitles": {
+        "zero": "Bonne chance la prochaine fois.",
+        "low": "Bon début.",
+        "mid": "Belle série.",
+        "high": "Série incroyable."
+      }
     },
     "f1PitStop": {
       "title": "🔧 DÉFI DES ARRÊTS AUX STANDS",

@@ -47,7 +47,10 @@
     "finalScoreLabel": "Final Skoru:",
     "raceAgain": "TEKRAR YARIŞ",
     "guess": "TAHMIN",
-    "makeAGuess": "TAHMIN YAP"
+    "makeAGuess": "TAHMIN YAP",
+    "correct": "Doğru",
+    "wrong": "Yanlış",
+    "vs": "vs"
   },
   "app": {
     "games": "Oyunlar",
@@ -188,7 +191,435 @@
       "question": "Soru",
       "score": "Skor",
       "timesUp": "⏰ Süre Doldu! {{count}} soru cevaplandı",
-      "of": "/"
+      "of": "/",
+      "performance": {
+        "expert": "🏆 F1 Uzmanı!",
+        "good": "👍 İyi bilgi!",
+        "studyMore": "📚 F1'i biraz daha çalış!"
+      },
+      "bank": {
+        "q01": {
+          "question": "Hangi takım en çok F1 Markalar Şampiyonluğu kazandı?",
+          "options": ["Ferrari", "Mercedes", "Red Bull", "McLaren"]
+        },
+        "q02": {
+          "question": "F1 gridinde kaç sürücü vardır?",
+          "options": ["18", "20", "22", "24"]
+        },
+        "q03": {
+          "question": "Hangi pist \"Hız Katedrali\" olarak bilinir?",
+          "options": ["Monaco", "Spa", "Monza", "Silverstone"]
+        },
+        "q04": {
+          "question": "DRS neyin kısaltmasıdır?",
+          "options": [
+            "Sürüklenme Azaltma Sistemi",
+            "Dinamik Yarış Sistemi",
+            "Yere Basma Azaltma Sistemi",
+            "Sürücü Yarış Sistemi"
+          ]
+        },
+        "q05": {
+          "question": "Monaco Grand Prix'sine hangi ülke ev sahipliği yapar?",
+          "options": ["France", "Italy", "Monaco", "Spain"]
+        },
+        "q06": {
+          "question": "2024 F1 sezonunda kaç yarış var?",
+          "options": ["22", "23", "24", "25"]
+        },
+        "q07": {
+          "question": "Güvenlik aracını hangi bayrak gösterir?",
+          "options": ["Sarı", "Kırmızı", "Mavi", "Yeşil"]
+        },
+        "q08": {
+          "question": "Bir F1 aracının minimum ağırlığı nedir?",
+          "options": ["700kg", "750kg", "800kg", "850kg"]
+        },
+        "q09": {
+          "question": "En çok F1 şampiyonluğu olan sürücü kimdir?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Sebastian Vettel",
+            "Alain Prost"
+          ]
+        },
+        "q10": {
+          "question": "FIA neyin kısaltmasıdır?",
+          "options": [
+            "Federation Internationale de l'Automobile",
+            "Formula International Association",
+            "Federation of International Auto",
+            "Formula International Auto"
+          ]
+        },
+        "q11": {
+          "question": "\"The Iceman\" lakaplı sürücü kimdi?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Nico Rosberg"
+          ]
+        },
+        "q12": {
+          "question": "F1'de puan alan ilk kadın kimdi?",
+          "options": [
+            "Maria Teresa de Filippis",
+            "Lella Lombardi",
+            "Desiré Wilson",
+            "Giovanna Amati"
+          ]
+        },
+        "q13": {
+          "question": "Hangi pist ünlü \"S\" virajlarıyla bilinir?",
+          "options": ["Monaco", "Suzuka", "Silverstone", "Interlagos"]
+        },
+        "q14": {
+          "question": "F1 yarışına başlayan en genç sürücü kimdir?",
+          "options": [
+            "Sebastian Vettel",
+            "Max Verstappen",
+            "Fernando Alonso",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q15": {
+          "question": "Monaco GP'yi rekor 6 kez kazanan sürücü kimdir?",
+          "options": [
+            "Ayrton Senna",
+            "Michael Schumacher",
+            "Lewis Hamilton",
+            "Alain Prost"
+          ]
+        },
+        "q16": {
+          "question": "2024 itibarıyla F1'in lastik tedarikçisi kimdir?",
+          "options": ["Pirelli", "Michelin", "Bridgestone", "Goodyear"]
+        },
+        "q17": {
+          "question": "F1 tarihinde en çok pole pozisyonu olan sürücü kimdir?",
+          "options": [
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Lewis Hamilton",
+            "Sebastian Vettel"
+          ]
+        },
+        "q18": {
+          "question": "F1 Dünya Şampiyonluğu kazanan ilk Amerikalı sürücü kimdir?",
+          "options": [
+            "Mario Andretti",
+            "Phil Hill",
+            "Dan Gurney",
+            "Richie Ginther"
+          ]
+        },
+        "q19": {
+          "question": "Belçika Grand Prix'si hangi pistte yapılır?",
+          "options": [
+            "Circuit de Spa-Francorchamps",
+            "Circuit Paul Ricard",
+            "Nürburgring",
+            "Zandvoort"
+          ]
+        },
+        "q20": {
+          "question": "2008 Brezilya GP'yi son virajda Timo Glock'u geçerek kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Kimi Räikkönen",
+            "Fernando Alonso",
+            "Sebastian Vettel"
+          ]
+        },
+        "q21": {
+          "question": "\"The Professor\" lakaplı sürücü kimdi?",
+          "options": [
+            "Alain Prost",
+            "Niki Lauda",
+            "Jackie Stewart",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q22": {
+          "question": "Arka arkaya F1 Dünya Şampiyonluğu kazanan ilk sürücü kimdi?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Alberto Ascari",
+            "Jack Brabham",
+            "Jim Clark"
+          ]
+        },
+        "q23": {
+          "question": "Monaco Grand Prix'sine hangi şehir ev sahipliği yapar?",
+          "options": ["Monte Carlo", "Nice", "Cannes", "Marseille"]
+        },
+        "q24": {
+          "question": "Williams için F1 Grand Prix kazanan ilk sürücü kimdi?",
+          "options": [
+            "Alan Jones",
+            "Clay Regazzoni",
+            "Keke Rosberg",
+            "Nigel Mansell"
+          ]
+        },
+        "q25": {
+          "question": "Monaco GP, Indy 500 ve Le Mans'ı kazanan tek sürücü kimdir?",
+          "options": [
+            "Mario Andretti",
+            "Jim Clark",
+            "Graham Hill",
+            "Jackie Stewart"
+          ]
+        },
+        "q26": {
+          "question": "Aynı yıl hem F1 Dünya Şampiyonluğu hem Indy 500 kazanan tek sürücü kimdir?",
+          "options": [
+            "Mario Andretti",
+            "Emerson Fittipaldi",
+            "Jacques Villeneuve",
+            "Jim Clark"
+          ]
+        },
+        "q27": {
+          "question": "Kendi adını taşıyan bir araçla F1 GP kazanan tek sürücü kimdir?",
+          "options": [
+            "Bruce McLaren",
+            "Jack Brabham",
+            "John Surtees",
+            "Dan Gurney"
+          ]
+        },
+        "q28": {
+          "question": "1991-2008 arasında Fransa GP'nin evi olan pist hangisiydi?",
+          "options": ["Paul Ricard", "Magny-Cours", "Le Mans", "Dijon-Prenois"]
+        },
+        "q29": {
+          "question": "Emeklilikten dönüp 1982 F1 Dünya Şampiyonluğu kazanan sürücü kimdir?",
+          "options": [
+            "Niki Lauda",
+            "Keke Rosberg",
+            "Alan Jones",
+            "Mario Andretti"
+          ]
+        },
+        "q30": {
+          "question": "Ölümcül sayılabilecek bir kazadan sonra 1976 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Niki Lauda",
+            "James Hunt",
+            "Mario Andretti",
+            "Emerson Fittipaldi"
+          ]
+        },
+        "q31": {
+          "question": "20. yüzyılda tüm F1 Dünya Şampiyonalarında yarışan takım hangisidir?",
+          "options": ["McLaren", "Ferrari", "Williams", "Lotus"]
+        },
+        "q32": {
+          "question": "Bir F1 yarışında start alabilecek maksimum araç sayısı kaçtır?",
+          "options": ["20", "22", "24", "26"]
+        },
+        "q33": {
+          "question": "En çok ardışık yarış galibiyeti rekoru hangi sürücüye aittir?",
+          "options": [
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Nico Rosberg"
+          ]
+        },
+        "q34": {
+          "question": "Circuit of the Americas hangi ülkededir?",
+          "options": ["Canada", "United States", "Mexico", "Brazil"]
+        },
+        "q35": {
+          "question": "F1'de yarışmak için minimum yaş kaçtır?",
+          "options": ["16", "17", "18", "21"]
+        },
+        "q36": {
+          "question": "1994 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Damon Hill",
+            "Michael Schumacher",
+            "Gerhard Berger",
+            "Jean Alesi"
+          ]
+        },
+        "q37": {
+          "question": "\"The Prancing Horse\" olarak bilinen takım hangisidir?",
+          "options": ["Ferrari", "McLaren", "Williams", "Lotus"]
+        },
+        "q38": {
+          "question": "100 Grand Prix kazanan ilk sürücü kimdir?",
+          "options": [
+            "Lewis Hamilton",
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Alain Prost"
+          ]
+        },
+        "q39": {
+          "question": "Hangi pist \"Hız Katedrali\" olarak bilinir?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Monaco"]
+        },
+        "q40": {
+          "question": "Red Bull Racing için GP kazanan ilk sürücü kimdi?",
+          "options": [
+            "Sebastian Vettel",
+            "Mark Webber",
+            "David Coulthard",
+            "Christian Klien"
+          ]
+        },
+        "q41": {
+          "question": "2007 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Fernando Alonso",
+            "Kimi Räikkönen",
+            "Felipe Massa"
+          ]
+        },
+        "q42": {
+          "question": "F1'de \"SC\" ne anlama gelir?",
+          "options": [
+            "Safety Car",
+            "Speed Control",
+            "Start Control",
+            "Steering Control"
+          ]
+        },
+        "q43": {
+          "question": "2012 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Fernando Alonso",
+            "Sebastian Vettel",
+            "Lewis Hamilton",
+            "Kimi Räikkönen"
+          ]
+        },
+        "q44": {
+          "question": "Mercedes (modern dönem) için GP kazanan ilk sürücü kimdi?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Michael Schumacher",
+            "Valtteri Bottas"
+          ]
+        },
+        "q45": {
+          "question": "\"Parabolica\" virajıyla bilinen pist hangisidir?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q46": {
+          "question": "2016 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Nico Rosberg",
+            "Sebastian Vettel",
+            "Daniel Ricciardo"
+          ]
+        },
+        "q47": {
+          "question": "\"The Flying Finn\" olarak bilinen sürücü kimdir?",
+          "options": [
+            "Mika Häkkinen",
+            "Kimi Räikkönen",
+            "Valtteri Bottas",
+            "Heikki Kovalainen"
+          ]
+        },
+        "q48": {
+          "question": "F1'de \"VSC\" neyin kısaltmasıdır?",
+          "options": [
+            "Virtual Safety Car",
+            "Variable Speed Control",
+            "Vehicle Safety Control",
+            "Velocity Speed Control"
+          ]
+        },
+        "q49": {
+          "question": "2021 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Valtteri Bottas",
+            "Sergio Perez"
+          ]
+        },
+        "q50": {
+          "question": "McLaren için GP kazanan ilk sürücü kimdi?",
+          "options": [
+            "Emerson Fittipaldi",
+            "James Hunt",
+            "Niki Lauda",
+            "Alain Prost"
+          ]
+        },
+        "q51": {
+          "question": "\"Copse\" virajıyla bilinen pist hangisidir?",
+          "options": ["Silverstone", "Monza", "Spa-Francorchamps", "Monaco"]
+        },
+        "q52": {
+          "question": "\"The Honey Badger\" lakaplı sürücü kimdir?",
+          "options": [
+            "Daniel Ricciardo",
+            "Lando Norris",
+            "Pierre Gasly",
+            "Esteban Ocon"
+          ]
+        },
+        "q53": {
+          "question": "F1'de \"ERS\" neyin kısaltmasıdır?",
+          "options": [
+            "Energy Recovery System",
+            "Electronic Racing System",
+            "Engine Response System",
+            "Enhanced Racing System"
+          ]
+        },
+        "q54": {
+          "question": "1950'deki ilk F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Juan Manuel Fangio",
+            "Giuseppe Farina",
+            "Alberto Ascari",
+            "Stirling Moss"
+          ]
+        },
+        "q55": {
+          "question": "\"The Silver Arrows\" olarak bilinen takım hangisidir?",
+          "options": ["McLaren", "Mercedes", "Williams", "Red Bull Racing"]
+        },
+        "q56": {
+          "question": "\"Eau Rouge\" virajıyla bilinen pist hangisidir?",
+          "options": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"]
+        },
+        "q57": {
+          "question": "İlk resmi F1 Dünya Şampiyonası hangi yıl yapıldı?",
+          "options": ["1948", "1950", "1952", "1954"]
+        },
+        "q58": {
+          "question": "2022 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "George Russell"
+          ]
+        },
+        "q59": {
+          "question": "2023 F1 Dünya Şampiyonluğu'nu kim kazandı?",
+          "options": [
+            "Lewis Hamilton",
+            "Max Verstappen",
+            "Charles Leclerc",
+            "Sergio Perez"
+          ]
+        }
+      }
     },
     "f1Driverle": {
       "howToPlay": "Nasıl Oynanır",
