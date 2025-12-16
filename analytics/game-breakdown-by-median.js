@@ -74,15 +74,12 @@ function isDateInRange(dateStr, startDate, endDate) {
     endDay = parseInt(d, 10);
   }
 
-  // Create date objects for comparison (using current year)
+  // Create date objects for comparison using UTC and the current UTC year
   const now = new Date();
-  const year = now.getFullYear();
-  const date = new Date(year, month - 1, day);
-  const start = new Date(year, startMonth - 1, startDay);
-  const end = new Date(year, endMonth - 1, endDay);
-
-  // Include the end date (set to end of day)
-  end.setHours(23, 59, 59, 999);
+  const year = now.getUTCFullYear();
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const start = new Date(Date.UTC(year, startMonth - 1, startDay));
+  const end = new Date(Date.UTC(year, endMonth - 1, endDay, 23, 59, 59, 999));
 
   return date >= start && date <= end;
 }
@@ -138,10 +135,20 @@ function analyzeGameData(data, startDate, endDate) {
       for (const [userName, userPlays] of Object.entries(gameData.users)) {
         if (Array.isArray(userPlays)) {
           const playsInRange = userPlays.filter(play => {
-            if (play.date) {
-              return isDateInRange(play.date, startDate, endDate);
-            }
-            return false;
+            if (!play.date) return false;
+
+            // Exclude "started" events from median calculations so that
+            // totals line up with the main breakdown script.
+            const isStarted =
+              play.started !== undefined &&
+              play.started !== null &&
+              play.started !== false &&
+              play.started !== 0 &&
+              play.started !== '' &&
+              Boolean(play.started);
+            if (isStarted) return false;
+
+            return isDateInRange(play.date, startDate, endDate);
           });
 
           if (playsInRange.length > 0) {

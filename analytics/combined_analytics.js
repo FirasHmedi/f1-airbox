@@ -822,13 +822,14 @@ function generateRandomName(id) {
 }
 
 function convertTimestampToDate(timestamp) {
+  // Use raw UTC time (no manual offset) so dates stay
+  // consistent with other analytics scripts.
   const date = new Date(timestamp);
-  const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
-  const month = String(adjustedDate.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
-  const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
-  const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
-  const seconds = String(adjustedDate.getUTCSeconds()).padStart(2, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const hours = String(date.getUTCHours()).padStart(2, '0');
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  const seconds = String(date.getUTCSeconds()).padStart(2, '0');
   return `${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 

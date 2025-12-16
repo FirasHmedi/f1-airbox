@@ -675,7 +675,7 @@ function formatUserTimestamp(timestamp) {
     return timestamp;
   }
 
-  // If it's a timestamp number or ISO string, convert it
+  // If it's a timestamp number or ISO string, convert it (UTC, no offset)
   try {
     // Convert string numbers to actual numbers for proper Date parsing
     let dateValue = timestamp;
@@ -686,12 +686,11 @@ function formatUserTimestamp(timestamp) {
     const date = new Date(dateValue);
     if (isNaN(date.getTime())) return timestamp; // Return original if invalid
 
-    const adjustedDate = new Date(date.getTime() + 2 * 60 * 60 * 1000);
-    const month = String(adjustedDate.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(adjustedDate.getUTCDate()).padStart(2, '0');
-    const hours = String(adjustedDate.getUTCHours()).padStart(2, '0');
-    const minutes = String(adjustedDate.getUTCMinutes()).padStart(2, '0');
-    const seconds = String(adjustedDate.getUTCSeconds()).padStart(2, '0');
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const hours = String(date.getUTCHours()).padStart(2, '0');
+    const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(date.getUTCSeconds()).padStart(2, '0');
     return `${month}-${day} ${hours}:${minutes}:${seconds}`;
   } catch (e) {
     return timestamp; // Return original if conversion fails
@@ -841,7 +840,6 @@ async function main() {
 
       if (gameTypeData && gameTypeData.users) {
         let plays = 0;
-        let started = 0;
 
         for (const [userId, userPlays] of Object.entries(gameTypeData.users)) {
           if (Array.isArray(userPlays)) {
@@ -894,8 +892,7 @@ async function main() {
               }
 
               if (playDate) {
-                // Check if this is a started event - if started property exists and is truthy, don't count as play
-                // Exclude false, 0, empty string, null, and undefined from being considered "started"
+                // Identify started vs regular play events
                 const isStarted =
                   play.started !== undefined &&
                   play.started !== null &&
@@ -904,16 +901,15 @@ async function main() {
                   play.started !== '' &&
                   Boolean(play.started);
 
+                const userName = idToNameMap.has(userId)
+                  ? idToNameMap.get(userId)
+                  : generateRandomName(userId);
+                users.add(userName);
+                userIdToUserNameMap.set(userId, userName); // Track mapping
+
                 if (isStarted) {
                   // Count as started event, don't count in regular plays
-                  started++;
-
-                  // Get or generate userName for started events
-                  const userName = idToNameMap.has(userId)
-                    ? idToNameMap.get(userId)
-                    : generateRandomName(userId);
-                  users.add(userName);
-                  userIdToUserNameMap.set(userId, userName); // Track mapping
+                  startedCounts[gameType] = (startedCounts[gameType] || 0) + 1;
 
                   // Track user started counts
                   if (!userStartedCounts.has(userName)) {
@@ -950,11 +946,6 @@ async function main() {
                   // Regular play event
                   plays++;
                   userPlaysInRange++;
-                  const userName = idToNameMap.has(userId)
-                    ? idToNameMap.get(userId)
-                    : generateRandomName(userId);
-                  users.add(userName);
-                  userIdToUserNameMap.set(userId, userName); // Track mapping
 
                   // Track user game counts
                   if (!userGameCounts.has(userName)) {
@@ -992,9 +983,6 @@ async function main() {
         if (plays > 0) {
           gameBreakdown[gameType] = plays;
         }
-        if (started > 0) {
-          startedCounts[gameType] = started;
-        }
       }
     }
 
@@ -1003,7 +991,7 @@ async function main() {
       (a, b) => b[1] - a[1]
     );
 
-    // Calculate user statistics
+    // Calculate user statistics (plays and started counts)
     const userStats = Array.from(users)
       .map(userName => {
         const counts = userGameCounts.get(userName) || {};
@@ -1033,7 +1021,6 @@ async function main() {
           totalLifetimePlays = userData.totalGamePlays || null;
         }
 
-        // Get started counts for this user
         const startedCountsForUser = userStartedCounts.get(userName) || {};
         const allStartedCount = Object.values(startedCountsForUser).reduce(
           (sum, count) => sum + count,
@@ -1195,23 +1182,6 @@ async function main() {
             );
           });
 
-          // Display started counts for daily breakdown if any
-          const dailyTotalStarted = Object.values(daily.startedCounts).reduce(
-            (sum, count) => sum + count,
-            0
-          );
-          if (dailyTotalStarted > 0) {
-            console.log(
-              '\n🚀 GAME STARTS (started events, not counted in plays):'
-            );
-            const dailySortedStarted = Object.entries(daily.startedCounts).sort(
-              (a, b) => b[1] - a[1]
-            );
-            dailySortedStarted.forEach(([gameType, count], index) => {
-              console.log(`  ${index + 1}. ${gameType}: ${count} started`);
-            });
-          }
-
           const dailyUserStats = Array.from(daily.users)
             .map(userName => {
               const counts = daily.userGameCounts.get(userName) || {};
@@ -1219,13 +1189,6 @@ async function main() {
                 (sum, count) => sum + count,
                 0
               );
-
-              // Get started counts for this user
-              const startedCountsForUser =
-                daily.userStartedCounts.get(userName) || {};
-              const allStartedCount = Object.values(
-                startedCountsForUser
-              ).reduce((sum, count) => sum + count, 0);
 
               // Get userId from daily mapping
               const userId = daily.userIdMap
@@ -1243,6 +1206,12 @@ async function main() {
                   : null;
                 totalLifetimePlays = userData.totalGamePlays || null;
               }
+
+              const startedCountsForUser =
+                daily.userStartedCounts.get(userName) || {};
+              const allStartedCount = Object.values(
+                startedCountsForUser
+              ).reduce((sum, count) => sum + count, 0);
 
               return {
                 name: userName,
@@ -1327,8 +1296,6 @@ async function main() {
                 userId: userId,
                 totalPlays: user.totalPlays,
                 gameCounts: user.gameCounts,
-                allStartedCount: user.allStartedCount,
-                startedCounts: user.startedCounts,
                 createdAt: createdAt,
                 totalLifetimePlays: totalLifetimePlays,
               };
