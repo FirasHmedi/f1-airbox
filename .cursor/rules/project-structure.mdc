@@ -1,0 +1,42 @@
+---
+description: Repo layout, entry points, and where to add games/features
+alwaysApply: true
+---
+
+# Project structure (f1-widgi / Airbox)
+
+## Entry
+
+- **`App.tsx`**: Provider tree, React Navigation (tabs + stack), maps **stack routes → `src/cards/*` game components**.
+
+## Directories (quick map)
+
+| Path | Role |
+|------|------|
+| `src/screens/` | Tab flows: games hub, knowledge games, leaderboard, settings |
+| `src/cards/` | One main UI component per mini-game (`*Card.tsx`) |
+| `src/services/` | Game logic, Firebase/storage helpers (`*Service.ts`) |
+| `src/components/` | Shared UI (ads, modals, wrappers, error boundary) |
+| `src/contexts/` | Global state: user, ads, analytics, IAP, level, network, … |
+| `src/hooks/` | Engines, i18n, error handling |
+| `src/config/` | `firebase.ts`, `i18n.ts` |
+| `src/utils/` | Storage, analytics, secure storage, helpers |
+| `src/types/` | Shared TypeScript types |
+| `src/locales/` | i18n JSON |
+| `src/modal/` | Modals (language, legal, premium, …) |
+| `android/` | Native Android (no builds without user ask) |
+
+## Play Store release signing
+
+- **`android/app/build.gradle`** `signingConfigs.release`: if **`/Users/firashmedi/initial-key.jks`** exists, release uses it; otherwise release uses debug keystore (e.g. CI). Bump **`versionCode` / `versionName`** in the same file for Play uploads. Keystore passwords stay **only** in Gradle — do not duplicate in docs or chat.
+
+## Adding a game
+
+1. New **card** + usually **service** under `src/cards/` and `src/services/`.
+2. **Register** stack screen in **`App.tsx`** (copy pattern from existing F1 game cards).
+3. Link from **`GameScreen`** or **`KnowledgeGamesScreen`** if there is a launcher.
+
+## Deeper context
+
+- Root **`AGENTS.md`** — full agent guide and stack table.
+- **`F1_WIDGI_COMPLETE_DOCUMENTATION.md`** — extended documentation when needed.
