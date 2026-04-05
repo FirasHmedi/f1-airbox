@@ -6,12 +6,12 @@ Symptoms first, then checks. For structure and entry points, see [AGENTS.md](../
 
 ## In-app purchases (IAP)
 
-| Symptom                          | Likely cause                          | What to try                                                                                                                                            |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| No purchase / “No purchase data” | Emulator or broken Play services      | Test on a **real Android device** with Play Store and a **license tester** account                                                                     |
-| Purchase not acknowledged        | Play Console product misconfiguration | Confirm in-app product id **`pro_version`** exists and is published (`IAPContext.tsx`, Play Console)                                                   |
-| Restore fails                    | Wrong account or backend              | Same Google account as purchase; check logs from `IAPContext` / `firebasePurchaseService`                                                              |
-| Price not showing                | Firebase Realtime Database            | Ensure **`price`** (and related pricing fields your app expects) exist per [F1_WIDGI_COMPLETE_DOCUMENTATION.md](../F1_WIDGI_COMPLETE_DOCUMENTATION.md) |
+| Symptom                          | Likely cause                          | What to try                                                                                                   |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| No purchase / “No purchase data” | Emulator or broken Play services      | Test on a **real Android device** with Play Store and a **license tester** account                            |
+| Purchase not acknowledged        | Play Console product misconfiguration | Confirm in-app product id **`pro_version`** exists and is published (`IAPContext.tsx`, Play Console)          |
+| Restore fails                    | Wrong account or backend              | Same Google account as purchase; check logs from `IAPContext` / `firebasePurchaseService`                     |
+| Price not showing                | Firebase Realtime Database            | Ensure **`price`** (and related pricing fields your app expects) exist per [README.md](../README.md#firebase) |
 
 ---
 

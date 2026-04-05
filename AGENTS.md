@@ -4,12 +4,11 @@ Use this file for **project context, structure, and steering**. Prefer it before
 
 ## Related documentation
 
-| File                                                                       | Purpose                                              |
-| -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [README.md](./README.md)                                                   | Quick start, app id, script reference                |
-| [F1_WIDGI_COMPLETE_DOCUMENTATION.md](./F1_WIDGI_COMPLETE_DOCUMENTATION.md) | Product setup (Play, Firebase, IAP) and architecture |
-| [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)                       | IAP, ads, Metro, Git, Firebase fixes                 |
-| [CONTRIBUTING.md](./CONTRIBUTING.md)                                       | Lint, format, Husky / lint-staged                    |
+| File                                                 | Purpose                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------- |
+| [README.md](./README.md)                             | Quick start, scripts, architecture, Play / Firebase / IAP |
+| [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) | IAP, ads, Metro, Git, Firebase fixes                      |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)                 | Lint, format, Husky / lint-staged                         |
 
 ## What this project is
 
@@ -48,7 +47,7 @@ android/                # Native Android project (secrets e.g. google-services.j
 analytics/              # Local analytics JSON exports (not app runtime code)
 ```
 
-**Long-form product/technical documentation:** `F1_WIDGI_COMPLETE_DOCUMENTATION.md` (use when behavior or Firebase rules need detail).
+**Product / integration documentation:** [README.md](./README.md) (architecture, Play, Firebase, IAP).
 
 ## Mini-games inventory
 

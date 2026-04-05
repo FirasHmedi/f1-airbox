@@ -45,6 +45,6 @@ alwaysApply: true
 ## Deeper context
 
 - Root **`AGENTS.md`** — full agent guide, game inventory, providers, analytics.
-- **`F1_WIDGI_COMPLETE_DOCUMENTATION.md`** — product / Firebase / Play setup.
+- **`README.md`** — product / Firebase / Play setup and architecture.
 - **`docs/TROUBLESHOOTING.md`** — common failures (IAP, ads, Metro, Git).
 - **`README.md`** / **`CONTRIBUTING.md`** — onboarding and hooks.
