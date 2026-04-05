@@ -2,11 +2,20 @@
 
 Use this file for **project context, structure, and steering**. Prefer it before guessing where code lives.
 
+## Related documentation
+
+| File                                                                       | Purpose                                              |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [README.md](./README.md)                                                   | Quick start, app id, script reference                |
+| [F1_WIDGI_COMPLETE_DOCUMENTATION.md](./F1_WIDGI_COMPLETE_DOCUMENTATION.md) | Product setup (Play, Firebase, IAP) and architecture |
+| [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)                       | IAP, ads, Metro, Git, Firebase fixes                 |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)                                       | Lint, format, Husky / lint-staged                    |
+
 ## What this project is
 
 React Native **TypeScript** app: a collection of **F1-themed mini-games** (cards), with **Firebase**, **AdMob**, **in-app purchases**, **i18n**, and **React Navigation** (bottom tabs + stack). Package name in `package.json` is **Airbox**; repo/workspace is **f1-widgi**.
 
-**Platform focus:** Android-only for product work; `ios/` may exist but is not the target (see `.cursor/rules/android-only.mdc`). **Do not run Android builds or kill processes** without explicit user approval (see `.cursor/rules/never-build-android.mdc`).
+**Platform focus:** Android-only for product work; `ios/` may exist but is not the target. **Do not run Android builds or kill processes** without explicit user approval (see **Agent policies** in `.cursor/rules/project-structure.mdc`).
 
 ## Stack (high level)
 
@@ -29,7 +38,7 @@ src/
   services/             # Game logic & data (*Service.ts), Firebase helpers
   components/           # Shared UI: ads, modals, GameScreenWrapper, ErrorBoundary, etc.
   contexts/             # Cross-cutting: User, Ad, Analytics, IAP, Level, Network, …
-  hooks/                # useGameEngine, useTopRacerEngine, useTranslation, useErrorHandler, …
+  hooks/                # useTranslation, useErrorHandler, useBannerAd, …
   config/               # firebase.ts, i18n.ts
   utils/                # storage, analytics, secureStorage, helpers, teamColors, …
   types/                # Shared TS types (e.g. game.ts)
@@ -40,6 +49,72 @@ analytics/              # Local analytics JSON exports (not app runtime code)
 ```
 
 **Long-form product/technical documentation:** `F1_WIDGI_COMPLETE_DOCUMENTATION.md` (use when behavior or Firebase rules need detail).
+
+## Mini-games inventory
+
+Route param **`gameId`** is set from `GameScreen.tsx` (Games tab) or `KnowledgeGamesScreen.tsx` (Knowledge tab). Stack switches on `gameId` in `App.tsx` (`GameScreenComponent` and `QuizGameScreenComponent`).
+
+### Games tab (`GamesStack` → screen `Game`)
+
+| `gameId`        | Card                 | Service (primary)       |
+| --------------- | -------------------- | ----------------------- |
+| `pitstop`       | `F1PitStopCard`      | `f1PitStopService`      |
+| `topracer`      | `TopRacerCard`       | `topRacerService`       |
+| `startreaction` | `F1StartGameCard`    | `f1StartGameService`    |
+| `tapprecision`  | `TapPrecisionCard`   | `tapPrecisionService`   |
+| `reactiongrid`  | `F1ReactionGridCard` | `f1ReactionGridService` |
+| `simon`         | `SimonMemoryCard`    | `simonMemoryService`    |
+
+### Knowledge tab (`KnowledgeGamesStack` → screen `QuizGame`)
+
+| `gameId`      | Card                | Service (primary)      |
+| ------------- | ------------------- | ---------------------- |
+| `hotcold`     | `F1HotColdCard`     | `f1HotColdService`     |
+| `higherlower` | `F1HigherLowerCard` | `f1HigherLowerService` |
+| `driverle`    | `F1DriverleCard`    | `f1DriverleService`    |
+| `bingo`       | `F1BingoCard`       | `f1BingoService`       |
+| `quiz`        | `F1QuizCard`        | `f1QuizService`        |
+
+Shared / cross-game services (examples): `userService`, `firebaseService`, `firebaseStorageService`, `firebasePurchaseService`, `firebasePricingService`, `permissionsService`, `fcmService`, `userIdService`, `adMobService`.
+
+## Navigation reference
+
+- **Root stack** (`App.tsx`): `MainTabs` only (full-screen modals/ads sit beside `NavigationContainer`).
+- **Tabs** (`MainTabNavigator`): `Games` → `GamesStack`; `KnowledgeGames` → `KnowledgeGamesStack`.
+- **`GamesStack` screens:** `GamesMain`, `Game` (params: `gameId`), `Settings`, `Leaderboard`.
+- **`KnowledgeGamesStack` screens:** `KnowledgeGamesMain`, `QuizGame` (params: `gameId`), `Settings`, `Leaderboard`.
+
+## Provider order (`App.tsx`, outer → inner)
+
+Order matters for hooks that depend on ancestors:
+
+`ErrorBoundary` → `SafeAreaProvider` → `NetworkProvider` → `UserProvider` → `UsersProvider` → `IAPProvider` → `NotificationProvider` → `UserPreferencesProvider` → **`LevelProviderWrapper`** (loads total plays from storage, then mounts `LevelProvider`) → `RateUsProvider` → `AdProvider` → `AnalyticsProvider` → `AppInitializer` + `AppContent`.
+
+`AppInitializer` uses `UsersProvider`. `AnalyticsProvider` reads `UserProvider`. Keep new global state consistent with this tree unless there is a strong reason to break it.
+
+## Environment and secrets (do not commit values)
+
+| Secret / config         | Where it lives                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Firebase Android config | `android/app/google-services.json` (not in repo if private)                                        |
+| Play upload keystore    | `/Users/firashmedi/initial-key.jks` (maintainer machine) + passwords in `android/app/build.gradle` |
+| AdMob app / ad unit IDs | `src/services/adMobService.ts`, `app.json`                                                         |
+| IAP product id          | `pro_version` in `src/contexts/IAPContext.tsx` (must match Play Console)                           |
+| Firebase web / DB rules | `src/config/firebase.ts`, Firebase console; `firebase-rules.json` as reference                     |
+
+Never paste keystore passwords, tokens, or private keys into markdown or chat.
+
+## Automated testing
+
+- **Jest** and **Testing Library** are in `devDependencies`, but **`package.json` has no `test` script** and no committed `jest.config.*` yet.
+- Treat automated tests as **not wired** until a Jest config and `npm test` are added.
+
+## Analytics
+
+- **App code:** `src/contexts/AnalyticsContext.tsx` exposes `useAnalytics()` (`logScreenView`, `logTabSwitch`, `logGameCardClick`, `logCustomEvent`, `logWidgetClick`).
+- **Implementation:** `src/utils/analytics.ts` — Firebase Analytics; in **`__DEV__`**, most analytics calls are skipped or only logged to console (see that file and `AnalyticsContext`).
+- **Screen names** (examples): `Games`, `KnowledgeGames`, `Settings` — from wrappers in `App.tsx`.
+- **Tab switches:** `logTabSwitch('Main', …)` from tab listeners in `MainTabNavigator`.
 
 ## How features are wired
 

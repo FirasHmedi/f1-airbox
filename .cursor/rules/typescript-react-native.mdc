@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Before finishing
 
-- Resolve **imports** and types; match **existing** card/service style in the same folder.
+- Resolve **imports** and types (also required globally — **Agent policies** in `project-structure.mdc`); match **existing** card/service style in the same folder.
 
 ## Navigation & composition
 

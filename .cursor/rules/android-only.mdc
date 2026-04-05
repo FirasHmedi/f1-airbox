@@ -1,5 +1,0 @@
----
-alwaysApply: true
----
-
-For mobile applications and games, we only build for android, not ios

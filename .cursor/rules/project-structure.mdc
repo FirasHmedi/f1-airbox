@@ -5,6 +5,12 @@ alwaysApply: true
 
 # Project structure (f1-widgi / Airbox)
 
+## Agent policies (always)
+
+- **Android only:** Product work targets **Android**; do not prioritize **iOS** (`ios/` may exist in the tree).
+- **Builds & processes:** Do **not** run Android / Gradle builds unless the user **explicitly** asks. Do **not** kill running processes unless the user **explicitly** asks.
+- **Imports:** Confirm **imports** resolve and are correct before finishing a task (TS/TSX and any edited file).
+
 ## Entry
 
 - **`App.tsx`**: Provider tree, React Navigation (tabs + stack), maps **stack routes → `src/cards/*` game components**.
@@ -18,13 +24,13 @@ alwaysApply: true
 | `src/services/` | Game logic, Firebase/storage helpers (`*Service.ts`) |
 | `src/components/` | Shared UI (ads, modals, wrappers, error boundary) |
 | `src/contexts/` | Global state: user, ads, analytics, IAP, level, network, … |
-| `src/hooks/` | Engines, i18n, error handling |
+| `src/hooks/` | useTranslation, errors, banner ads |
 | `src/config/` | `firebase.ts`, `i18n.ts` |
 | `src/utils/` | Storage, analytics, secure storage, helpers |
 | `src/types/` | Shared TypeScript types |
 | `src/locales/` | i18n JSON |
 | `src/modal/` | Modals (language, legal, premium, …) |
-| `android/` | Native Android (no builds without user ask) |
+| `android/` | Native Android project |
 
 ## Play Store release signing
 
@@ -38,5 +44,7 @@ alwaysApply: true
 
 ## Deeper context
 
-- Root **`AGENTS.md`** — full agent guide and stack table.
-- **`F1_WIDGI_COMPLETE_DOCUMENTATION.md`** — extended documentation when needed.
+- Root **`AGENTS.md`** — full agent guide, game inventory, providers, analytics.
+- **`F1_WIDGI_COMPLETE_DOCUMENTATION.md`** — product / Firebase / Play setup.
+- **`docs/TROUBLESHOOTING.md`** — common failures (IAP, ads, Metro, Git).
+- **`README.md`** / **`CONTRIBUTING.md`** — onboarding and hooks.
