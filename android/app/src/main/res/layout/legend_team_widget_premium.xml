@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#000000"
+    >
+
+    <!-- ULTRA TAG -->
+    <LinearLayout
+        android:id="@+id/proTag"
+        android:layout_width="80dp"
+        android:layout_height="30dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="0dp"
+        android:layout_marginEnd="-25dp"
+        android:background="#FF0000"
+        android:gravity="center"
+        android:rotation="45">
+
+        <TextView
+            android:id="@+id/proText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PRO"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"/>
+    </LinearLayout>
+
+    <!-- PREMIUM CONTENT -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <!-- Premium Title -->
+        <TextView
+            android:id="@+id/premiumTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LEGENDARY TEAMS"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.1"/>
+
+        <!-- Premium Subtitle -->
+        <TextView
+            android:id="@+id/premiumSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Premium Feature"
+            android:textColor="#FF4D4D"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.05"/>
+
+        <!-- Premium Description -->
+        <TextView
+            android:id="@+id/premiumDescription"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Discover iconic F1 teams and their championship history"
+            android:textColor="#CCCCCC"
+            android:textSize="14sp"
+            android:layout_marginBottom="25dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:alpha="0.9"/>
+
+        <!-- Upgrade Button -->
+        <LinearLayout
+            android:id="@+id/upgradeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/button_premium_background"
+            android:paddingHorizontal="30dp"
+            android:paddingVertical="12dp"
+            android:layout_marginBottom="16dp"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/upgradeButtonText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="UPGRADE TO PRO"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1"/>
+        </LinearLayout>
+    </LinearLayout>
+</RelativeLayout>

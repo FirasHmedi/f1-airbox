@@ -1,0 +1,2044 @@
+{
+  "standings": {
+    "drivers": [
+      {
+        "position": 1,
+        "driver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "points": 336,
+        "podiums": 14,
+        "poles": 5
+      },
+      {
+        "position": 2,
+        "driver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "points": 314,
+        "podiums": 14,
+        "poles": 4
+      },
+      {
+        "position": 3,
+        "driver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "points": 273,
+        "podiums": 9,
+        "poles": 4
+      },
+      {
+        "position": 4,
+        "driver": "George Russell",
+        "team": "Mercedes Formula 1 Team",
+        "points": 237,
+        "podiums": 8,
+        "poles": 2
+      },
+      {
+        "position": 5,
+        "driver": "Charles Leclerc",
+        "team": "Scuderia Ferrari",
+        "points": 173,
+        "podiums": 5,
+        "poles": 1
+      },
+      {
+        "position": 6,
+        "driver": "Lewis Hamilton",
+        "team": "Scuderia Ferrari",
+        "points": 125,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 7,
+        "driver": "Andrea Kimi Antonelli",
+        "team": "Mercedes Formula 1 Team",
+        "points": 78
+      },
+      {
+        "position": 8,
+        "driver": "Alex Albon",
+        "team": "Williams Racing",
+        "points": 70
+      },
+      {
+        "position": 9,
+        "driver": "Isack Hadjar",
+        "team": "RB F1 Team",
+        "points": 39,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 10,
+        "driver": "Nico Hulkenberg",
+        "team": "Sauber F1 Team",
+        "points": 37,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 11,
+        "driver": "Fernando Alonso",
+        "team": "Aston Martin F1 Team",
+        "points": 36,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 12,
+        "driver": "Lance Stroll",
+        "team": "Aston Martin F1 Team",
+        "points": 32,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 13,
+        "driver": "Carlos Sainz",
+        "team": "Williams Racing",
+        "points": 32,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 14,
+        "driver": "Liam Lawson",
+        "team": "RB F1 Team",
+        "points": 30,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 15,
+        "driver": "Esteban Ocon",
+        "team": "Haas F1 Team",
+        "points": 28,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 16,
+        "driver": "Pierre Gasly",
+        "team": "Alpine F1 Team",
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 17,
+        "driver": "Yuki Tsunoda",
+        "team": "Red Bull Racing",
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 18,
+        "driver": "Gabriel Bortoleto",
+        "team": "Sauber F1 Team",
+        "points": 18,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 19,
+        "driver": "Oliver Bearman",
+        "team": "Haas F1 Team",
+        "points": 18,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 20,
+        "driver": "Franco Colapinto",
+        "team": "Alpine F1 Team",
+        "points": 0,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 21,
+        "driver": "Jack Doohan",
+        "team": "Alpine F1 Team",
+        "points": 0,
+        "podiums": 0,
+        "poles": 0
+      }
+    ],
+    "constructors": [
+      {
+        "position": 1,
+        "name": "McLaren Formula 1 Team",
+        "points": 650,
+        "podiums": 28,
+        "poles": 9
+      },
+      {
+        "position": 2,
+        "name": "Mercedes Formula 1 Team",
+        "points": 325,
+        "podiums": 9,
+        "poles": 2
+      },
+      {
+        "position": 3,
+        "name": "Scuderia Ferrari",
+        "points": 298,
+        "podiums": 5,
+        "poles": 1
+      },
+      {
+        "position": 4,
+        "name": "Red Bull Racing",
+        "points": 290,
+        "podiums": 9,
+        "poles": 4
+      },
+      {
+        "position": 5,
+        "name": "Williams Racing",
+        "points": 102,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 6,
+        "name": "RB F1 Team",
+        "points": 72,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 7,
+        "name": "Aston Martin F1 Team",
+        "points": 68,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 8,
+        "name": "Sauber F1 Team",
+        "points": 55,
+        "podiums": 1,
+        "poles": 0
+      },
+      {
+        "position": 9,
+        "name": "Haas F1 Team",
+        "points": 46,
+        "podiums": 0,
+        "poles": 0
+      },
+      {
+        "position": 10,
+        "name": "Alpine F1 Team",
+        "points": 20,
+        "podiums": 0,
+        "poles": 0
+      }
+    ],
+    "races": [
+      {
+        "id": "1",
+        "name": "Louis Vuitton Australian Grand Prix 2025 Race",
+        "country": "Australia",
+        "flag": "🇦🇺",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-03-16",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "2",
+        "name": "Heineken Chinese Grand Prix 2025 Race",
+        "country": "China",
+        "flag": "🇨🇳",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-03-23",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "3",
+        "name": "Lenovo Japanese Grand Prix 2025 Race",
+        "country": "Japan",
+        "flag": "🇯🇵",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-04-06",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "4",
+        "name": "Bahrain Grand Prix 2025 Race",
+        "country": "Bahrain",
+        "flag": "🇧🇭",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-04-13",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "5",
+        "name": "STC Saudi Arabian Grand Prix 2025 Race",
+        "country": "Saudi Arabia",
+        "flag": "🇸🇦",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-04-20",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "6",
+        "name": "CRYPTO.COM Miami Grand Prix 2025 Race",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-05-04",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "7",
+        "name": "AWS Gran Premio del Made in Italy e Dell Emilia-Romagna 2025 Race",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-05-18",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "8",
+        "name": "Grand Prix de Monaco 2025 Race",
+        "country": "Monaco",
+        "flag": "🇲🇨",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-05-25",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "9",
+        "name": "Aramco Gran Premio de España 2025 Race",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-06-01",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "10",
+        "name": "Pirelli Grand Prix Du Canada 2025 Race",
+        "country": "Canada",
+        "flag": "🇨🇦",
+        "winningDriver": "George Russell",
+        "team": "Mercedes Formula 1 Team",
+        "date": "2025-06-15",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "11",
+        "name": "MSC Cruises Austrian Grand Prix 2025 Race",
+        "country": "Austria",
+        "flag": "🇦🇹",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-06-29",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "12",
+        "name": "Qatar Airways British Grand Prix 2025 Race",
+        "country": "Great Britain",
+        "flag": "🇬🇧",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-07-06",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "13",
+        "name": "Belgian Grand Prix 2025 Race",
+        "country": "Belgium",
+        "flag": "🇧🇪",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-07-27",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "14",
+        "name": "Lenovo Hungarian Grand Prix 2025 Race",
+        "country": "Hungary",
+        "flag": "🇭🇺",
+        "winningDriver": "Lando Norris",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-08-03",
+        "driverFlag": "🇬🇧"
+      },
+      {
+        "id": "15",
+        "name": "Heineken Dutch Grand Prix 2025 Race",
+        "country": "Netherlands",
+        "flag": "🇳🇱",
+        "winningDriver": "Oscar Piastri",
+        "team": "McLaren Formula 1 Team",
+        "date": "2025-08-31",
+        "driverFlag": "🇦🇺"
+      },
+      {
+        "id": "16",
+        "name": "Pirelli Gran D&#39;Italia 2025 Race",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-09-07",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "17",
+        "name": "Qatar Airways Azerbaijan Grand Prix 2025 Race",
+        "country": "Azerbaijan",
+        "flag": "🇦🇿",
+        "winningDriver": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "date": "2025-09-21",
+        "driverFlag": "🇳🇱"
+      },
+      {
+        "id": "18",
+        "name": "Singapore Airlines Singapore Grand Prix 2025",
+        "country": "Singapore",
+        "flag": "🇸🇬",
+        "winningDriver": "George Russell",
+        "team": "Mercedes Formula 1 Team",
+        "date": "2025-10-05",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "19",
+        "name": "MSC Cruises United States Grand Prix 2025",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-10-19",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "20",
+        "name": "Gran Premio de La Ciudad de México 2025",
+        "country": "Mexico",
+        "flag": "🇲🇽",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-10-26",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "21",
+        "name": "MSC Cruises Grande Premio de Sao Paulo 2025",
+        "country": "Brazil",
+        "flag": "🇧🇷",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-09",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "22",
+        "name": "Heineken Las Vegas Grand Prix 2025",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-22",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "23",
+        "name": "Qatar Airways Qatar Grand Prix 2025",
+        "country": "Qatar",
+        "flag": "🇶🇦",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-11-30",
+        "driverFlag": "🏁"
+      },
+      {
+        "id": "24",
+        "name": "Etihad Airways Abu Dhabi Grand Prix 2025",
+        "country": "United Arab Emirates",
+        "flag": "🇦🇪",
+        "winningDriver": "TBD",
+        "team": "TBD",
+        "date": "2025-12-07",
+        "driverFlag": "🏁"
+      }
+    ]
+  },
+  "news": [
+    {
+      "title": "Leclerc's Big 2026 Warning for Ferrari",
+      "author": "Scott Mitchell-Malm",
+      "category": "driver",
+      "publishedAt": "2025-10-12T10:00:00Z",
+      "content": "Charles Leclerc's verdict on Ferrari's disappointing F1 season is only getting more bleak as it gets nearer the end - and it sounds like longer-term doubts are starting to creep in. The Ferrari driver expressed concerns about the team's development direction heading into 2026.",
+      "tags": ["Leclerc", "Ferrari", "2026", "Warning", "Performance"]
+    },
+    {
+      "title": "F1 Teams' Latest Flexi-Wing Tricks Shaking Up the Order",
+      "author": "The Race Technical Team",
+      "category": "technical",
+      "publishedAt": "2025-10-11T14:30:00Z",
+      "content": "Formula 1 teams are deploying innovative flexible wing designs that are influencing the competitive order. The latest flexi-wing tricks have become a crucial battleground in the technical development race, with several teams finding significant performance gains.",
+      "tags": [
+        "Flexi-Wing",
+        "Technical",
+        "Aerodynamics",
+        "Development",
+        "Competition"
+      ]
+    },
+    {
+      "title": "McLaren's Explosive Palou Court Case - All You Need to Know",
+      "author": "The Race Legal Team",
+      "category": "team",
+      "publishedAt": "2025-10-10T12:00:00Z",
+      "content": "A comprehensive overview of McLaren's legal battle involving driver Alex Palou. The court case has significant implications for the team's future driver lineup and contractual negotiations across the motorsport industry.",
+      "tags": ["McLaren", "Palou", "Court Case", "Legal", "Driver Market"]
+    },
+    {
+      "title": "Norris's Red Bull Verdict Doesn't Match McLaren's",
+      "author": "The Race",
+      "category": "driver",
+      "publishedAt": "2025-10-09T16:45:00Z",
+      "content": "Lando Norris was dismissive of the suggestion that the Singapore GP was a key test of Red Bull's 2025 F1 progress - even though McLaren believed it was exactly that. The contrasting views highlight different perspectives on Red Bull's competitive threat.",
+      "tags": ["Norris", "Red Bull", "McLaren", "Singapore", "Performance"]
+    },
+    {
+      "title": "The Headache F1 2026's Rapid Evolution Is Giving Teams",
+      "author": "The Race Technical",
+      "category": "technical",
+      "publishedAt": "2025-10-08T11:20:00Z",
+      "content": "With F1 teams' understanding of the 2026 rules and their designs increasing rapidly as the first on-track tests approach, they're starting to encounter an added complication. The rapid evolution of car concepts is creating unprecedented challenges for development planning.",
+      "tags": ["2026", "Regulations", "Development", "Teams", "Evolution"]
+    },
+    {
+      "title": "WRC Star Rovanpera Aims for F1 in Shock Single-Seater Switch",
+      "author": "The Race",
+      "category": "driver",
+      "publishedAt": "2025-10-09T09:30:00Z",
+      "content": "Double World Rally champion Kalle Rovanpera is quitting the series to make a dramatic switch to single-seater racing, starting in Super Formula but aiming for F1. The 'Verstappen of the WRC' is pursuing an ambitious career change.",
+      "tags": ["Rovanpera", "WRC", "F1", "Career Switch", "Super Formula"]
+    },
+    {
+      "title": "Has McLaren Really Treated Piastri Unfairly in F1's Title Fight?",
+      "author": "The Race Analysis",
+      "category": "race",
+      "publishedAt": "2025-10-10T14:20:00Z",
+      "content": "An examination of Oscar Piastri's treatment within McLaren during the championship battle. Questions arise about team orders and whether the Australian driver has been given equal opportunities to compete for victories in the title fight.",
+      "tags": ["Piastri", "McLaren", "Team Orders", "Title Fight", "Fairness"]
+    },
+    {
+      "title": "Why Has Russell Not Agreed a Mercedes Deal Yet?",
+      "author": "Formula 1 Official",
+      "category": "driver",
+      "publishedAt": "2025-10-12T08:30:00Z",
+      "content": "An exploration into the factors delaying George Russell's contract renewal with Mercedes. Despite being a key driver for the team, negotiations have been prolonged due to various considerations about Mercedes' future direction and Russell's long-term ambitions.",
+      "tags": [
+        "Russell",
+        "Mercedes",
+        "Contract",
+        "Driver Market",
+        "Negotiations"
+      ]
+    },
+    {
+      "title": "Who's in the Frame for the Second Alpine Seat for 2026?",
+      "author": "Formula 1 Driver Market",
+      "category": "team",
+      "publishedAt": "2025-10-11T10:15:00Z",
+      "content": "A comprehensive analysis of potential candidates vying for Alpine's second driver position in 2026. With several talented drivers on the market, Alpine faces crucial decisions about their future lineup and team direction.",
+      "tags": ["Alpine", "Driver Market", "2026", "Seat", "Candidates"]
+    },
+    {
+      "title": "The Impact of Mercedes and Red Bull's Singapore Updates",
+      "author": "Formula 1 Technical",
+      "category": "technical",
+      "publishedAt": "2025-10-10T13:45:00Z",
+      "content": "An in-depth technical analysis of how recent updates from Mercedes and Red Bull affected their performance in the Singapore Grand Prix. Both teams introduced significant aerodynamic packages that showed mixed results on the street circuit.",
+      "tags": ["Mercedes", "Red Bull", "Singapore", "Updates", "Technical"]
+    },
+    {
+      "title": "Aston Martin 'Will Get It Right Next Year' Says Cardile",
+      "author": "Formula 1 Team News",
+      "category": "team",
+      "publishedAt": "2025-10-09T11:30:00Z",
+      "content": "Aston Martin's technical director Enrico Cardile expresses confidence in the team's development trajectory and their prospects for the 2026 season. The team believes they have identified the issues holding them back and are working on comprehensive solutions.",
+      "tags": ["Aston Martin", "Cardile", "Development", "2026", "Confidence"]
+    },
+    {
+      "title": "Oscar Piastri Over Lando Norris? Rethinking McLaren's F1 Championship Contenders",
+      "author": "Motorsport.com",
+      "category": "driver",
+      "publishedAt": "2025-10-11T15:00:00Z",
+      "content": "Oscar Piastri's excellent form has given rise to his being touted as the 2025 season's favourite for the F1 title — not Lando Norris. The young Australian's consistent performances are forcing McLaren to reconsider their championship strategy.",
+      "tags": ["Piastri", "Norris", "McLaren", "Championship", "Title Fight"]
+    },
+    {
+      "title": "Aston Won Championship for Most Updates but Must Focus on Making Them Work",
+      "author": "Motorsport.com",
+      "category": "technical",
+      "publishedAt": "2025-10-11T11:30:00Z",
+      "content": "Aston Martin's new team principal, Andy Cowell, emphasizes the need for the team to ensure that at least 90% of their updates are effective before introducing new parts on track. This comes after a series of updates in 2024 that made the car more challenging to drive.",
+      "tags": [
+        "Aston Martin",
+        "Updates",
+        "Development",
+        "Strategy",
+        "Performance"
+      ]
+    },
+    {
+      "title": "How Pirelli Is Testing 2026 F1 Tyres Without 2026 Cars",
+      "author": "Autosport Technical",
+      "category": "technical",
+      "publishedAt": "2025-10-10T14:00:00Z",
+      "content": "An exploration of Pirelli's innovative methods for testing the 2026 Formula 1 tyres in the absence of the actual 2026 cars. The tyre manufacturer is using modified current cars with adjusted weight and aerodynamic parameters to simulate 2026 conditions.",
+      "tags": ["Pirelli", "2026", "Testing", "Tyres", "Innovation"]
+    },
+    {
+      "title": "Hamilton Back in Action as Ferrari and McLaren Complete Pirelli F1 Test",
+      "author": "Autosport",
+      "category": "driver",
+      "publishedAt": "2025-10-09T13:00:00Z",
+      "content": "Lewis Hamilton returns to the track as Ferrari and McLaren participate in Pirelli's Formula 1 tyre testing sessions. The seven-time world champion completed extensive running as teams help develop the 2026 tyre compounds.",
+      "tags": ["Hamilton", "Ferrari", "Pirelli", "Testing", "Tyres"]
+    },
+    {
+      "title": "Can WRC Star Rovanpera Make It to F1? Our Verdict",
+      "author": "Autosport Analysis",
+      "category": "driver",
+      "publishedAt": "2025-10-09T11:00:00Z",
+      "content": "Kalle Rovanpera has always been called the 'Verstappen of the WRC'. Now he's quitting rallying and aiming for F1, but does he have a realistic hope of making it to the pinnacle of motorsport? We analyze his chances and the challenges ahead.",
+      "tags": ["Rovanpera", "F1", "WRC", "Analysis", "Career"]
+    },
+    {
+      "title": "The Ricciardo-Like Realisation Antonelli's Had",
+      "author": "Autosport",
+      "category": "driver",
+      "publishedAt": "2025-10-08T12:45:00Z",
+      "content": "Andrea Kimi Antonelli has come to an important realization about his F1 career that mirrors challenges Daniel Ricciardo faced. The young Mercedes junior is learning valuable lessons about managing expectations and development in Formula 1.",
+      "tags": ["Antonelli", "Ricciardo", "Mercedes", "Development", "Junior"]
+    },
+    {
+      "title": "FIA Presidential Candidate Raises Concerns About Election Process",
+      "author": "Autosport Governance",
+      "category": "general",
+      "publishedAt": "2025-10-08T10:00:00Z",
+      "content": "A candidate for the FIA presidency has raised significant concerns about the election process, questioning its transparency and fairness. The controversy adds another layer to the already complex political landscape of motorsport's governing body.",
+      "tags": ["FIA", "Election", "Presidency", "Governance", "Politics"]
+    },
+    {
+      "title": "Red Bull's 2025 Progress Has Come at a Surprising Cost",
+      "author": "Autosport Analysis",
+      "category": "team",
+      "publishedAt": "2025-10-07T14:00:00Z",
+      "content": "Red Bull Racing's development progress in 2025 has come with unexpected trade-offs. While the team has improved in certain areas, they've sacrificed performance characteristics that were previously strengths, creating a more balanced but less dominant car.",
+      "tags": [
+        "Red Bull",
+        "Progress",
+        "Development",
+        "Trade-offs",
+        "Performance"
+      ]
+    }
+  ],
+  "newsVersion": "v1",
+  "quotes": [
+    {
+      "driver": "Ayrton Senna",
+      "quote": "If you no longer go for a gap that exists, you're no longer a racing driver.",
+      "context": "After the controversial clash with Prost in 1990",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Ayrton Senna",
+      "quote": "Being second is to be the first of the ones who lose.",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Ayrton Senna",
+      "quote": "You commit yourself to such a level where there is no compromise.",
+      "driverFlag": "🇧🇷",
+      "category": "determination"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "Still I Rise.",
+      "context": "His personal motto, tattooed and often mentioned after adversity",
+      "driverFlag": "🇬🇧",
+      "category": "motivation"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "I'm not designed to come second or third… I'm designed to win.",
+      "driverFlag": "🇬🇧",
+      "category": "determination"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "The way I drive, the way I handle a car, is an expression of my inner feelings.",
+      "driverFlag": "🇬🇧",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Lewis Hamilton",
+      "quote": "When you're not training, someone else is.",
+      "driverFlag": "🇬🇧",
+      "category": "motivation"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "Once something is a passion, the motivation is there.",
+      "driverFlag": "🇩🇪",
+      "category": "motivation"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "You win a race, it's history. You win a championship, it changes your life.",
+      "driverFlag": "🇩🇪",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Michael Schumacher",
+      "quote": "You don't expect to be at the top of the mountain the day you start climbing.",
+      "driverFlag": "🇩🇪",
+      "category": "determination"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "When I'm in the car, I forget everything else. It's just me and the machine.",
+      "driverFlag": "🇳🇱",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "They are so slow, it's unbelievable!",
+      "driverFlag": "🇳🇱",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Max Verstappen",
+      "quote": "We can all be world champions if we had the best car.",
+      "context": "On criticism about car performance",
+      "driverFlag": "🇳🇱",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Kimi Räikkönen",
+      "quote": "Just leave me alone, I know what I'm doing",
+      "driverFlag": "🇫🇮",
+      "category": "funny"
+    },
+    {
+      "driver": "Kimi Räikkönen",
+      "quote": "Bwoah",
+      "driverFlag": "🇫🇮",
+      "category": "funny"
+    },
+    {
+      "driver": "Daniel Ricciardo",
+      "quote": "Sometimes you've just got to lick the stamp and send it.",
+      "driverFlag": "🇦🇺",
+      "category": "funny"
+    },
+    {
+      "driver": "Niki Lauda",
+      "quote": "There is no such thing as luck, only good preparation.",
+      "driverFlag": "🇦🇹",
+      "category": "motivation"
+    },
+    {
+      "driver": "Sebastian Vettel",
+      "quote": "I get the same feeling driving a car as I did when I was 5 years old with my go-kart.",
+      "driverFlag": "🇩🇪",
+      "category": "philosophy"
+    },
+    {
+      "driver": "Sebastian Vettel",
+      "quote": "I have no idols. I admire work, dedication, and competence.",
+      "driverFlag": "🇩🇪",
+      "category": "motivation"
+    },
+    {
+      "driver": "Charles Leclerc",
+      "quote": "I'm stupid",
+      "driverFlag": "🇲🇨",
+      "category": "funny"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "You must always strive to be the best, but never believe that you are.",
+      "driverFlag": "🇪🇸",
+      "category": "motivation"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "All the time you have to leave the space",
+      "driverFlag": "🇪🇸",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "GP2 Engine, GP2... ARGHHH!",
+      "driverFlag": "🇪🇸",
+      "category": "sarcasm"
+    },
+    {
+      "driver": "Fernando Alonso",
+      "quote": "KARMA",
+      "driverFlag": "🇪🇸",
+      "category": "funny"
+    }
+  ],
+  "quotesVersion": "v1",
+  "standingsVersion": "v1",
+  "widgetsVersion": "v1",
+  "widgets": {
+    "drivers": [
+      {
+        "position": 1,
+        "points": 336,
+        "wins": 7,
+        "podiums": 14,
+        "poles": 5,
+        "name": "Oscar Piastri",
+        "team": "McLaren",
+        "driver_number": 81,
+        "first_name": "Oscar",
+        "last_name": "Piastri",
+        "acronym": "PIA",
+        "team_colour": "F47600"
+      },
+      {
+        "position": 2,
+        "points": 314,
+        "wins": 5,
+        "podiums": 14,
+        "poles": 4,
+        "name": "Lando Norris",
+        "team": "McLaren",
+        "driver_number": 4,
+        "first_name": "Lando",
+        "last_name": "Norris",
+        "acronym": "NOR",
+        "team_colour": "F47600"
+      },
+      {
+        "position": 3,
+        "points": 273,
+        "wins": 4,
+        "podiums": 9,
+        "poles": 4,
+        "name": "Max Verstappen",
+        "team": "Red Bull Racing",
+        "driver_number": 1,
+        "first_name": "Max",
+        "last_name": "Verstappen",
+        "acronym": "VER",
+        "team_colour": "4781D7"
+      },
+      {
+        "position": 4,
+        "points": 237,
+        "wins": 1,
+        "podiums": 8,
+        "poles": 2,
+        "name": "George Russell",
+        "team": "Mercedes",
+        "driver_number": 63,
+        "first_name": "George",
+        "last_name": "Russell",
+        "acronym": "RUS",
+        "team_colour": "00D7B6"
+      },
+      {
+        "position": 5,
+        "points": 173,
+        "wins": 0,
+        "podiums": 5,
+        "poles": 1,
+        "name": "Charles Leclerc",
+        "team": "Ferrari",
+        "driver_number": 16,
+        "first_name": "Charles",
+        "last_name": "Leclerc",
+        "acronym": "LEC",
+        "team_colour": "ED1131"
+      },
+      {
+        "position": 6,
+        "points": 125,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Lewis Hamilton",
+        "team": "Ferrari",
+        "driver_number": 44,
+        "first_name": "Lewis",
+        "last_name": "Hamilton",
+        "acronym": "HAM",
+        "team_colour": "ED1131"
+      },
+      {
+        "position": 7,
+        "points": 88,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "name": "Kimi Antonelli",
+        "team": "Mercedes",
+        "driver_number": 12,
+        "first_name": "Kimi",
+        "last_name": "Antonelli",
+        "acronym": "ANT",
+        "team_colour": "00D7B6"
+      },
+      {
+        "position": 8,
+        "points": 70,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Alexander Albon",
+        "team": "Williams",
+        "driver_number": 23,
+        "first_name": "Alexander",
+        "last_name": "Albon",
+        "acronym": "ALB",
+        "team_colour": "1868DB"
+      },
+      {
+        "position": 9,
+        "points": 39,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "name": "Isack Hadjar",
+        "team": "Racing Bulls",
+        "driver_number": 6,
+        "first_name": "Isack",
+        "last_name": "Hadjar",
+        "acronym": "HAD",
+        "team_colour": "6C98FF"
+      },
+      {
+        "position": 10,
+        "points": 37,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "name": "Nico Hulkenberg",
+        "team": "Sauber",
+        "driver_number": 27,
+        "first_name": "Nico",
+        "last_name": "Hulkenberg",
+        "acronym": "HUL",
+        "team_colour": "01C00E"
+      },
+      {
+        "position": 11,
+        "points": 36,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "driver_number": 14,
+        "first_name": "Fernando",
+        "last_name": "Alonso",
+        "acronym": "ALO",
+        "team_colour": "229971"
+      },
+      {
+        "position": 12,
+        "points": 32,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Lance Stroll",
+        "team": "Aston Martin",
+        "driver_number": 18,
+        "first_name": "Lance",
+        "last_name": "Stroll",
+        "acronym": "STR",
+        "team_colour": "229971"
+      },
+      {
+        "position": 13,
+        "points": 32,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "name": "Carlos Sainz",
+        "team": "Williams",
+        "driver_number": 55,
+        "first_name": "Carlos",
+        "last_name": "Sainz",
+        "acronym": "SAI",
+        "team_colour": "1868DB"
+      },
+      {
+        "position": 14,
+        "points": 30,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Liam Lawson",
+        "team": "Racing Bulls",
+        "driver_number": 30,
+        "first_name": "Liam",
+        "last_name": "Lawson",
+        "acronym": "LAW",
+        "team_colour": "6C98FF"
+      },
+      {
+        "position": 15,
+        "points": 28,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Esteban Ocon",
+        "team": "Haas",
+        "driver_number": 31,
+        "first_name": "Esteban",
+        "last_name": "Ocon",
+        "acronym": "OCO",
+        "team_colour": "9C9FA2"
+      },
+      {
+        "position": 16,
+        "points": 20,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Pierre Gasly",
+        "team": "Alpine",
+        "driver_number": 10,
+        "first_name": "Pierre",
+        "last_name": "Gasly",
+        "acronym": "GAS",
+        "team_colour": "00a1e8"
+      },
+      {
+        "position": 17,
+        "points": 20,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Yuki Tsunoda",
+        "team": "Red Bull Racing",
+        "driver_number": 22,
+        "first_name": "Yuki",
+        "last_name": "Tsunoda",
+        "acronym": "TSU",
+        "team_colour": "4781D7"
+      },
+      {
+        "position": 18,
+        "points": 18,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Gabriel Bortoleto",
+        "team": "Sauber",
+        "driver_number": 5,
+        "first_name": "Gabriel",
+        "last_name": "Bortoleto",
+        "acronym": "BOR",
+        "team_colour": "01C00E"
+      },
+      {
+        "position": 19,
+        "points": 18,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Oliver Bearman",
+        "team": "Haas",
+        "driver_number": 87,
+        "first_name": "Oliver",
+        "last_name": "Bearman",
+        "acronym": "BEA",
+        "team_colour": "9C9FA2"
+      },
+      {
+        "position": 20,
+        "points": 0,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Franco Colapinto",
+        "team": "Alpine",
+        "driver_number": 43,
+        "first_name": "Franco",
+        "last_name": "Colapinto",
+        "acronym": "COL",
+        "team_colour": "00A1E8"
+      },
+      {
+        "position": 21,
+        "points": 0,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "name": "Jack Doohan",
+        "team": "Alpine",
+        "driver_number": 21,
+        "first_name": "Jack",
+        "last_name": "Doohan",
+        "acronym": "DOO",
+        "team_colour": "00A1E8"
+      }
+    ],
+    "teams": [
+      {
+        "position": 1,
+        "points": 650,
+        "wins": 12,
+        "podiums": 28,
+        "poles": 9,
+        "car_name": "MCL38",
+        "teammates_names": ["Oscar Piastri", "Lando Norris"],
+        "drivers_numbers": [81, 4],
+        "name": "McLaren",
+        "team_colour": "F47600"
+      },
+      {
+        "position": 2,
+        "points": 325,
+        "wins": 1,
+        "podiums": 9,
+        "poles": 2,
+        "car_name": "W15",
+        "teammates_names": ["George Russell", "Kimi Antonelli"],
+        "drivers_numbers": [63, 12],
+        "name": "Mercedes",
+        "team_colour": "00D7B6"
+      },
+      {
+        "position": 3,
+        "points": 298,
+        "wins": 0,
+        "podiums": 5,
+        "poles": 1,
+        "car_name": "SF-25",
+        "teammates_names": ["Charles Leclerc", "Lewis Hamilton"],
+        "drivers_numbers": [16, 44],
+        "name": "Ferrari",
+        "team_colour": "ED1131"
+      },
+      {
+        "position": 4,
+        "points": 290,
+        "wins": 4,
+        "podiums": 9,
+        "poles": 4,
+        "car_name": "RB21",
+        "teammates_names": ["Max Verstappen", "Yuki Tsunoda"],
+        "drivers_numbers": [1, 22],
+        "name": "Red Bull Racing",
+        "team_colour": "4781D7"
+      },
+      {
+        "position": 5,
+        "points": 102,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "car_name": "FW47",
+        "teammates_names": ["Carlos Sainz", "Alexander Albon"],
+        "drivers_numbers": [55, 23],
+        "name": "Williams",
+        "team_colour": "1868DB"
+      },
+      {
+        "position": 6,
+        "points": 72,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "car_name": "VCARB 01",
+        "teammates_names": ["Isack Hadjar", "Liam Lawson"],
+        "drivers_numbers": [6, 30],
+        "name": "Racing Bulls",
+        "team_colour": "6C98FF"
+      },
+      {
+        "position": 7,
+        "points": 68,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "car_name": "AMR25",
+        "teammates_names": ["Lance Stroll", "Fernando Alonso"],
+        "drivers_numbers": [18, 14],
+        "name": "Aston Martin",
+        "team_colour": "229971"
+      },
+      {
+        "position": 8,
+        "points": 55,
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "car_name": "C45",
+        "teammates_names": ["Nico Hulkenberg", "Gabriel Bortoleto"],
+        "drivers_numbers": [27, 5],
+        "name": "Sauber",
+        "team_colour": "01C00E"
+      },
+      {
+        "position": 9,
+        "points": 46,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "car_name": "VF-25",
+        "teammates_names": ["Esteban Ocon", "Oliver Bearman"],
+        "drivers_numbers": [31, 87],
+        "name": "Haas",
+        "team_colour": "9C9FA2"
+      },
+      {
+        "position": 10,
+        "points": 20,
+        "wins": 0,
+        "podiums": 0,
+        "poles": 0,
+        "car_name": "A525",
+        "teammates_names": ["Pierre Gasly", "Franco Colapinto", "Jack Doohan"],
+        "drivers_numbers": [10, 43, 21],
+        "name": "Alpine",
+        "team_colour": "00A1E8"
+      }
+    ],
+    "races": [
+      {
+        "race_number": 21,
+        "track_name": "Autódromo José Carlos Pace",
+        "country": "Brazil",
+        "circuit_short_name": "Interlagos",
+        "event_interval": "07 - 09 NOV",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-11-07T14:30:00Z",
+            "date_end": "2025-11-07T15:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-11-08T18:00:00Z",
+          "date_end": "2025-11-08T19:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-11-08T14:00:00Z",
+          "date_end": "2025-11-08T15:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-11-07T18:30:00Z",
+          "date_end": "2025-11-07T19:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-11-09T17:00:00Z",
+          "date_end": "2025-11-09T19:00:00Z"
+        }
+      },
+      {
+        "race_number": 1,
+        "track_name": "Albert Park Circuit",
+        "country": "Australia",
+        "circuit_short_name": "Melbourne",
+        "event_interval": "14 - 16 MAR",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-03-14T01:30:00Z",
+            "date_end": "2025-03-14T02:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-03-14T05:00:00Z",
+            "date_end": "2025-03-14T06:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-03-15T01:30:00Z",
+            "date_end": "2025-03-15T02:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-03-15T05:00:00Z",
+          "date_end": "2025-03-15T06:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-03-16T04:00:00Z",
+          "date_end": "2025-03-16T06:00:00Z"
+        }
+      },
+      {
+        "race_number": 2,
+        "track_name": "Shanghai International Circuit",
+        "country": "China",
+        "circuit_short_name": "Shanghai",
+        "event_interval": "21 - 23 MAR",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-03-21T03:30:00Z",
+            "date_end": "2025-03-21T04:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-03-22T07:00:00Z",
+          "date_end": "2025-03-22T08:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-03-22T03:00:00Z",
+          "date_end": "2025-03-22T04:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-03-21T07:30:00Z",
+          "date_end": "2025-03-21T08:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-03-23T07:00:00Z",
+          "date_end": "2025-03-23T09:00:00Z"
+        }
+      },
+      {
+        "race_number": 3,
+        "track_name": "Suzuka International Racing Course",
+        "country": "Japan",
+        "circuit_short_name": "Suzuka",
+        "event_interval": "04 - 06 APR",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-04-04T02:30:00Z",
+            "date_end": "2025-04-04T03:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-04-04T06:00:00Z",
+            "date_end": "2025-04-04T07:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-04-05T02:30:00Z",
+            "date_end": "2025-04-05T03:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-04-05T06:00:00Z",
+          "date_end": "2025-04-05T07:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-04-06T05:00:00Z",
+          "date_end": "2025-04-06T07:00:00Z"
+        }
+      },
+      {
+        "race_number": 4,
+        "track_name": "Bahrain International Circuit",
+        "country": "Bahrain",
+        "circuit_short_name": "Sakhir",
+        "event_interval": "11 - 13 APR",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-04-11T11:30:00Z",
+            "date_end": "2025-04-11T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-04-11T15:00:00Z",
+            "date_end": "2025-04-11T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-04-12T12:30:00Z",
+            "date_end": "2025-04-12T13:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-04-12T16:00:00Z",
+          "date_end": "2025-04-12T17:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-04-13T15:00:00Z",
+          "date_end": "2025-04-13T17:00:00Z"
+        }
+      },
+      {
+        "race_number": 5,
+        "track_name": "Jeddah Corniche Circuit",
+        "country": "Saudi Arabia",
+        "circuit_short_name": "Jeddah",
+        "event_interval": "18 - 20 APR",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-04-18T13:30:00Z",
+            "date_end": "2025-04-18T14:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-04-18T17:00:00Z",
+            "date_end": "2025-04-18T18:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-04-19T13:30:00Z",
+            "date_end": "2025-04-19T14:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-04-19T17:00:00Z",
+          "date_end": "2025-04-19T18:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-04-20T17:00:00Z",
+          "date_end": "2025-04-20T19:00:00Z"
+        }
+      },
+      {
+        "race_number": 6,
+        "track_name": "Miami International Autodrome",
+        "country": "United States",
+        "circuit_short_name": "Miami",
+        "event_interval": "02 - 04 MAY",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-05-02T16:30:00Z",
+            "date_end": "2025-05-02T17:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-05-03T20:00:00Z",
+          "date_end": "2025-05-03T21:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-05-03T16:00:00Z",
+          "date_end": "2025-05-03T17:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-05-02T20:30:00Z",
+          "date_end": "2025-05-02T21:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-05-04T20:00:00Z",
+          "date_end": "2025-05-04T22:00:00Z"
+        }
+      },
+      {
+        "race_number": 7,
+        "track_name": "Autodromo Enzo e Dino Ferrari",
+        "country": "Italy",
+        "circuit_short_name": "Imola",
+        "event_interval": "16 - 18 MAY",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-05-16T11:30:00Z",
+            "date_end": "2025-05-16T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-05-16T15:00:00Z",
+            "date_end": "2025-05-16T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-05-17T10:30:00Z",
+            "date_end": "2025-05-17T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-05-17T14:00:00Z",
+          "date_end": "2025-05-17T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-05-18T13:00:00Z",
+          "date_end": "2025-05-18T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 8,
+        "track_name": "Circuit de Monaco",
+        "country": "Monaco",
+        "circuit_short_name": "Monte Carlo",
+        "event_interval": "23 - 25 MAY",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-05-23T11:30:00Z",
+            "date_end": "2025-05-23T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-05-23T15:00:00Z",
+            "date_end": "2025-05-23T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-05-24T10:30:00Z",
+            "date_end": "2025-05-24T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-05-24T14:00:00Z",
+          "date_end": "2025-05-24T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-05-25T13:00:00Z",
+          "date_end": "2025-05-25T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 9,
+        "track_name": "Circuit de Barcelona-Catalunya",
+        "country": "Spain",
+        "circuit_short_name": "Catalunya",
+        "event_interval": "30 MAY - 01 JUN",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-05-30T11:30:00Z",
+            "date_end": "2025-05-30T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-05-30T15:00:00Z",
+            "date_end": "2025-05-30T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-05-31T10:30:00Z",
+            "date_end": "2025-05-31T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-05-31T14:00:00Z",
+          "date_end": "2025-05-31T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-06-01T13:00:00Z",
+          "date_end": "2025-06-01T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 10,
+        "track_name": "Circuit Gilles Villeneuve",
+        "country": "Canada",
+        "circuit_short_name": "Montreal",
+        "event_interval": "13 - 15 JUN",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-06-13T17:30:00Z",
+            "date_end": "2025-06-13T18:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-06-13T21:00:00Z",
+            "date_end": "2025-06-13T22:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-06-14T16:30:00Z",
+            "date_end": "2025-06-14T17:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-06-14T20:00:00Z",
+          "date_end": "2025-06-14T21:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-06-15T18:00:00Z",
+          "date_end": "2025-06-15T20:00:00Z"
+        }
+      },
+      {
+        "race_number": 11,
+        "track_name": "Red Bull Ring",
+        "country": "Austria",
+        "circuit_short_name": "Spielberg",
+        "event_interval": "27 - 29 JUN",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-06-27T11:30:00Z",
+            "date_end": "2025-06-27T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-06-27T15:00:00Z",
+            "date_end": "2025-06-27T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-06-28T10:30:00Z",
+            "date_end": "2025-06-28T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-06-28T14:00:00Z",
+          "date_end": "2025-06-28T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-06-29T13:00:00Z",
+          "date_end": "2025-06-29T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 12,
+        "track_name": "Silverstone Circuit",
+        "country": "United Kingdom",
+        "circuit_short_name": "Silverstone",
+        "event_interval": "04 - 06 JUL",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-07-04T11:30:00Z",
+            "date_end": "2025-07-04T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-07-04T15:00:00Z",
+            "date_end": "2025-07-04T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-07-05T10:30:00Z",
+            "date_end": "2025-07-05T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-07-05T14:00:00Z",
+          "date_end": "2025-07-05T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-07-06T14:00:00Z",
+          "date_end": "2025-07-06T16:00:00Z"
+        }
+      },
+      {
+        "race_number": 13,
+        "track_name": "Circuit de Spa-Francorchamps",
+        "country": "Belgium",
+        "circuit_short_name": "Spa-Francorchamps",
+        "event_interval": "25 - 27 JUL",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-07-25T10:30:00Z",
+            "date_end": "2025-07-25T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-07-26T14:00:00Z",
+          "date_end": "2025-07-26T15:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-07-26T10:00:00Z",
+          "date_end": "2025-07-26T11:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-07-25T14:30:00Z",
+          "date_end": "2025-07-25T15:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-07-27T13:00:00Z",
+          "date_end": "2025-07-27T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 14,
+        "track_name": "Hungaroring",
+        "country": "Hungary",
+        "circuit_short_name": "Hungaroring",
+        "event_interval": "01 - 03 AUG",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-08-01T11:30:00Z",
+            "date_end": "2025-08-01T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-08-01T15:00:00Z",
+            "date_end": "2025-08-01T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-08-02T10:30:00Z",
+            "date_end": "2025-08-02T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-08-02T14:00:00Z",
+          "date_end": "2025-08-02T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-08-03T13:00:00Z",
+          "date_end": "2025-08-03T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 15,
+        "track_name": "Circuit Zandvoort",
+        "country": "Netherlands",
+        "circuit_short_name": "Zandvoort",
+        "event_interval": "29 - 31 AUG",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-08-29T10:30:00Z",
+            "date_end": "2025-08-29T11:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-08-29T14:00:00Z",
+            "date_end": "2025-08-29T15:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-08-30T09:30:00Z",
+            "date_end": "2025-08-30T10:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-08-30T13:00:00Z",
+          "date_end": "2025-08-30T14:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-08-31T13:00:00Z",
+          "date_end": "2025-08-31T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 16,
+        "track_name": "Autodromo Nazionale Monza",
+        "country": "Italy",
+        "circuit_short_name": "Monza",
+        "event_interval": "05 - 07 SEP",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-09-05T11:30:00Z",
+            "date_end": "2025-09-05T12:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-09-05T15:00:00Z",
+            "date_end": "2025-09-05T16:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-09-06T10:30:00Z",
+            "date_end": "2025-09-06T11:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-09-06T14:00:00Z",
+          "date_end": "2025-09-06T15:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-09-07T13:00:00Z",
+          "date_end": "2025-09-07T15:00:00Z"
+        }
+      },
+      {
+        "race_number": 17,
+        "track_name": "Baku City Circuit",
+        "country": "Azerbaijan",
+        "circuit_short_name": "Baku",
+        "event_interval": "19 - 21 SEP",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-09-19T08:30:00Z",
+            "date_end": "2025-09-19T09:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-09-19T12:00:00Z",
+            "date_end": "2025-09-19T13:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-09-20T08:30:00Z",
+            "date_end": "2025-09-20T09:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-09-20T12:00:00Z",
+          "date_end": "2025-09-20T13:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-09-21T11:00:00Z",
+          "date_end": "2025-09-21T13:00:00Z"
+        }
+      },
+      {
+        "race_number": 18,
+        "track_name": "Marina Bay Street Circuit",
+        "country": "Singapore",
+        "circuit_short_name": "Singapore",
+        "event_interval": "03 - 05 OCT",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-10-03T09:30:00Z",
+            "date_end": "2025-10-03T10:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-10-03T13:00:00Z",
+            "date_end": "2025-10-03T14:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-10-04T09:30:00Z",
+            "date_end": "2025-10-04T10:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-10-04T13:00:00Z",
+          "date_end": "2025-10-04T14:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-10-05T12:00:00Z",
+          "date_end": "2025-10-05T14:00:00Z"
+        }
+      },
+      {
+        "race_number": 19,
+        "track_name": "Circuit of the Americas",
+        "country": "United States",
+        "circuit_short_name": "Austin",
+        "event_interval": "17 - 19 OCT",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-10-17T17:30:00Z",
+            "date_end": "2025-10-17T18:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-10-18T21:00:00Z",
+          "date_end": "2025-10-18T22:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-10-18T17:00:00Z",
+          "date_end": "2025-10-18T18:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-10-17T21:30:00Z",
+          "date_end": "2025-10-17T22:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-10-19T19:00:00Z",
+          "date_end": "2025-10-19T21:00:00Z"
+        }
+      },
+      {
+        "race_number": 20,
+        "track_name": "Autódromo Hermanos Rodríguez",
+        "country": "Mexico",
+        "circuit_short_name": "Mexico City",
+        "event_interval": "24 - 26 OCT",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-10-24T18:30:00Z",
+            "date_end": "2025-10-24T19:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-10-24T22:00:00Z",
+            "date_end": "2025-10-24T23:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-10-25T18:30:00Z",
+            "date_end": "2025-10-25T19:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-10-25T22:00:00Z",
+          "date_end": "2025-10-25T23:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-10-26T20:00:00Z",
+          "date_end": "2025-10-26T22:00:00Z"
+        }
+      },
+      {
+        "race_number": 22,
+        "track_name": "Las Vegas Strip Circuit",
+        "country": "United States",
+        "circuit_short_name": "Las Vegas",
+        "event_interval": "20 - 22 NOV",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-11-20T06:00:00Z",
+            "date_end": "2025-11-20T07:00:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-11-20T10:00:00Z",
+            "date_end": "2025-11-20T11:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-11-21T06:00:00Z",
+            "date_end": "2025-11-21T07:00:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-11-21T10:00:00Z",
+          "date_end": "2025-11-21T11:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-11-22T06:00:00Z",
+          "date_end": "2025-11-22T08:00:00Z"
+        }
+      },
+      {
+        "race_number": 23,
+        "track_name": "Lusail International Circuit",
+        "country": "Qatar",
+        "circuit_short_name": "Lusail",
+        "event_interval": "28 - 30 NOV",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-11-28T12:30:00Z",
+            "date_end": "2025-11-28T13:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-11-29T16:00:00Z",
+          "date_end": "2025-11-29T17:00:00Z"
+        },
+        "sprint_time": {
+          "date_start": "2025-11-29T12:00:00Z",
+          "date_end": "2025-11-29T13:00:00Z"
+        },
+        "sprint_quali_time": {
+          "date_start": "2025-11-28T16:30:00Z",
+          "date_end": "2025-11-28T17:14:00Z"
+        },
+        "race_time": {
+          "date_start": "2025-11-30T15:00:00Z",
+          "date_end": "2025-11-30T17:00:00Z"
+        }
+      },
+      {
+        "race_number": 24,
+        "track_name": "Yas Marina Circuit",
+        "country": "United Arab Emirates",
+        "circuit_short_name": "Yas Marina",
+        "event_interval": "05 - 07 DEC",
+        "practice_times": [
+          {
+            "session": "Practice 1",
+            "date_start": "2025-12-05T09:30:00Z",
+            "date_end": "2025-12-05T10:30:00Z"
+          },
+          {
+            "session": "Practice 2",
+            "date_start": "2025-12-05T13:00:00Z",
+            "date_end": "2025-12-05T14:00:00Z"
+          },
+          {
+            "session": "Practice 3",
+            "date_start": "2025-12-06T09:30:00Z",
+            "date_end": "2025-12-06T10:30:00Z"
+          }
+        ],
+        "quali_time": {
+          "date_start": "2025-12-06T13:00:00Z",
+          "date_end": "2025-12-06T14:00:00Z"
+        },
+        "sprint_time": null,
+        "race_time": {
+          "date_start": "2025-12-07T13:00:00Z",
+          "date_end": "2025-12-07T15:00:00Z"
+        }
+      }
+    ],
+    "raceSchedule": {
+      "race_number": 24,
+      "track_name": "Yas Marina Circuit",
+      "country": "United Arab Emirates",
+      "circuit_short_name": "Yas Marina",
+      "event_interval": "05 - 07 DEC",
+      "practice_times": [
+        {
+          "session": "Practice 1",
+          "date_start": "2025-12-05T09:30:00Z",
+          "date_end": "2025-12-05T10:30:00Z"
+        },
+        {
+          "session": "Practice 2",
+          "date_start": "2025-12-05T13:00:00Z",
+          "date_end": "2025-12-05T14:00:00Z"
+        },
+        {
+          "session": "Practice 3",
+          "date_start": "2025-12-06T09:30:00Z",
+          "date_end": "2025-12-06T10:30:00Z"
+        }
+      ],
+      "quali_time": {
+        "date_start": "2025-12-06T13:00:00Z",
+        "date_end": "2025-12-06T14:00:00Z"
+      },
+      "sprint_time": null,
+      "race_time": {
+        "date_start": "2025-12-07T13:00:00Z",
+        "date_end": "2025-12-07T15:00:00Z"
+      }
+    }
+  }
+}

@@ -54,7 +54,8 @@
   },
   "app": {
     "games": "Oyunlar",
-    "quiz": "Quiz"
+    "quiz": "Quiz",
+    "widgets": "Widget'lar"
   },
   "settings": {
     "title": "Ayarlar",

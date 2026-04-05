@@ -1,6 +1,10 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  useFocusEffect,
+  useIsFocused,
+} from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useCallback, useRef } from 'react';
 import { StatusBar, View } from 'react-native';
@@ -47,6 +51,7 @@ import GameScreen from './src/screens/GameScreen';
 import KnowledgeGamesScreen from './src/screens/KnowledgeGamesScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import WidgetsScreen from './src/screens/WidgetsScreen';
 import { ensureAnalyticsEnabled } from './src/utils/analytics';
 import {
   getRateUsPopupShown,
@@ -91,6 +96,67 @@ const SettingsScreenWrapper = ({
 };
 
 // Note: Cooldown is now managed centrally in AdContext (90 seconds)
+
+const WidgetsScreenWrapper = ({
+  analytics,
+  currentUser,
+}: {
+  analytics: any;
+  currentUser: any;
+}) => {
+  const {
+    isAdMobReady,
+    showInterstitialAd,
+    canShowInterstitialAd,
+    showInterstitialAdGlobal,
+  } = useAd();
+  const shouldShowAdRef = React.useRef(false);
+  const hasShownAdThisFocusRef = React.useRef(false);
+  const isFocused = useIsFocused();
+
+  React.useEffect(() => {
+    if (currentUser) {
+      analytics.logScreenView('Widgets');
+    }
+  }, [analytics, currentUser]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!isAdMobReady || !showInterstitialAd) {
+        return;
+      }
+
+      if (!canShowInterstitialAd()) {
+        return;
+      }
+
+      hasShownAdThisFocusRef.current = false;
+      shouldShowAdRef.current = true;
+
+      if (!hasShownAdThisFocusRef.current) {
+        if (isFocused && shouldShowAdRef.current) {
+          hasShownAdThisFocusRef.current = true;
+          shouldShowAdRef.current = false;
+          showInterstitialAdGlobal().catch(() => {
+            hasShownAdThisFocusRef.current = false;
+          });
+        }
+      }
+
+      return () => {
+        shouldShowAdRef.current = false;
+      };
+    }, [
+      isAdMobReady,
+      showInterstitialAd,
+      canShowInterstitialAd,
+      showInterstitialAdGlobal,
+      isFocused,
+    ])
+  );
+
+  return <WidgetsScreen />;
+};
 
 const KnowledgeGamesScreenWrapper = ({
   analytics,
@@ -578,6 +644,8 @@ function MainTabNavigator() {
             let iconName: string = 'circle'; // Default fallback icon
             if (route.name === 'Games') {
               iconName = 'sports-esports';
+            } else if (route.name === 'Widgets') {
+              iconName = 'widgets';
             } else if (route.name === 'KnowledgeGames') {
               iconName = 'quiz';
             }
@@ -625,6 +693,20 @@ function MainTabNavigator() {
             () => () =>
               (
                 <KnowledgeGamesStack
+                  analytics={analytics}
+                  currentUser={currentUser}
+                />
+              ),
+            [analytics, currentUser]
+          )}
+        />
+        <Tab.Screen
+          name="Widgets"
+          options={{ tabBarLabel: t('app.widgets') }}
+          component={React.useMemo(
+            () => () =>
+              (
+                <WidgetsScreenWrapper
                   analytics={analytics}
                   currentUser={currentUser}
                 />

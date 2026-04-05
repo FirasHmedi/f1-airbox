@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   homeButton: {
-    backgroundColor: '#E10600',
+    backgroundColor: '#FF4D4D',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 25,
@@ -112,20 +112,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   proPageButton: {
-    backgroundColor: '#E10600',
+    backgroundColor: '#FF4D4D',
     paddingHorizontal: 30,
     paddingVertical: 15,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#E10600',
+    shadowColor: '#FF4D4D',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
   },
   proButton: {
-    backgroundColor: '#E10600',
+    backgroundColor: '#FF4D4D',
   },
   homeText: {
     color: '#FFFFFF',

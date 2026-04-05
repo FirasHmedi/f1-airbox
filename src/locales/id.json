@@ -54,7 +54,8 @@
   },
   "app": {
     "games": "Permainan",
-    "quiz": "Kuis"
+    "quiz": "Kuis",
+    "widgets": "Widget"
   },
   "settings": {
     "title": "Pengaturan",

@@ -14,3 +14,7 @@ export * from './helpers';
 
 // API Utilities
 export * from './apiUtils';
+
+// Widget / race helpers (Widgets tab, schedule transforms)
+export * from './raceUtils';
+export * from './fallbackData';

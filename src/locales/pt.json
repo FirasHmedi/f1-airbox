@@ -54,7 +54,8 @@
   },
   "app": {
     "games": "Jogos",
-    "quiz": "Quiz"
+    "quiz": "Quiz",
+    "widgets": "Widgets"
   },
   "settings": {
     "title": "Configurações",
