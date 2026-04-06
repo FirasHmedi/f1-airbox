@@ -1,7 +1,6 @@
 // RaceScheduleCard.tsx
 import React from 'react';
 import {
-  Image,
   NativeModules,
   StyleSheet,
   Text,
@@ -26,7 +25,7 @@ interface RaceScheduleCardProps {
     readonly sessions: readonly Session[];
     readonly raceDay: string;
     readonly raceNumber: string;
-    readonly circuitImageUrl: any; // Changed to any to accept require() statements
+    // readonly circuitImageUrl: any; // Changed to any to accept require() statements
   };
 }
 
@@ -41,8 +40,7 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
     }
   };
 
-  const { race, location, sessions, raceNumber, raceDay, circuitImageUrl } =
-    raceSchedule;
+  const { race, location, sessions, raceNumber, raceDay } = raceSchedule;
 
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
@@ -53,7 +51,7 @@ const RaceScheduleCard: React.FC<RaceScheduleCardProps> = ({
             <Text style={styles.race}>{race}</Text>
             <Text style={styles.location}>{location}</Text>
           </View>
-          <Image source={circuitImageUrl} style={styles.circuitImage} />
+          {/*<Image source={circuitImageUrl} style={styles.circuitImage} />*/}
           <View style={styles.raceDayContainer}>
             <View style={styles.leftRaceDay}>
               <Text style={styles.raceNumber}>{raceNumber}</Text>

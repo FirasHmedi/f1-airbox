@@ -1,7 +1,6 @@
 // RaceCountdownCard.tsx
 import React from 'react';
 import {
-  Image,
   NativeModules,
   StyleSheet,
   Text,
@@ -43,8 +42,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
     }
   };
 
-  const { race, location, raceNumber, raceDay, circuitImageUrl } =
-    raceCountdown;
+  const { race, location, raceNumber, raceDay } = raceCountdown;
   return (
     <TouchableOpacity onPress={handleCardPress} activeOpacity={0.8}>
       <View style={styles.card}>
@@ -54,7 +52,7 @@ const RaceCountdownCard: React.FC<RaceCountdownCardProps> = ({
             <Text style={styles.race}>{race}</Text>
             <Text style={styles.location}>{location}</Text>
           </View>
-          <Image source={circuitImageUrl} style={styles.circuitImage} />
+          {/*<Image source={circuitImageUrl} style={styles.circuitImage} />*/}
           <View style={styles.raceDayContainer}>
             <View style={styles.leftRaceDay}>
               <Text style={styles.raceNumber}>{raceNumber}</Text>

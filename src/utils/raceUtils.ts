@@ -1,4 +1,3 @@
-import { getCircuitImage } from './constants';
 import { RaceSchedule } from './types';
 
 /**
@@ -99,7 +98,7 @@ export const transformRaceScheduleData = (apiData: RaceSchedule) => {
     dateRange: apiData.event_interval,
     raceNumber: apiData.race_number.toString().padStart(2, '0'),
     raceDay: `SUN ${formatTime(apiData.race_time.date_start)}`,
-    circuitImageUrl: getCircuitImage(apiData.circuit_short_name),
+    //circuitImageUrl: getCircuitImage(apiData.circuit_short_name),
     sessions: sessions,
   };
 };

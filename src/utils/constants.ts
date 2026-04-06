@@ -281,7 +281,7 @@ export const WIDGET_TEAM_IMAGES: { [key: string]: any } = {
 } as const;
 
 // Circuit Image Mapping
-export const CIRCUIT_IMAGES: { [key: string]: any } = {
+/*export const CIRCUIT_IMAGES: { [key: string]: any } = {
   // Available circuit images from tracks_pics folder
   Singapore: require('../assets/tracks_pics/singapore.webp'),
   Austin: require('../assets/tracks_pics/austin.webp'),
@@ -309,10 +309,11 @@ export const CIRCUIT_IMAGES: { [key: string]: any } = {
   Zandvoort: require('../assets/tracks_pics/singapore.webp'),
   Monza: require('../assets/tracks_pics/singapore.webp'),
   Baku: require('../assets/tracks_pics/singapore.webp'),
-} as const;
+} as const;*/
 
 // Get circuit image by circuit short name with fallback logic
-export const getCircuitImage = (circuitShortName: string): any => {
+/*{
+  /*export const getCircuitImage = (circuitShortName: string): any => {
   // Handle null/undefined/empty strings
   if (!circuitShortName) {
     return CIRCUIT_IMAGES.Singapore;
@@ -335,7 +336,7 @@ export const getCircuitImage = (circuitShortName: string): any => {
 
   // Default fallback to Singapore
   return CIRCUIT_IMAGES.Singapore;
-};
+};*/
 
 // HomeScreen Mock Data
 
