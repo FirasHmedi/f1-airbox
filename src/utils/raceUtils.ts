@@ -146,7 +146,7 @@ export const transformWidgetsDriverData = (
         DriverColor: driverData.team_colour
           ? `#${driverData.team_colour}`
           : '#ED1131',
-        driverImageUrl: require('../assets/img/alex-albon.jpg'), // Default image
+        driverImageUrl: require('../assets/imgWidgets/drivers/albon.webp'), // Default image
       };
     }
   }
