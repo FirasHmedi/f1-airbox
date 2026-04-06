@@ -403,7 +403,7 @@ export const MOCK_DRIVER_DATA = leclercDriverData
       DriverColor: leclercDriverData.team_colour
         ? `#${leclercDriverData.team_colour}`
         : '#ED1131',
-      driverImageUrl: require('../assets/imgWidgets/drivers/alex-albon.jpg'),
+      driverImageUrl: require('../assets/imgWidgets/drivers/albon.webp'),
     }
   : ({
       DriverName: 'Charles Leclerc',
@@ -415,7 +415,7 @@ export const MOCK_DRIVER_DATA = leclercDriverData
       podiums: '5',
       poles: '1',
       DriverColor: '#DC143C',
-      driverImageUrl: require('../assets/imgWidgets/drivers/alex-albon.jpg'),
+      driverImageUrl: require('../assets/imgWidgets/drivers/albon.webp'),
     } as const);
 
 export const MOCK_LEGEND_DRIVER_DATA = {
