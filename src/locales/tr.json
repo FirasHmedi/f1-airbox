@@ -182,7 +182,132 @@
       "howToPlay": "Nasıl Oynanır",
       "instructions": "• 3x3 kategorilerden oluşan bir ızgara göreceksiniz\n• Her sürücü tek tek görünecek\n• HER sürücüyü BİR kategoriye atayın\n• Anında geri bildirim yok - sonuçlar sonda!\n• Gerekirse sürücüleri atlayın (sınırlı atlama)\n• Izgara dolduğunda veya sürücüler bittiğinde oyun biter\n• MÜKEMMEL BINGO (9/9) hedefleyin!",
       "assignDriver": "Bu sürücüyü BİR kategoriye atayın • Sonuçlar sonda gösterilecek!",
-      "subtitle": "Her sürücüyü BİR kategoriye atayın!"
+      "subtitle": "Her sürücüyü BİR kategoriye atayın!",
+      "progress": {
+        "filled": "{{filled}}/{{total}} dolu",
+        "driver": "Sürücü {{current}}/{{total}}",
+        "remaining": "{{remaining}} KALDI"
+      },
+      "alerts": {
+        "alreadyFilled": {
+          "title": "Zaten dolu",
+          "message": "Bu kareye zaten bir sürücü atandı!"
+        },
+        "noMoreDrivers": {
+          "title": "Sürücü kalmadı",
+          "message": "{{max}} sürücünün hepsini gördünüz! Sonuçlar gösteriliyor..."
+        }
+      },
+      "criteria": {
+        "ferrari": {
+          "short": "FERRARI"
+        },
+        "mercedes": {
+          "short": "MERCEDES"
+        },
+        "redbull": {
+          "short": "RED BULL"
+        },
+        "mclaren": {
+          "short": "MCLAREN"
+        },
+        "williams": {
+          "short": "WILLIAMS"
+        },
+        "alpine": {
+          "short": "ALPINE"
+        },
+        "british": {
+          "short": "GBR 🇬🇧"
+        },
+        "german": {
+          "short": "GER 🇩🇪"
+        },
+        "french": {
+          "short": "FRA 🇫🇷"
+        },
+        "spanish": {
+          "short": "ESP 🇪🇸"
+        },
+        "dutch": {
+          "short": "NED 🇳🇱"
+        },
+        "finnish": {
+          "short": "FIN 🇫🇮"
+        },
+        "brazilian": {
+          "short": "BRA 🇧🇷"
+        },
+        "australian": {
+          "short": "AUS 🇦🇺"
+        },
+        "debut_90s": {
+          "short": "90'LARDA ÇIKIŞ"
+        },
+        "debut_2000s": {
+          "short": "2000'LERDE ÇIKIŞ"
+        },
+        "debut_2010s": {
+          "short": "2010'LARDA ÇIKIŞ"
+        },
+        "debut_2020s": {
+          "short": "2020'LERDE ÇIKIŞ"
+        },
+        "young_talent": {
+          "short": "GENÇ ÇIKIŞ"
+        },
+        "active_2024": {
+          "short": "HÂLÂ AKTİF"
+        },
+        "teammate_hamilton": {
+          "short": "HAMILTON İLE"
+        },
+        "teammate_verstappen": {
+          "short": "VERSTAPPEN İLE"
+        },
+        "teammate_alonso": {
+          "short": "ALONSO İLE"
+        },
+        "teammate_norris": {
+          "short": "NORRIS İLE"
+        },
+        "teammate_leclerc": {
+          "short": "LECLERC İLE"
+        },
+        "teammate_russell": {
+          "short": "RUSSELL İLE"
+        },
+        "teammate_sainz": {
+          "short": "SAINZ İLE"
+        },
+        "multi_team": {
+          "short": "3+ TAKIM"
+        },
+        "world_champion": {
+          "short": "ŞAMPİYON"
+        },
+        "multi_champion": {
+          "short": "ÇOKLU ŞAMPİYON"
+        },
+        "race_winner": {
+          "short": "YARIŞ GALİBİ"
+        },
+        "podium_master": {
+          "short": "30+ PODYUM"
+        },
+        "pole_master": {
+          "short": "10+ POLE"
+        },
+        "born_80s": {
+          "short": "80'LERDE DOĞDU"
+        },
+        "born_90s": {
+          "short": "90'LARDA DOĞDU"
+        },
+        "born_2000s": {
+          "short": "2000'LERDE DOĞDU"
+        }
+      }
     },
     "f1Quiz": {
       "title": "🧠 QUIZ",
@@ -625,7 +750,25 @@
     "f1Driverle": {
       "howToPlay": "Nasıl Oynanır",
       "instructions": "• Gizemli F1 sürücüsünü tahmin edin\n• {{maxGuesses}} deneme hakkınız var\n• İpuçları tahmininizin yakın olup olmadığını gösterir\n• Yeşil = Doğru eşleşme\n• Kırmızı = Yanlış eşleşme\n• Oklar daha yüksek/düşük veya daha erken/geç olduğunu gösterir",
-      "subtitle": "F1 Sürücüsünü Tahmin Et!"
+      "subtitle": "F1 Sürücüsünü Tahmin Et!",
+      "guesses": "Tahminler: {{current}}/{{max}}",
+      "legendHint": "↑↓ = Daha yüksek/düşük veya daha erken/geç",
+      "guessed": "Tahmin edildi",
+      "columns": {
+        "team": "Takım",
+        "flag": "Bayrak",
+        "age": "Yaş",
+        "debut": "İlk yarış"
+      },
+      "labels": {
+        "ageValue": "{{age}} yaşında",
+        "debutValue": "İlk yarış: {{year}}"
+      },
+      "result": {
+        "correctTitle": "🎉 Doğru!",
+        "youGuessed": "{{name}} sürücüsünü {{tries}} denemede buldunuz!",
+        "theDriverWas": "Sürücü: {{name}}"
+      }
     },
     "f1HotCold": {
       "howToPlay": "Nasıl Oynanır",
@@ -636,12 +779,86 @@
       "cold": "Soğuk (Uzak)",
       "hint": "💡 İpucu:",
       "range": "Aralık:",
-      "attempts": "Denemeler: {{current}}/{{max}}"
+      "attempts": "Denemeler: {{current}}/{{max}}",
+      "history": "Tahminleriniz (en yenisi üstte):",
+      "inputPlaceholder": "{{unit}} girin...",
+      "alerts": {
+        "invalidInput": {
+          "title": "Geçersiz değer",
+          "message": "Lütfen geçerli bir sayı girin"
+        },
+        "outOfRange": {
+          "title": "Aralık dışında",
+          "message": "Lütfen {{min}} ile {{max}} arasında tahmin edin"
+        }
+      },
+      "result": {
+        "correctTitle": "🎉 Doğru!",
+        "answerIs": "Cevap: {{answer}} {{unit}}",
+        "attempts": "{{attempts}} denemede buldunuz!"
+      },
+      "categories": {
+        "stats": "İSTATİSTİK",
+        "speed": "HIZ",
+        "year": "YIL",
+        "distance": "MESAFE",
+        "time": "SÜRE",
+        "age": "YAŞ"
+      },
+      "units": {
+        "championships": "şampiyonluk",
+        "wins": "galibiyet",
+        "poles": "pole",
+        "year": "yıl",
+        "seconds": "saniye",
+        "yearsOld": "yaş",
+        "kg": "kg",
+        "km": "km",
+        "kmh": "km/sa",
+        "hp": "bg",
+        "laps": "tur",
+        "corners": "viraj",
+        "seasons": "sezon",
+        "teams": "takım",
+        "people": "kişi",
+        "gears": "vites",
+        "rpm": "RPM",
+        "races": "yarış",
+        "points": "puan",
+        "drivers": "sürücü",
+        "podiums": "podyum",
+        "fastestlaps": "en hızlı tur",
+        "consecutivewins": "üst üste galibiyet",
+        "lapnumber": "tur numarası"
+      },
+      "temperature": {
+        "fire": "ÇOK SICAK!",
+        "warm": "ILIK",
+        "cold": "SOĞUK"
+      },
+      "direction": {
+        "perfect": "Mükemmel!",
+        "higher": "↑ Daha yüksek!",
+        "lower": "↓ Daha düşük!"
+      }
     },
     "f1HigherLower": {
       "howToPlay": "Nasıl Oynanır",
       "instructions": "• F1 sürücü istatistiklerini karşılaştırın\n• Sonraki sürücünün istatistiğinin DAHA YÜKSEK mi DAHA DÜŞÜK mü olduğunu tahmin edin\n• Kazanan bir sonraki tur için kalır\n• İlk yanlış tahmin = Oyun Bitti!\n• Ne kadar yüksek skor yapabilirsiniz?",
-      "subtitle": "F1 sürücü istatistiklerini karşılaştırın!"
+      "subtitle": "F1 sürücü istatistiklerini karşılaştırın!",
+      "categories": {
+        "raceWins": "Yarış Galibiyetleri",
+        "championships": "Şampiyonluklar",
+        "podiums": "Podyumlar",
+        "poles": "Pole Pozisyonları",
+        "raceStarts": "Yarış Startları"
+      },
+      "gameOverSubtitles": {
+        "zero": "Bir dahaki sefere bol şans.",
+        "low": "İyi bir başlangıç.",
+        "mid": "Güzel seri.",
+        "high": "İnanılmaz seri."
+      }
     },
     "f1PitStop": {
       "title": "🔧 PITSTOP",

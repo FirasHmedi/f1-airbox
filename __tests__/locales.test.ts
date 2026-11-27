@@ -21,17 +21,6 @@ const LOCALES: Record<string, unknown> = {
 // services (cards pass it as defaultValue), so en.json has none of them.
 const isBankKey = (key: string) => /\.bank\./.test(key);
 
-// Known gap: these locales lack some UI keys and fall back to English
-// (fallbackLng: 'en'). Remove a locale from this list once it is complete.
-// A locale listed here may only miss keys under these sections.
-const INCOMPLETE_LOCALES = ['es.json', 'id.json', 'pt.json', 'tr.json'];
-const KNOWN_MISSING_SECTIONS = [
-  'games.f1Bingo.',
-  'games.f1Driverle.',
-  'games.f1HotCold.',
-  'games.f1HigherLower.',
-];
-
 const flattenKeys = (obj: unknown, prefix = ''): string[] => {
   if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
     return [prefix];
@@ -62,16 +51,10 @@ describe('locales', () => {
   );
 
   it.each(files.filter(f => f !== 'en.json'))(
-    '%s has every key of en.json (except known gaps)',
+    '%s has every key of en.json',
     file => {
       const keys = new Set(keysByFile[file]);
-      let missing = reference.filter(k => !keys.has(k));
-      if (INCOMPLETE_LOCALES.includes(file)) {
-        missing = missing.filter(
-          k => !KNOWN_MISSING_SECTIONS.some(s => k.startsWith(s))
-        );
-      }
-      expect(missing).toEqual([]);
+      expect(reference.filter(k => !keys.has(k))).toEqual([]);
     }
   );
 });

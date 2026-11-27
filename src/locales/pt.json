@@ -182,7 +182,132 @@
       "howToPlay": "Como Jogar",
       "instructions": "• Você verá uma grade 3x3 de categorias\n• Cada piloto aparece um de cada vez\n• Atribua CADA piloto a UMA categoria\n• Sem feedback imediato - resultados no final!\n• Pule pilotos se necessário (pulos limitados)\n• O jogo termina quando a grade está cheia ou os pilotos acabam\n• Aponte para um BINGO PERFEITO (9/9)!",
       "assignDriver": "Atribua este piloto a UMA categoria • Resultados mostrados no final!",
-      "subtitle": "Atribua cada piloto a UMA categoria!"
+      "subtitle": "Atribua cada piloto a UMA categoria!",
+      "progress": {
+        "filled": "{{filled}}/{{total}} preenchidas",
+        "driver": "Piloto {{current}}/{{total}}",
+        "remaining": "FALTAM {{remaining}}"
+      },
+      "alerts": {
+        "alreadyFilled": {
+          "title": "Já preenchida",
+          "message": "Esta casa já tem um piloto atribuído!"
+        },
+        "noMoreDrivers": {
+          "title": "Sem mais pilotos",
+          "message": "Você viu todos os {{max}} pilotos! Mostrando resultados..."
+        }
+      },
+      "criteria": {
+        "ferrari": {
+          "short": "FERRARI"
+        },
+        "mercedes": {
+          "short": "MERCEDES"
+        },
+        "redbull": {
+          "short": "RED BULL"
+        },
+        "mclaren": {
+          "short": "MCLAREN"
+        },
+        "williams": {
+          "short": "WILLIAMS"
+        },
+        "alpine": {
+          "short": "ALPINE"
+        },
+        "british": {
+          "short": "GBR 🇬🇧"
+        },
+        "german": {
+          "short": "GER 🇩🇪"
+        },
+        "french": {
+          "short": "FRA 🇫🇷"
+        },
+        "spanish": {
+          "short": "ESP 🇪🇸"
+        },
+        "dutch": {
+          "short": "NED 🇳🇱"
+        },
+        "finnish": {
+          "short": "FIN 🇫🇮"
+        },
+        "brazilian": {
+          "short": "BRA 🇧🇷"
+        },
+        "australian": {
+          "short": "AUS 🇦🇺"
+        },
+        "debut_90s": {
+          "short": "ESTREIA 90s"
+        },
+        "debut_2000s": {
+          "short": "ESTREIA 2000s"
+        },
+        "debut_2010s": {
+          "short": "ESTREIA 2010s"
+        },
+        "debut_2020s": {
+          "short": "ESTREIA 2020s"
+        },
+        "young_talent": {
+          "short": "ESTREIA PRECOCE"
+        },
+        "active_2024": {
+          "short": "EM ATIVIDADE"
+        },
+        "teammate_hamilton": {
+          "short": "COM HAMILTON"
+        },
+        "teammate_verstappen": {
+          "short": "COM VERSTAPPEN"
+        },
+        "teammate_alonso": {
+          "short": "COM ALONSO"
+        },
+        "teammate_norris": {
+          "short": "COM NORRIS"
+        },
+        "teammate_leclerc": {
+          "short": "COM LECLERC"
+        },
+        "teammate_russell": {
+          "short": "COM RUSSELL"
+        },
+        "teammate_sainz": {
+          "short": "COM SAINZ"
+        },
+        "multi_team": {
+          "short": "3+ EQUIPES"
+        },
+        "world_champion": {
+          "short": "CAMPEÃO"
+        },
+        "multi_champion": {
+          "short": "MULTICAMPEÃO"
+        },
+        "race_winner": {
+          "short": "VENCEDOR GP"
+        },
+        "podium_master": {
+          "short": "30+ PÓDIOS"
+        },
+        "pole_master": {
+          "short": "10+ POLES"
+        },
+        "born_80s": {
+          "short": "NASCIDO 80s"
+        },
+        "born_90s": {
+          "short": "NASCIDO 90s"
+        },
+        "born_2000s": {
+          "short": "NASCIDO 2000s"
+        }
+      }
     },
     "f1Quiz": {
       "title": "🧠 DESAFIO DE QUIZ",
@@ -625,7 +750,25 @@
     "f1Driverle": {
       "howToPlay": "Como Jogar",
       "instructions": "• Adivinhe o piloto de F1 misterioso\n• Você tem {{maxGuesses}} tentativas\n• Dicas mostram se seu palpite está perto\n• Verde = Correspondência correta\n• Vermelho = Correspondência errada\n• Setas mostram se é maior/menor ou antes/depois",
-      "subtitle": "Adivinhe o Piloto de F1!"
+      "subtitle": "Adivinhe o Piloto de F1!",
+      "guesses": "Palpites: {{current}}/{{max}}",
+      "legendHint": "↑↓ = Maior/menor ou antes/depois",
+      "guessed": "Já tentado",
+      "columns": {
+        "team": "Equipe",
+        "flag": "Bandeira",
+        "age": "Idade",
+        "debut": "Estreia"
+      },
+      "labels": {
+        "ageValue": "{{age}} anos",
+        "debutValue": "Estreia: {{year}}"
+      },
+      "result": {
+        "correctTitle": "🎉 Correto!",
+        "youGuessed": "Você acertou {{name}} em {{tries}} tentativas!",
+        "theDriverWas": "O piloto era: {{name}}"
+      }
     },
     "f1HotCold": {
       "howToPlay": "Como Jogar",
@@ -636,12 +779,86 @@
       "cold": "Frio (Longe)",
       "hint": "💡 Dica:",
       "range": "Intervalo:",
-      "attempts": "Tentativas: {{current}}/{{max}}"
+      "attempts": "Tentativas: {{current}}/{{max}}",
+      "history": "Seus palpites (mais recente primeiro):",
+      "inputPlaceholder": "Digite {{unit}}...",
+      "alerts": {
+        "invalidInput": {
+          "title": "Valor inválido",
+          "message": "Digite um número válido"
+        },
+        "outOfRange": {
+          "title": "Fora do intervalo",
+          "message": "Escolha um número entre {{min}} e {{max}}"
+        }
+      },
+      "result": {
+        "correctTitle": "🎉 Correto!",
+        "answerIs": "A resposta é {{answer}} {{unit}}",
+        "attempts": "Você acertou em {{attempts}} tentativas!"
+      },
+      "categories": {
+        "stats": "ESTATÍSTICAS",
+        "speed": "VELOCIDADE",
+        "year": "ANO",
+        "distance": "DISTÂNCIA",
+        "time": "TEMPO",
+        "age": "IDADE"
+      },
+      "units": {
+        "championships": "campeonatos",
+        "wins": "vitórias",
+        "poles": "poles",
+        "year": "ano",
+        "seconds": "segundos",
+        "yearsOld": "anos",
+        "kg": "kg",
+        "km": "km",
+        "kmh": "km/h",
+        "hp": "cv",
+        "laps": "voltas",
+        "corners": "curvas",
+        "seasons": "temporadas",
+        "teams": "equipes",
+        "people": "pessoas",
+        "gears": "marchas",
+        "rpm": "RPM",
+        "races": "corridas",
+        "points": "pontos",
+        "drivers": "pilotos",
+        "podiums": "pódios",
+        "fastestlaps": "voltas mais rápidas",
+        "consecutivewins": "vitórias seguidas",
+        "lapnumber": "número da volta"
+      },
+      "temperature": {
+        "fire": "PEGANDO FOGO!",
+        "warm": "MORNO",
+        "cold": "FRIO"
+      },
+      "direction": {
+        "perfect": "Perfeito!",
+        "higher": "↑ Mais alto!",
+        "lower": "↓ Mais baixo!"
+      }
     },
     "f1HigherLower": {
       "howToPlay": "Como Jogar",
       "instructions": "• Compare estatísticas de pilotos de F1\n• Adivinhe se a estatística do próximo piloto é MAIOR ou MENOR\n• O vencedor permanece para a próxima rodada\n• Primeiro palpite errado = Fim de Jogo!\n• Quão alto você pode pontuar?",
-      "subtitle": "Compare estatísticas de pilotos de F1!"
+      "subtitle": "Compare estatísticas de pilotos de F1!",
+      "categories": {
+        "raceWins": "Vitórias",
+        "championships": "Campeonatos",
+        "podiums": "Pódios",
+        "poles": "Pole positions",
+        "raceStarts": "Largadas"
+      },
+      "gameOverSubtitles": {
+        "zero": "Mais sorte na próxima.",
+        "low": "Bom começo.",
+        "mid": "Boa sequência.",
+        "high": "Sequência incrível."
+      }
     },
     "f1PitStop": {
       "title": "🔧 DESAFIO DE PITSTOP",

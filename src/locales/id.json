@@ -182,7 +182,132 @@
       "howToPlay": "Cara Bermain",
       "instructions": "• Anda akan melihat grid 3x3 kategori\n• Setiap pembalap muncul satu per satu\n• Tetapkan SETIAP pembalap ke SATU kategori\n• Tidak ada umpan balik langsung - hasil di akhir!\n• Lewati pembalap jika perlu (lewatan terbatas)\n• Permainan berakhir saat grid penuh atau pembalap habis\n• Targetkan BINGO SEMPURNA (9/9)!",
       "assignDriver": "Tetapkan pembalap ini ke SATU kategori • Hasil ditampilkan di akhir!",
-      "subtitle": "Tetapkan setiap pembalap ke SATU kategori!"
+      "subtitle": "Tetapkan setiap pembalap ke SATU kategori!",
+      "progress": {
+        "filled": "{{filled}}/{{total}} terisi",
+        "driver": "Pembalap {{current}}/{{total}}",
+        "remaining": "SISA {{remaining}}"
+      },
+      "alerts": {
+        "alreadyFilled": {
+          "title": "Sudah terisi",
+          "message": "Kotak ini sudah diisi pembalap lain!"
+        },
+        "noMoreDrivers": {
+          "title": "Pembalap habis",
+          "message": "Anda sudah melihat semua {{max}} pembalap! Menampilkan hasil..."
+        }
+      },
+      "criteria": {
+        "ferrari": {
+          "short": "FERRARI"
+        },
+        "mercedes": {
+          "short": "MERCEDES"
+        },
+        "redbull": {
+          "short": "RED BULL"
+        },
+        "mclaren": {
+          "short": "MCLAREN"
+        },
+        "williams": {
+          "short": "WILLIAMS"
+        },
+        "alpine": {
+          "short": "ALPINE"
+        },
+        "british": {
+          "short": "GBR 🇬🇧"
+        },
+        "german": {
+          "short": "GER 🇩🇪"
+        },
+        "french": {
+          "short": "FRA 🇫🇷"
+        },
+        "spanish": {
+          "short": "ESP 🇪🇸"
+        },
+        "dutch": {
+          "short": "NED 🇳🇱"
+        },
+        "finnish": {
+          "short": "FIN 🇫🇮"
+        },
+        "brazilian": {
+          "short": "BRA 🇧🇷"
+        },
+        "australian": {
+          "short": "AUS 🇦🇺"
+        },
+        "debut_90s": {
+          "short": "DEBUT 90-AN"
+        },
+        "debut_2000s": {
+          "short": "DEBUT 2000-AN"
+        },
+        "debut_2010s": {
+          "short": "DEBUT 2010-AN"
+        },
+        "debut_2020s": {
+          "short": "DEBUT 2020-AN"
+        },
+        "young_talent": {
+          "short": "DEBUT REMAJA"
+        },
+        "active_2024": {
+          "short": "MASIH AKTIF"
+        },
+        "teammate_hamilton": {
+          "short": "BERSAMA HAMILTON"
+        },
+        "teammate_verstappen": {
+          "short": "BERSAMA VERSTAPPEN"
+        },
+        "teammate_alonso": {
+          "short": "BERSAMA ALONSO"
+        },
+        "teammate_norris": {
+          "short": "BERSAMA NORRIS"
+        },
+        "teammate_leclerc": {
+          "short": "BERSAMA LECLERC"
+        },
+        "teammate_russell": {
+          "short": "BERSAMA RUSSELL"
+        },
+        "teammate_sainz": {
+          "short": "BERSAMA SAINZ"
+        },
+        "multi_team": {
+          "short": "3+ TIM"
+        },
+        "world_champion": {
+          "short": "JUARA DUNIA"
+        },
+        "multi_champion": {
+          "short": "MULTI JUARA"
+        },
+        "race_winner": {
+          "short": "PEMENANG GP"
+        },
+        "podium_master": {
+          "short": "30+ PODIUM"
+        },
+        "pole_master": {
+          "short": "10+ POLE"
+        },
+        "born_80s": {
+          "short": "LAHIR 80-AN"
+        },
+        "born_90s": {
+          "short": "LAHIR 90-AN"
+        },
+        "born_2000s": {
+          "short": "LAHIR 2000-AN"
+        }
+      }
     },
     "f1Quiz": {
       "title": "🧠 QUIZ",
@@ -625,7 +750,25 @@
     "f1Driverle": {
       "howToPlay": "Cara Bermain",
       "instructions": "• Tebak pembalap F1 misterius\n• Anda memiliki {{maxGuesses}} kesempatan\n• Petunjuk menunjukkan apakah tebakan Anda dekat\n• Hijau = Cocok benar\n• Merah = Cocok salah\n• Panah menunjukkan lebih tinggi/rendah atau lebih awal/terlambat",
-      "subtitle": "Tebak Pembalap F1!"
+      "subtitle": "Tebak Pembalap F1!",
+      "guesses": "Tebakan: {{current}}/{{max}}",
+      "legendHint": "↑↓ = Lebih tinggi/rendah atau lebih awal/akhir",
+      "guessed": "Sudah ditebak",
+      "columns": {
+        "team": "Tim",
+        "flag": "Bendera",
+        "age": "Usia",
+        "debut": "Debut"
+      },
+      "labels": {
+        "ageValue": "{{age}} tahun",
+        "debutValue": "Debut: {{year}}"
+      },
+      "result": {
+        "correctTitle": "🎉 Benar!",
+        "youGuessed": "Anda menebak {{name}} dalam {{tries}} percobaan!",
+        "theDriverWas": "Pembalapnya adalah: {{name}}"
+      }
     },
     "f1HotCold": {
       "howToPlay": "Cara Bermain",
@@ -636,12 +779,86 @@
       "cold": "Dingin (Jauh)",
       "hint": "💡 Petunjuk:",
       "range": "Rentang:",
-      "attempts": "Percobaan: {{current}}/{{max}}"
+      "attempts": "Percobaan: {{current}}/{{max}}",
+      "history": "Tebakan Anda (terbaru di atas):",
+      "inputPlaceholder": "Masukkan {{unit}}...",
+      "alerts": {
+        "invalidInput": {
+          "title": "Input tidak valid",
+          "message": "Masukkan angka yang valid"
+        },
+        "outOfRange": {
+          "title": "Di luar rentang",
+          "message": "Tebak antara {{min}} dan {{max}}"
+        }
+      },
+      "result": {
+        "correctTitle": "🎉 Benar!",
+        "answerIs": "Jawabannya {{answer}} {{unit}}",
+        "attempts": "Anda menebaknya dalam {{attempts}} percobaan!"
+      },
+      "categories": {
+        "stats": "STATISTIK",
+        "speed": "KECEPATAN",
+        "year": "TAHUN",
+        "distance": "JARAK",
+        "time": "WAKTU",
+        "age": "USIA"
+      },
+      "units": {
+        "championships": "gelar juara",
+        "wins": "kemenangan",
+        "poles": "pole",
+        "year": "tahun",
+        "seconds": "detik",
+        "yearsOld": "tahun",
+        "kg": "kg",
+        "km": "km",
+        "kmh": "km/jam",
+        "hp": "hp",
+        "laps": "lap",
+        "corners": "tikungan",
+        "seasons": "musim",
+        "teams": "tim",
+        "people": "orang",
+        "gears": "gigi",
+        "rpm": "RPM",
+        "races": "balapan",
+        "points": "poin",
+        "drivers": "pembalap",
+        "podiums": "podium",
+        "fastestlaps": "lap tercepat",
+        "consecutivewins": "kemenangan beruntun",
+        "lapnumber": "nomor lap"
+      },
+      "temperature": {
+        "fire": "PANAS SEKALI!",
+        "warm": "HANGAT",
+        "cold": "DINGIN"
+      },
+      "direction": {
+        "perfect": "Sempurna!",
+        "higher": "↑ Lebih tinggi!",
+        "lower": "↓ Lebih rendah!"
+      }
     },
     "f1HigherLower": {
       "howToPlay": "Cara Bermain",
       "instructions": "• Bandingkan statistik pembalap F1\n• Tebak apakah statistik pembalap berikutnya LEBIH TINGGI atau LEBIH RENDAH\n• Pemenang tetap untuk ronde berikutnya\n• Tebakan salah pertama = Permainan Berakhir!\n• Seberapa tinggi Anda bisa mencetak skor?",
-      "subtitle": "Bandingkan statistik pembalap F1!"
+      "subtitle": "Bandingkan statistik pembalap F1!",
+      "categories": {
+        "raceWins": "Kemenangan",
+        "championships": "Gelar Juara",
+        "podiums": "Podium",
+        "poles": "Pole Position",
+        "raceStarts": "Jumlah Start"
+      },
+      "gameOverSubtitles": {
+        "zero": "Semoga lebih beruntung lain kali.",
+        "low": "Awal yang bagus.",
+        "mid": "Bagus sekali.",
+        "high": "Rentetan luar biasa."
+      }
     },
     "f1PitStop": {
       "title": "🔧 PITSTOP",
