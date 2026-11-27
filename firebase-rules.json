@@ -1,26 +1,69 @@
 {
   "rules": {
-    "messages": {
+    ".read": false,
+    ".write": false,
+
+    "standings": { ".read": true },
+    "standingsVersion": { ".read": true },
+    "news": { ".read": true },
+    "newsVersion": { ".read": true },
+    "quotes": { ".read": true },
+    "quotesVersion": { ".read": true },
+    "widgets": { ".read": true },
+    "widgetsVersion": { ".read": true },
+    "price": { ".read": true },
+    "app": { ".read": true },
+
+    "users": {
       ".read": true,
-      ".write": true,
-      ".indexOn": ["timestamp"],
-      "$messageId": {
-        ".validate": "newData.hasChildren(['userId', 'userName', 'messageText', 'timestamp', 'createdAt'])",
-        "messageText": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+      "$userId": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren() && (!newData.child('id').exists() || newData.child('id').val() === $userId)",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
         },
-        "userId": {
-          ".validate": "newData.isString() && newData.val().length > 0"
-        },
-        "userName": {
-          ".validate": "newData.isString() && newData.val().length > 0"
-        },
-        "timestamp": {
-          ".validate": "newData.isNumber()"
-        },
-        "createdAt": {
-          ".validate": "newData.isString()"
+        "level": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "totalGamePlays": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
         }
+      }
+    },
+
+    "games": {
+      ".read": true,
+      "$game": {
+        "users": {
+          "$userId": { ".write": "newData.exists()" }
+        },
+        "$record": {
+          ".write": "newData.exists() && newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    },
+
+    "games-analytics": {
+      "$game": {
+        "users": {
+          "$userId": {
+            ".read": true,
+            ".write": "newData.exists()"
+          }
+        }
+      }
+    },
+
+    "analytics": {
+      "$userId": {
+        "$eventId": { ".write": "newData.exists()" }
+      }
+    },
+
+    "purchases": {
+      "$token": {
+        ".read": true,
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['purchaseToken', 'deviceId', 'isActive'])",
+        "isActive": { ".validate": "newData.isBoolean()" }
       }
     }
   }
