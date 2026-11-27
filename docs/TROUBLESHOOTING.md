@@ -46,10 +46,10 @@ Symptoms first, then checks. For structure and entry points, see [AGENTS.md](../
 
 ## Android build / device
 
-| Symptom                | What to try                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| Gradle / SDK errors    | Open project in Android Studio; sync; install requested SDKs                                 |
-| Wrong signing for Play | Release keystore path in `android/app/build.gradle` — see **AGENTS.md** (Play Store section) |
+| Symptom                | What to try                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Gradle / SDK errors    | Open project in Android Studio; sync; install requested SDKs                                                |
+| Wrong signing for Play | `AIRBOX_UPLOAD_*` values missing from `~/.gradle/gradle.properties`: see **AGENTS.md** (Play Store section) |
 
 ---
 

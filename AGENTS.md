@@ -139,9 +139,9 @@ Never paste keystore passwords, tokens, or private keys into markdown or chat.
 
 ## Play Store / Android release builds
 
-- **Upload keystore (maintainer machine):** release signing expects a JKS at **`/Users/firashmedi/initial-key.jks`**. This path is checked in **`android/app/build.gradle`** (`signingConfigs.release`): if that file **exists**, the **release** build uses it (Play Store–style signing on that Mac). If it **does not exist** (e.g. CI or another clone), release falls back to the **debug** keystore so automated builds can still complete — **not** what you upload to Play for production.
+- **Upload keystore (maintainer machine):** `signingConfigs.release` in **`android/app/build.gradle`** reads `AIRBOX_UPLOAD_STORE_FILE`, `AIRBOX_UPLOAD_STORE_PASSWORD`, `AIRBOX_UPLOAD_KEY_ALIAS` (default `key0`) and `AIRBOX_UPLOAD_KEY_PASSWORD` from **`~/.gradle/gradle.properties`** (outside git) or from environment variables of the same name. If the store file is missing (CI, other clones), release falls back to the **debug** keystore: fine for test APKs, **never** for Play uploads.
 - **Store listing versions:** bump **`versionCode`** and **`versionName`** in **`android/app/defaultConfig`** in the same `build.gradle` for each Play release (comments there call this out).
-- **Signing passwords / key alias:** configured next to `storeFile` in **`android/app/build.gradle`**. Do not copy those values into chat or new docs; treat the keystore file and Gradle signing block as **secrets**.
+- **Signing secrets:** never commit passwords, keystores or `gradle.properties` with secrets. Do not copy those values into chat or docs.
 - **Typical Play artifact:** Android App Bundle (`.aab`) from a **release** build after JS is bundled; exact Gradle task is only run when the user explicitly wants a build (see project rule: no Android builds without ask).
 
 ## Useful commands (reference)

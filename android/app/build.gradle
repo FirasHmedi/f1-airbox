@@ -110,14 +110,20 @@ android {
             keyPassword 'android'
         }
         release {
-            if (file('/Users/firashmedi/initial-key.jks').exists()) {
-                // Local development with release keystore
-                storeFile file('/Users/firashmedi/initial-key.jks')
-                storePassword '***REMOVED***'
-                keyAlias 'key0'
-                keyPassword '***REMOVED***'
+            // Clé d'upload Play Store : jamais de mot de passe dans le dépôt.
+            // Valeurs lues dans ~/.gradle/gradle.properties (hors git) ou dans
+            // les variables d'environnement du même nom (CI).
+            def uploadProp = { String name ->
+                project.findProperty(name) ?: System.getenv(name)
+            }
+            def uploadStoreFile = uploadProp('AIRBOX_UPLOAD_STORE_FILE')
+            if (uploadStoreFile && file(uploadStoreFile).exists()) {
+                storeFile file(uploadStoreFile)
+                storePassword uploadProp('AIRBOX_UPLOAD_STORE_PASSWORD')
+                keyAlias uploadProp('AIRBOX_UPLOAD_KEY_ALIAS') ?: 'key0'
+                keyPassword uploadProp('AIRBOX_UPLOAD_KEY_PASSWORD')
             } else {
-                // CI/CD builds - use debug keystore for signing
+                // CI et machines sans clé : signature debug (APK de test seulement)
                 storeFile file('debug.keystore')
                 storePassword 'android'
                 keyAlias 'androiddebugkey'
