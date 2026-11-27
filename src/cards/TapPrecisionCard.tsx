@@ -51,8 +51,8 @@ const TapPrecisionCard: React.FC<TapPrecisionCardProps> = ({
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
   const [isLoadingPersonal, setIsLoadingPersonal] = useState(true);
 
-  const targetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  const targetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number>(0);
   const gestureRefs = useRef<Map<number, React.RefObject<any>>>(new Map());
   const hasLoadedRef = useRef<boolean>(false);

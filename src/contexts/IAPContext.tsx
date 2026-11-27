@@ -282,7 +282,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         let waited = 0;
 
         while (!connectedRef.current && waited < maxWaitTime) {
-          await new Promise(resolve => setTimeout(resolve, checkInterval));
+          await new Promise<void>(resolve => setTimeout(resolve, checkInterval));
           waited += checkInterval;
         }
 
@@ -400,7 +400,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         let waited = 0;
 
         while (!connectedRef.current && waited < maxWaitTime) {
-          await new Promise(resolve => setTimeout(resolve, checkInterval));
+          await new Promise<void>(resolve => setTimeout(resolve, checkInterval));
           waited += checkInterval;
         }
 

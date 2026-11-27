@@ -55,7 +55,7 @@ export const fetchPricingData = async (): Promise<PricingData> => {
     return {
       price: DEFAULT_PRICE,
       currency: 'USD',
-      lastUpdated: new Date().toISOString(),
+      lastUpdated: Date.now(),
     };
   }
 };

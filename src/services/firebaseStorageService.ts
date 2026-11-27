@@ -98,7 +98,8 @@ class FirebaseStorageService {
   async deleteFile(downloadUrl: string): Promise<void> {
     try {
       // Extract file path from download URL
-      const url = new URL(downloadUrl);
+      // RN's URL polyfill implements pathname, but its type definitions omit it.
+      const url = new URL(downloadUrl) as URL & { pathname: string };
       const pathMatch = url.pathname.match(/\/o\/(.+)\?/);
 
       if (pathMatch) {
@@ -114,7 +115,8 @@ class FirebaseStorageService {
 
   async getFileMetadata(downloadUrl: string): Promise<any> {
     try {
-      const url = new URL(downloadUrl);
+      // RN's URL polyfill implements pathname, but its type definitions omit it.
+      const url = new URL(downloadUrl) as URL & { pathname: string };
       const pathMatch = url.pathname.match(/\/o\/(.+)\?/);
 
       if (pathMatch) {

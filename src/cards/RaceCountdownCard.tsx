@@ -18,7 +18,7 @@ interface RaceCountdownCardProps {
     readonly dateRange: string;
     readonly raceDay: string;
     readonly raceNumber: string;
-    readonly circuitImageUrl: any; // Changed to any to accept require() statements
+    readonly circuitImageUrl?: any; // Changed to any to accept require() statements
   };
   countdownData?: {
     days: string;

@@ -28,8 +28,8 @@ export const generateTargets = (
 
   for (let i = 0; i < numTargets; i++) {
     let attempts = 0;
-    let x, y;
-    let tooClose;
+    let x: number, y: number;
+    let tooClose: boolean;
 
     do {
       x = margin + Math.random() * (screenWidth - 2 * margin - size);
