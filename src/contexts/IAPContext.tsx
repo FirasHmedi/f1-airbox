@@ -282,7 +282,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         let waited = 0;
 
         while (!connectedRef.current && waited < maxWaitTime) {
-          await new Promise<void>(resolve => setTimeout(resolve, checkInterval));
+          await new Promise<void>(resolve =>
+            setTimeout(resolve, checkInterval)
+          );
           waited += checkInterval;
         }
 
@@ -301,7 +303,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         result = await requestPurchase({
           request: {
-            android: {
+            google: {
               skus: [ANDROID_PRODUCT_IDS.PRO_VERSION],
             },
           },
@@ -400,7 +402,9 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
         let waited = 0;
 
         while (!connectedRef.current && waited < maxWaitTime) {
-          await new Promise<void>(resolve => setTimeout(resolve, checkInterval));
+          await new Promise<void>(resolve =>
+            setTimeout(resolve, checkInterval)
+          );
           waited += checkInterval;
         }
 

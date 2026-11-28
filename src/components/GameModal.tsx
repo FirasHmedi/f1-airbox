@@ -34,7 +34,7 @@ const GameModal: React.FC<GameModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#000" />
+        <StatusBar barStyle="light-content" />
 
         {/* Close Button */}
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>

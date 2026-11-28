@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install deps
@@ -100,7 +100,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Set up Java (for Gradle)
         uses: actions/setup-java@v5
@@ -123,6 +123,14 @@ jobs:
       - name: Verify React Native Gradle Plugin handles bundling
         run: |
           echo "React Native Gradle Plugin will automatically bundle JavaScript for release builds"
+
+      - name: Free disk space
+        run: |
+          # La nouvelle architecture compile le C++ de chaque module : le
+          # runner manquait de place ou de mémoire (job perdu sans log).
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+          free -m
 
       - name: Setup Debug Keystore for Signing
         run: |
@@ -149,7 +157,7 @@ jobs:
         run: |
           cd android
           # shellcheck disable=SC2086
-          ./gradlew assembleRelease --build-cache --parallel --daemon $ABI_ARGS
+          ./gradlew assembleRelease --build-cache --daemon -Dorg.gradle.workers.max=2 $ABI_ARGS
 
       - name: Debug - List build outputs
         run: |

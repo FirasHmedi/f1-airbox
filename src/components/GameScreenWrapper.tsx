@@ -17,7 +17,7 @@ const GameScreenWrapper: React.FC<GameScreenWrapperProps> = ({ children }) => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
+      <StatusBar barStyle="light-content" />
 
       {/* Back Button */}
       <TouchableOpacity

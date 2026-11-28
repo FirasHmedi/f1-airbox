@@ -3,7 +3,14 @@
  * Handles file uploads to Firebase Storage
  */
 
-import storage from '@react-native-firebase/storage';
+import {
+  deleteObject,
+  getDownloadURL,
+  getMetadata,
+  getStorage,
+  putFile,
+  ref,
+} from '@react-native-firebase/storage';
 
 class FirebaseStorageService {
   private getFileExtension(uri: string): string {
@@ -57,10 +64,10 @@ class FirebaseStorageService {
       const mimeType = this.getMimeType(extension, mediaType);
 
       // Create reference to the file
-      const reference = storage().ref(fileName);
+      const reference = ref(getStorage(), fileName);
 
       // Upload the file
-      const uploadTask = reference.putFile(fileUri, {
+      const uploadTask = putFile(reference, fileUri, {
         contentType: mimeType,
       });
 
@@ -68,7 +75,7 @@ class FirebaseStorageService {
       await uploadTask;
 
       // Get the download URL
-      const downloadUrl = await reference.getDownloadURL();
+      const downloadUrl = await getDownloadURL(reference);
 
       return downloadUrl;
     } catch (error) {
@@ -104,8 +111,8 @@ class FirebaseStorageService {
 
       if (pathMatch) {
         const filePath = decodeURIComponent(pathMatch[1]);
-        const reference = storage().ref(filePath);
-        await reference.delete();
+        const reference = ref(getStorage(), filePath);
+        await deleteObject(reference);
       }
     } catch (error) {
       console.error('Error deleting file:', error);
@@ -121,8 +128,8 @@ class FirebaseStorageService {
 
       if (pathMatch) {
         const filePath = decodeURIComponent(pathMatch[1]);
-        const reference = storage().ref(filePath);
-        return await reference.getMetadata();
+        const reference = ref(getStorage(), filePath);
+        return await getMetadata(reference);
       }
 
       return null;

@@ -240,7 +240,7 @@ const WidgetsScreen = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
+      <StatusBar barStyle="light-content" />
 
       {/* Subtitle */}
       <View style={styles.subtitleContainer}>

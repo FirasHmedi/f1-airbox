@@ -3,20 +3,26 @@
  * Production crash reporting and analytics
  */
 
-import crashlytics from '@react-native-firebase/crashlytics';
+import {
+  getCrashlytics,
+  log,
+  recordError as crashlyticsRecordError,
+  setAttribute,
+  setUserId,
+} from '@react-native-firebase/crashlytics';
 
 export const setUserIdentifier = (userId: string) => {
-  crashlytics().setUserId(userId);
+  setUserId(getCrashlytics(), userId);
 };
 
 export const setCustomKey = (key: string, value: string | number | boolean) => {
-  crashlytics().setAttribute(key, String(value));
+  setAttribute(getCrashlytics(), key, String(value));
 };
 
 export const logEvent = (message: string) => {
-  crashlytics().log(message);
+  log(getCrashlytics(), message);
 };
 
 export const recordError = (error: Error) => {
-  crashlytics().recordError(error);
+  crashlyticsRecordError(getCrashlytics(), error);
 };

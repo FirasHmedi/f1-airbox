@@ -20,7 +20,7 @@ React Native **TypeScript** app: a collection of **F1-themed mini-games** (cards
 
 | Area         | Notes                                                                                  |
 | ------------ | -------------------------------------------------------------------------------------- |
-| Runtime      | React Native `0.81.x`, React `19.x`, Node `>=20`                                       |
+| Runtime      | React Native `0.88.x` (New Architecture), React `19.3`, Node `>=22.11`                 |
 | Navigation   | `@react-navigation/native`, bottom tabs + stack in `App.tsx`                           |
 | Backend      | `@react-native-firebase/*` + `firebase` JS SDK; config in `src/config/firebase.ts`     |
 | Monetization | `react-native-google-mobile-ads`, `react-native-iap` (see `IAPContext`, ad components) |

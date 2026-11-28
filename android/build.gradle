@@ -1,29 +1,31 @@
 buildscript {
     ext {
-        buildToolsVersion = "36.0.0"
+        buildToolsVersion = "37.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 36
+        compileSdkVersion = 37
         targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
-        kotlinVersion = "2.1.20"
+        kotlinVersion = "2.3.21"
+        // async-storage 3.1.1 ne connaît pas KSP pour Kotlin 2.3 : KSP 2.3.x (indépendant de Kotlin)
+        kspVersion = "2.3.14"
     }
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:8.1.4")
+        classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
 
 plugins {
     // Add the dependency for the Google services Gradle plugin
-    id 'com.google.gms.google-services' version '4.4.3' apply false
+    id 'com.google.gms.google-services' version '4.5.0' apply false
     
     // Add the dependency for the Crashlytics Gradle plugin
-    id 'com.google.firebase.crashlytics' version '3.0.6' apply false
+    id 'com.google.firebase.crashlytics' version '3.0.8' apply false
 }
 
 apply plugin: "com.facebook.react.rootproject"

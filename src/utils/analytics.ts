@@ -3,7 +3,7 @@
  * Screen tracking and user behavior analytics
  */
 
-import analytics from '@react-native-firebase/analytics';
+import * as firebaseAnalytics from '@react-native-firebase/analytics';
 import { get, ref, set } from 'firebase/database';
 import { database } from '../config/firebase';
 
@@ -11,10 +11,16 @@ import { database } from '../config/firebase';
 const initializeAnalytics = async () => {
   try {
     if (__DEV__) {
-      await analytics().setAnalyticsCollectionEnabled(false);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        false
+      );
       console.log('📊 Analytics: Collection disabled in development mode');
     } else {
-      await analytics().setAnalyticsCollectionEnabled(true);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        true
+      );
       console.log('📊 Analytics: Collection enabled and initialized');
     }
   } catch (error) {
@@ -40,7 +46,7 @@ export const logScreenView = async (
     }
 
     console.log(`📊 Analytics: logScreenView called - ${screenName}`);
-    await analytics().logScreenView({
+    await firebaseAnalytics.logScreenView(firebaseAnalytics.getAnalytics(), {
       screen_name: screenName,
       screen_class: screenClass || screenName,
     });
@@ -76,11 +82,15 @@ export const logTabSwitch = async (
     console.log(
       `📊 Analytics: logTabSwitch called - ${screenName} -> ${tabName}`
     );
-    await analytics().logEvent('tab_switch', {
-      screen_name: screenName,
-      tab_name: tabName,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'tab_switch',
+      {
+        screen_name: screenName,
+        tab_name: tabName,
+        timestamp: Date.now(),
+      }
+    );
 
     // Also log to Firebase Realtime Database if user is provided
     if (user && user.id) {
@@ -114,10 +124,14 @@ export const logCustomEvent = async (
       return;
     }
 
-    await analytics().logEvent(eventName, {
-      ...parameters,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      eventName,
+      {
+        ...parameters,
+        timestamp: Date.now(),
+      }
+    );
     console.log(`📊 Analytics: Custom event logged - ${eventName}`, parameters);
   } catch (error) {
     console.error('❌ Analytics: Failed to log custom event:', error);
@@ -137,11 +151,15 @@ export const logWidgetInteraction = async (
       return;
     }
 
-    await analytics().logEvent('widget_interaction', {
-      widget_type: widgetType,
-      action: action,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'widget_interaction',
+      {
+        widget_type: widgetType,
+        action: action,
+        timestamp: Date.now(),
+      }
+    );
     console.log(
       `📊 Analytics: Widget interaction logged - ${widgetType}: ${action}`
     );
@@ -170,11 +188,15 @@ export const logWidgetAdded = async (
     }
 
     // Log to Firebase Analytics
-    await analytics().logEvent('widget_added', {
-      widget_type: widgetType,
-      widget_name: widgetName,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'widget_added',
+      {
+        widget_type: widgetType,
+        widget_name: widgetName,
+        timestamp: Date.now(),
+      }
+    );
 
     // Log to Firebase Realtime Database
     const uniqueKey = generateUniqueKey();
@@ -214,11 +236,15 @@ export const logWidgetClick = async (
     }
 
     // Log to Firebase Analytics
-    await analytics().logEvent('widget_click', {
-      widget_type: widgetType,
-      page: page,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'widget_click',
+      {
+        widget_type: widgetType,
+        page: page,
+        timestamp: Date.now(),
+      }
+    );
 
     // Log to Firebase Realtime Database with random key
     const uniqueKey = generateUniqueKey();
@@ -252,11 +278,15 @@ export const logGameCardClick = async (
     }
 
     // Log to Firebase Analytics
-    await analytics().logEvent('game_card_click', {
-      game_id: gameId,
-      screen_name: screenName,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'game_card_click',
+      {
+        game_id: gameId,
+        screen_name: screenName,
+        timestamp: Date.now(),
+      }
+    );
 
     // Log to Firebase Realtime Database with random key
     const uniqueKey = generateUniqueKey();
@@ -282,11 +312,15 @@ export const logPremiumAction = async (action: string, success: boolean) => {
       return;
     }
 
-    await analytics().logEvent('premium_action', {
-      action: action,
-      success: success,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'premium_action',
+      {
+        action: action,
+        success: success,
+        timestamp: Date.now(),
+      }
+    );
     console.log(`📊 Analytics: Premium action logged - ${action}: ${success}`);
   } catch (error) {
     console.error('❌ Analytics: Failed to log premium action:', error);
@@ -302,11 +336,15 @@ export const logAdInteraction = async (adType: string, action: string) => {
       return;
     }
 
-    await analytics().logEvent('ad_interaction', {
-      ad_type: adType,
-      action: action,
-      timestamp: Date.now(),
-    });
+    await firebaseAnalytics.logEvent(
+      firebaseAnalytics.getAnalytics(),
+      'ad_interaction',
+      {
+        ad_type: adType,
+        action: action,
+        timestamp: Date.now(),
+      }
+    );
     console.log(`📊 Analytics: Ad interaction logged - ${adType}: ${action}`);
   } catch (error) {
     console.error('❌ Analytics: Failed to log ad interaction:', error);
@@ -323,7 +361,11 @@ export const setUserProperty = async (name: string, value: string) => {
       return;
     }
 
-    await analytics().setUserProperty(name, value);
+    await firebaseAnalytics.setUserProperty(
+      firebaseAnalytics.getAnalytics(),
+      name,
+      value
+    );
     console.log(`📊 Analytics: User property set - ${name}: ${value}`);
   } catch (error) {
     console.error('❌ Analytics: Failed to set user property:', error);
@@ -340,7 +382,7 @@ export const setUserId = async (userId: string) => {
       return;
     }
 
-    await analytics().setUserId(userId);
+    await firebaseAnalytics.setUserId(firebaseAnalytics.getAnalytics(), userId);
     console.log(`📊 Analytics: User ID set - ${userId}`);
   } catch (error) {
     console.error('❌ Analytics: Failed to set user ID:', error);
@@ -357,7 +399,9 @@ export const resetAnalyticsData = async () => {
       return;
     }
 
-    await analytics().resetAnalyticsData();
+    await firebaseAnalytics.resetAnalyticsData(
+      firebaseAnalytics.getAnalytics()
+    );
     console.log('📊 Analytics: Data reset');
   } catch (error) {
     console.error('❌ Analytics: Failed to reset data:', error);
@@ -368,10 +412,16 @@ export const resetAnalyticsData = async () => {
 export const setAnalyticsCollectionEnabled = async () => {
   try {
     if (__DEV__) {
-      await analytics().setAnalyticsCollectionEnabled(false);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        false
+      );
       console.log('📊 Analytics: Collection disabled in development mode');
     } else {
-      await analytics().setAnalyticsCollectionEnabled(true);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        true
+      );
       console.log('📊 Analytics: Collection enabled in production');
     }
   } catch (error) {
@@ -383,12 +433,18 @@ export const setAnalyticsCollectionEnabled = async () => {
 export const ensureAnalyticsEnabled = async () => {
   try {
     if (__DEV__) {
-      await analytics().setAnalyticsCollectionEnabled(false);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        false
+      );
       console.log(
         '📊 Analytics: Ensured analytics is disabled in development mode'
       );
     } else {
-      await analytics().setAnalyticsCollectionEnabled(true);
+      await firebaseAnalytics.setAnalyticsCollectionEnabled(
+        firebaseAnalytics.getAnalytics(),
+        true
+      );
       console.log('📊 Analytics: Ensured analytics is enabled in production');
     }
   } catch (error) {

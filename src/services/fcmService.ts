@@ -1,4 +1,15 @@
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getInitialNotification,
+  getMessaging,
+  getToken,
+  onMessage,
+  onNotificationOpenedApp,
+  requestPermission,
+  setBackgroundMessageHandler,
+  subscribeToTopic,
+  unsubscribeFromTopic,
+} from '@react-native-firebase/messaging';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 export interface NotificationData {
@@ -36,10 +47,10 @@ class FCMService {
       }
 
       // Request FCM permission
-      const authStatus = await messaging().requestPermission();
+      const authStatus = await requestPermission(getMessaging());
       const enabled =
-        authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-        authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+        authStatus === AuthorizationStatus.AUTHORIZED ||
+        authStatus === AuthorizationStatus.PROVISIONAL;
 
       if (enabled) {
         console.log('Notification permission granted');
@@ -59,7 +70,7 @@ class FCMService {
    */
   async getToken(): Promise<string | null> {
     try {
-      const token = await messaging().getToken();
+      const token = await getToken(getMessaging());
       this.token = token;
       console.log('FCM Token:', token);
       return token;
@@ -74,7 +85,7 @@ class FCMService {
    */
   async subscribeToTopic(topic: string): Promise<boolean> {
     try {
-      await messaging().subscribeToTopic(topic);
+      await subscribeToTopic(getMessaging(), topic);
       console.log(`Subscribed to topic: ${topic}`);
       return true;
     } catch (error) {
@@ -88,7 +99,7 @@ class FCMService {
    */
   async unsubscribeFromTopic(topic: string): Promise<boolean> {
     try {
-      await messaging().unsubscribeFromTopic(topic);
+      await unsubscribeFromTopic(getMessaging(), topic);
       console.log(`Unsubscribed from topic: ${topic}`);
       return true;
     } catch (error) {
@@ -102,12 +113,12 @@ class FCMService {
    */
   setupNotificationHandlers() {
     // Handle background messages
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
+    setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
       console.log('Background message received:', remoteMessage);
     });
 
     // Handle foreground messages
-    messaging().onMessage(async remoteMessage => {
+    onMessage(getMessaging(), async remoteMessage => {
       console.log('Foreground message received:', remoteMessage);
 
       // Handle foreground messages silently
@@ -117,21 +128,19 @@ class FCMService {
     });
 
     // Handle notification opened app
-    messaging().onNotificationOpenedApp(remoteMessage => {
+    onNotificationOpenedApp(getMessaging(), remoteMessage => {
       console.log('Notification opened app:', remoteMessage);
       // Handle navigation based on notification data
       this.handleNotificationNavigation(remoteMessage);
     });
 
     // Check if app was opened by a notification
-    messaging()
-      .getInitialNotification()
-      .then(remoteMessage => {
-        if (remoteMessage) {
-          console.log('App opened by notification:', remoteMessage);
-          this.handleNotificationNavigation(remoteMessage);
-        }
-      });
+    getInitialNotification(getMessaging()).then(remoteMessage => {
+      if (remoteMessage) {
+        console.log('App opened by notification:', remoteMessage);
+        this.handleNotificationNavigation(remoteMessage);
+      }
+    });
   }
 
   /**

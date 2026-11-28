@@ -203,7 +203,7 @@ const GameScreen = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
+      <StatusBar barStyle="light-content" />
 
       {!(isGamePlaying && selectedGameId === 'topracer') && (
         <View style={styles.headerBackground}>

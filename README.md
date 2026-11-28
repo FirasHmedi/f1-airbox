@@ -20,7 +20,7 @@ This **README** is the single project doc for setup, scripts, architecture, Play
 
 ## Prerequisites
 
-- **Node.js** ≥ 20
+- **Node.js** ≥ 22.11
 - **JDK** and **Android Studio** (for native Android work)
 - Firebase / Google Play assets as below (sensitive files are not committed)
 

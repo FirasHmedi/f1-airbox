@@ -207,7 +207,7 @@ const KnowledgeGamesScreen = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
+      <StatusBar barStyle="light-content" />
 
       <View style={styles.headerBackground}>
         <View style={styles.headerContent}>

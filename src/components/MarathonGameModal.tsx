@@ -46,7 +46,7 @@ const MarathonGameModal: React.FC<MarathonGameModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#000" />
+        <StatusBar barStyle="light-content" />
 
         {/* Header with Marathon Info */}
         <View style={styles.header}>
