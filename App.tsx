@@ -28,6 +28,7 @@ import AdInterstitial, {
   AdInterstitialRef,
 } from './src/components/AdInterstitial';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import { initFirebaseSecurity } from './src/config/firebaseSecurity';
 import GameScreenWrapper from './src/components/GameScreenWrapper';
 import LevelUpCelebration from './src/components/LevelUpCelebration';
 import OfflineModal from './src/components/OfflineModal';
@@ -473,6 +474,11 @@ function AppContent() {
   const { setInterstitialAdRef } = useAd();
   const { showRateUsPopup, setShowRateUsPopup } = useRateUs();
   const interstitialAdRef = useRef<AdInterstitialRef>(null);
+
+  // App Check and anonymous Firebase sign-in (non-blocking)
+  React.useEffect(() => {
+    initFirebaseSecurity();
+  }, []);
 
   // Initialize Sound category globally once at app startup
   React.useEffect(() => {
