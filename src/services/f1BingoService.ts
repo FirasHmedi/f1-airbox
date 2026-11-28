@@ -662,7 +662,6 @@ export const calculateScore = (matchCount: number, isWin: boolean): number => {
 };
 
 const USERS_PATH = 'games/bingo/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/bingo/users';
 
 /**
  * Save a bingo attempt to the user's history

@@ -74,7 +74,6 @@ export const calculateScore = (
 };
 
 const USERS_PATH = 'games/tapPrecision/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/tapPrecision/users';
 const GLOBAL_BEST_PATH = 'games/tapPrecision/bestScore';
 
 /**

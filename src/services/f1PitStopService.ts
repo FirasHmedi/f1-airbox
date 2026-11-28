@@ -11,7 +11,6 @@ import { getUserId } from './userIdService';
 // Firebase paths for the pit stop game
 const GLOBAL_BEST_PATH = 'games/pitStop/bestPitStop';
 const USERS_PATH = 'games/pitStop/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/pitStop/users';
 
 /**
  * Get the current global best pit stop time

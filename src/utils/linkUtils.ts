@@ -31,7 +31,7 @@ export const isValidUrl = (string: string): boolean => {
     // eslint-disable-next-line no-new
     new URL(string);
     return true;
-  } catch (_) {
+  } catch {
     return false;
   }
 };

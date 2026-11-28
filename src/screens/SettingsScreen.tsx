@@ -52,8 +52,7 @@ const SettingsScreen = () => {
   const { currentUser, refreshUser } = useUser();
 
   // User preferences context
-  const { userSelections, setUserSelections, clearUserSelections } =
-    useUserPreferences();
+  const { clearUserSelections } = useUserPreferences();
 
   const [isDebugExpanded, setIsDebugExpanded] = useState(false);
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);

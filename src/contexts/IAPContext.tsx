@@ -121,7 +121,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
               isConsumable: false,
             });
             logEvent('IAP: Transaction finished');
-          } catch (finishError) {
+          } catch {
             logEvent('IAP: Failed to finish transaction');
           }
         } catch (processError) {
@@ -191,7 +191,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
           } else {
             logEvent('IAP: Auto-restore - no purchases found (new user)');
           }
-        } catch (restoreError) {
+        } catch {
           // Silent fail for new users
           logEvent('IAP: Auto-restore failed (new user)');
         }
@@ -438,7 +438,7 @@ export const IAPProvider: React.FC<{ children: React.ReactNode }> = ({
               isConsumable: false,
             });
             logEvent('IAP: Restored purchase transaction finished');
-          } catch (finishError) {
+          } catch {
             // Log but don't fail - transaction might already be finished
             logEvent(
               'IAP: Failed to finish restored purchase transaction (may already be finished)'

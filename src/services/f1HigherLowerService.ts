@@ -301,7 +301,6 @@ export const compareStats = (
 };
 
 const USERS_PATH = 'games/higherlower/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/higherlower/users';
 
 /**
  * Save a higher/lower attempt to the user's history

@@ -203,7 +203,7 @@ const AdRewarded = forwardRef<AdRewardedRef, AdRewardedProps>(
       try {
         await currentAd.show();
         return true;
-      } catch (error) {
+      } catch {
         return false;
       }
     };

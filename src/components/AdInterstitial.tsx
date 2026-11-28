@@ -157,7 +157,7 @@ const AdInterstitial = forwardRef<AdInterstitialRef, AdInterstitialProps>(
       try {
         await currentAd.show();
         return true;
-      } catch (error) {
+      } catch {
         return false;
       }
     };

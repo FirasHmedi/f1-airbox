@@ -466,7 +466,7 @@ interface UserAnalytics {
 const generateUniqueKey = (): string => {
   try {
     return Math.random().toString(36).substring(2, 7);
-  } catch (error) {
+  } catch {
     console.warn('📊 Analytics: Random generation failed, using timestamp');
     return Date.now().toString(36).substring(2, 7);
   }

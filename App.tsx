@@ -493,7 +493,7 @@ function AppContent() {
   React.useEffect(() => {
     try {
       Sound.setCategory('Playback', true);
-    } catch (error) {
+    } catch {
       // Silently handle - sound may not be available
     }
   }, []);

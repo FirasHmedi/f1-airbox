@@ -10,7 +10,6 @@ import { getUserId } from './userIdService';
 
 // Firebase path for the quiz game
 const USERS_PATH = 'games/quiz/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/quiz/users';
 
 /**
  * Save a quiz attempt to the user's history

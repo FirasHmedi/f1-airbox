@@ -93,7 +93,6 @@ const PremiumSubscriptionModal: React.FC<PremiumSubscriptionModalProps> = ({
     }
   };
 
-  const premiumFeatures = [t('pro.noAds')];
 
   return (
     <Modal

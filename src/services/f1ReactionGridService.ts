@@ -10,7 +10,6 @@ import { getUserId } from './userIdService';
 
 // Firebase path for the reaction grid game
 const USERS_PATH = 'games/reactionGrid/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/reactionGrid/users';
 const GLOBAL_BEST_PATH = 'games/reactionGrid/globalBest';
 
 /**

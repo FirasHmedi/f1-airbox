@@ -96,7 +96,7 @@ export const LevelProvider: React.FC<LevelProviderProps> = ({
           try {
             gamesPlayed = await getTotalGamePlays();
             setTotalGamePlays(gamesPlayed);
-          } catch (error) {
+          } catch {
             // Continue with current value
             gamesPlayed = totalGamePlaysRef.current;
           }

@@ -1277,7 +1277,6 @@ export const searchDrivers = (query: string): F1Driver[] => {
 };
 
 const USERS_PATH = 'games/driverle/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/driverle/users';
 
 /**
  * Save a driverle attempt to the user's history

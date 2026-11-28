@@ -86,7 +86,7 @@ const LevelUpCelebration: React.FC<LevelUpCelebrationProps> = ({
               }, 100);
             }
           });
-        } catch (error) {
+        } catch {
           // Silently handle sound errors
         }
       }

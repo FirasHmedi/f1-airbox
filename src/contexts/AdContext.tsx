@@ -68,7 +68,7 @@ export const AdProvider: React.FC<AdProviderProps> = ({ children }) => {
       await adMobService.initialize();
       setIsAdMobReady(true);
       setAdConfig(adMobService.getConfig());
-    } catch (error) {
+    } catch {
       // Silent fail
     }
   };

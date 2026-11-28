@@ -11,7 +11,6 @@ import { getUserId } from './userIdService';
 // Firebase paths for the start game
 const GLOBAL_BEST_PATH = 'games/raceStart/bestStart';
 const USERS_PATH = 'games/raceStart/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/raceStart/users';
 
 /**
  * Get the current global best reaction time

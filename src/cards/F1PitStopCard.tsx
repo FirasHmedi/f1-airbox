@@ -88,7 +88,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
         });
       };
       tryLoadSound('wheelgun.mp3');
-    } catch (error) {
+    } catch {
       isWheelgunSoundLoadedRef.current = false;
     }
   }, []);
@@ -118,7 +118,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
         try {
           wheelgunSoundRef.current.stop();
           wheelgunSoundRef.current.release();
-        } catch (error) {}
+        } catch {}
         wheelgunSoundRef.current = null;
         isWheelgunSoundLoadedRef.current = false;
       }
@@ -287,7 +287,7 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
         };
         tryLoadSound('wheelgun.mp3');
       }, 0);
-    } catch (error) {
+    } catch {
       // Silently handle errors
     }
   }, [loadWheelgunSound]);

@@ -62,7 +62,6 @@ export const checkSequence = (
 };
 
 const USERS_PATH = 'games/simonMemory/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/simonMemory/users';
 const GLOBAL_BEST_PATH = 'games/simonMemory/bestScore';
 
 /**

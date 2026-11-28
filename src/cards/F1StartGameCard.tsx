@@ -93,7 +93,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
         });
       };
       tryLoadSound('lightstart.mp3');
-    } catch (error) {
+    } catch {
       isSoundLoadedRef.current = false;
     }
   }, []);
@@ -163,7 +163,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
         try {
           lightStartSoundRef.current.stop();
           lightStartSoundRef.current.release();
-        } catch (error) {}
+        } catch {}
         lightStartSoundRef.current = null;
         isSoundLoadedRef.current = false;
       }
@@ -284,7 +284,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
               if (lightStartSoundRef.current) {
                 try {
                   lightStartSoundRef.current.release();
-                } catch (e) {}
+                } catch {}
               }
               lightStartSoundRef.current = null;
               loadLightStartSound();
@@ -322,7 +322,7 @@ const F1StartGameCard: React.FC<F1StartGameCardProps> = ({
           tryLoadSound('lightstart.mp3');
         }
       }, 0);
-    } catch (error) {
+    } catch {
       // Silently handle errors
     }
   }, [loadLightStartSound]);

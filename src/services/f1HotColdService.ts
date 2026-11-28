@@ -645,7 +645,6 @@ export const getDirectionHint = (guess: number, answer: number): string => {
 };
 
 const USERS_PATH = 'games/hotcold/users';
-const GAMES_ANALYTICS_PATH = 'games-analytics/hotcold/users';
 
 /**
  * Save a hot/cold attempt to the user's history
