@@ -63,21 +63,6 @@ const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
 // Screen wrapper components for analytics tracking
-const GameScreenAnalyticsWrapper = ({
-  analytics,
-  currentUser,
-}: {
-  analytics: any;
-  currentUser: any;
-}) => {
-  React.useEffect(() => {
-    if (currentUser) {
-      analytics.logScreenView('Games');
-    }
-  }, [analytics, currentUser]);
-
-  return <GameScreen />;
-};
 
 const SettingsScreenWrapper = ({
   analytics,

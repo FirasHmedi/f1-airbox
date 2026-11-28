@@ -191,17 +191,6 @@ const F1PitStopCard: React.FC<F1PitStopCardProps> = ({
     }
   };
 
-  const updateGlobalBest = async (time: number) => {
-    try {
-      const success = await updateGlobalBestPitStopTime(time);
-      if (success) {
-        setGlobalBest(time);
-      }
-    } catch (error) {
-      console.error('Failed to update global best:', error);
-    }
-  };
-
   const resetTires = () => {
     tireAnimations.forEach(anim => anim.setValue(0));
     setCurrentTire(0);

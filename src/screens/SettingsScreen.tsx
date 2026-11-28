@@ -102,21 +102,6 @@ const SettingsScreen = () => {
     }, [refreshProStatus])
   );
 
-  const handleClearPreferences = async () => {
-    try {
-      logEvent('SettingsScreen: Clear preferences pressed');
-      await clearUserSelections();
-      // Success - no popup needed
-    } catch (clearError) {
-      console.error('Failed to clear preferences:', clearError);
-      recordError(
-        clearError instanceof Error ? clearError : new Error(String(clearError))
-      );
-      logEvent('SettingsScreen: Clear preferences failed');
-      // Error logged - no popup needed
-    }
-  };
-
   const handleClearLocalStorage = () => {
     Alert.alert(t('settings.clearAllData'), t('settings.clearAllDataMessage'), [
       {

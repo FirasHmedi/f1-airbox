@@ -789,23 +789,6 @@ const F1QuizCard: React.FC<F1QuizCardProps> = ({
     };
   }, [stopGame, onStopGameRef]);
 
-  const getDisplayText = () => {
-    switch (gameState) {
-      case 'idle':
-        return t('games.f1Quiz.tapToStartQuiz');
-      case 'playing':
-        return `${t('games.f1Quiz.question')} ${currentQuestion + 1} ${t(
-          'games.f1Quiz.of'
-        )} ${quizQuestions.length}`;
-      case 'result':
-        return `${t('games.f1Quiz.score')}: ${score} ${t('games.f1Quiz.of')} ${
-          quizQuestions.length
-        }`;
-      default:
-        return '';
-    }
-  };
-
   const getSubText = () => {
     if (gameState === 'result') {
       if (timeLeft === 0) {

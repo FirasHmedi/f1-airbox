@@ -448,19 +448,6 @@ const F1ReactionGridCard: React.FC<F1ReactionGridCardProps> = ({
     };
   }, []);
 
-  const getDisplayText = () => {
-    switch (gameState) {
-      case 'idle':
-        return t('games.f1ReactionGrid.tapToStart');
-      case 'playing':
-        return t('games.f1ReactionGrid.score', { score });
-      case 'result':
-        return `${t('common.finalScoreLabel')} ${score}`;
-      default:
-        return '';
-    }
-  };
-
   const getSubText = () => {
     if (gameState === 'result') {
       const totalAttempts = score / 10 + misses;
