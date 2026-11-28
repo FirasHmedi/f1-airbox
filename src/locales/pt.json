@@ -934,5 +934,10 @@
     "restoreFailed": "A restauração falhou. Por favor, tente novamente.",
     "restoreNoPurchases": "Nenhuma compra anterior encontrada.",
     "restoreSuccess": "Compra restaurada com sucesso!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Adicione estes widgets à sua tela inicial",
+    "raceInformation": "Informações da corrida",
+    "driversTeams": "Pilotos e equipes"
   }
 }

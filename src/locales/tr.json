@@ -934,5 +934,10 @@
     "restoreFailed": "Geri yükleme başarısız oldu. Lütfen tekrar deneyin.",
     "restoreNoPurchases": "Önceki satın alma bulunamadı.",
     "restoreSuccess": "Satın alma başarıyla geri yüklendi!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Bu widget’ları ana ekranınıza ekleyin",
+    "raceInformation": "Yarış bilgileri",
+    "driversTeams": "Pilotlar ve takımlar"
   }
 }

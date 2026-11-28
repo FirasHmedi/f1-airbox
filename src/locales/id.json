@@ -934,5 +934,10 @@
     "restoreFailed": "Pemulihan gagal. Silakan coba lagi.",
     "restoreNoPurchases": "Tidak ada pembelian sebelumnya yang ditemukan.",
     "restoreSuccess": "Pembelian berhasil dipulihkan!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Tambahkan widget ini ke layar utama Anda",
+    "raceInformation": "Info balapan",
+    "driversTeams": "Pembalap & tim"
   }
 }

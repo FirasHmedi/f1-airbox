@@ -1101,5 +1101,10 @@
     "restoreFailed": "فشلت عملية الاستعادة. يرجى المحاولة مرة أخرى.",
     "restoreNoPurchases": "لم يتم العثور على مشتريات سابقة.",
     "restoreSuccess": "تم استعادة الشراء بنجاح!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "أضف هذه الأدوات إلى شاشتك الرئيسية",
+    "raceInformation": "معلومات السباق",
+    "driversTeams": "السائقون والفرق"
   }
 }

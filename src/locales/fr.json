@@ -1101,5 +1101,10 @@
     "restoreFailed": "La restauration a échoué. Veuillez réessayer.",
     "restoreNoPurchases": "Aucun achat précédent trouvé.",
     "restoreSuccess": "Achat restauré avec succès!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Ajoutez ces widgets à votre écran d’accueil",
+    "raceInformation": "Infos course",
+    "driversTeams": "Pilotes et écuries"
   }
 }

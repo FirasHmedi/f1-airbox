@@ -511,5 +511,10 @@
     "restoreFailed": "Restore failed. Please try again.",
     "restoreNoPurchases": "No previous purchases found.",
     "restoreSuccess": "Purchase restored successfully!"
+  },
+  "widgetsScreen": {
+    "setWidgetsHomescreen": "Add these widgets to your home screen",
+    "raceInformation": "Race information",
+    "driversTeams": "Drivers & teams"
   }
 }
